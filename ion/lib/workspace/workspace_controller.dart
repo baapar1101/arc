@@ -19,9 +19,10 @@ String normalizeExecutionMode(String? value) {
     case 'analyzer':
     case 'supervised':
     case 'autonomous':
+    case 'sovereign':
       return value!;
     default:
-      return 'autonomous';
+      return 'sovereign';
   }
 }
 
@@ -36,7 +37,7 @@ class WorkspaceController extends ChangeNotifier {
   final VoiceHost voiceHost;
   String apiKey;
   String languageCode = 'fa';
-  String executionMode = 'autonomous';
+  String executionMode = 'sovereign';
 
   List<IonBusiness> businesses = const [];
   IonBusiness? business;
@@ -363,7 +364,7 @@ class WorkspaceController extends ChangeNotifier {
     required List<int> bytes,
   }) async {
     final current = business;
-    if (current == null || sending || uploadingAttachment || !packageActive) return;
+    if (current == null || uploadingAttachment || !packageActive) return;
     if (bytes.isEmpty) {
       errorCode = 'EMPTY_FILE';
       errorMessage = '';
@@ -436,10 +437,38 @@ class WorkspaceController extends ChangeNotifier {
     }
   }
 
-  Future<void> send(String content, {bool approveWrites = false}) async {
+  String busySendMode = 'queue';
+  bool _drainingQueue = false;
+
+  Future<void> send(
+    String content, {
+    bool approveWrites = false,
+    String? busySendMode,
+    bool appendBubble = true,
+  }) async {
     final text = content.trim();
     final current = business;
-    if (current == null || sending || !packageActive) return;
+    if (current == null || !packageActive) return;
+    if (sending) {
+      await _sendWhileBusy(text, busySendMode ?? this.busySendMode);
+      return;
+    }
+    if (!_drainingQueue && messages.any((message) => message.queued)) {
+      if (text.isEmpty && attachments.isEmpty && !approveWrites) return;
+      messages = [
+        ...messages,
+        IonMessage(
+          role: 'user',
+          content: text.isEmpty
+              ? attachments.map((item) => item.filename).join('، ')
+              : text,
+          queued: true,
+        ),
+      ];
+      _notify();
+      await _drainQueuedSend();
+      return;
+    }
     if (text.isEmpty && !approveWrites && attachments.isEmpty) return;
     final ticket = Object();
     _ticket = ticket;
@@ -466,15 +495,17 @@ class WorkspaceController extends ChangeNotifier {
         conversation = titled;
         conversations = [titled, ...conversations.where((item) => item.id != titled.id)];
       }
-      messages = [
-        ...messages,
-        IonMessage(
-          role: 'user',
-          content: text.isEmpty
-              ? attachments.map((item) => item.filename).join('، ')
-              : text,
-        ),
-      ];
+      if (appendBubble) {
+        messages = [
+          ...messages,
+          IonMessage(
+            role: 'user',
+            content: text.isEmpty
+                ? attachments.map((item) => item.filename).join('، ')
+                : text,
+          ),
+        ];
+      }
       _notify();
       final stream = api.send(
         apiKey: apiKey,
@@ -501,6 +532,9 @@ class WorkspaceController extends ChangeNotifier {
             status = null;
             _notify();
           }
+          if (messages.any((message) => message.queued)) {
+            unawaited(_drainQueuedSend());
+          }
           unawaited(_loadConversations(current.id));
         },
       );
@@ -516,10 +550,82 @@ class WorkspaceController extends ChangeNotifier {
     _ticket = Object();
     _subscription?.cancel();
     _subscription = null;
+    final current = business;
+    final active = conversation;
+    if (current != null && active != null) {
+      unawaited(
+        api.cancelActiveRun(
+          apiKey: apiKey,
+          languageCode: languageCode,
+          businessId: current.id,
+          conversationId: active.id,
+        ),
+      );
+    }
     if (!sending && status == null) return;
     sending = false;
     status = null;
     _notify();
+  }
+
+  Future<void> _sendWhileBusy(String text, String mode) async {
+    final current = business;
+    final active = conversation;
+    if (current == null || active == null) return;
+    if (text.isEmpty && attachments.isEmpty) return;
+    final wantsSteer = mode == 'steer' && text.isNotEmpty && attachments.isEmpty;
+    if (wantsSteer) {
+      try {
+        final delivered = await api.steer(
+          apiKey: apiKey,
+          languageCode: languageCode,
+          businessId: current.id,
+          conversationId: active.id,
+          content: text,
+        );
+        if (delivered) {
+          final already = messages.any(
+            (message) => message.fromUser && message.content == text && !message.queued,
+          );
+          if (!already) {
+            messages = [...messages, IonMessage(role: 'user', content: text)];
+          }
+          _notify();
+          return;
+        }
+      } catch (_) {
+        // اگر ارسال وسط کار نرسید، پیام در صف می‌ماند.
+      }
+    }
+    messages = [
+      ...messages,
+      IonMessage(
+        role: 'user',
+        content: text.isEmpty
+            ? attachments.map((item) => item.filename).join('، ')
+            : text,
+        queued: true,
+      ),
+    ];
+    _notify();
+  }
+
+  Future<void> _drainQueuedSend() async {
+    if (_drainingQueue || sending) return;
+    final index = messages.indexWhere((message) => message.queued);
+    if (index < 0) return;
+    final next = messages[index];
+    _drainingQueue = true;
+    messages = [
+      for (var i = 0; i < messages.length; i++)
+        if (i == index) next.copyWith(queued: false) else messages[i],
+    ];
+    _notify();
+    try {
+      await send(next.content, busySendMode: 'queue', appendBubble: false);
+    } finally {
+      _drainingQueue = false;
+    }
   }
 
   Future<void> deleteConversation(IonConversation target) async {
@@ -818,6 +924,15 @@ class WorkspaceController extends ChangeNotifier {
         }
         messages = current;
         status = null;
+      case IonChatEventKind.subagent:
+        messages = _withSubagent(
+          messages,
+          IonSubagentCard(
+            id: event.subagentId,
+            goal: event.subagentGoal,
+            state: event.subagentState,
+          ),
+        );
       case IonChatEventKind.status:
         if (event.text.isNotEmpty) status = event.text;
       case IonChatEventKind.approval:
@@ -832,6 +947,15 @@ class WorkspaceController extends ChangeNotifier {
           final current = business;
           if (current != null) unawaited(_loadPackage(current.id));
         }
+      case IonChatEventKind.steer:
+        final text = event.text.trim();
+        if (text.isEmpty) break;
+        final already = messages.any(
+          (message) => message.fromUser && message.content == text && !message.queued,
+        );
+        if (!already) {
+          messages = [...messages, IonMessage(role: 'user', content: text)];
+        }
       case IonChatEventKind.done:
         sending = false;
         status = null;
@@ -845,11 +969,32 @@ class WorkspaceController extends ChangeNotifier {
         ];
         final current = business;
         final active = conversation;
-        if (current != null && active != null) {
+        if (messages.any((message) => message.queued)) {
+          unawaited(_drainQueuedSend());
+        } else if (current != null && active != null) {
           unawaited(_reloadMessages(current.id, active.id));
         }
     }
     _notify();
+  }
+
+  List<IonMessage> _withSubagent(List<IonMessage> current, IonSubagentCard card) {
+    if (card.id.isEmpty) return current;
+    final next = [...current];
+    if (next.isNotEmpty && !next.last.fromUser) {
+      final last = next.removeLast();
+      next.add(last.copyWith(subagents: upsertSubagentCard(last.subagents, card)));
+      return next;
+    }
+    next.add(
+      IonMessage(
+        role: 'assistant',
+        content: '',
+        pending: true,
+        subagents: [card],
+      ),
+    );
+    return next;
   }
 
   IonConversation _preferTitle(IonConversation incoming, IonConversation? active) {

@@ -112,7 +112,9 @@
   "modeConfirm": "اجرا با تأیید",
   "modeConfirmHint": "هر تغییر پیش از اجرا تأیید شما را می‌خواهد",
   "modeAutomatic": "خودکار",
-  "modeAutomaticHint": "تغییرها مستقیم انجام می‌شوند و تأییدی نمی‌خواهند",
+  "modeAutomaticHint": "تغییرهای معمولی مستقیم انجام می‌شوند؛ عملیات پرریسک تأیید می‌خواهند",
+  "modeSovereign": "خودمختار",
+  "modeSovereignHint": "همهٔ تغییرهای مجاز مستقیم انجام می‌شوند و تأییدی نمی‌خواهند",
   "voiceClose": "بستن",
   "groupToday": "امروز",
   "groupYesterday": "دیروز",
@@ -125,6 +127,13 @@
   "workingLabel": "در حال انجام",
   "enterToSend": "Enter پیام را بفرستد",
   "enterToSendHint": "اگر خاموش باشد، Enter خط تازه می‌سازد.",
+  "busySendLabel": "ارسال هنگام کار دستیار",
+  "busySendHint": "وقتی پاسخ هنوز تمام نشده، پیام تازه چه شود.",
+  "busySendQueue": "صف",
+  "busySendQueueHint": "بعد از پایان کار فعلی، پیام تازه فرستاده شود.",
+  "busySendSteer": "ارسال وسط کار",
+  "busySendSteerHint": "متن همین حالا به کار جاری برسد. پیوست در صف می‌ماند.",
+  "queuedLabel": "در صف",
   "suggestToday": "وضعیت امروز",
   "suggestTodayPrompt": "وضعیت امروز این کسب‌وکار را کوتاه بگو.",
   "suggestBalances": "مانده‌ها",
@@ -159,5 +168,44 @@
   "attachmentFailed": "آپلود فایل انجام نشد.",
   "downloadFile": "دانلود فایل",
   "emptyFile": "فایل خالی است یا قابل خواندن نیست.",
-  "reviewAttachments": "پیوست‌های این پیام را بررسی کن."
+  "reviewAttachments": "پیوست‌های این پیام را بررسی کن.",
+  "subagentLabel": "کار فرعی",
+  "subagentActive": "در حال انجام",
+  "subagentDone": "تمام شد",
+  "subagentError": "ناموفق",
+  "messengerLinkPromptTitle": "اتصال به تلگرام یا بله",
+  "messengerLinkPromptMessage": "حساب شما هنوز به ربات وصل نشده است. تلگرام یا بله را وصل کنید تا اعلان‌ها و دستیار آنجا در دسترس باشد.",
+  "messengerLinkPromptLater": "بعداً",
+  "messengerLinkPromptDontShowAgain": "دیگر نشان نده",
+  "messengerConnectTelegram": "اتصال به تلگرام",
+  "messengerConnectBale": "اتصال به بله",
+  "messengerTelegramLinkInstructions": "ربات تلگرام را باز کنید یا این کد را اسکن کنید و دستور /start {token} را بفرستید.",
+  "@messengerTelegramLinkInstructions": {
+    "placeholders": {
+      "token": { "type": "String" }
+    }
+  },
+  "messengerBaleLinkInstructions": "ربات بله را باز کنید یا این کد را اسکن کنید و دستور /start {token} را بفرستید.",
+  "@messengerBaleLinkInstructions": {
+    "placeholders": {
+      "token": { "type": "String" }
+    }
+  },
+  "messengerCopyLink": "کپی لینک",
+  "messengerOpenBot": "باز کردن ربات",
+  "messengerLinkWaiting": "منتظر تکمیل اتصال…",
+  "messengerLinkExpired": "لینک اتصال منقضی شد. لینک تازه بسازید.",
+  "messengerLinkNewLink": "ساخت لینک تازه",
+  "messengerLinkBack": "بازگشت",
+  "messengerPromptSettingTitle": "یادآوری اتصال تلگرام یا بله",
+  "messengerPromptSettingHint": "اگر روشن باشد و حساب به هیچ پیام‌رسانی وصل نباشد، با هر بار باز شدن برنامه دیالوگ اتصال نشان داده می‌شود.",
+  "messengerConnectionsTitle": "اتصال به تلگرام و بله",
+  "messengerTelegram": "تلگرام",
+  "messengerBale": "بله",
+  "messengerLinked": "متصل",
+  "messengerNotLinked": "وصل نشده",
+  "messengerDisconnect": "قطع اتصال",
+  "messengerNotConfigured": "ربات تلگرام یا بله روی سرور پیکربندی نشده است.",
+  "messengerConnectFailed": "اتصال انجام نشد.",
+  "messengerDisconnectFailed": "قطع اتصال انجام نشد."
 }

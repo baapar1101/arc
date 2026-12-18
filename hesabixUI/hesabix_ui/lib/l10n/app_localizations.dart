@@ -82,8 +82,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -91,9 +90,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -13818,7 +13815,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationsTelegramDirectWebhookNote.
   ///
   /// In en, this message translates to:
-  /// **'Direct mode registers the webhook on the public address of this server. Telegram must be able to reach that address.'**
+  /// **'Direct mode registers the webhook on this server\'\'s public address. Telegram must be able to reach that address.'**
   String get notificationsTelegramDirectWebhookNote;
 
   /// No description provided for @notificationsAdvancedRestartHint.
@@ -54592,52 +54589,143 @@ abstract class AppLocalizations {
   /// **'The sale was sent for saving; you can start the next sale.'**
   String get qsTheSaleWasSentForSaving;
 
+  /// No description provided for @qsOfflineQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this device as {receipt}. It will be sent when the internet is back.'**
   String qsOfflineQueued(String receipt);
 
+  /// No description provided for @qsOfflineQueueTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales waiting to sync'**
   String get qsOfflineQueueTooltip;
 
+  /// No description provided for @qsOfflineQueueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales on this device'**
   String get qsOfflineQueueTitle;
 
+  /// No description provided for @qsOfflineQueueEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales are waiting on this device.'**
   String get qsOfflineQueueEmpty;
 
+  /// No description provided for @qsOfflinePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for internet'**
   String get qsOfflinePending;
 
+  /// No description provided for @qsOfflineAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Received by the server'**
   String get qsOfflineAccepted;
 
+  /// No description provided for @qsOfflineNeedsReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs review'**
   String get qsOfflineNeedsReview;
 
+  /// No description provided for @qsOfflineSyncedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{receipt} → {code}'**
   String qsOfflineSyncedLine(String receipt, String code);
 
+  /// No description provided for @qsOfflineReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
   String get qsOfflineReview;
 
+  /// No description provided for @qsOfflineSendNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Send now'**
   String get qsOfflineSendNow;
 
+  /// No description provided for @qsOfflinePrintTemporary.
+  ///
+  /// In en, this message translates to:
+  /// **'Print temporary receipt'**
   String get qsOfflinePrintTemporary;
 
+  /// No description provided for @qsOfflineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sales on this device are waiting to sync'**
   String qsOfflineBanner(String count);
 
+  /// No description provided for @qsOfflineUsingSavedData.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet is unavailable. Quick sales is using products, customers, and settings saved on this device.'**
   String get qsOfflineUsingSavedData;
 
+  /// No description provided for @qsOfflineSettingsMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick sales settings are not saved on this device yet. Connect once, then selling can continue if the internet drops.'**
   String get qsOfflineSettingsMissing;
 
+  /// No description provided for @qsOfflineReceiptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary receipt'**
   String get qsOfflineReceiptTitle;
 
+  /// No description provided for @qsOfflineReceiptNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This number is only on this device. The official invoice number is issued after the sale reaches the server.'**
   String get qsOfflineReceiptNote;
 
+  /// No description provided for @qsOfflineReceiptLocalNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Device number'**
   String get qsOfflineReceiptLocalNo;
 
+  /// No description provided for @qsOfflineOfficialReady.
+  ///
+  /// In en, this message translates to:
+  /// **'{receipt} was saved as invoice {code}.'**
   String qsOfflineOfficialReady(String receipt, String code);
 
+  /// No description provided for @qsOfflineSeveralSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sales were saved on the server.'**
   String qsOfflineSeveralSynced(String count);
 
+  /// No description provided for @qsOfflineCouldNotStore.
+  ///
+  /// In en, this message translates to:
+  /// **'The sale could not be stored on this device.'**
   String get qsOfflineCouldNotStore;
 
+  /// No description provided for @qsOfflineCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
   String get qsOfflineCustomer;
 
+  /// No description provided for @qsOfflineTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
   String get qsOfflineTotal;
 
+  /// No description provided for @qsOfflineDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
   String get qsOfflineDate;
-
 
   /// No description provided for @qsTheInvoiceWasSavedButThe.
   ///
@@ -60179,7 +60267,7 @@ abstract class AppLocalizations {
   /// No description provided for @aAiSettingsPagePetEnabledHint.
   ///
   /// In en, this message translates to:
-  /// **'When on, the companion is shown by default on every business workspace. Users can still hide it with /pet.'**
+  /// **'When on, users can show the AI cat from chat settings. It stays hidden until they turn it on.'**
   String get aAiSettingsPagePetEnabledHint;
 
   /// No description provided for @aAiSkillsAdminPageP0OfficialSkillsAdded.
@@ -66270,175 +66358,150 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Post missing opening receipts'**
-
   String get openingBalRepairWarehouseButton;
 
   /// No description provided for @openingBalRepairWarehouseTooltip.
   ///
   /// In en, this message translates to:
   /// **'Creates posted warehouse receipts for opening quantities that never got a warehouse document. The opening-balance voucher and invoices are not changed.'**
-
   String get openingBalRepairWarehouseTooltip;
 
   /// No description provided for @openingBalRepairWarehouseTitle.
   ///
   /// In en, this message translates to:
   /// **'Post missing opening warehouse receipts'**
-
   String get openingBalRepairWarehouseTitle;
 
   /// No description provided for @openingBalRepairWarehouseIntro.
   ///
   /// In en, this message translates to:
   /// **'The opening-balance voucher records accounting stock. Warehouse stock changes only when a warehouse receipt is posted. If warehouse documents were skipped when saving, or the voucher was finalized before this feature existed, accounting can show a quantity while warehouse stock is zero or negative.'**
-
   String get openingBalRepairWarehouseIntro;
 
   /// No description provided for @openingBalRepairWarehouseDoes.
   ///
   /// In en, this message translates to:
   /// **'This action does not unfinalize the voucher and does not change sales invoices or existing issues. It only posts inbound receipts for the same quantity and warehouse as each opening-balance line, linked to this voucher.'**
-
   String get openingBalRepairWarehouseDoes;
 
   /// No description provided for @openingBalRepairWarehouseDoesNot.
   ///
   /// In en, this message translates to:
   /// **'It does not record purchases, stock counts, or what is physically on the shelf. Run it once; a second run creates nothing if the opening receipts already exist.'**
-
   String get openingBalRepairWarehouseDoesNot;
 
   /// No description provided for @openingBalRepairWarehouseWillCreate.
   ///
   /// In en, this message translates to:
   /// **'Receipts to post ({p0})'**
-
   String openingBalRepairWarehouseWillCreate(String p0);
 
   /// No description provided for @openingBalRepairWarehouseManualOverlap.
   ///
   /// In en, this message translates to:
   /// **'Manual or adjustment receipts already exist ({p0}) — left unchecked to avoid doubling stock'**
-
   String openingBalRepairWarehouseManualOverlap(String p0);
 
   /// No description provided for @openingBalRepairWarehouseAlreadySynced.
   ///
   /// In en, this message translates to:
   /// **'Already have an opening receipt ({p0})'**
-
   String openingBalRepairWarehouseAlreadySynced(String p0);
 
   /// No description provided for @openingBalRepairWarehouseSkipped.
   ///
   /// In en, this message translates to:
   /// **'Skipped ({p0})'**
-
   String openingBalRepairWarehouseSkipped(String p0);
 
   /// No description provided for @openingBalRepairWarehouseQtyP0P1.
   ///
   /// In en, this message translates to:
   /// **'Opening {p0} · missing warehouse receipt {p1}'**
-
   String openingBalRepairWarehouseQtyP0P1(String p0, String p1);
 
   /// No description provided for @openingBalRepairWarehouseHasSales.
   ///
   /// In en, this message translates to:
   /// **'Has a posted sales/other warehouse document; that is expected and is not a reason to skip.'**
-
   String get openingBalRepairWarehouseHasSales;
 
   /// No description provided for @openingBalRepairWarehouseNothing.
   ///
   /// In en, this message translates to:
   /// **'Every product on this opening balance already has a linked warehouse receipt. Nothing to post.'**
-
   String get openingBalRepairWarehouseNothing;
 
   /// No description provided for @openingBalRepairWarehouseConfirm.
   ///
   /// In en, this message translates to:
   /// **'Post selected receipts'**
-
   String get openingBalRepairWarehouseConfirm;
 
   /// No description provided for @openingBalRepairWarehouseCancel.
   ///
   /// In en, this message translates to:
   /// **'Cancel'**
-
   String get openingBalRepairWarehouseCancel;
 
   /// No description provided for @openingBalRepairWarehouseSelectNone.
   ///
   /// In en, this message translates to:
   /// **'Select at least one product to post receipts.'**
-
   String get openingBalRepairWarehouseSelectNone;
 
   /// No description provided for @openingBalRepairWarehouseSuccessP0.
   ///
   /// In en, this message translates to:
   /// **'Posted opening warehouse receipts for {p0} product(s). Warehouse stock for those products is updated; accounting stock is unchanged.'**
-
   String openingBalRepairWarehouseSuccessP0(String p0);
 
   /// No description provided for @openingBalRepairWarehouseSuccessNone.
   ///
   /// In en, this message translates to:
   /// **'No receipts were posted. Selected products already had opening warehouse receipts.'**
-
   String get openingBalRepairWarehouseSuccessNone;
 
   /// No description provided for @openingBalRepairWarehouseFailedP0.
   ///
   /// In en, this message translates to:
   /// **'Could not post missing opening receipts: {p0}'**
-
   String openingBalRepairWarehouseFailedP0(String p0);
 
   /// No description provided for @openingBalRepairWarehousePostedHint.
   ///
   /// In en, this message translates to:
   /// **'Accounting stock comes from this voucher. Warehouse stock comes only from posted warehouse documents. If they do not match, use “Post missing opening receipts”.'**
-
   String get openingBalRepairWarehousePostedHint;
 
   /// No description provided for @openingBalRepairWarehouseOverlapConfirm.
   ///
   /// In en, this message translates to:
   /// **'Selected products already have a posted manual or adjustment inbound. Posting an opening receipt will add warehouse stock again. Continue only if those receipts were not meant to replace this missing opening receipt.'**
-
   String get openingBalRepairWarehouseOverlapConfirm;
 
   /// No description provided for @openingBalRepairWarehouseSkipReasonNoTrack.
   ///
   /// In en, this message translates to:
   /// **'Inventory tracking is off'**
-
   String get openingBalRepairWarehouseSkipReasonNoTrack;
 
   /// No description provided for @openingBalRepairWarehouseSkipReasonUnique.
   ///
   /// In en, this message translates to:
   /// **'Unique-item inventory is not filled from this repair'**
-
   String get openingBalRepairWarehouseSkipReasonUnique;
 
   /// No description provided for @openingBalRepairWarehouseSkipReasonExceeds.
   ///
   /// In en, this message translates to:
   /// **'Linked opening receipts already exceed the voucher quantity'**
-
   String get openingBalRepairWarehouseSkipReasonExceeds;
 
   /// No description provided for @openingBalRepairWarehouseSkipReasonOther.
   ///
   /// In en, this message translates to:
   /// **'Cannot create an opening receipt for this product'**
-
   String get openingBalRepairWarehouseSkipReasonOther;
 
   /// No description provided for @openingBalSavedWithWarehouseDocs.
@@ -66486,7 +66549,7 @@ abstract class AppLocalizations {
   /// No description provided for @openingBalAllowedOnlyIfNoOtherAccounting.
   ///
   /// In en, this message translates to:
-  /// **'Allowed only if no other accounting document was posted in this fiscal year besides the opening document. '**
+  /// **'Allowed only if no invoice, receipt, payment, or manual document was posted in this fiscal year. Wallet top-ups and plugin purchases do not block this. '**
   String get openingBalAllowedOnlyIfNoOtherAccounting;
 
   /// No description provided for @openingBalOtherwiseTheSystemShowsAnError.
@@ -76230,6 +76293,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start new'**
   String get invDraftStartNew;
+
+  /// No description provided for @rptExcludeYearEndClosingDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclude year-end closing entries'**
+  String get rptExcludeYearEndClosingDocuments;
 
   /// No description provided for @stCntPleaseSelectTheCountDate.
   ///
@@ -89518,12 +89587,6 @@ abstract class AppLocalizations {
   /// **'Show accounts with no activity'**
   String get pnlShShowAccountsWithNoActivity;
 
-  /// No description provided for @rptExcludeYearEndClosingDocuments.
-  ///
-  /// In en, this message translates to:
-  /// **'Exclude year-end closing entries'**
-  String get rptExcludeYearEndClosingDocuments;
-
   /// No description provided for @pnlShPeriodComparison.
   ///
   /// In en, this message translates to:
@@ -94701,7 +94764,6 @@ abstract class AppLocalizations {
   /// **'Reopened'**
   String get tktEvReopened;
 
-
   /// No description provided for @tktEvBusinessGrantRequested.
   ///
   /// In en, this message translates to:
@@ -96877,7 +96939,7 @@ abstract class AppLocalizations {
   /// No description provided for @bizInvalidNationalIdExample.
   ///
   /// In en, this message translates to:
-  /// **'Invalid national ID. Example: 1234567890'**
+  /// **'Invalid national/company ID. Natural: 10 digits, legal: 11 digits.'**
   String get bizInvalidNationalIdExample;
 
   /// No description provided for @supportStatusActive.
@@ -100047,6 +100109,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The design has an invalid structure. The saved design has been preserved.'**
   String get docStudioInvalidDesign;
+
+  /// No description provided for @aiExecSovereign.
+  ///
+  /// In en, this message translates to:
+  /// **'Unattended'**
+  String get aiExecSovereign;
+
+  /// No description provided for @aiExecSovereignDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs every allowed change directly, without asking for approval'**
+  String get aiExecSovereignDescription;
+
+  /// No description provided for @aiChatEnableSovereignMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable unattended mode'**
+  String get aiChatEnableSovereignMode;
+
+  /// No description provided for @aiChatSovereignModeWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'In this mode the assistant applies every allowed change, including deletes and sends, without asking you.\n\nContinue?'**
+  String get aiChatSovereignModeWarning;
+
+  /// No description provided for @aiThrdSovereignModeIsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Unattended mode is on — every allowed change runs without approval.'**
+  String get aiThrdSovereignModeIsOn;
+
+  /// No description provided for @aiChatBusySendLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending while the assistant works'**
+  String get aiChatBusySendLabel;
+
+  /// No description provided for @aiChatBusySendQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue'**
+  String get aiChatBusySendQueue;
+
+  /// No description provided for @aiChatBusySendSteer.
+  ///
+  /// In en, this message translates to:
+  /// **'Send into the current work'**
+  String get aiChatBusySendSteer;
+
+  /// No description provided for @aiChatMessageQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'The message is queued until the current work finishes.'**
+  String get aiChatMessageQueued;
+
+  /// No description provided for @messengerLinkPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Telegram or Bale'**
+  String get messengerLinkPromptTitle;
+
+  /// No description provided for @messengerLinkPromptMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is not connected to a bot yet. Connect Telegram or Bale to receive alerts and use the assistant there.'**
+  String get messengerLinkPromptMessage;
+
+  /// No description provided for @messengerLinkPromptLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get messengerLinkPromptLater;
+
+  /// No description provided for @messengerLinkPromptDontShowAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'\'t show again'**
+  String get messengerLinkPromptDontShowAgain;
+
+  /// No description provided for @messengerLinkPromptOpenBot.
+  ///
+  /// In en, this message translates to:
+  /// **'Open bot'**
+  String get messengerLinkPromptOpenBot;
+
+  /// No description provided for @messengerLinkPromptWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the connection to finish…'**
+  String get messengerLinkPromptWaiting;
+
+  /// No description provided for @messengerLinkPromptNewLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new link'**
+  String get messengerLinkPromptNewLink;
+
+  /// No description provided for @messengerLinkPromptBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get messengerLinkPromptBack;
+
+  /// No description provided for @messengerLinkPromptSettingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me to connect Telegram or Bale'**
+  String get messengerLinkPromptSettingTitle;
+
+  /// No description provided for @messengerLinkPromptSettingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When on, the app asks you to connect a bot each time it opens if neither Telegram nor Bale is linked.'**
+  String get messengerLinkPromptSettingHint;
+
+  /// No description provided for @aSystemConfigurationPageShowMessengerLinkPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Show messenger connection prompt'**
+  String get aSystemConfigurationPageShowMessengerLinkPrompt;
+
+  /// No description provided for @aSystemConfigurationPageShowMessengerLinkPromptHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When on, users who have not connected Telegram or Bale see a dialog each time they open the app. Users can turn the reminder off for themselves.'**
+  String get aSystemConfigurationPageShowMessengerLinkPromptHint;
 }
 
 class _AppLocalizationsDelegate

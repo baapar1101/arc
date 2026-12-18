@@ -4,10 +4,10 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   desktop_drop
-  file_saver
   file_selector_linux
   flutter_secure_storage_linux
   flutter_sound
+  file_saver
   printing
   url_launcher_linux
 )

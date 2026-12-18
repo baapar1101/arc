@@ -124,6 +124,7 @@ def test_provider_with_source_uses_read_tools(monkeypatch, tmp_path):
     assert captured["tools"] == list(SUPPORT_SRC_ALLOWED_TOOLS)
     assert "search_invoices" not in captured["tools"]
     assert captured["disallowed_tools"] == list(SUPPORT_SRC_DISALLOWED_TOOLS)
+    assert "task" in captured["disallowed_tools"]
     assert captured["local_kwargs"]["cwd"] == str(root.resolve())
     assert captured["local_kwargs"]["setting_sources"] == []
     assert SUPPORT_SRC_INSTRUCTIONS.strip() in captured["prompt"]

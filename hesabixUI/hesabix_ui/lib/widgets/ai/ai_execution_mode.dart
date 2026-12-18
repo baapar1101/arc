@@ -6,10 +6,11 @@ abstract final class AIExecutionMode {
   static const analyzer = 'analyzer';
   static const supervised = 'supervised';
   static const autonomous = 'autonomous';
+  static const sovereign = 'sovereign';
 
   static const defaultMode = analyzer;
 
-  static const all = [analyzer, supervised, autonomous];
+  static const all = [analyzer, supervised, autonomous, sovereign];
 
   static bool isValid(String? value) =>
       value != null && all.contains(value.trim().toLowerCase());
@@ -25,6 +26,8 @@ abstract final class AIExecutionMode {
         return l10n.aiExecWithMyApproval;
       case autonomous:
         return l10n.bizInfoAutomatic;
+      case sovereign:
+        return l10n.aiExecSovereign;
       case analyzer:
       default:
         return l10n.aiExecAnalyst;
@@ -37,6 +40,8 @@ abstract final class AIExecutionMode {
         return l10n.aiExecSupervisedDescription;
       case autonomous:
         return l10n.aiExecAutonomousDescription;
+      case sovereign:
+        return l10n.aiExecSovereignDescription;
       case analyzer:
       default:
         return l10n.aiExecAnalyzerDescription;
@@ -49,6 +54,8 @@ abstract final class AIExecutionMode {
         return Icons.verified_user_outlined;
       case autonomous:
         return Icons.bolt_outlined;
+      case sovereign:
+        return Icons.all_inclusive_rounded;
       case analyzer:
       default:
         return Icons.analytics_outlined;
@@ -62,6 +69,8 @@ abstract final class AIExecutionMode {
         return scheme.primary;
       case autonomous:
         return Colors.amber.shade700;
+      case sovereign:
+        return scheme.error;
       case analyzer:
       default:
         return scheme.tertiary;
@@ -70,5 +79,14 @@ abstract final class AIExecutionMode {
 
   static bool requiresAutonomousConfirmation(String from, String to) {
     return normalize(from) != autonomous && normalize(to) == autonomous;
+  }
+
+  static bool requiresSovereignConfirmation(String from, String to) {
+    return normalize(from) != sovereign && normalize(to) == sovereign;
+  }
+
+  static bool runsWithoutApproval(String mode) {
+    final value = normalize(mode);
+    return value == autonomous || value == sovereign;
   }
 }

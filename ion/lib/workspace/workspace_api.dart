@@ -119,27 +119,115 @@ class IonAttachment {
   }
 }
 
+class IonSubagentCard {
+  const IonSubagentCard({
+    required this.id,
+    required this.goal,
+    required this.state,
+  });
+
+  final String id;
+  final String goal;
+  final String state;
+
+  bool get isActive => state == 'active';
+  bool get isError => state == 'error';
+
+  IonSubagentCard copyWith({String? goal, String? state}) {
+    return IonSubagentCard(
+      id: id,
+      goal: goal ?? this.goal,
+      state: state ?? this.state,
+    );
+  }
+
+  factory IonSubagentCard.fromTrace(Map<String, dynamic> json) {
+    final params = json['title_params'];
+    final fromParams = params is Map ? params['goal']?.toString().trim() ?? '' : '';
+    final body = json['body_markdown']?.toString().trim() ?? '';
+    final id = (json['subagent_id'] ?? json['explore_target'] ?? json['step_id'] ?? '')
+        .toString()
+        .trim();
+    return IonSubagentCard(
+      id: id,
+      goal: fromParams.isNotEmpty ? fromParams : body,
+      state: json['state']?.toString() ?? 'done',
+    );
+  }
+}
+
+List<IonSubagentCard> subagentsFromFunctionResults(Object? raw) {
+  Object? results = raw;
+  if (results is String && results.trim().isNotEmpty) {
+    try {
+      results = jsonDecode(results);
+    } catch (_) {
+      return const [];
+    }
+  }
+  if (results is! Map) return const [];
+  final trace = results['_agent_trace'] ?? results['agent_trace'];
+  if (trace is! List) return const [];
+  final cards = <IonSubagentCard>[];
+  final seen = <String>{};
+  for (final item in trace) {
+    if (item is! Map) continue;
+    final map = Map<String, dynamic>.from(item);
+    if (map['kind']?.toString() != 'subagent') continue;
+    final card = IonSubagentCard.fromTrace(map);
+    if (card.id.isEmpty || !seen.add(card.id)) continue;
+    cards.add(card);
+  }
+  return cards;
+}
+
+List<IonSubagentCard> upsertSubagentCard(
+  List<IonSubagentCard> current,
+  IonSubagentCard next,
+) {
+  final cards = [...current];
+  final index = cards.indexWhere((card) => card.id == next.id);
+  if (index < 0) {
+    cards.add(next);
+  } else {
+    cards[index] = next;
+  }
+  return cards;
+}
+
 class IonMessage {
   const IonMessage({
     required this.role,
     required this.content,
     this.id,
     this.pending = false,
+    this.queued = false,
+    this.subagents = const [],
   });
 
   final int? id;
   final String role;
   final String content;
   final bool pending;
+  final bool queued;
+  final List<IonSubagentCard> subagents;
 
   bool get fromUser => role == 'user';
 
-  IonMessage copyWith({String? content, bool? pending, int? id}) {
+  IonMessage copyWith({
+    String? content,
+    bool? pending,
+    bool? queued,
+    int? id,
+    List<IonSubagentCard>? subagents,
+  }) {
     return IonMessage(
       id: id ?? this.id,
       role: role,
       content: content ?? this.content,
       pending: pending ?? this.pending,
+      queued: queued ?? this.queued,
+      subagents: subagents ?? this.subagents,
     );
   }
 
@@ -148,6 +236,7 @@ class IonMessage {
       id: (json['id'] as num?)?.toInt(),
       role: json['role']?.toString() ?? '',
       content: json['content']?.toString() ?? '',
+      subagents: subagentsFromFunctionResults(json['function_results']),
     );
   }
 }
@@ -268,7 +357,7 @@ class IonSuggestion {
   }
 }
 
-enum IonChatEventKind { delta, status, approval, error, done }
+enum IonChatEventKind { delta, status, approval, error, done, steer, subagent }
 
 class IonChatEvent {
   const IonChatEvent._(
@@ -276,6 +365,9 @@ class IonChatEvent {
     this.text = '',
     this.code = '',
     this.needsApproval = false,
+    this.subagentId = '',
+    this.subagentGoal = '',
+    this.subagentState = '',
   });
 
   const IonChatEvent.delta(String text) : this._(IonChatEventKind.delta, text: text);
@@ -290,10 +382,26 @@ class IonChatEvent {
   const IonChatEvent.done({bool needsApproval = false, String text = ''})
     : this._(IonChatEventKind.done, needsApproval: needsApproval, text: text);
 
+  const IonChatEvent.steer(String text) : this._(IonChatEventKind.steer, text: text);
+
+  const IonChatEvent.subagent({
+    required String id,
+    required String goal,
+    required String state,
+  }) : this._(
+         IonChatEventKind.subagent,
+         subagentId: id,
+         subagentGoal: goal,
+         subagentState: state,
+       );
+
   final IonChatEventKind kind;
   final String text;
   final String code;
   final bool needsApproval;
+  final String subagentId;
+  final String subagentGoal;
+  final String subagentState;
 }
 
 /// بافر SSE. خطوطی که با `:` شروع می‌شوند پد پروکسی‌اند و دور ریخته می‌شوند.
@@ -337,6 +445,9 @@ IonChatEvent? eventFromSseBlock(String block) {
 IonChatEvent? eventFromSseData(Map<String, dynamic> data) {
   final type = data['type']?.toString();
   if (type == 'heartbeat') return null;
+  if (type == 'user_steer') {
+    return IonChatEvent.steer(data['content']?.toString() ?? '');
+  }
   if (type == 'error') {
     final coded = data['error_code']?.toString().trim() ?? '';
     final message = data['message']?.toString().trim() ?? '';
@@ -357,6 +468,11 @@ IonChatEvent? eventFromSseData(Map<String, dynamic> data) {
   }
   if (type == 'status') {
     return IonChatEvent.status(data['phase']?.toString() ?? '');
+  }
+  if (type == 'trace_step' && data['kind']?.toString() == 'subagent') {
+    final card = IonSubagentCard.fromTrace(data);
+    if (card.id.isEmpty) return null;
+    return IonChatEvent.subagent(id: card.id, goal: card.goal, state: card.state);
   }
   if (data['done'] == true) {
     return IonChatEvent.done(
@@ -481,7 +597,22 @@ abstract class WorkspaceApi {
     required int conversationId,
     required String content,
     bool approveWrites = false,
-    String executionMode = 'autonomous',
+    String executionMode = 'sovereign',
+  });
+
+  Future<bool> steer({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+    required String content,
+  });
+
+  Future<void> cancelActiveRun({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
   });
 }
 
@@ -603,7 +734,7 @@ class ArcWorkspaceApi implements WorkspaceApi {
         .where(
           (message) =>
               (message.role == 'user' || message.role == 'assistant') &&
-              message.content.trim().isNotEmpty,
+              (message.content.trim().isNotEmpty || message.subagents.isNotEmpty),
         )
         .toList();
   }
@@ -923,7 +1054,7 @@ class ArcWorkspaceApi implements WorkspaceApi {
     required int conversationId,
     required String content,
     bool approveWrites = false,
-    String executionMode = 'autonomous',
+    String executionMode = 'sovereign',
   }) async* {
     final request = http.Request(
       'POST',
@@ -964,6 +1095,52 @@ class ArcWorkspaceApi implements WorkspaceApi {
     } catch (_) {
       throw WorkspaceException('NETWORK', '');
     }
+  }
+
+  @override
+  Future<bool> steer({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+    required String content,
+  }) async {
+    final data = await _send(
+      method: 'POST',
+      path: '/api/v1/ai/chat/sessions/$conversationId/steer',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: businessId,
+      body: {'content': content},
+    );
+    return data is Map && data['delivered'] == true;
+  }
+
+  @override
+  Future<void> cancelActiveRun({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+  }) async {
+    final data = await _send(
+      method: 'GET',
+      path: '/api/v1/ai/chat/sessions/$conversationId/active-run',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: businessId,
+    );
+    if (data is! Map) return;
+    final runId = data['run_id']?.toString().trim() ?? '';
+    if (runId.isEmpty) return;
+    await _send(
+      method: 'POST',
+      path: '/api/v1/ai/chat/sessions/$conversationId/runs/$runId/cancel',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: businessId,
+      body: const {},
+    );
   }
 
   Future<Object?> _send({

@@ -45,6 +45,7 @@ import 'package:hesabix_ui/widgets/ai/ai_chat_message_sheet.dart';
 import 'package:hesabix_ui/widgets/ai/ai_chat_enter_to_send.dart';
 import 'package:hesabix_ui/widgets/ai/ai_execution_mode.dart';
 import 'package:hesabix_ui/widgets/ai/ai_chat_execution_mode_store.dart';
+import 'package:hesabix_ui/widgets/ai/ai_chat_busy_send_store.dart';
 import 'package:hesabix_ui/widgets/ai/ai_chat_last_session_store.dart';
 import 'package:hesabix_ui/widgets/ai/ai_chat_location.dart';
 import 'package:hesabix_ui/widgets/ai/desktop/ai_chat_host.dart';
@@ -205,6 +206,9 @@ class _AIChatDialogState extends State<AIChatDialog> {
   bool _modelsLoading = false;
   bool _focusChatMode = false;
   String _executionMode = AIExecutionMode.defaultMode;
+  String _busySendMode = AIChatBusySendStore.queue;
+  final List<String> _queuedSends = [];
+  bool _drainingQueue = false;
   bool _initialPromptHandled = false;
   AIVoiceCatalog? _voiceCatalog;
   String? _selectedSttCode;
@@ -316,6 +320,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
     _scrollController.addListener(_onScrollChanged);
     _loadSuggestions();
     unawaited(_loadExecutionModePreference());
+    unawaited(_loadBusySendMode());
     unawaited(_bootstrapSessions());
     if (widget.businessId != null) {
       _modelsLoading = true;
@@ -458,7 +463,26 @@ class _AIChatDialogState extends State<AIChatDialog> {
       );
       return;
     }
-    if (AIExecutionMode.requiresAutonomousConfirmation(_executionMode, next)) {
+    if (AIExecutionMode.requiresSovereignConfirmation(_executionMode, next)) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(appL10n().aiChatEnableSovereignMode),
+          content: Text(appL10n().aiChatSovereignModeWarning),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(appL10n().cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(appL10n().activate),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted) return;
+    } else if (AIExecutionMode.requiresAutonomousConfirmation(_executionMode, next)) {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
@@ -2071,6 +2095,77 @@ class _AIChatDialogState extends State<AIChatDialog> {
     });
     _scrollToBottom(force: true);
     _scheduleSessionsRefreshForTitle();
+    if (outcome.errorCode != 'RUN_CANCELLED') {
+      unawaited(_drainQueuedSend());
+    }
+  }
+
+  Future<void> _loadBusySendMode() async {
+    final mode = await AIChatBusySendStore.load();
+    if (!mounted) return;
+    setState(() => _busySendMode = mode);
+  }
+
+  Future<void> _setBusySendMode(String mode) async {
+    final next = AIChatBusySendStore.normalize(mode);
+    setState(() => _busySendMode = next);
+    await AIChatBusySendStore.save(next);
+  }
+
+  Future<void> _submitWhileBusy() async {
+    final text = _messageCtrl.text.trim();
+    if (text.isEmpty && _attachments.isEmpty) return;
+    final sessionId = _currentSession?.id;
+    _messageCtrl.clear();
+    if (_busySendMode == AIChatBusySendStore.steer &&
+        text.isNotEmpty &&
+        _attachments.isEmpty &&
+        sessionId != null) {
+      try {
+        final delivered = await _aiService.steerChatRun(
+          sessionId: sessionId,
+          content: text,
+        );
+        if (delivered) {
+          if (!mounted) return;
+          final already = _messages.any(
+            (message) =>
+                message.role == MessageRole.user && message.content == text,
+          );
+          if (!already) {
+            setState(() {
+              _thread.appendOptimisticUser(text);
+              _syncMessageKeys();
+            });
+          }
+          return;
+        }
+      } catch (_) {}
+    }
+    final queuedText = text.isEmpty
+        ? _attachments.map((item) => item['filename']?.toString() ?? '').join('، ')
+        : text;
+    _queuedSends.add(text);
+    if (!mounted) return;
+    setState(() {
+      _thread.appendOptimisticUser(queuedText);
+      _syncMessageKeys();
+    });
+    _showSnackbar(appL10n().aiChatMessageQueued);
+  }
+
+  Future<void> _drainQueuedSend() async {
+    if (_drainingQueue || _sending || _queuedSends.isEmpty) return;
+    _drainingQueue = true;
+    final next = _queuedSends.removeAt(0);
+    try {
+      await _sendMessage(
+        contentOverride: next,
+        skipUserBubble: true,
+      );
+    } finally {
+      _drainingQueue = false;
+    }
   }
 
   Future<void> _runAssistantStream(
@@ -2091,6 +2186,18 @@ class _AIChatDialogState extends State<AIChatDialog> {
         sseCursorRunId: _sseCursor.runId,
         onContentTick: _scrollToBottom,
         onToolEvent: AiDesktopSession.instance.handleToolEvent,
+        onUserSteer: (text) {
+          if (!mounted) return;
+          final already = _messages.any(
+            (message) =>
+                message.role == MessageRole.user && message.content == text,
+          );
+          if (already) return;
+          setState(() {
+            _thread.appendOptimisticUser(text);
+            _syncMessageKeys();
+          });
+        },
       );
       if (!mounted) return;
       if (reconnectAttempt < 2 &&
@@ -2291,19 +2398,9 @@ class _AIChatDialogState extends State<AIChatDialog> {
   }
 
   Future<void> _cancelSubagent(String subagentId) async {
-    final sessionId = _currentSession?.id;
-    if (sessionId == null || subagentId.trim().isEmpty) return;
-    try {
-      await _aiService.cancelSubagent(
-        sessionId: sessionId,
-        subagentId: subagentId.trim(),
-      );
-      if (!mounted) return;
-      _stream.markSubagentCancelled(subagentId.trim());
-    } catch (e) {
-      if (!mounted) return;
-      _showSnackbar(ErrorExtractor.userMessage(e));
-    }
+    if (subagentId.trim().isEmpty) return;
+    _stream.markSubagentCancelled(subagentId.trim());
+    _stopGenerating();
   }
 
   Future<void> _confirmWriteApproval() async {
@@ -2339,9 +2436,29 @@ class _AIChatDialogState extends State<AIChatDialog> {
       sessionId: _currentSession?.id,
       hasAttachments: _attachments.isNotEmpty,
     );
-    if (plan.blockKey == 'sending' || plan.blockKey == 'emptyContent') return;
+    if (plan.blockKey == 'sending') {
+      await _submitWhileBusy();
+      return;
+    }
+    if (plan.blockKey == 'emptyContent') return;
     if (plan.blockKey == 'approvalNeedsSession') {
       _showSnackbar(l10n.aiChatApprovalNeedsOpenSession);
+      return;
+    }
+    if (_queuedSends.isNotEmpty && contentOverride == null && !approveWrites) {
+      final typed = _messageCtrl.text.trim();
+      if (typed.isNotEmpty || _attachments.isNotEmpty) {
+        final queuedText = typed.isEmpty
+            ? _attachments.map((item) => item['filename']?.toString() ?? '').join('، ')
+            : typed;
+        _messageCtrl.clear();
+        _queuedSends.add(typed);
+        setState(() {
+          _thread.appendOptimisticUser(queuedText);
+          _syncMessageKeys();
+        });
+      }
+      await _drainQueuedSend();
       return;
     }
 
@@ -3093,6 +3210,8 @@ class _AIChatDialogState extends State<AIChatDialog> {
                                 executionMode: _executionMode,
                                 onExecutionModeChanged:
                                     _sending ? null : _onExecutionModeChanged,
+                                busySendMode: _busySendMode,
+                                onBusySendModeChanged: _setBusySendMode,
                                 onSpeakMessage: widget.businessId != null
                                     ? _speakMessage
                                     : null,

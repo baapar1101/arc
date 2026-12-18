@@ -119,6 +119,29 @@ def test_supervised_write_pauses_for_approval(monkeypatch):
     assert any(call["name"] == "create_invoice" for call in session.function_calls)
 
 
+def test_sovereign_high_risk_write_executes(monkeypatch):
+    registry = _Reg([
+        _Fn("search_invoices"),
+        _Fn("create_invoice", requires_approval=True),
+    ])
+    registry.get_function("create_invoice").risk_level = "high"
+    session = _session(execution_mode="sovereign", registry=registry)
+    called = []
+    monkeypatch.setattr(
+        "app.services.ai.grok_build_tools.run_ai_registry_function",
+        lambda name, args, ctx: called.append(name) or {"ok": True},
+    )
+    result = run_hesabix_tool(
+        {"name": "create_invoice", "arguments": {"person_id": 9}},
+        session,
+    )
+    assert result["ok"] is True
+    assert called == ["create_invoice"]
+    assert session.stop_for_approval is False
+    specs = custom_tool_specs(session)
+    assert "do not wait for user confirmation" in specs["run_hesabix_tool"]["description"]
+
+
 def test_approved_write_executes(monkeypatch):
     session = _session(
         execution_mode="supervised",

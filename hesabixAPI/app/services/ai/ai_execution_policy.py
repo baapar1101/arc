@@ -17,11 +17,13 @@ from app.services.ai.ai_write_guard import get_risk_level, is_write_function
 EXECUTION_MODE_ANALYZER = "analyzer"
 EXECUTION_MODE_SUPERVISED = "supervised"
 EXECUTION_MODE_AUTONOMOUS = "autonomous"
+EXECUTION_MODE_SOVEREIGN = "sovereign"
 
 VALID_EXECUTION_MODES = frozenset({
     EXECUTION_MODE_ANALYZER,
     EXECUTION_MODE_SUPERVISED,
     EXECUTION_MODE_AUTONOMOUS,
+    EXECUTION_MODE_SOVEREIGN,
 })
 
 DEFAULT_EXECUTION_MODE = EXECUTION_MODE_ANALYZER
@@ -34,12 +36,14 @@ EXECUTION_MODE_LABELS_FA = {
     EXECUTION_MODE_ANALYZER: "تحلیلگر",
     EXECUTION_MODE_SUPERVISED: "با تأیید من",
     EXECUTION_MODE_AUTONOMOUS: "خودکار",
+    EXECUTION_MODE_SOVEREIGN: "خودمختار",
 }
 
 EXECUTION_MODE_DESCRIPTIONS_FA = {
     EXECUTION_MODE_ANALYZER: "فقط خواندن و تحلیل داده‌ها — بدون تغییر در سیستم",
     EXECUTION_MODE_SUPERVISED: "هر تغییر قبل از اجرا نیاز به تأیید شما دارد",
     EXECUTION_MODE_AUTONOMOUS: "اجرای مستقیم تغییرات؛ عملیات پرریسک همچنان تأیید می‌خواهند",
+    EXECUTION_MODE_SOVEREIGN: "اجرای مستقیم همهٔ تغییرات مجاز، بدون درخواست تأیید",
 }
 
 
@@ -77,6 +81,13 @@ def execution_mode_prompt_block(execution_mode: str) -> str:
             "\n\n[حالت اجرا: با تأیید من]\n"
             "قبل از هر عملیات نوشتنی (ایجاد، ویرایش، حذف)، سیستم از کاربر تأیید می‌گیرد.\n"
             "خلاصهٔ عملیات پیشنهادی را شفاف بیان کنید و منتظر تأیید کاربر بمانید."
+        )
+    if mode == EXECUTION_MODE_SOVEREIGN:
+        return (
+            "\n\n[حالت اجرا: خودمختار]\n"
+            "هر عملیات نوشتنی مجاز را مستقیم اجرا کنید.\n"
+            "برای ایجاد، ویرایش، حذف، ارسال یا عملیات پرریسک از کاربر تأیید نخواهید.\n"
+            "پس از هر تغییر، خلاصهٔ اقدام انجام‌شده را گزارش دهید."
         )
     return (
         "\n\n[حالت اجرا: خودکار]\n"
@@ -116,6 +127,8 @@ def should_require_write_approval(
         return False
     mode = resolve_execution_mode(execution_mode)
     if mode == EXECUTION_MODE_ANALYZER:
+        return False
+    if mode == EXECUTION_MODE_SOVEREIGN:
         return False
     if mode == EXECUTION_MODE_SUPERVISED:
         return not approve_writes

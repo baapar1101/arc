@@ -1,5 +1,7 @@
 import 'package:ion/auth/auth_session.dart';
 import 'package:ion/locale/locale_controller.dart';
+import 'package:ion/messenger/messenger_api.dart';
+import 'package:ion/messenger/messenger_link_dialog.dart';
 import 'package:ion/settings/chat_preferences.dart';
 import 'package:ion/settings/settings_page.dart';
 import 'package:ion/shell/chat_column.dart';
@@ -19,6 +21,7 @@ class IonShell extends StatefulWidget {
     required this.chat,
     required this.session,
     required this.api,
+    required this.messengerApi,
     this.voiceHost,
     super.key,
   });
@@ -28,6 +31,7 @@ class IonShell extends StatefulWidget {
   final ChatPreferences chat;
   final AuthSession session;
   final WorkspaceApi api;
+  final MessengerApi messengerApi;
   final VoiceHost? voiceHost;
 
   @override
@@ -42,11 +46,40 @@ class _IonShellState extends State<IonShell> {
     voiceHost: widget.voiceHost,
   );
 
+  bool _promptShown = false;
+
   @override
   void initState() {
     super.initState();
     _workspace.languageCode = widget.locales.locale.languageCode;
     _workspace.load();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowMessengerPrompt());
+  }
+
+  Future<void> _maybeShowMessengerPrompt() async {
+    if (!mounted || _promptShown) return;
+    final apiKey = widget.session.apiKey ?? '';
+    if (apiKey.isEmpty) return;
+    try {
+      final status = await widget.messengerApi.linkPrompt(
+        apiKey: apiKey,
+        languageCode: widget.locales.locale.languageCode,
+      );
+      if (!mounted || !status.shouldPrompt) {
+        _promptShown = true;
+        return;
+      }
+      _promptShown = true;
+      await showMessengerLinkDialog(
+        context,
+        api: widget.messengerApi,
+        apiKey: apiKey,
+        languageCode: widget.locales.locale.languageCode,
+        status: status,
+      );
+    } catch (_) {
+      // Keep Ion usable if messenger status cannot be loaded.
+    }
   }
 
   @override
@@ -71,6 +104,7 @@ class _IonShellState extends State<IonShell> {
           themes: widget.themes,
           chat: widget.chat,
           session: widget.session,
+          messengerApi: widget.messengerApi,
           showAccount: true,
         ),
       ),

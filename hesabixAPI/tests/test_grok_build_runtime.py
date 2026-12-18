@@ -101,7 +101,20 @@ def test_prompt_resume_and_approval_paths():
         approve_writes=False,
     )
     assert "search_hesabix_tools" in full
+    assert "call task" in full
+    assert "run_hesabix_tool" in full
+    assert "APPROVAL_REQUIRED" in full
     assert "فروش این ماه؟" in full
+    sovereign = build_grok_prompt(
+        system_text="sys",
+        messages=[{"role": "user", "content": "فاکتور را حذف کن"}],
+        user_query="فاکتور را حذف کن",
+        resume=False,
+        approve_writes=False,
+        execution_mode="sovereign",
+    )
+    assert "Do not ask the user to confirm a write" in sovereign
+    assert "APPROVAL_REQUIRED" not in sovereign
     resumed = build_grok_prompt(
         system_text="sys",
         messages=[{"role": "user", "content": "و بدهکاران؟"}],
@@ -425,6 +438,8 @@ def test_grok_build_provider_stays_text_only(monkeypatch, tmp_path):
     assert captured["tools"] == []
     assert "shell" not in GROK_ALLOWED_TOOLS
     assert "shell" in GROK_DISALLOWED_TOOLS
+    assert "task" in GROK_ALLOWED_TOOLS
+    assert "task" not in GROK_DISALLOWED_TOOLS
     assert "edit" in GROK_ALLOWED_TOOLS
     assert "edit" not in GROK_DISALLOWED_TOOLS
     assert result["message"]["content"] == "ticket reply"

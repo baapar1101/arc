@@ -6,6 +6,7 @@ import 'package:ion/workspace/workspace_api.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/fake_messenger_api.dart';
 import 'support/fake_workspace_api.dart';
 
 void main() {
@@ -47,7 +48,12 @@ void main() {
       ],
     );
     await tester.pumpWidget(
-      IonApp(locales: locales, session: session, workspaceApi: workspace),
+      IonApp(
+        locales: locales,
+        session: session,
+        workspaceApi: workspace,
+        messengerApi: FakeMessengerApi(),
+      ),
     );
     await tester.pumpAndSettle();
     return workspace;
@@ -121,7 +127,12 @@ void main() {
       ),
     );
     await tester.pumpWidget(
-      IonApp(locales: locales, session: session, workspaceApi: workspace),
+      IonApp(
+        locales: locales,
+        session: session,
+        workspaceApi: workspace,
+        messengerApi: FakeMessengerApi(),
+      ),
     );
     await tester.pumpAndSettle();
 

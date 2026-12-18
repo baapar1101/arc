@@ -45,6 +45,8 @@ def test_grok_can_edit_text_but_not_run_shell():
     assert "delete" in GROK_ALLOWED_TOOLS
     assert "shell" not in GROK_ALLOWED_TOOLS
     assert "shell" in GROK_DISALLOWED_TOOLS
+    assert "task" in GROK_ALLOWED_TOOLS
+    assert "task" not in GROK_DISALLOWED_TOOLS
     assert "edit" not in GROK_DISALLOWED_TOOLS
 
 

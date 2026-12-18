@@ -781,6 +781,18 @@ class AIService {
     return null;
   }
 
+  Future<bool> steerChatRun({
+    required int sessionId,
+    required String content,
+  }) async {
+    final res = await _api.post<Map<String, dynamic>>(
+      '/api/v1/ai/chat/sessions/$sessionId/steer',
+      data: {'content': content},
+    );
+    final payload = res.data?['data'];
+    return payload is Map && payload['delivered'] == true;
+  }
+
   Future<void> cancelAgentRun({
     required int sessionId,
     required String runId,
@@ -1033,6 +1045,13 @@ class AIService {
         runId: runId,
         sseId: sseId,
         canContinue: canContinue,
+      );
+    }
+    if (eventType == 'user_steer') {
+      return AIStreamChunk(
+        userSteer: data['content'] as String? ?? '',
+        runId: runId,
+        sseId: sseId,
       );
     }
     if (eventType == 'agent_run' || eventType == 'run_resumed') {

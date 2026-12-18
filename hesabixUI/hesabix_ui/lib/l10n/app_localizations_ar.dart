@@ -20819,23 +20819,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get frequentDescriptionsUseInField => 'إدراج في الحقل';
 
   @override
-  String get productWoocommerceSyncTitle => 'المزامنة مع متجر ووكومرس';
+  String get productWoocommerceSyncTitle => 'Sync with WooCommerce store';
 
   @override
   String get productWoocommerceSyncSubtitle =>
-      'عند الإيقاف لا يُنشأ هذا المنتج في ووكومرس ولا يُحدَّث ولا تُدفع كميته إلى المتجر. الاستيراد من حسابيكس يتخطاه أيضاً.';
+      'When off, this product is not created or updated in WooCommerce and its stock is not pushed to the store. Import from Hesabix also skips it.';
 
   @override
-  String get woocommerceColumnExcludeCatalog => 'مزامنة الكتالوج';
+  String get woocommerceColumnExcludeCatalog => 'Catalog sync';
 
   @override
-  String get woocommerceColumnExcludeInvoice => 'مزامنة الفاتورة';
+  String get woocommerceColumnExcludeInvoice => 'Invoice sync';
 
   @override
-  String get woocommerceExcludedYes => 'مستثنى';
+  String get woocommerceExcludedYes => 'Excluded';
 
   @override
-  String get woocommerceExcludedNo => 'مشمول';
+  String get woocommerceExcludedNo => 'Included';
 
   @override
   String get productPublicCatalogTitle => 'كتالوج شبكة التوريد';
@@ -29742,7 +29742,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get qsOfflineCouldNotStore => 'The sale could not be stored on this device.';
+  String get qsOfflineCouldNotStore =>
+      'The sale could not be stored on this device.';
 
   @override
   String get qsOfflineCustomer => 'Customer';
@@ -29752,7 +29753,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get qsOfflineDate => 'Date';
-
 
   @override
   String get qsTheInvoiceWasSavedButThe =>
@@ -36488,41 +36488,46 @@ class AppLocalizationsAr extends AppLocalizations {
       'يلزم مستودع لتسجيل المخزون';
 
   @override
-  String get openingBalWarehouseDocsTitle => 'مستندات المستودع';
+  String get openingBalWarehouseDocsTitle => 'Warehouse documents';
 
   @override
   String get openingBalWarehouseDocsQuestion =>
-      'هل يجب إنشاء أو تحديث مستندات المستودع لهذه السلع أيضاً؟';
+      'Should warehouse documents also be created or updated for these products?';
 
   @override
-  String get openingBalWarehouseDocsDraft => 'مسودة';
+  String get openingBalWarehouseDocsDraft => 'Draft';
 
   @override
-  String get openingBalWarehouseDocsPosted => 'نهائي';
+  String get openingBalWarehouseDocsPosted => 'Posted';
 
   @override
-  String get openingBalWarehouseDocsSkip => 'لا';
+  String get openingBalWarehouseDocsSkip => 'No';
 
   @override
-  String get openingBalWarehouseDocsConfirm => 'نعم، حفظ المستندات';
+  String get openingBalWarehouseDocsConfirm => 'Yes, save documents';
 
   @override
   String get openingBalRepairWarehouseButton => 'Post missing opening receipts';
 
   @override
-  String get openingBalRepairWarehouseTooltip => 'Creates posted warehouse receipts for opening quantities that never got a warehouse document. The opening-balance voucher and invoices are not changed.';
+  String get openingBalRepairWarehouseTooltip =>
+      'Creates posted warehouse receipts for opening quantities that never got a warehouse document. The opening-balance voucher and invoices are not changed.';
 
   @override
-  String get openingBalRepairWarehouseTitle => 'Post missing opening warehouse receipts';
+  String get openingBalRepairWarehouseTitle =>
+      'Post missing opening warehouse receipts';
 
   @override
-  String get openingBalRepairWarehouseIntro => 'The opening-balance voucher records accounting stock. Warehouse stock changes only when a warehouse receipt is posted. If warehouse documents were skipped when saving, or the voucher was finalized before this feature existed, accounting can show a quantity while warehouse stock is zero or negative.';
+  String get openingBalRepairWarehouseIntro =>
+      'The opening-balance voucher records accounting stock. Warehouse stock changes only when a warehouse receipt is posted. If warehouse documents were skipped when saving, or the voucher was finalized before this feature existed, accounting can show a quantity while warehouse stock is zero or negative.';
 
   @override
-  String get openingBalRepairWarehouseDoes => 'This action does not unfinalize the voucher and does not change sales invoices or existing issues. It only posts inbound receipts for the same quantity and warehouse as each opening-balance line, linked to this voucher.';
+  String get openingBalRepairWarehouseDoes =>
+      'This action does not unfinalize the voucher and does not change sales invoices or existing issues. It only posts inbound receipts for the same quantity and warehouse as each opening-balance line, linked to this voucher.';
 
   @override
-  String get openingBalRepairWarehouseDoesNot => 'It does not record purchases, stock counts, or what is physically on the shelf. Run it once; a second run creates nothing if the opening receipts already exist.';
+  String get openingBalRepairWarehouseDoesNot =>
+      'It does not record purchases, stock counts, or what is physically on the shelf. Run it once; a second run creates nothing if the opening receipts already exist.';
 
   @override
   String openingBalRepairWarehouseWillCreate(String p0) {
@@ -36550,10 +36555,12 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get openingBalRepairWarehouseHasSales => 'Has a posted sales/other warehouse document; that is expected and is not a reason to skip.';
+  String get openingBalRepairWarehouseHasSales =>
+      'Has a posted sales/other warehouse document; that is expected and is not a reason to skip.';
 
   @override
-  String get openingBalRepairWarehouseNothing => 'Every product on this opening balance already has a linked warehouse receipt. Nothing to post.';
+  String get openingBalRepairWarehouseNothing =>
+      'Every product on this opening balance already has a linked warehouse receipt. Nothing to post.';
 
   @override
   String get openingBalRepairWarehouseConfirm => 'Post selected receipts';
@@ -36562,7 +36569,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get openingBalRepairWarehouseCancel => 'Cancel';
 
   @override
-  String get openingBalRepairWarehouseSelectNone => 'Select at least one product to post receipts.';
+  String get openingBalRepairWarehouseSelectNone =>
+      'Select at least one product to post receipts.';
 
   @override
   String openingBalRepairWarehouseSuccessP0(String p0) {
@@ -36570,7 +36578,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get openingBalRepairWarehouseSuccessNone => 'No receipts were posted. Selected products already had opening warehouse receipts.';
+  String get openingBalRepairWarehouseSuccessNone =>
+      'No receipts were posted. Selected products already had opening warehouse receipts.';
 
   @override
   String openingBalRepairWarehouseFailedP0(String p0) {
@@ -36578,26 +36587,32 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get openingBalRepairWarehousePostedHint => 'Accounting stock comes from this voucher. Warehouse stock comes only from posted warehouse documents. If they do not match, use “Post missing opening receipts”.';
+  String get openingBalRepairWarehousePostedHint =>
+      'Accounting stock comes from this voucher. Warehouse stock comes only from posted warehouse documents. If they do not match, use “Post missing opening receipts”.';
 
   @override
-  String get openingBalRepairWarehouseOverlapConfirm => 'Selected products already have a posted manual or adjustment inbound. Posting an opening receipt will add warehouse stock again. Continue only if those receipts were not meant to replace this missing opening receipt.';
+  String get openingBalRepairWarehouseOverlapConfirm =>
+      'Selected products already have a posted manual or adjustment inbound. Posting an opening receipt will add warehouse stock again. Continue only if those receipts were not meant to replace this missing opening receipt.';
 
   @override
-  String get openingBalRepairWarehouseSkipReasonNoTrack => 'Inventory tracking is off';
+  String get openingBalRepairWarehouseSkipReasonNoTrack =>
+      'Inventory tracking is off';
 
   @override
-  String get openingBalRepairWarehouseSkipReasonUnique => 'Unique-item inventory is not filled from this repair';
+  String get openingBalRepairWarehouseSkipReasonUnique =>
+      'Unique-item inventory is not filled from this repair';
 
   @override
-  String get openingBalRepairWarehouseSkipReasonExceeds => 'Linked opening receipts already exceed the voucher quantity';
+  String get openingBalRepairWarehouseSkipReasonExceeds =>
+      'Linked opening receipts already exceed the voucher quantity';
 
   @override
-  String get openingBalRepairWarehouseSkipReasonOther => 'Cannot create an opening receipt for this product';
+  String get openingBalRepairWarehouseSkipReasonOther =>
+      'Cannot create an opening receipt for this product';
 
   @override
   String get openingBalSavedWithWarehouseDocs =>
-      'تم الحفظ وتحديث مستندات المستودع';
+      'Saved and warehouse documents were updated';
 
   @override
   String openingBalSavedWithWarehouseSkippedP0(String p0) {
@@ -42185,6 +42200,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get invDraftStartNew => 'Start new';
+
+  @override
+  String get rptExcludeYearEndClosingDocuments =>
+      'Exclude year-end closing entries';
 
   @override
   String get stCntPleaseSelectTheCountDate => 'يرجى اختيار تاريخ الجرد';
@@ -50010,10 +50029,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pnlShShowAccountsWithNoActivity => 'عرض الحسابات بلا حركة';
 
   @override
-  String get rptExcludeYearEndClosingDocuments =>
-      'Exclude year-end closing entries';
-
-  @override
   String get pnlShPeriodComparison => 'مقارنة الفترات';
 
   @override
@@ -53122,7 +53137,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get supportBusinessAccessSelect => 'Business';
 
   @override
-  String get supportBusinessAccessRequired => 'Select a business to allow access';
+  String get supportBusinessAccessRequired =>
+      'Select a business to allow access';
 
   @override
   String get supportBusinessAccessNone => 'No business access';
@@ -53150,19 +53166,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get supportBusinessAccessRequest => 'Request business access';
 
   @override
-  String get supportBusinessAccessRequestHint => 'Ask the customer to let AI read a business for this ticket.';
+  String get supportBusinessAccessRequestHint =>
+      'Ask the customer to let AI read a business for this ticket.';
 
   @override
-  String get supportBusinessAccessNoBusiness => 'This user has no business to share.';
+  String get supportBusinessAccessNoBusiness =>
+      'This user has no business to share.';
 
   @override
-  String get supportBusinessAccessRequested => 'Access requested. Waiting for the customer.';
+  String get supportBusinessAccessRequested =>
+      'Access requested. Waiting for the customer.';
 
   @override
   String get aiToolGetTicketBusinessAccess => 'Ticket business access';
 
   @override
-  String get aiToolRequestTicketBusinessAccess => 'Request ticket business access';
+  String get aiToolRequestTicketBusinessAccess =>
+      'Request ticket business access';
 
   @override
   String get aiToolGetTicketBusinessInfo => 'Ticket business info';
@@ -56088,4 +56108,76 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get docStudioInvalidDesign =>
       'The design has an invalid structure. The saved design has been preserved.';
+
+  @override
+  String get aiExecSovereign => 'مستقل';
+
+  @override
+  String get aiExecSovereignDescription =>
+      'ينفّذ كل التغييرات المسموحة مباشرة دون طلب موافقة';
+
+  @override
+  String get aiChatEnableSovereignMode => 'تفعيل الوضع المستقل';
+
+  @override
+  String get aiChatSovereignModeWarning =>
+      'في هذا الوضع ينفّذ المساعد كل التغييرات المسموحة، بما فيها الحذف والإرسال، دون سؤالك.\n\nهل تريد المتابعة؟';
+
+  @override
+  String get aiThrdSovereignModeIsOn =>
+      'الوضع المستقل مفعّل — كل التغييرات المسموحة تُنفَّذ دون موافقة.';
+
+  @override
+  String get aiChatBusySendLabel => 'الإرسال أثناء عمل المساعد';
+
+  @override
+  String get aiChatBusySendQueue => 'طابور';
+
+  @override
+  String get aiChatBusySendSteer => 'إرسال داخل العمل الحالي';
+
+  @override
+  String get aiChatMessageQueued =>
+      'بقيت الرسالة في الطابور حتى ينتهي العمل الحالي.';
+
+  @override
+  String get messengerLinkPromptTitle => 'الاتصال بتيليغرام أو بله';
+
+  @override
+  String get messengerLinkPromptMessage =>
+      'حسابك غير متصل ببوت بعد. صِل تيليغرام أو بله لتلقي التنبيهات واستخدام المساعد هناك.';
+
+  @override
+  String get messengerLinkPromptLater => 'لاحقاً';
+
+  @override
+  String get messengerLinkPromptDontShowAgain => 'لا تظهر مرة أخرى';
+
+  @override
+  String get messengerLinkPromptOpenBot => 'فتح البوت';
+
+  @override
+  String get messengerLinkPromptWaiting => 'بانتظار اكتمال الاتصال…';
+
+  @override
+  String get messengerLinkPromptNewLink => 'إنشاء رابط جديد';
+
+  @override
+  String get messengerLinkPromptBack => 'رجوع';
+
+  @override
+  String get messengerLinkPromptSettingTitle =>
+      'تذكيري بالاتصال بتيليغرام أو بله';
+
+  @override
+  String get messengerLinkPromptSettingHint =>
+      'عند التفعيل، إذا لم يكن الحساب متصلاً بتيليغرام ولا ببله يظهر مربع الاتصال في كل مرة يُفتح فيها التطبيق.';
+
+  @override
+  String get aSystemConfigurationPageShowMessengerLinkPrompt =>
+      'إظهار مطالبة الاتصال بالمراسل';
+
+  @override
+  String get aSystemConfigurationPageShowMessengerLinkPromptHint =>
+      'عند التفعيل، يرى المستخدمون غير المتصلين بتيليغرام وبله مربع حوار في كل مرة يفتحون فيها التطبيق. يمكن لكل مستخدم إيقاف هذا التذكير لنفسه.';
 }

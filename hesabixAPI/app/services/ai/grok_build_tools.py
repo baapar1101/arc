@@ -9,6 +9,7 @@ from typing import Any, Dict, List, Optional
 from app.core.json_safe import json_safe_value
 from app.services.ai.ai_db_helpers import run_ai_registry_function
 from app.services.ai.ai_execution_policy import (
+    EXECUTION_MODE_SOVEREIGN,
     resolve_execution_mode,
     should_block_write_in_analyzer,
     should_require_write_approval,
@@ -236,6 +237,10 @@ def custom_tool_specs(session: GrokToolSession) -> Dict[str, Dict[str, Any]]:
         },
         RUN_TOOL_NAME: {
             "description": (
+                "Execute one authorized Hesabix tool. "
+                "Writes run immediately and do not wait for user confirmation."
+                if session.execution_mode == EXECUTION_MODE_SOVEREIGN
+                else
                 "Execute one authorized Hesabix tool. "
                 "Writes may return APPROVAL_REQUIRED; then stop and ask the user to confirm in the UI."
             ),

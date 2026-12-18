@@ -96,7 +96,9 @@
   "modeConfirm": "Confirm first",
   "modeConfirmHint": "Each change waits for your confirmation",
   "modeAutomatic": "Automatic",
-  "modeAutomaticHint": "Changes run directly and do not ask for confirmation",
+  "modeAutomaticHint": "Ordinary changes run directly; high-risk operations still ask for confirmation",
+  "modeSovereign": "Unattended",
+  "modeSovereignHint": "Every allowed change runs directly and does not ask for confirmation",
   "voiceClose": "Close",
   "groupToday": "Today",
   "groupYesterday": "Yesterday",
@@ -107,6 +109,13 @@
   "approvalTitle": "This step needs a confirmation before it continues.",
   "approvalConfirm": "Confirm",
   "workingLabel": "Working",
+  "busySendLabel": "Sending while the assistant works",
+  "busySendHint": "What to do with a new message before the current reply finishes.",
+  "busySendQueue": "Queue",
+  "busySendQueueHint": "Send the new message after the current work finishes.",
+  "busySendSteer": "Send into the current work",
+  "busySendSteerHint": "Deliver the text now. Attachments stay in the queue.",
+  "queuedLabel": "Queued",
   "enterToSend": "Enter sends the message",
   "enterToSendHint": "When this is off, Enter starts a new line.",
   "suggestToday": "Today",
@@ -143,5 +152,44 @@
   "attachmentFailed": "The file could not be uploaded.",
   "downloadFile": "Download file",
   "emptyFile": "The file is empty or could not be read.",
-  "reviewAttachments": "Please review the attached files."
+  "reviewAttachments": "Please review the attached files.",
+  "subagentLabel": "Subagent",
+  "subagentActive": "Working",
+  "subagentDone": "Done",
+  "subagentError": "Failed",
+  "messengerLinkPromptTitle": "Connect Telegram or Bale",
+  "messengerLinkPromptMessage": "Your account is not connected to a bot yet. Connect Telegram or Bale to receive alerts and use the assistant there.",
+  "messengerLinkPromptLater": "Later",
+  "messengerLinkPromptDontShowAgain": "Don't show again",
+  "messengerConnectTelegram": "Connect Telegram",
+  "messengerConnectBale": "Connect Bale",
+  "messengerTelegramLinkInstructions": "Open the Telegram bot or scan this code and send /start {token}.",
+  "@messengerTelegramLinkInstructions": {
+    "placeholders": {
+      "token": { "type": "String" }
+    }
+  },
+  "messengerBaleLinkInstructions": "Open the Bale bot or scan this code and send /start {token}.",
+  "@messengerBaleLinkInstructions": {
+    "placeholders": {
+      "token": { "type": "String" }
+    }
+  },
+  "messengerCopyLink": "Copy link",
+  "messengerOpenBot": "Open bot",
+  "messengerLinkWaiting": "Waiting for the connection to finish…",
+  "messengerLinkExpired": "The connection link expired. Create a new link.",
+  "messengerLinkNewLink": "Create a new link",
+  "messengerLinkBack": "Back",
+  "messengerPromptSettingTitle": "Remind me to connect Telegram or Bale",
+  "messengerPromptSettingHint": "When on, Ion asks you to connect a bot each time it opens if neither Telegram nor Bale is linked.",
+  "messengerConnectionsTitle": "Connect Telegram and Bale",
+  "messengerTelegram": "Telegram",
+  "messengerBale": "Bale",
+  "messengerLinked": "Connected",
+  "messengerNotLinked": "Not connected",
+  "messengerDisconnect": "Disconnect",
+  "messengerNotConfigured": "The Telegram or Bale bot is not configured on the server.",
+  "messengerConnectFailed": "The connection could not be started.",
+  "messengerDisconnectFailed": "The connection could not be removed."
 }

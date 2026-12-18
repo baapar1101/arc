@@ -674,8 +674,20 @@ abstract class AppLocalizations {
   /// No description provided for @modeAutomaticHint.
   ///
   /// In fa, this message translates to:
-  /// **'تغییرها مستقیم انجام می‌شوند و تأییدی نمی‌خواهند'**
+  /// **'تغییرهای معمولی مستقیم انجام می‌شوند؛ عملیات پرریسک تأیید می‌خواهند'**
   String get modeAutomaticHint;
+
+  /// No description provided for @modeSovereign.
+  ///
+  /// In fa, this message translates to:
+  /// **'خودمختار'**
+  String get modeSovereign;
+
+  /// No description provided for @modeSovereignHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'همهٔ تغییرهای مجاز مستقیم انجام می‌شوند و تأییدی نمی‌خواهند'**
+  String get modeSovereignHint;
 
   /// No description provided for @voiceClose.
   ///
@@ -748,6 +760,48 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'اگر خاموش باشد، Enter خط تازه می‌سازد.'**
   String get enterToSendHint;
+
+  /// No description provided for @busySendLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'ارسال هنگام کار دستیار'**
+  String get busySendLabel;
+
+  /// No description provided for @busySendHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'وقتی پاسخ هنوز تمام نشده، پیام تازه چه شود.'**
+  String get busySendHint;
+
+  /// No description provided for @busySendQueue.
+  ///
+  /// In fa, this message translates to:
+  /// **'صف'**
+  String get busySendQueue;
+
+  /// No description provided for @busySendQueueHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'بعد از پایان کار فعلی، پیام تازه فرستاده شود.'**
+  String get busySendQueueHint;
+
+  /// No description provided for @busySendSteer.
+  ///
+  /// In fa, this message translates to:
+  /// **'ارسال وسط کار'**
+  String get busySendSteer;
+
+  /// No description provided for @busySendSteerHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'متن همین حالا به کار جاری برسد. پیوست در صف می‌ماند.'**
+  String get busySendSteerHint;
+
+  /// No description provided for @queuedLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'در صف'**
+  String get queuedLabel;
 
   /// No description provided for @suggestToday.
   ///
@@ -928,6 +982,180 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'پیوست‌های این پیام را بررسی کن.'**
   String get reviewAttachments;
+
+  /// No description provided for @subagentLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'کار فرعی'**
+  String get subagentLabel;
+
+  /// No description provided for @subagentActive.
+  ///
+  /// In fa, this message translates to:
+  /// **'در حال انجام'**
+  String get subagentActive;
+
+  /// No description provided for @subagentDone.
+  ///
+  /// In fa, this message translates to:
+  /// **'تمام شد'**
+  String get subagentDone;
+
+  /// No description provided for @subagentError.
+  ///
+  /// In fa, this message translates to:
+  /// **'ناموفق'**
+  String get subagentError;
+
+  /// No description provided for @messengerLinkPromptTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'اتصال به تلگرام یا بله'**
+  String get messengerLinkPromptTitle;
+
+  /// No description provided for @messengerLinkPromptMessage.
+  ///
+  /// In fa, this message translates to:
+  /// **'حساب شما هنوز به ربات وصل نشده است. تلگرام یا بله را وصل کنید تا اعلان‌ها و دستیار آنجا در دسترس باشد.'**
+  String get messengerLinkPromptMessage;
+
+  /// No description provided for @messengerLinkPromptLater.
+  ///
+  /// In fa, this message translates to:
+  /// **'بعداً'**
+  String get messengerLinkPromptLater;
+
+  /// No description provided for @messengerLinkPromptDontShowAgain.
+  ///
+  /// In fa, this message translates to:
+  /// **'دیگر نشان نده'**
+  String get messengerLinkPromptDontShowAgain;
+
+  /// No description provided for @messengerConnectTelegram.
+  ///
+  /// In fa, this message translates to:
+  /// **'اتصال به تلگرام'**
+  String get messengerConnectTelegram;
+
+  /// No description provided for @messengerConnectBale.
+  ///
+  /// In fa, this message translates to:
+  /// **'اتصال به بله'**
+  String get messengerConnectBale;
+
+  /// No description provided for @messengerTelegramLinkInstructions.
+  ///
+  /// In fa, this message translates to:
+  /// **'ربات تلگرام را باز کنید یا این کد را اسکن کنید و دستور /start {token} را بفرستید.'**
+  String messengerTelegramLinkInstructions(String token);
+
+  /// No description provided for @messengerBaleLinkInstructions.
+  ///
+  /// In fa, this message translates to:
+  /// **'ربات بله را باز کنید یا این کد را اسکن کنید و دستور /start {token} را بفرستید.'**
+  String messengerBaleLinkInstructions(String token);
+
+  /// No description provided for @messengerCopyLink.
+  ///
+  /// In fa, this message translates to:
+  /// **'کپی لینک'**
+  String get messengerCopyLink;
+
+  /// No description provided for @messengerOpenBot.
+  ///
+  /// In fa, this message translates to:
+  /// **'باز کردن ربات'**
+  String get messengerOpenBot;
+
+  /// No description provided for @messengerLinkWaiting.
+  ///
+  /// In fa, this message translates to:
+  /// **'منتظر تکمیل اتصال…'**
+  String get messengerLinkWaiting;
+
+  /// No description provided for @messengerLinkExpired.
+  ///
+  /// In fa, this message translates to:
+  /// **'لینک اتصال منقضی شد. لینک تازه بسازید.'**
+  String get messengerLinkExpired;
+
+  /// No description provided for @messengerLinkNewLink.
+  ///
+  /// In fa, this message translates to:
+  /// **'ساخت لینک تازه'**
+  String get messengerLinkNewLink;
+
+  /// No description provided for @messengerLinkBack.
+  ///
+  /// In fa, this message translates to:
+  /// **'بازگشت'**
+  String get messengerLinkBack;
+
+  /// No description provided for @messengerPromptSettingTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'یادآوری اتصال تلگرام یا بله'**
+  String get messengerPromptSettingTitle;
+
+  /// No description provided for @messengerPromptSettingHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'اگر روشن باشد و حساب به هیچ پیام‌رسانی وصل نباشد، با هر بار باز شدن برنامه دیالوگ اتصال نشان داده می‌شود.'**
+  String get messengerPromptSettingHint;
+
+  /// No description provided for @messengerConnectionsTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'اتصال به تلگرام و بله'**
+  String get messengerConnectionsTitle;
+
+  /// No description provided for @messengerTelegram.
+  ///
+  /// In fa, this message translates to:
+  /// **'تلگرام'**
+  String get messengerTelegram;
+
+  /// No description provided for @messengerBale.
+  ///
+  /// In fa, this message translates to:
+  /// **'بله'**
+  String get messengerBale;
+
+  /// No description provided for @messengerLinked.
+  ///
+  /// In fa, this message translates to:
+  /// **'متصل'**
+  String get messengerLinked;
+
+  /// No description provided for @messengerNotLinked.
+  ///
+  /// In fa, this message translates to:
+  /// **'وصل نشده'**
+  String get messengerNotLinked;
+
+  /// No description provided for @messengerDisconnect.
+  ///
+  /// In fa, this message translates to:
+  /// **'قطع اتصال'**
+  String get messengerDisconnect;
+
+  /// No description provided for @messengerNotConfigured.
+  ///
+  /// In fa, this message translates to:
+  /// **'ربات تلگرام یا بله روی سرور پیکربندی نشده است.'**
+  String get messengerNotConfigured;
+
+  /// No description provided for @messengerConnectFailed.
+  ///
+  /// In fa, this message translates to:
+  /// **'اتصال انجام نشد.'**
+  String get messengerConnectFailed;
+
+  /// No description provided for @messengerDisconnectFailed.
+  ///
+  /// In fa, this message translates to:
+  /// **'قطع اتصال انجام نشد.'**
+  String get messengerDisconnectFailed;
 }
 
 class _AppLocalizationsDelegate

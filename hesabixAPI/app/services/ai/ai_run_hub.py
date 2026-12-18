@@ -131,6 +131,12 @@ class AgentRunHub:
         live = self._runs.get(str(run_id))
         return live is not None and not live.finished
 
+    def live_for_session(self, session_id: int) -> Optional[LiveAgentRun]:
+        for live in self._runs.values():
+            if live.session_id == int(session_id) and not live.finished:
+                return live
+        return None
+
     def request_cancel(self, run_id: str) -> bool:
         live = self.get(run_id)
         if live is None or live.finished:

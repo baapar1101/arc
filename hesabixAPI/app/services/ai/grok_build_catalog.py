@@ -7,10 +7,14 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Set
 
+from app.services.ai.ai_execution_policy import (
+    EXECUTION_MODE_SOVEREIGN,
+    resolve_execution_mode,
+)
 from app.services.ai.ai_mcp_discovery import AGENT_TOOL_NAME
 from app.services.ai.ai_subagent import SUBAGENT_TOOL_NAMES
 from app.services.ai.ai_write_guard import is_write_function
@@ -238,6 +242,16 @@ def catalog_item_payload(item: GrokCatalogItem, *, include_schema: bool = False)
     if include_schema:
         payload["parameters"] = item.parameters_schema
     return payload
+
+
+def catalog_items_for_execution_mode(
+    items: Sequence[GrokCatalogItem],
+    execution_mode: Optional[str],
+) -> List[GrokCatalogItem]:
+    """در حالت خودمختار، کاتالوگ نباید ابزار را نیازمند تأیید نشان دهد."""
+    if resolve_execution_mode(execution_mode) != EXECUTION_MODE_SOVEREIGN:
+        return list(items)
+    return [replace(item, requires_approval=False) for item in items]
 
 
 def find_catalog_item(

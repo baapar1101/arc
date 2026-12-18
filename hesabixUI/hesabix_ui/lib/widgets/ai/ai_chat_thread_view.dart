@@ -98,6 +98,8 @@ class AIChatThreadView extends StatelessWidget {
   final VoidCallback? onCreditUpgrade;
   final String executionMode;
   final ValueChanged<String>? onExecutionModeChanged;
+  final String busySendMode;
+  final ValueChanged<String>? onBusySendModeChanged;
   final void Function(AISessionTodoItem item, String status)? onTodoStatus;
   final void Function(String subagentId)? onCancelSubagent;
   final void Function(AIChatMessage message)? onSpeakMessage;
@@ -185,6 +187,8 @@ class AIChatThreadView extends StatelessWidget {
     this.onCreditUpgrade,
     this.executionMode = AIExecutionMode.analyzer,
     this.onExecutionModeChanged,
+    this.busySendMode = 'queue',
+    this.onBusySendModeChanged,
     this.onTodoStatus,
     this.onCancelSubagent,
     this.onSpeakMessage,
@@ -371,7 +375,7 @@ class AIChatThreadView extends StatelessWidget {
             message: creditWarningMessage!,
             onUpgrade: onCreditUpgrade,
           ),
-        if (AIExecutionMode.normalize(executionMode) == AIExecutionMode.autonomous)
+        if (AIExecutionMode.runsWithoutApproval(executionMode))
           _AutonomousModeBanner(mode: executionMode),
         AIChatComposer(
           controller: messageController,
@@ -399,6 +403,8 @@ class AIChatThreadView extends StatelessWidget {
           modelPricingHint: modelPricingHint,
           executionMode: executionMode,
           onExecutionModeChanged: onExecutionModeChanged,
+          busySendMode: busySendMode,
+          onBusySendModeChanged: onBusySendModeChanged,
           sttModels: sttModels,
           ttsModels: ttsModels,
           selectedSttCode: selectedSttCode,
@@ -432,11 +438,13 @@ class _AutonomousModeBanner extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Row(
                 children: [
-                  Icon(Icons.bolt_outlined, size: 18, color: accent),
+                  Icon(AIExecutionMode.icon(mode), size: 18, color: accent),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      appL10n().aiThrdAutonomousModeIsOnOrdinaryChanges,
+                      AIExecutionMode.normalize(mode) == AIExecutionMode.sovereign
+                          ? appL10n().aiThrdSovereignModeIsOn
+                          : appL10n().aiThrdAutonomousModeIsOnOrdinaryChanges,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),

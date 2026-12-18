@@ -39,7 +39,7 @@ class ModePicker extends StatelessWidget {
       tooltip: l10n.modeLabel,
       onSelected: (next) => unawaited(workspace.setExecutionMode(next)),
       itemBuilder: (context) => [
-        for (final item in const ['analyzer', 'supervised', 'autonomous'])
+        for (final item in const ['analyzer', 'supervised', 'autonomous', 'sovereign'])
           PopupMenuItem(
             value: item,
             child: _ModeLine(mode: item, selected: item == mode),
@@ -105,8 +105,10 @@ String _modeLabel(AppLocalizations l10n, String mode) {
       return l10n.modeConfirm;
     case 'analyzer':
       return l10n.modeAnalyze;
-    default:
+    case 'autonomous':
       return l10n.modeAutomatic;
+    default:
+      return l10n.modeSovereign;
   }
 }
 
@@ -116,8 +118,10 @@ String _modeHint(AppLocalizations l10n, String mode) {
       return l10n.modeConfirmHint;
     case 'analyzer':
       return l10n.modeAnalyzeHint;
-    default:
+    case 'autonomous':
       return l10n.modeAutomaticHint;
+    default:
+      return l10n.modeSovereignHint;
   }
 }
 
@@ -127,7 +131,9 @@ IconData _modeIcon(String mode) {
       return Icons.verified_user_outlined;
     case 'analyzer':
       return Icons.analytics_outlined;
-    default:
+    case 'autonomous':
       return Icons.bolt_outlined;
+    default:
+      return Icons.all_inclusive_rounded;
   }
 }

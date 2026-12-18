@@ -307,7 +307,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modeAutomaticHint =>
-      'Changes run directly and do not ask for confirmation';
+      'Ordinary changes run directly; high-risk operations still ask for confirmation';
+
+  @override
+  String get modeSovereign => 'Unattended';
+
+  @override
+  String get modeSovereignHint =>
+      'Every allowed change runs directly and does not ask for confirmation';
 
   @override
   String get voiceClose => 'Close';
@@ -345,6 +352,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enterToSendHint => 'When this is off, Enter starts a new line.';
+
+  @override
+  String get busySendLabel => 'Sending while the assistant works';
+
+  @override
+  String get busySendHint =>
+      'What to do with a new message before the current reply finishes.';
+
+  @override
+  String get busySendQueue => 'Queue';
+
+  @override
+  String get busySendQueueHint =>
+      'Send the new message after the current work finishes.';
+
+  @override
+  String get busySendSteer => 'Send into the current work';
+
+  @override
+  String get busySendSteerHint =>
+      'Deliver the text now. Attachments stay in the queue.';
+
+  @override
+  String get queuedLabel => 'Queued';
 
   @override
   String get suggestToday => 'Today';
@@ -440,4 +471,101 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reviewAttachments => 'Please review the attached files.';
+
+  @override
+  String get subagentLabel => 'Subagent';
+
+  @override
+  String get subagentActive => 'Working';
+
+  @override
+  String get subagentDone => 'Done';
+
+  @override
+  String get subagentError => 'Failed';
+
+  @override
+  String get messengerLinkPromptTitle => 'Connect Telegram or Bale';
+
+  @override
+  String get messengerLinkPromptMessage =>
+      'Your account is not connected to a bot yet. Connect Telegram or Bale to receive alerts and use the assistant there.';
+
+  @override
+  String get messengerLinkPromptLater => 'Later';
+
+  @override
+  String get messengerLinkPromptDontShowAgain => 'Don\'t show again';
+
+  @override
+  String get messengerConnectTelegram => 'Connect Telegram';
+
+  @override
+  String get messengerConnectBale => 'Connect Bale';
+
+  @override
+  String messengerTelegramLinkInstructions(String token) {
+    return 'Open the Telegram bot or scan this code and send /start $token.';
+  }
+
+  @override
+  String messengerBaleLinkInstructions(String token) {
+    return 'Open the Bale bot or scan this code and send /start $token.';
+  }
+
+  @override
+  String get messengerCopyLink => 'Copy link';
+
+  @override
+  String get messengerOpenBot => 'Open bot';
+
+  @override
+  String get messengerLinkWaiting => 'Waiting for the connection to finish…';
+
+  @override
+  String get messengerLinkExpired =>
+      'The connection link expired. Create a new link.';
+
+  @override
+  String get messengerLinkNewLink => 'Create a new link';
+
+  @override
+  String get messengerLinkBack => 'Back';
+
+  @override
+  String get messengerPromptSettingTitle =>
+      'Remind me to connect Telegram or Bale';
+
+  @override
+  String get messengerPromptSettingHint =>
+      'When on, Ion asks you to connect a bot each time it opens if neither Telegram nor Bale is linked.';
+
+  @override
+  String get messengerConnectionsTitle => 'Connect Telegram and Bale';
+
+  @override
+  String get messengerTelegram => 'Telegram';
+
+  @override
+  String get messengerBale => 'Bale';
+
+  @override
+  String get messengerLinked => 'Connected';
+
+  @override
+  String get messengerNotLinked => 'Not connected';
+
+  @override
+  String get messengerDisconnect => 'Disconnect';
+
+  @override
+  String get messengerNotConfigured =>
+      'The Telegram or Bale bot is not configured on the server.';
+
+  @override
+  String get messengerConnectFailed => 'The connection could not be started.';
+
+  @override
+  String get messengerDisconnectFailed =>
+      'The connection could not be removed.';
 }

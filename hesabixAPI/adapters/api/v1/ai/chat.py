@@ -398,6 +398,17 @@ async def _iter_noop_done_sse(run_id: Optional[str] = None):
     yield format_sse_payload(payload)
 
 
+def _session_has_live_run(db: Session, session_id: int, user_id: int) -> bool:
+    from adapters.db.models.ai_agent_run import AIAgentRunStatus
+    from app.services.ai.ai_agent_run_store import get_latest_active_run
+    from app.services.ai.ai_run_hub import agent_run_hub, is_running_row_fresh
+
+    row = get_latest_active_run(db, session_id=session_id, user_id=user_id)
+    if row is None or row.status != AIAgentRunStatus.RUNNING:
+        return False
+    return agent_run_hub.is_live(row.run_id) or is_running_row_fresh(row.updated_at)
+
+
 def _session_execution_mode(session: AIChatSession) -> str:
     return resolve_execution_mode(getattr(session, "execution_mode", None))
 
@@ -440,7 +451,7 @@ class ChatMessageRequest(BaseModel):
     approve_writes: bool = False
     silent: bool = False
     mode: Optional[str] = None  # explore | auto | off
-    execution_mode: Optional[str] = None  # analyzer | supervised | autonomous
+    execution_mode: Optional[str] = None  # analyzer | supervised | autonomous | sovereign
     model: Optional[str] = None
 
 
@@ -1477,6 +1488,9 @@ async def send_message(
     
     if not session or session.user_id != ctx.get_user_id():
         raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
+
+    if _session_has_live_run(db, session_id, ctx.get_user_id()):
+        raise ApiError("SESSION_RUN_ACTIVE", "SESSION_RUN_ACTIVE", http_status=409)
 
     execution_mode = _resolve_request_execution_mode(
         session, message_data.execution_mode
@@ -3127,6 +3141,79 @@ async def cancel_agent_run(
     )
 
 
+class ChatSteerRequest(BaseModel):
+    content: str = ""
+
+
+@router.post(
+    "/sessions/{session_id}/steer",
+    summary="ارسال متن به اجرای زنده",
+    description="محصول چت است و ابزار جداگانه MCP نیست.",
+)
+async def steer_chat_run(
+    session_id: int = Path(...),
+    request: Request = None,
+    body: ChatSteerRequest = Body(...),
+    db: Session = Depends(get_db),
+    ctx: AuthContext = Depends(get_current_user),
+):
+    import asyncio
+
+    from app.services.ai.ai_grok_steer import live_grok_hesabix_run_id, steer_live_grok_run
+    from app.services.ai.ai_run_hub import agent_run_hub
+
+    session_repo = AIChatSessionRepository(db)
+    session = session_repo.get_by_id(session_id)
+    if not session or session.user_id != ctx.get_user_id():
+        raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
+
+    text = (body.content or "").strip()
+    if not text:
+        raise ApiError("EMPTY_MESSAGE", "EMPTY_MESSAGE", http_status=400)
+    if not _session_has_live_run(db, session_id, ctx.get_user_id()):
+        return success_response(
+            {"delivered": False, "fallback": "queue", "outcome": "fallback"},
+            request,
+        )
+
+    outcome = await asyncio.to_thread(steer_live_grok_run, session_id, text)
+    if outcome not in {"delivered", "queued"}:
+        return success_response(
+            {"delivered": False, "fallback": "queue", "outcome": outcome},
+            request,
+        )
+
+    user_message = AIChatMessage(
+        session_id=session_id,
+        role=MessageRole.USER.value,
+        content=text,
+        tokens_used=0,
+    )
+    db.add(user_message)
+    db.commit()
+    db.refresh(user_message)
+
+    live = agent_run_hub.live_for_session(session_id)
+    if live is not None:
+        live.publish(
+            {
+                "type": "user_steer",
+                "content": text,
+                "message_id": user_message.id,
+                "run_id": live.run_id,
+            }
+        )
+    return success_response(
+        {
+            "delivered": True,
+            "outcome": outcome,
+            "message_id": user_message.id,
+            "run_id": live_grok_hesabix_run_id(session_id) or (live.run_id if live else None),
+        },
+        request,
+    )
+
+
 @router.post("/sessions/{session_id}/regenerate", summary="تولید مجدد آخرین پاسخ AI", description="محصول چت است و ابزار جداگانه MCP نیست.")
 async def regenerate_last_response(
     session_id: int = Path(...),
@@ -3143,6 +3230,9 @@ async def regenerate_last_response(
 
     if not session or session.user_id != ctx.get_user_id():
         raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
+
+    if _session_has_live_run(db, session_id, ctx.get_user_id()):
+        raise ApiError("SESSION_RUN_ACTIVE", "SESSION_RUN_ACTIVE", http_status=409)
 
     message_repo = AIChatMessageRepository(db)
     all_messages = message_repo.get_session_messages(session_id, limit=200)
@@ -3391,6 +3481,8 @@ async def edit_user_message(
     db: Session = Depends(get_db),
     ctx: AuthContext = Depends(get_current_user),
 ):
+    if _session_has_live_run(db, session_id, ctx.get_user_id()):
+        raise ApiError("SESSION_RUN_ACTIVE", "SESSION_RUN_ACTIVE", http_status=409)
     session, remaining, messages, user_text, should_stream = _prepare_edit_or_regenerate_context(
         db,
         session_id,

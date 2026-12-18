@@ -260,6 +260,7 @@ import 'core/biometric_platform.dart';
 import 'core/android_update_platform.dart';
 import 'core/windows_update_platform.dart';
 import 'widgets/biometric/biometric_lock_gate.dart';
+import 'widgets/messenger_link_prompt_gate.dart';
 import 'widgets/android_update/android_update_gate.dart';
 import 'widgets/windows_update/windows_update_gate.dart';
 import 'widgets/notification/in_app_notifications_bootstrap.dart';
@@ -6865,10 +6866,14 @@ class _MyAppState extends State<MyApp> {
                           child: BiometricLockGate(
                             authStore: _authStore!,
                             lockController: _biometricLockController,
-                            child: DefaultTextStyle(
-                              style: baseStyle,
-                              child: KeyboardShortcutListener(
-                                child: child ?? const SizedBox(),
+                            child: MessengerLinkPromptGate(
+                              authStore: _authStore!,
+                              lockController: _biometricLockController,
+                              child: DefaultTextStyle(
+                                style: baseStyle,
+                                child: KeyboardShortcutListener(
+                                  child: child ?? const SizedBox(),
+                                ),
                               ),
                             ),
                           ),

@@ -65,6 +65,12 @@ def apply_grok_runtime_env() -> None:
         os.environ.setdefault("HTTP_PROXY", proxy)
     os.environ.setdefault("NODE_USE_ENV_PROXY", "1")
     os.environ.setdefault("CURSOR_SDK_USE_HTTP1_FOR_AGENT", "1")
+    try:
+        from app.services.ai.grok_build_inherit import ensure_subagent_inherit_support
+
+        ensure_subagent_inherit_support()
+    except Exception:
+        logger.debug("Grok subagent inherit patch skipped", exc_info=True)
 
 
 def _snapshot() -> Dict[str, Any]:

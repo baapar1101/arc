@@ -127,3 +127,21 @@ def test_write_catalog_workspace_writes_index_and_schema(tmp_path):
     assert payload["parameters"]["type"] == "object"
     assert find_catalog_item(items, "CREATE_INVOICE").name == "create_invoice"
     assert find_catalog_item(items, "missing") is None
+
+
+def test_sovereign_catalog_clears_approval_flag():
+    from app.services.ai.grok_build_catalog import catalog_items_for_execution_mode
+
+    items = [
+        _item(
+            "create_invoice",
+            description="create invoice",
+            category="sales",
+            read_only=False,
+            requires_approval=True,
+        ),
+    ]
+    adjusted = catalog_items_for_execution_mode(items, "sovereign")
+    assert adjusted[0].requires_approval is False
+    unchanged = catalog_items_for_execution_mode(items, "autonomous")
+    assert unchanged[0].requires_approval is True

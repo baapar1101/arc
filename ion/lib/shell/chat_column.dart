@@ -76,10 +76,9 @@ class _ChatColumnState extends State<ChatColumn> {
 
   void _submit(String text) {
     final value = text.trim();
-    if (widget.workspace.sending) return;
     if (value.isEmpty && widget.workspace.attachments.isEmpty) return;
     _input.clear();
-    widget.workspace.send(value);
+    widget.workspace.send(value, busySendMode: widget.chat.busySendMode);
   }
 
   Future<void> _attach() async {
@@ -226,6 +225,7 @@ class _ChatColumnState extends State<ChatColumn> {
           message: workspace.messages[index],
           files: workspace.generatedFilesFor(workspace.messages[index]),
           onDownload: workspace.downloadGeneratedFile,
+          onCancelSubagent: workspace.sending ? workspace.stop : null,
         );
       },
     );
@@ -434,11 +434,13 @@ class _Bubble extends StatelessWidget {
     required this.message,
     required this.files,
     required this.onDownload,
+    this.onCancelSubagent,
   });
 
   final IonMessage message;
   final List<IonAttachment> files;
   final Future<void> Function(IonAttachment file) onDownload;
+  final VoidCallback? onCancelSubagent;
 
   @override
   Widget build(BuildContext context) {
@@ -473,6 +475,22 @@ class _Bubble extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 body,
+                if (message.subagents.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  for (final card in message.subagents)
+                    _SubagentCard(
+                      card: card,
+                      onCancel: card.isActive ? onCancelSubagent : null,
+                    ),
+                ],
+                if (message.queued)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      l10n.queuedLabel,
+                      style: ionText(size: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    ),
+                  ),
                 if (files.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   for (final file in files)
@@ -487,6 +505,65 @@ class _Bubble extends StatelessWidget {
                 ],
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SubagentCard extends StatelessWidget {
+  const _SubagentCard({required this.card, this.onCancel});
+
+  final IonSubagentCard card;
+  final VoidCallback? onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final status = card.isError
+        ? l10n.subagentError
+        : card.isActive
+        ? l10n.subagentActive
+        : l10n.subagentDone;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHighest.withValues(alpha: 0.7),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.subagentLabel,
+                      style: ionText(size: 12, color: scheme.onSurfaceVariant),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      card.goal.isEmpty ? l10n.subagentLabel : card.goal,
+                      style: ionText(size: 14, weight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(status, style: ionText(size: 12, color: scheme.onSurfaceVariant)),
+                  ],
+                ),
+              ),
+              if (onCancel != null)
+                IconButton(
+                  key: Key('subagent-cancel-${card.id}'),
+                  tooltip: l10n.stopLabel,
+                  onPressed: onCancel,
+                  icon: Icon(Icons.stop_circle_outlined, color: scheme.error),
+                ),
+            ],
           ),
         ),
       ),
@@ -641,13 +718,12 @@ class _Composer extends StatelessWidget {
                           ),
                         ),
                       ),
-                      if (!sending)
-                        _RoundButton(
-                          key: const Key('chat-attach'),
-                          tooltip: l10n.attachFile,
-                          icon: Icons.attach_file_rounded,
-                          onTap: onAttach,
-                        ),
+                      _RoundButton(
+                        key: const Key('chat-attach'),
+                        tooltip: l10n.attachFile,
+                        icon: Icons.attach_file_rounded,
+                        onTap: onAttach,
+                      ),
                       if (sending)
                         _RoundButton(
                           key: const Key('chat-stop'),
@@ -655,8 +731,8 @@ class _Composer extends StatelessWidget {
                           icon: Icons.stop_rounded,
                           filled: true,
                           onTap: onStop,
-                        )
-                      else if (canSend)
+                        ),
+                      if (canSend)
                         _RoundButton(
                           key: const Key('chat-send'),
                           tooltip: l10n.sendLabel,

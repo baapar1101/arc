@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:ion/workspace/workspace_api.dart';
 
 class FakeWorkspaceApi implements WorkspaceApi {
@@ -207,32 +209,75 @@ class FakeWorkspaceApi implements WorkspaceApi {
     required int conversationId,
     required String content,
     bool approveWrites = false,
-    String executionMode = 'autonomous',
+    String executionMode = 'sovereign',
   }) async* {
     lastExecutionMode = executionMode;
     lastApproveWrites = approveWrites;
+    final hold = holdSend;
+    if (hold != null) await hold.future;
     sent.add(content);
     messagesResult = [
       ...messagesResult,
       IonMessage(role: 'user', content: content),
     ];
     var assistant = '';
+    var subagents = <IonSubagentCard>[];
     for (final event in events) {
       if (event.kind == IonChatEventKind.delta) {
         assistant += event.text;
       }
-      if (event.kind == IonChatEventKind.done && assistant.isNotEmpty) {
+      if (event.kind == IonChatEventKind.subagent) {
+        subagents = upsertSubagentCard(
+          subagents,
+          IonSubagentCard(
+            id: event.subagentId,
+            goal: event.subagentGoal,
+            state: event.subagentState,
+          ),
+        );
+      }
+      if (event.kind == IonChatEventKind.done &&
+          (assistant.isNotEmpty || subagents.isNotEmpty)) {
         messagesResult = [
           ...messagesResult,
           IonMessage(
             id: 100 + sent.length,
             role: 'assistant',
             content: assistant,
+            subagents: subagents,
           ),
         ];
         assistant = '';
+        subagents = <IonSubagentCard>[];
       }
       yield event;
     }
+  }
+
+  Completer<void>? holdSend;
+  bool steerDelivered = false;
+  final steered = <String>[];
+  int cancelCount = 0;
+
+  @override
+  Future<bool> steer({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+    required String content,
+  }) async {
+    steered.add(content);
+    return steerDelivered;
+  }
+
+  @override
+  Future<void> cancelActiveRun({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+  }) async {
+    cancelCount += 1;
   }
 }

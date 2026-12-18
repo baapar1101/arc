@@ -20,7 +20,10 @@ from app.services.ai.ai_agent_run import (
     status_for_stop,
 )
 from app.services.ai.ai_content_sanitize import sanitize_assistant_content
-from app.services.ai.ai_execution_policy import resolve_execution_mode
+from app.services.ai.ai_execution_policy import (
+    EXECUTION_MODE_SOVEREIGN,
+    resolve_execution_mode,
+)
 from app.services.ai.ai_system_prompt import (
     StructuredSystemPrompt,
     coerce_structured_system_prompt,
@@ -35,6 +38,7 @@ from app.services.ai.ai_write_guard import (
 )
 from app.services.ai.grok_build_catalog import (
     authorized_catalog_items,
+    catalog_items_for_execution_mode,
     write_catalog_workspace,
 )
 from app.services.ai.grok_build_events import (
@@ -53,8 +57,17 @@ logger = logging.getLogger(__name__)
 
 GROK_PROVIDER = "grok_build"
 GROK_AGENT_ID_KEY = "_grok_build_agent_id"
-GROK_ALLOWED_TOOLS: tuple[str, ...] = ("mcp", "read", "grep", "glob", "ls", "edit", "delete")
-GROK_DISALLOWED_TOOLS: tuple[str, ...] = ("shell", "task")
+GROK_ALLOWED_TOOLS: tuple[str, ...] = (
+    "mcp",
+    "read",
+    "grep",
+    "glob",
+    "ls",
+    "edit",
+    "delete",
+    "task",
+)
+GROK_DISALLOWED_TOOLS: tuple[str, ...] = ("shell",)
 _SAFE_FILENAME = re.compile(r"[^A-Za-z0-9._-]+")
 _DATA_URL_RE = re.compile(r"^data:([^;]+);base64,(.+)$", re.DOTALL | re.IGNORECASE)
 
@@ -68,6 +81,10 @@ _CATALOG_INSTRUCTIONS = (
     "2. Call get_hesabix_tool_schema before the first run of that tool.\n"
     "3. Call run_hesabix_tool with the exact name and arguments.\n"
     "Do not use shell. Read catalog files if useful.\n"
+    "For multi-part work, call task to give a child one self-contained piece, "
+    "then combine the child results yourself.\n"
+    "Children keep your tools, workspace, and write-approval rules. "
+    "They must use run_hesabix_tool for Hesabix data and must not use shell.\n"
     "You may create and edit text files only inside out/.\n"
     "Allowed text output types: .csv .xml .md .txt .json .html.\n"
     "When the user asks for Excel, Word, or PDF, call create_chat_file with that format.\n"
@@ -75,9 +92,20 @@ _CATALOG_INSTRUCTIONS = (
     "Read tool results from data/ before you write a file. Do not invent rows.\n"
     "Do not modify catalog files, data/, or uploads/.\n"
     "After writing a file, tell the user it is ready to download in this chat.\n"
-    "If a write returns APPROVAL_REQUIRED, stop and wait for the user to confirm "
-    "in the Hesabix UI.\n"
 )
+
+
+def _catalog_instructions(execution_mode: Optional[str]) -> str:
+    if resolve_execution_mode(execution_mode) == EXECUTION_MODE_SOVEREIGN:
+        return (
+            _CATALOG_INSTRUCTIONS
+            + "Execute every allowed write directly. Do not ask the user to confirm a write.\n"
+        )
+    return (
+        _CATALOG_INSTRUCTIONS
+        + "If a write returns APPROVAL_REQUIRED, stop and wait for the user to confirm "
+        "in the Hesabix UI.\n"
+    )
 
 
 def _message_text(content: Any) -> str:
@@ -205,6 +233,8 @@ class GrokDriverRequest:
     resume_agent_id: Optional[str] = None
     custom_tools: Optional[Dict[str, Any]] = None
     images: List[Dict[str, Any]] = field(default_factory=list)
+    session_id: Optional[int] = None
+    hesabix_run_id: Optional[str] = None
 
 
 class CursorSdkDriver:
@@ -214,6 +244,9 @@ class CursorSdkDriver:
         from app.services.ai.grok_build_login import apply_grok_runtime_env
 
         apply_grok_runtime_env()
+        from app.services.ai.grok_build_inherit import grok_chat_tool_policy
+
+        allowed_tools, disallowed_tools = grok_chat_tool_policy()
         try:
             from cursor_sdk import Agent, AgentOptions, LocalAgentOptions
         except ImportError as exc:
@@ -225,8 +258,8 @@ class CursorSdkDriver:
         options = AgentOptions(
             api_key=request.api_key,
             model=request.model or "composer-2.5",
-            tools=list(GROK_ALLOWED_TOOLS),
-            disallowed_tools=list(GROK_DISALLOWED_TOOLS),
+            tools=list(allowed_tools),
+            disallowed_tools=list(disallowed_tools),
             local=LocalAgentOptions(
                 cwd=str(request.workspace),
                 setting_sources=[],
@@ -239,18 +272,24 @@ class CursorSdkDriver:
         def stream_agent(agent: Any):
             agent_id = getattr(agent, "agent_id", None) or getattr(agent, "agentId", None)
             run = agent.send(message, send_options)
+            from app.services.ai.ai_grok_steer import bind_live_grok_run, unbind_live_grok_run
+
+            bind_live_grok_run(request.session_id, run, request.hesabix_run_id)
             stream = run.stream() if hasattr(run, "stream") else run.messages()
-            for item in stream:
-                yield item
-                if request.session.stop_for_approval:
-                    try:
-                        if hasattr(run, "supports") and run.supports("cancel"):
-                            run.cancel()
-                        elif hasattr(run, "cancel"):
-                            run.cancel()
-                    except Exception:
-                        logger.debug("Grok run cancel after approval failed", exc_info=True)
-                    break
+            try:
+                for item in stream:
+                    yield item
+                    if request.session.stop_for_approval:
+                        try:
+                            if hasattr(run, "supports") and run.supports("cancel"):
+                                run.cancel()
+                            elif hasattr(run, "cancel"):
+                                run.cancel()
+                        except Exception:
+                            logger.debug("Grok run cancel after approval failed", exc_info=True)
+                        break
+            finally:
+                unbind_live_grok_run(request.session_id, run)
             waited = None
             try:
                 waited = run.wait()
@@ -462,8 +501,9 @@ def build_grok_prompt(
     resume: bool,
     approve_writes: bool,
     approved_write_calls: Optional[Sequence[Dict[str, Any]]] = None,
+    execution_mode: Optional[str] = None,
 ) -> str:
-    parts = [_CATALOG_INSTRUCTIONS.strip()]
+    parts = [_catalog_instructions(execution_mode).strip()]
     system_text = (system_text or "").strip()
     if system_text:
         parts.append(system_text)
@@ -600,7 +640,10 @@ async def stream_grok_build_chat(
         "session_id": session_id,
         "calendar_type": service.ctx.get_calendar_type() if getattr(service, "ctx", None) else None,
     }
-    items = authorized_catalog_items(context)
+    items = catalog_items_for_execution_mode(
+        authorized_catalog_items(context),
+        execution_mode,
+    )
     workspace = catalog_workspace_root(session_id)
     from app.services.ai.ai_chat_workspace_files import (
         lock_workspace_except_out,
@@ -638,6 +681,7 @@ async def stream_grok_build_chat(
         resume=bool(resume_id),
         approve_writes=bool(approve_writes),
         approved_write_calls=approved_write_calls,
+        execution_mode=execution_mode,
     )
     if attached_files:
         prompt += (
@@ -683,6 +727,8 @@ async def stream_grok_build_chat(
         session=tool_session,
         resume_agent_id=resume_id,
         images=attached_images,
+        session_id=session_id,
+        hesabix_run_id=getattr(agent_run, "run_id", None),
     )
 
     billed_usage = empty_usage()

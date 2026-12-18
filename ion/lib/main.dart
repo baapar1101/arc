@@ -1,6 +1,7 @@
 import 'package:ion/auth/arc_auth_api.dart';
 import 'package:ion/auth/auth_page.dart';
 import 'package:ion/auth/auth_session.dart';
+import 'package:ion/messenger/messenger_api.dart';
 import 'package:ion/l10n/generated/app_localizations.dart';
 import 'package:ion/locale/locale_controller.dart';
 import 'package:ion/settings/chat_preferences.dart';
@@ -29,6 +30,7 @@ class IonApp extends StatelessWidget {
     required this.session,
     this.authApi,
     this.workspaceApi,
+    this.messengerApi,
     this.voiceHost,
     ThemeController? themes,
     ChatPreferences? chat,
@@ -42,6 +44,7 @@ class IonApp extends StatelessWidget {
   final AuthSession session;
   final ArcAuthApi? authApi;
   final WorkspaceApi? workspaceApi;
+  final MessengerApi? messengerApi;
   final VoiceHost? voiceHost;
 
   @override
@@ -71,6 +74,7 @@ class IonApp extends StatelessWidget {
                   chat: chat,
                   session: session,
                   api: workspaceApi ?? ArcWorkspaceApi(),
+                  messengerApi: messengerApi ?? ArcMessengerApi(),
                   voiceHost: voiceHost,
                 )
               : AuthPage(

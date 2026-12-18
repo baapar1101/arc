@@ -7,6 +7,7 @@ import 'package:ion/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_auth_api.dart';
+import 'support/fake_messenger_api.dart';
 import 'support/fake_workspace_api.dart';
 
 void main() {
@@ -49,6 +50,7 @@ void main() {
         loginCode: loginCode,
       ),
       workspaceApi: FakeWorkspaceApi(),
+      messengerApi: FakeMessengerApi(),
     );
   }
 

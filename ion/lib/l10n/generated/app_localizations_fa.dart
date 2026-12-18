@@ -306,7 +306,14 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get modeAutomaticHint =>
-      'تغییرها مستقیم انجام می‌شوند و تأییدی نمی‌خواهند';
+      'تغییرهای معمولی مستقیم انجام می‌شوند؛ عملیات پرریسک تأیید می‌خواهند';
+
+  @override
+  String get modeSovereign => 'خودمختار';
+
+  @override
+  String get modeSovereignHint =>
+      'همهٔ تغییرهای مجاز مستقیم انجام می‌شوند و تأییدی نمی‌خواهند';
 
   @override
   String get voiceClose => 'بستن';
@@ -343,6 +350,29 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get enterToSendHint => 'اگر خاموش باشد، Enter خط تازه می‌سازد.';
+
+  @override
+  String get busySendLabel => 'ارسال هنگام کار دستیار';
+
+  @override
+  String get busySendHint => 'وقتی پاسخ هنوز تمام نشده، پیام تازه چه شود.';
+
+  @override
+  String get busySendQueue => 'صف';
+
+  @override
+  String get busySendQueueHint =>
+      'بعد از پایان کار فعلی، پیام تازه فرستاده شود.';
+
+  @override
+  String get busySendSteer => 'ارسال وسط کار';
+
+  @override
+  String get busySendSteerHint =>
+      'متن همین حالا به کار جاری برسد. پیوست در صف می‌ماند.';
+
+  @override
+  String get queuedLabel => 'در صف';
 
   @override
   String get suggestToday => 'وضعیت امروز';
@@ -437,4 +467,98 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get reviewAttachments => 'پیوست‌های این پیام را بررسی کن.';
+
+  @override
+  String get subagentLabel => 'کار فرعی';
+
+  @override
+  String get subagentActive => 'در حال انجام';
+
+  @override
+  String get subagentDone => 'تمام شد';
+
+  @override
+  String get subagentError => 'ناموفق';
+
+  @override
+  String get messengerLinkPromptTitle => 'اتصال به تلگرام یا بله';
+
+  @override
+  String get messengerLinkPromptMessage =>
+      'حساب شما هنوز به ربات وصل نشده است. تلگرام یا بله را وصل کنید تا اعلان‌ها و دستیار آنجا در دسترس باشد.';
+
+  @override
+  String get messengerLinkPromptLater => 'بعداً';
+
+  @override
+  String get messengerLinkPromptDontShowAgain => 'دیگر نشان نده';
+
+  @override
+  String get messengerConnectTelegram => 'اتصال به تلگرام';
+
+  @override
+  String get messengerConnectBale => 'اتصال به بله';
+
+  @override
+  String messengerTelegramLinkInstructions(String token) {
+    return 'ربات تلگرام را باز کنید یا این کد را اسکن کنید و دستور /start $token را بفرستید.';
+  }
+
+  @override
+  String messengerBaleLinkInstructions(String token) {
+    return 'ربات بله را باز کنید یا این کد را اسکن کنید و دستور /start $token را بفرستید.';
+  }
+
+  @override
+  String get messengerCopyLink => 'کپی لینک';
+
+  @override
+  String get messengerOpenBot => 'باز کردن ربات';
+
+  @override
+  String get messengerLinkWaiting => 'منتظر تکمیل اتصال…';
+
+  @override
+  String get messengerLinkExpired => 'لینک اتصال منقضی شد. لینک تازه بسازید.';
+
+  @override
+  String get messengerLinkNewLink => 'ساخت لینک تازه';
+
+  @override
+  String get messengerLinkBack => 'بازگشت';
+
+  @override
+  String get messengerPromptSettingTitle => 'یادآوری اتصال تلگرام یا بله';
+
+  @override
+  String get messengerPromptSettingHint =>
+      'اگر روشن باشد و حساب به هیچ پیام‌رسانی وصل نباشد، با هر بار باز شدن برنامه دیالوگ اتصال نشان داده می‌شود.';
+
+  @override
+  String get messengerConnectionsTitle => 'اتصال به تلگرام و بله';
+
+  @override
+  String get messengerTelegram => 'تلگرام';
+
+  @override
+  String get messengerBale => 'بله';
+
+  @override
+  String get messengerLinked => 'متصل';
+
+  @override
+  String get messengerNotLinked => 'وصل نشده';
+
+  @override
+  String get messengerDisconnect => 'قطع اتصال';
+
+  @override
+  String get messengerNotConfigured =>
+      'ربات تلگرام یا بله روی سرور پیکربندی نشده است.';
+
+  @override
+  String get messengerConnectFailed => 'اتصال انجام نشد.';
+
+  @override
+  String get messengerDisconnectFailed => 'قطع اتصال انجام نشد.';
 }
