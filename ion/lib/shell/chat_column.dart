@@ -671,7 +671,6 @@ class _Composer extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return ListenableBuilder(
       listenable: Listenable.merge([controller, chat]),
       builder: (context, _) {
@@ -681,7 +680,7 @@ class _Composer extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: dark ? scheme.surfaceContainerHighest : scheme.surface,
+                  color: ionRaised(scheme),
                   borderRadius: BorderRadius.circular(26),
                   border: Border.all(color: scheme.outline),
                 ),

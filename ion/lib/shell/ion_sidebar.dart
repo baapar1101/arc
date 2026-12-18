@@ -1,4 +1,5 @@
 import 'package:ion/l10n/generated/app_localizations.dart';
+import 'package:ion/shell/package_offer.dart';
 import 'package:ion/theme/ion_theme.dart';
 import 'package:ion/workspace/workspace_api.dart';
 import 'package:ion/workspace/workspace_controller.dart';
@@ -39,13 +40,15 @@ class _IonSidebarState extends State<IonSidebar> {
     final workspace = widget.workspace;
     return ColoredBox(
       key: const Key('ion-sidebar'),
-      color: scheme.surface,
+      color: scheme.surfaceContainerLow,
       child: SafeArea(
         child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 12, 4),
-              child: _searching ? _searchField(l10n, scheme) : _brand(l10n, scheme),
+              child: _searching
+                  ? _searchField(l10n, scheme)
+                  : _brand(l10n, scheme),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
@@ -64,6 +67,15 @@ class _IonSidebarState extends State<IonSidebar> {
                 ],
               ),
             ),
+            if (workspace.onBasePlan)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                child: OutlinedButton(
+                  key: const Key('upgrade-sidebar'),
+                  onPressed: () => openPackageOffer(context, workspace),
+                  child: Text(l10n.upgradeForHigherUsage),
+                ),
+              ),
             DecoratedBox(
               decoration: BoxDecoration(
                 border: Border(top: BorderSide(color: scheme.outline)),
@@ -109,12 +121,7 @@ class _IonSidebarState extends State<IonSidebar> {
             widget.workspace.setSearch('');
             setState(() => _searching = false);
           },
-          icon: Icon(
-            Directionality.of(context) == TextDirection.rtl
-                ? Icons.arrow_forward_rounded
-                : Icons.arrow_back_rounded,
-            color: scheme.onSurface,
-          ),
+          icon: Icon(Icons.arrow_back_rounded, color: scheme.onSurface),
         ),
         Expanded(
           child: TextField(
@@ -140,12 +147,16 @@ class _IonSidebarState extends State<IonSidebar> {
     if (!workspace.hasBusiness) return const [];
     if (workspace.conversations.isEmpty) {
       return [
-        _Hint(workspace.search.trim().isEmpty ? l10n.emptyChats : l10n.nothingFound),
+        _Hint(
+          workspace.search.trim().isEmpty ? l10n.emptyChats : l10n.nothingFound,
+        ),
       ];
     }
     final groups = <_ChatGroup, List<IonConversation>>{};
     for (final conversation in workspace.conversations) {
-      groups.putIfAbsent(_group(conversation.updatedAt), () => []).add(conversation);
+      groups
+          .putIfAbsent(_group(conversation.updatedAt), () => [])
+          .add(conversation);
     }
     final widgets = <Widget>[];
     for (final group in _ChatGroup.values) {
@@ -155,7 +166,9 @@ class _IonSidebarState extends State<IonSidebar> {
       for (final conversation in items) {
         widgets.add(
           _ConversationTile(
-            title: conversation.title.isEmpty ? l10n.newChat : conversation.title,
+            title: conversation.title.isEmpty
+                ? l10n.newChat
+                : conversation.title,
             selected: workspace.conversation?.id == conversation.id,
             onTap: () => workspace.selectConversation(conversation),
             onDelete: () => _confirmDelete(conversation),
@@ -172,7 +185,10 @@ class _IonSidebarState extends State<IonSidebar> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: Text(l10n.deleteChat, style: ionText(size: 18, weight: FontWeight.w600)),
+          title: Text(
+            l10n.deleteChat,
+            style: ionText(size: 18, weight: FontWeight.w600),
+          ),
           content: Text(l10n.deleteChatConfirm, style: ionText(size: 15)),
           actions: [
             TextButton(
@@ -233,7 +249,7 @@ class _NewChatButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Material(
-      color: scheme.surfaceContainerHighest,
+      color: ionRaised(scheme),
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         key: const Key('new-chat'),
@@ -272,7 +288,11 @@ class _SectionLabel extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(8, compact ? 10 : 4, 8, 6),
       child: Text(
         label,
-        style: ionText(size: 12, weight: FontWeight.w600, color: scheme.onSurfaceVariant),
+        style: ionText(
+          size: 12,
+          weight: FontWeight.w600,
+          color: scheme.onSurfaceVariant,
+        ),
       ),
     );
   }
@@ -315,7 +335,7 @@ class _ConversationTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
       child: Material(
-        color: selected ? scheme.surfaceContainerHighest : const Color(0x00000000),
+        color: selected ? ionRaised(scheme) : const Color(0x00000000),
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           onTap: onTap,
@@ -329,7 +349,10 @@ class _ConversationTile extends StatelessWidget {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: ionText(size: 14, weight: selected ? FontWeight.w600 : FontWeight.w500),
+                    style: ionText(
+                      size: 14,
+                      weight: selected ? FontWeight.w600 : FontWeight.w500,
+                    ),
                   ),
                 ),
                 if (selected)
@@ -362,7 +385,9 @@ class _UserRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final trimmed = name.trim();
-    final letter = trimmed.isEmpty ? '•' : String.fromCharCode(trimmed.runes.first);
+    final letter = trimmed.isEmpty
+        ? '•'
+        : String.fromCharCode(trimmed.runes.first);
     return InkWell(
       key: const Key('open-settings'),
       onTap: onTap,
@@ -387,7 +412,11 @@ class _UserRow extends StatelessWidget {
                 style: ionText(size: 14, weight: FontWeight.w600),
               ),
             ),
-            Icon(Icons.more_horiz_rounded, color: scheme.onSurfaceVariant, size: 18),
+            Icon(
+              Icons.more_horiz_rounded,
+              color: scheme.onSurfaceVariant,
+              size: 18,
+            ),
           ],
         ),
       ),

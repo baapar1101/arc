@@ -53,7 +53,9 @@ class _IonShellState extends State<IonShell> {
     super.initState();
     _workspace.languageCode = widget.locales.locale.languageCode;
     _workspace.load();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowMessengerPrompt());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _maybeShowMessengerPrompt(),
+    );
   }
 
   Future<void> _maybeShowMessengerPrompt() async {
@@ -105,6 +107,7 @@ class _IonShellState extends State<IonShell> {
           chat: widget.chat,
           session: widget.session,
           messengerApi: widget.messengerApi,
+          workspace: _workspace,
           showAccount: true,
         ),
       ),
@@ -130,6 +133,9 @@ class _IonShellState extends State<IonShell> {
                   ? null
                   : Drawer(
                       width: 300,
+                      backgroundColor: Theme.of(context)
+                          .colorScheme
+                          .surfaceContainerLow,
                       child: sidebar,
                     ),
               body: Row(
@@ -140,7 +146,9 @@ class _IonShellState extends State<IonShell> {
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           border: BorderDirectional(
-                            end: BorderSide(color: Theme.of(context).colorScheme.outline),
+                            end: BorderSide(
+                              color: Theme.of(context).colorScheme.outline,
+                            ),
                           ),
                         ),
                         child: sidebar,
