@@ -10,6 +10,7 @@ import re
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
 from adapters.db.models.ai_knowledge_chunk import AIKnowledgeChunk
@@ -23,22 +24,25 @@ EMBEDDING_MODEL = "text-embedding-3-small"
 MAX_CHUNKS_PER_DOC = 80
 SEMANTIC_TOP_K = 5
 
-_pgvector_available_cache: Optional[bool] = None
-
-
 def _pgvector_available(db: Session) -> bool:
-    from app.services.ai.ai_db_helpers import safe_db_rollback
+    """Non-failing catalog probe; no session-wide cache or rollback."""
+    return db.execute(text("""
+        SELECT EXISTS (
+            SELECT 1 FROM pg_catalog.pg_attribute a
+            WHERE a.attrelid=pg_catalog.to_regclass('public.ai_knowledge_chunks')
+              AND a.attname='embedding_vector' AND a.attnum>0 AND NOT a.attisdropped
+              AND a.atttypid=pg_catalog.to_regtype('vector') AND a.atttypmod=1536
+              AND pg_catalog.has_column_privilege(current_user,a.attrelid,a.attnum,'SELECT')
+        )
+    """)).scalar_one() is True
 
-    global _pgvector_available_cache
-    if _pgvector_available_cache is not None:
-        return _pgvector_available_cache
-    try:
-        db.execute(text("SELECT embedding_vector FROM ai_knowledge_chunks LIMIT 0"))
-        _pgvector_available_cache = True
-    except Exception:
-        safe_db_rollback(db)
-        _pgvector_available_cache = False
-    return _pgvector_available_cache
+
+def _optional_vector_error(exc: DBAPIError) -> bool:
+    # Only optional schema/permission/vector-input errors are recoverable.
+    # Connection, transaction, timeout and unrelated failures must propagate.
+    return not exc.connection_invalidated and getattr(exc.orig, "pgcode", None) in {
+        "42703", "42704", "42883", "42501", "22000", "22023", "22P02",
+    }
 
 
 def _vector_literal(vec: List[float]) -> str:
@@ -195,16 +199,19 @@ def index_document(db: Session, document: AIKnowledgeDocument) -> int:
             vec = embeddings[i] if i < len(embeddings) else None
             if vec:
                 try:
-                    db.execute(
-                        text(
-                            "UPDATE ai_knowledge_chunks "
-                            "SET embedding_vector = CAST(:vec AS vector) "
-                            "WHERE id = :cid"
-                        ),
-                        {"vec": _vector_literal(vec), "cid": chunk_row.id},
-                    )
-                except Exception as exc:
-                    logger.warning("pgvector store failed chunk %s: %s", chunk_row.id, exc)
+                    with db.begin_nested():
+                        db.execute(
+                            text(
+                                "UPDATE public.ai_knowledge_chunks "
+                                "SET embedding_vector = CAST(:vec AS vector) "
+                                "WHERE id = :cid"
+                            ),
+                            {"vec": _vector_literal(vec), "cid": chunk_row.id},
+                        )
+                except DBAPIError as exc:
+                    if not _optional_vector_error(exc):
+                        raise
+                    logger.warning("Optional pgvector store failed (SQLSTATE %s)", exc.orig.pgcode)
 
     db.commit()
     return len(parts)
@@ -232,27 +239,27 @@ def _semantic_search_pgvector(
     limit: int,
 ) -> List[Dict[str, Any]]:
     try:
-        rows = db.execute(
-            text(
-                """
-                SELECT c.content, d.id AS doc_id, d.title,
-                       1 - (c.embedding_vector <=> CAST(:qvec AS vector)) AS score
-                FROM ai_knowledge_chunks c
-                JOIN ai_knowledge_documents d ON d.id = c.document_id
-                WHERE d.business_id = :bid
-                  AND d.is_active = true
-                  AND c.embedding_vector IS NOT NULL
-                ORDER BY c.embedding_vector <=> CAST(:qvec AS vector)
-                LIMIT :lim
-                """
-            ),
-            {"qvec": _vector_literal(q_vec), "bid": business_id, "lim": limit},
-        ).mappings().all()
-    except Exception as exc:
-        from app.services.ai.ai_db_helpers import safe_db_rollback
-
-        logger.warning("pgvector search failed: %s", exc)
-        safe_db_rollback(db)
+        with db.begin_nested():
+            rows = db.execute(
+                text(
+                    """
+                    SELECT c.content, d.id AS doc_id, d.title,
+                           1 - (c.embedding_vector <=> CAST(:qvec AS vector)) AS score
+                    FROM ai_knowledge_chunks c
+                    JOIN ai_knowledge_documents d ON d.id = c.document_id
+                    WHERE d.business_id = :bid
+                      AND d.is_active = true
+                      AND c.embedding_vector IS NOT NULL
+                    ORDER BY c.embedding_vector <=> CAST(:qvec AS vector)
+                    LIMIT :lim
+                    """
+                ),
+                {"qvec": _vector_literal(q_vec), "bid": business_id, "lim": limit},
+            ).mappings().all()
+    except DBAPIError as exc:
+        if not _optional_vector_error(exc):
+            raise
+        logger.warning("Optional pgvector search failed (SQLSTATE %s)", exc.orig.pgcode)
         return []
 
     results: List[Dict[str, Any]] = []
@@ -307,7 +314,10 @@ def semantic_search_chunks(
             vec = json.loads(chunk.embedding_json or "[]")
         except json.JSONDecodeError:
             continue
-        if not isinstance(vec, list):
+        if not isinstance(vec, list) or not all(
+            isinstance(x, (int, float)) and not isinstance(x, bool)
+            and math.isfinite(x) for x in vec
+        ):
             continue
         score = cosine_similarity(q_vec, vec)
         if score > 0.05:

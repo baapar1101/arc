@@ -1,0 +1,130 @@
+name: ARC clean schema research rehearsal
+on:
+  pull_request:
+    branches: [feature/vercel-backend]
+    paths:
+      - 'hesabixAPI/arc_clean_schema_rehearsal.py'
+      - 'hesabixAPI/arc_crm_reminder_recovery_draft.py'
+      - 'hesabixAPI/arc_compare_manifests.py'
+      - 'hesabixAPI/test_arc_compare_manifests.py'
+      - 'hesabixAPI/arc_person_id_index_migration_draft.py'
+      - 'hesabixAPI/test_arc_clean_schema_diagnostics.py'
+      - 'hesabixAPI/arc_migration_review_inventory.py'
+      - 'hesabixAPI/test_arc_migration_review_inventory.py'
+      - 'hesabixAPI/arc_person_id_query_inventory.py'
+      - 'hesabixAPI/test_arc_person_id_query_inventory.py'
+      - 'hesabixAPI/migrations/versions/**'
+      - 'hesabixAPI/scripts/arc_staging_reference_seed.sql'
+      - 'hesabixAPI/app/**'
+      - 'hesabixAPI/adapters/**'
+      - '.github/workflows/validate-arc-clean-schema-rehearsal.yml'
+      - 'docs/arc-clean-schema-rehearsal.md'
+permissions:
+  contents: read
+jobs:
+  clean-schema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            hesabixAPI/app
+            hesabixAPI/adapters
+            hesabixAPI/migrations
+            hesabixAPI/alembic.ini
+            hesabixAPI/pyproject.toml
+            hesabixAPI/README.md
+            hesabixAPI/arc_clean_schema_rehearsal.py
+            hesabixAPI/arc_crm_reminder_recovery_draft.py
+            hesabixAPI/arc_compare_manifests.py
+            hesabixAPI/test_arc_compare_manifests.py
+            hesabixAPI/arc_person_id_index_migration_draft.py
+            hesabixAPI/test_arc_clean_schema_diagnostics.py
+            hesabixAPI/arc_migration_review_inventory.py
+            hesabixAPI/test_arc_migration_review_inventory.py
+            hesabixAPI/arc_person_id_query_inventory.py
+            hesabixAPI/test_arc_person_id_query_inventory.py
+            hesabixAPI/scripts/arc_staging_reference_seed.sql
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Verify exact source, exclude archive and install dependencies
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          test ! -e backup
+          test ! -e hesabixAPI/.env
+          python -m pip install -e 'hesabixAPI[dev,vercel]'
+          python -m unittest discover -s hesabixAPI -p test_arc_clean_schema_diagnostics.py -v
+          python -m unittest discover -s hesabixAPI -p test_arc_compare_manifests.py -v
+          python -m unittest discover -s hesabixAPI -p test_arc_migration_review_inventory.py -v
+          python hesabixAPI/arc_migration_review_inventory.py
+          python -m unittest discover -s hesabixAPI -p test_arc_person_id_query_inventory.py -v
+          python hesabixAPI/arc_person_id_query_inventory.py
+          if python hesabixAPI/arc_clean_schema_rehearsal.py; then
+            echo 'Unexpected execution without explicit fixture guard'
+            exit 1
+          else
+            test "$?" -eq 1
+          fi
+      - name: Rehearse model schema on disposable loopback PostgreSQL
+        working-directory: hesabixAPI
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          marker="arc-clean-rehearsal:$GITHUB_RUN_ID:$GITHUB_RUN_ATTEMPT"
+          [[ "$marker" =~ ^arc-clean-rehearsal:[0-9]+:[0-9]+$ ]]
+          name="arc-clean-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          docker run -d --name "$name" --label "arc.fixture=$marker" \
+            -p 127.0.0.1:15432:5432 \
+            -e POSTGRES_USER=fixture_admin -e POSTGRES_PASSWORD=local-ci-admin-only \
+            -e POSTGRES_DB=postgres postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+          trap 'docker rm -fv "$name" >/dev/null' EXIT
+          ready=0
+          for attempt in {1..40}; do
+            if docker exec "$name" pg_isready -U fixture_admin -d postgres >/dev/null 2>&1; then
+              ready=1; break
+            fi
+            sleep 1
+          done
+          test "$ready" -eq 1
+          test "$(docker inspect -f '{{ index .Config.Labels "arc.fixture" }}' "$name")" = "$marker"
+          docker exec "$name" psql -X -v ON_ERROR_STOP=1 -U fixture_admin -d postgres \
+            -c "CREATE ROLE arc_clean_owner LOGIN PASSWORD 'arc-clean-fixture-only' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS" \
+            -c 'CREATE ROLE arc_clean_runtime NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS' \
+            -c 'GRANT arc_clean_runtime TO arc_clean_owner WITH INHERIT FALSE' \
+            -c "CREATE ROLE arc_clean_login LOGIN INHERIT PASSWORD 'arc-clean-runtime-fixture-only' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS" \
+            -c 'GRANT arc_clean_runtime TO arc_clean_login WITH INHERIT TRUE' \
+            -c 'CREATE ROLE arc_clean_worker NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS' \
+            -c "CREATE ROLE arc_clean_worker_login LOGIN INHERIT PASSWORD 'arc-clean-worker-fixture-only' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS" \
+            -c 'GRANT arc_clean_worker TO arc_clean_worker_login WITH INHERIT TRUE' \
+            -c 'CREATE ROLE arc_clean_dispatcher NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS' \
+            -c "CREATE ROLE arc_clean_dispatcher_login LOGIN INHERIT PASSWORD 'arc-clean-dispatcher-fixture-only' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS" \
+            -c 'GRANT arc_clean_dispatcher TO arc_clean_dispatcher_login WITH INHERIT TRUE' \
+            -c 'CREATE DATABASE arc_clean_rehearsal OWNER arc_clean_owner' \
+            -c "COMMENT ON DATABASE arc_clean_rehearsal IS '$marker'"
+          mkdir -p "$RUNNER_TEMP/arc-clean-home"
+          env -i PATH="$PATH" HOME="$RUNNER_TEMP/arc-clean-home" LANG=C.UTF-8 \
+            GITHUB_ACTIONS=true ARC_CLEAN_SCHEMA_REHEARSAL=1 \
+            ARC_CLEAN_FIXTURE_MARKER="$marker" ARC_CLEAN_REHEARSAL_COMMIT="$EXPECTED_SHA" \
+            HESABIX_ENV_FILE=/dev/null DB_HOST=127.0.0.1 DB_PORT=15432 \
+            DB_NAME=arc_clean_rehearsal DB_USER=arc_clean_owner DB_PASSWORD=arc-clean-fixture-only \
+            ENVIRONMENT=development REDIS_ENABLED=false HESABIX_BACKGROUND_JOBS_ENABLED=false \
+            ARC_CLEAN_EXPORT_MANIFEST=1 SQLALCHEMY_ECHO=false python arc_clean_schema_rehearsal.py
+          test -s arc-clean-schema-manifest.json
+          python arc_compare_manifests.py arc-clean-schema-manifest.json arc-clean-schema-manifest.json
+          echo ARC_CLEAN_SCHEMA_REHEARSAL=PASS
+      - name: Upload qualified structural manifest
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: arc-clean-schema-manifest
+          path: hesabixAPI/arc-clean-schema-manifest.json
+          if-no-files-found: error
+          retention-days: 14

@@ -280,10 +280,22 @@ def test_team_map_masks_cross_tenant_legacy_visit_person_without_writes(db, monk
     scoped = phase3.get_team_map(db, 10, object(), DAY)
     assert {x["user_id"] for x in scoped["visitors"]} == {20}
     assert scoped["customers"] == []
-    assert "Tenant eleven SECRET" not in repr(result)
-    assert "36.5" not in repr(result)
-    assert "52.5" not in repr(result)
-    assert "808" not in repr(result)
+    # Compare scalar values structurally: generated ISO timestamps can
+    # contain these digit sequences without exposing another tenant's data.
+    def scalar_values(value):
+        if isinstance(value, dict):
+            for item in value.values():
+                yield from scalar_values(item)
+        elif isinstance(value, (list, tuple)):
+            for item in value:
+                yield from scalar_values(item)
+        else:
+            yield value
+
+    for payload in (result, scoped):
+        assert "Tenant eleven SECRET" not in repr(payload)
+        assert not any(value in (36.5, 52.5, 808, "36.5", "52.5", "808")
+                       for value in scalar_values(payload))
 
 
 def test_route_update_does_not_expose_foreign_territory_or_prevent_repair(db, monkeypatch):
@@ -362,7 +374,8 @@ def test_cancel_visit_masks_foreign_customer_identity_on_corrupt_legacy_link(db)
     assert db.get(DistributionFieldVisit, 33).status == "in_progress"
 
 
-def test_return_request_list_masks_corrupt_foreign_customer_name_and_id(db, monkeypatch):
+@pytest.mark.parametrize("microsecond", [123456, 846808], ids=["ordinary", "foreign-id-in-timestamp"])
+def test_return_request_list_masks_corrupt_foreign_customer_name_and_id(db, monkeypatch, microsecond):
     from app.services import distribution_documents
 
     monkeypatch.setattr(
@@ -371,14 +384,20 @@ def test_return_request_list_masks_corrupt_foreign_customer_name_and_id(db, monk
     monkeypatch.setattr(
         distribution_documents, "user_label", lambda _db, uid: f"Visitor {uid}",
     )
+    # Reproduce the former CI false positive deterministically: a legitimate
+    # timestamp can contain the same digits as the masked foreign customer ID.
+    foreign_created_at = datetime(2026, 11, 23, 9, 0, 0, microsecond)
+    own_created_at = datetime(2026, 11, 23, 10, 0, 0, microsecond)
     db.add_all([
         DistributionReturnRequest(
             id=41, business_id=10, person_id=808, created_by_user_id=20,
             lines=[{"product_id": 7, "quantity": 1}], status="pending",
+            created_at=foreign_created_at, updated_at=foreign_created_at,
         ),
         DistributionReturnRequest(
             id=42, business_id=10, person_id=707, created_by_user_id=20,
             lines=[{"product_id": 7, "quantity": 1}], status="pending",
+            created_at=own_created_at, updated_at=own_created_at,
         ),
     ])
     db.commit()
@@ -389,7 +408,18 @@ def test_return_request_list_masks_corrupt_foreign_customer_name_and_id(db, monk
     assert by_id[42]["person_id"] == 707
     assert by_id[42]["person_name"] == "Tenant ten"
     assert "Tenant eleven SECRET" not in repr(rows)
-    assert "808" not in repr(rows)
+    assert len(rows) == 2
+    assert by_id[41]["created_at"] == foreign_created_at.isoformat()
+    assert by_id[42]["created_at"] == own_created_at.isoformat()
+    # Only exclude the exact, independently verified timestamp field from
+    # the digit scan; all other response fields (including nested data) remain checked.
+    if microsecond == 846808:
+        assert "808" in by_id[41]["created_at"]
+    non_timestamp_rows = [
+        {key: value for key, value in row.items() if key != "created_at"}
+        for row in rows
+    ]
+    assert "808" not in repr(non_timestamp_rows)
 
 
 @pytest.mark.parametrize("bad_visit_id,expected_code,expected_http", [

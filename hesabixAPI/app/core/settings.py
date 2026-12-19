@@ -26,6 +26,8 @@ class Settings(BaseSettings):
 	db_port: int = 5432
 	db_name: str = "hesabix"
 	sqlalchemy_echo: bool = False
+	# Enable only after schema, runtime ACL and deployment qualification.
+	arc_person_index_enabled: bool = False
 	# DB Pooling — هر worker Uvicorn pool مستقل دارد.
 	# فرمول: (postgres_max_connections - overhead) / uvicorn_workers ≈ اتصال per worker
 	# با max_connections=300 و 24 worker → ~12 اتصال per worker (8+4)
