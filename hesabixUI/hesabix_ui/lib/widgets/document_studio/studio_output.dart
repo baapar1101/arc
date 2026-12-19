@@ -1,8 +1,11 @@
 import 'dart:convert';
 
+import 'package:crypto/crypto.dart';
+
 import 'studio_appearance.dart';
 import 'studio_catalog.dart';
 import 'studio_document.dart';
+import 'studio_html_canvas_script.dart';
 import 'studio_render_style.dart';
 
 const studioOutputCss =
@@ -73,6 +76,45 @@ const studioPdfFonts = '''
 @font-face { font-family: StudioPrint; src: url('{{ fa_font_url_regular }}'); }
 @font-face { font-family: StudioPrint; src: url('{{ fa_font_url_bold }}'); font-weight: bold; }
 ''';
+
+final _leadingDoctype = RegExp(
+  r'^\s*<!doctype\s+html\s*>',
+  caseSensitive: false,
+);
+
+// Older exports prefixed their stylesheet with the studio's embedded font
+// assets. Leave rendering and stored HTML intact, and omit them in the editor.
+final _legacyStudioFonts = RegExp(
+  r'<style>(?:@font-face\{font-family:Studio(?:Vazirmatn|Yekan);'
+  r'font-weight:(?:400|700);src:url\(data:font/ttf;base64,[A-Za-z0-9+/=]+\)'
+  r' format\("truetype"\);\}\s*)+(</style>)?',
+);
+
+String studioLegacyHtmlForEditing(String source) => source.replaceAllMapped(
+  _legacyStudioFonts,
+  (match) => match[1] == null ? '<style>' : '',
+);
+
+// Put policy in the first parsed head, before any user markup or resources.
+String studioSandboxedHtml(String source) => _sandboxedHtml(source);
+
+final _canvasScript = studioHtmlCanvasScript.replaceAll('\r\n', '\n');
+final _canvasScriptHash = base64Encode(
+  sha256.convert(utf8.encode(_canvasScript)).bytes,
+);
+
+String studioEditableHtml(String source) =>
+    _sandboxedHtml(source, editing: true);
+
+String _sandboxedHtml(String source, {bool editing = false}) {
+  final scripts = editing ? "'sha256-$_canvasScriptHash'" : "'none'";
+  return '<!doctype html><meta http-equiv="Content-Security-Policy" '
+      'content="default-src \'none\'; script-src $scripts; style-src \'unsafe-inline\'; '
+      'img-src data:; font-src data:; base-uri \'none\'; form-action \'none\'">'
+      '<meta name="referrer" content="no-referrer">'
+      '${editing ? '<script>$_canvasScript</script>' : ''}'
+      '${source.replaceFirst(_leadingDoctype, '')}';
+}
 
 // Escaping curly brackets too is important because the PDF endpoint accepts a
 // Jinja template. A designer's text and report values must remain literal.
@@ -246,6 +288,7 @@ String studioOutput({
   }
 
   void render(StudioNode node, StudioNode parent) {
+    if (browser) out.writeln();
     final alignment = node.alignment.name;
     final flexAlignment = switch (node.alignment) {
       StudioAlignment.start => 'flex-start',
@@ -399,6 +442,6 @@ iframe { display:block; margin:0 auto; border:1px solid #ccd7da; border-radius:6
 <input type="radio" name="viewport" id="desktop"${viewport == StudioViewport.desktop ? ' checked' : ''}><label for="desktop">${_escape(desktop)}</label>
 ${tablet.isEmpty ? '' : '<input type="radio" name="viewport" id="tablet"${viewport == StudioViewport.tablet ? ' checked' : ''}><label for="tablet">${_escape(tablet)}</label>'}
 <input type="radio" name="viewport" id="mobile"${viewport == StudioViewport.mobile ? ' checked' : ''}><label for="mobile">${_escape(mobile)}</label>
-<iframe sandbox="" title="${_escape(title)}" srcdoc="${_escape(content)}"></iframe>
+<iframe sandbox="" referrerpolicy="no-referrer" title="${_escape(title)}" srcdoc="${_escape(content)}"></iframe>
 </body></html>
 ''';

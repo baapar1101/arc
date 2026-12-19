@@ -5,9 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/theme/app_theme.dart';
+import 'package:hesabix_ui/widgets/document_studio/studio_block_html.dart';
+import 'package:hesabix_ui/widgets/document_studio/studio_appearance.dart';
 import 'package:hesabix_ui/widgets/document_studio/document_studio_page.dart';
 import 'package:hesabix_ui/widgets/document_studio/studio_catalog.dart';
 import 'package:hesabix_ui/widgets/document_studio/studio_document.dart';
+import 'package:hesabix_ui/widgets/document_studio/studio_html_frame.dart';
 import 'package:hesabix_ui/widgets/document_studio/studio_output.dart';
 
 const _schema = <String, dynamic>{
@@ -157,6 +160,225 @@ class _DraftApi extends _Api {
 }
 
 void main() {
+  test(
+    'HTML edits keep existing block identity, table bindings and device overrides',
+    () {
+      final catalog = StudioCatalog.fromSchema(_schema);
+      final original = StudioSnapshot({
+        0: StudioNode(0, StudioKind.column, children: [1, 2]),
+        1: StudioNode(
+          1,
+          StudioKind.text,
+          text: '{{invoice.code}}',
+          overrides: {
+            StudioViewport.mobile: (
+              layout: null,
+              width: 75,
+              gap: null,
+              fontSize: null,
+            ),
+          },
+        ),
+        2: StudioNode(
+          2,
+          StudioKind.table,
+          collection: 'lines',
+          columns: ['lines[].product_name', 'lines[].quantity'],
+          table: const StudioTableDesign(footerField: 'invoice.code'),
+        ),
+      }, 1);
+      final source = studioBlockHtml(original, rtl: true);
+      final edited = source
+          .replaceFirst('{{invoice.code}}', 'شماره {{invoice.code}}')
+          .replaceFirst('width: 100%', 'width: 80%; color: #126f72');
+      final snapshot = readStudioBlockHtml(edited, original, catalog);
+      expect(snapshot.selection, 1);
+      expect(snapshot.nodes[1]!.text, 'شماره {{invoice.code}}');
+      expect(snapshot.nodes[1]!.width, 80);
+      expect(snapshot.nodes[1]!.style(StudioViewport.mobile).width, 75);
+      expect(snapshot.nodes[1]!.paint.values[StudioPaintKey.color], '#126f72');
+      expect(snapshot.nodes[2]!.columns, original.nodes[2]!.columns);
+      expect(snapshot.nodes[2]!.table.footerField, 'invoice.code');
+      expect(
+        studioBlockHtml(snapshot, rtl: true),
+        contains('شماره {{invoice.code}}'),
+      );
+      expect(
+        () => readStudioBlockHtml(
+          '$edited<script>example()</script>',
+          original,
+          catalog,
+        ),
+        throwsFormatException,
+      );
+    },
+  );
+
+  testWidgets('edits one block draft from HTML and the variable picker', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1400, 960));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final t = lookupAppLocalizations(const Locale('en'));
+    final api = _DraftApi()..failFirst = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: DocumentStudioPage(businessId: 7, api: api),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Future<void> tap(Finder finder) async {
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    final code = find.widgetWithText(Tab, t.docStudioHtmlTab);
+    final design = find.widgetWithText(Tab, t.docStudioDesignTab);
+    final field = find.byKey(const ValueKey('studio-html-source'));
+    String source() => tester.widget<TextField>(field).controller!.text;
+    Finder at(String id) => find.bySemanticsIdentifier(id);
+    const html =
+        '<section style="display: flex; flex-direction: row; gap: 12px">'
+        '<p style="width: 50%">Invoice {{invoice.code}}</p></section>';
+    await tap(code);
+    expect(tester.widget<TextField>(field).readOnly, isFalse);
+    await tester.enterText(field, html);
+    await tester.pumpAndSettle();
+    await tap(design);
+    expect(find.text('Invoice INV-1001'), findsWidgets);
+    expect(at('studio-node-2'), findsOneWidget);
+    expect(find.byType(StudioHtmlFrame), findsNothing);
+
+    await tap(at('studio-slot-1-1'));
+    await tap(at('studio-add-text'));
+    await tap(at('studio-tree-3'));
+    await tap(at('studio-edit-3'));
+    final edit = at('studio-text-3');
+    await tester.enterText(edit, 'Customer: ');
+    await tap(find.text(t.docStudioInsertVariable));
+    await tester.enterText(at('studio-picker-search'), 'buyer.name');
+    await tester.pumpAndSettle();
+    await tap(at('studio-field-buyer.name'));
+    await tap(find.text(t.docStudioDone));
+    expect(find.text('Customer: Sample buyer'), findsWidgets);
+    await tap(code);
+    final unified = source();
+    expect(unified, contains('Invoice {{invoice.code}}'));
+    expect(unified, contains('Customer: {{buyer.name}}'));
+    expect(unified, contains('gap: 12px'));
+    await tester.enterText(
+      field,
+      unified.replaceFirst('Invoice ', 'Invoice number '),
+    );
+    await tester.pumpAndSettle();
+    await tap(find.text(t.apply));
+    expect(at('studio-tree-3'), findsOneWidget);
+    expect(find.text('Invoice number INV-1001'), findsWidgets);
+    await tap(find.byTooltip(t.docStudioUndo));
+    expect(find.text('Invoice INV-1001'), findsWidgets);
+    await tap(find.byTooltip(t.docStudioRedo));
+    expect(find.text('Invoice number INV-1001'), findsWidgets);
+
+    await tap(code);
+    final supported = source();
+    const unsupported = '<script>example()</script>';
+    await tester.enterText(field, '$supported$unsupported');
+    await tester.pumpAndSettle();
+    await tap(design);
+    expect(source(), endsWith(unsupported));
+    expect(find.text(t.docStudioInvalidDesign), findsOneWidget);
+    await tap(find.widgetWithText(TextButton, t.cancel));
+    expect(source(), supported);
+
+    final save = find.text(t.docStudioSaveDesign);
+    await tap(save);
+    await tester.enterText(find.byType(TextFormField), 'Shared invoice');
+    await tester.pump();
+    await tap(save.last);
+    final stored = api.stored?['design'] as Map;
+    expect(stored['schema_version'], 1);
+    expect(stored.containsKey('html_source'), isFalse);
+    expect(
+      (stored['nodes'] as List).map((value) => value['text']),
+      containsAll([
+        'Invoice number {{invoice.code}}',
+        'Customer: {{buyer.name}}',
+      ]),
+    );
+    await tap(find.text(t.docStudioNewDesign));
+    await tap(find.text(t.docStudioOpenSaved));
+    await tap(find.text('Shared invoice'));
+    expect(source(), supported);
+    await tap(design);
+    expect(at('studio-slot-1-2'), findsOneWidget);
+    expect(find.text('Customer: Sample buyer'), findsWidgets);
+  });
+
+  testWidgets(
+    'opens a legacy HTML draft and applies supported code to its block canvas',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1400, 960));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final t = lookupAppLocalizations(const Locale('en'));
+      const source = '<p>Legacy {{invoice.code}}</p>';
+      const font =
+          '@font-face{font-family:StudioVazirmatn;font-weight:400;'
+          'src:url(data:font/ttf;base64,AA==) format("truetype");}';
+      final api = _DraftApi()
+        ..stored = {
+          'id': 17,
+          'version': 1,
+          'name': 'Legacy draft',
+          'design': {
+            'schema_version': 2,
+            'nodes': [
+              {'id': 0, 'kind': 'column'},
+            ],
+            'html_source': '<style>$font\n</style>$source',
+            'mode': 'html',
+          },
+        };
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: DocumentStudioPage(businessId: 7, api: api),
+        ),
+      );
+      await tester.pumpAndSettle();
+      Future<void> tap(Finder finder) async {
+        await tester.tap(finder);
+        await tester.pumpAndSettle();
+      }
+
+      await tap(find.text(t.docStudioOpenSaved));
+      await tap(find.text('Legacy draft'));
+      expect(find.byType(StudioHtmlFrame), findsOneWidget);
+      expect(
+        tester.widget<StudioHtmlFrame>(find.byType(StudioHtmlFrame)).html,
+        contains(font),
+      );
+      expect(
+        studioLegacyHtmlForEditing('<style>$font\np{color:red}</style>'),
+        '<style>p{color:red}</style>',
+      );
+      await tap(find.widgetWithText(Tab, t.docStudioHtmlTab));
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const ValueKey('studio-html-source')))
+            .controller!
+            .text,
+        source,
+      );
+      await tap(find.text(t.apply));
+      expect(find.byType(StudioHtmlFrame), findsNothing);
+      expect(find.text('Legacy INV-1001'), findsWidgets);
+      expect(find.bySemanticsIdentifier('studio-slot-0-1'), findsOneWidget);
+    },
+  );
+
   testWidgets(
     'keeps unsaved work on failed and stale saves and opens a saved design',
     (tester) async {

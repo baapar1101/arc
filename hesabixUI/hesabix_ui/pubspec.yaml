@@ -60,6 +60,9 @@ dependencies:
   reorderables: ^0.6.0
   fl_chart: ^1.1.1
   web: ^1.1.1
+  html: ^0.15.8
+  csslib: ^1.0.2
+  crypto: ^3.0.7
   qr_flutter: ^4.1.0
   printing: ^5.14.2
   pdf: ^3.11.3

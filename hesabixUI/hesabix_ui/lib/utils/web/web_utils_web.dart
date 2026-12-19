@@ -49,9 +49,9 @@ Future<void> saveBytesAsFileWeb(
   revokeBlobUrl(dataUrl);
 }
 
-void openUrlInNewTabWeb(String url) {
+void openUrlInNewTabWeb(String url, {bool noOpener = false}) {
   if (url.isEmpty) return;
-  web.window.open(url, '_blank');
+  web.window.open(url, '_blank', noOpener ? 'noopener,noreferrer' : '');
 }
 
 String? getLocalStorageValue(String key) {

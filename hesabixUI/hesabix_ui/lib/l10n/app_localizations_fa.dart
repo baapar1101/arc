@@ -56261,6 +56261,44 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get docStudioInvalidDesign =>
       'ساختار طرح معتبر نیست. نسخهٔ ذخیره‌شده حفظ شده است.';
+
+  @override
+  String get docStudioDesignTab => 'طراحی';
+
+  @override
+  String get docStudioHtmlTab => 'کد HTML';
+
+  @override
+  String get docStudioVisualSource => 'طرح بصری';
+
+  @override
+  String get docStudioCustomHtml => 'HTML سفارشی';
+
+  @override
+  String get docStudioCopyHtml => 'کپی کل کد';
+
+  @override
+  String get docStudioHtmlCopyFailed =>
+      'کپی خودکار انجام نشد. کد را انتخاب و کپی کنید.';
+
+  @override
+  String get docStudioHtmlFromVisual => 'استفاده از خروجی طراحی';
+
+  @override
+  String get docStudioHtmlReplaceQuestion =>
+      'خروجی طرح بصری جایگزین متن HTML سفارشی شود؟';
+
+  @override
+  String get docStudioVisualHtmlHint =>
+      'کد همین طرح را ویرایش کنید و «اعمال» را بزنید یا به تب طراحی برگردید. متغیرها داخل دو جفت آکولاد دیده می‌شوند.';
+
+  @override
+  String get docStudioCustomHtmlHint =>
+      'HTML و CSS درون سند را اینجا بنویسید. تب طراحی نتیجه را نشان می‌دهد. متغیر قالب، اسکریپت، بارگیری منابع خارجی و PDF در این حالت در دسترس نیستند.';
+
+  @override
+  String get docStudioEmptyHtml =>
+      'برای دیدن طرح، در تب کد HTML متن وارد کنید.';
 }
 
 /// The translations for Persian, as used in Afghanistan (`fa_AF`).

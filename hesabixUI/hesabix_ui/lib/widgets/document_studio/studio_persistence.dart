@@ -1,16 +1,66 @@
 part of 'document_studio_page.dart';
 
+typedef _StudioContent = ({
+  StudioSnapshot snapshot,
+  String? htmlSource,
+  bool useHtml,
+});
+
+_Json _encodeStudioContent(_StudioContent content) {
+  final design = encodeStudioSnapshot(content.snapshot);
+  final html = content.htmlSource;
+  if (html != null) {
+    design.addAll({
+      'schema_version': 2,
+      'mode': content.useHtml ? 'html' : 'visual',
+      'html_source': html,
+    });
+  }
+  return design;
+}
+
+_StudioContent _decodeStudioContent(Object? raw) {
+  if (raw is Map<String, dynamic> && raw['schema_version'] == 2) {
+    final mode = raw['mode'];
+    final html = raw['html_source'];
+    if ((mode != 'visual' && mode != 'html') || html is! String) {
+      throw const StudioSnapshotException();
+    }
+    return (
+      snapshot: decodeStudioSnapshot({
+        'schema_version': studioSnapshotVersion,
+        'nodes': raw['nodes'],
+      }),
+      htmlSource: html,
+      useHtml: mode == 'html',
+    );
+  }
+  return (
+    snapshot: decodeStudioSnapshot(raw),
+    htmlSource: null,
+    useHtml: false,
+  );
+}
+
 class _StudioDraft {
-  _StudioDraft({StudioSnapshot? snapshot, this.id, this.name, this.version})
-    : document = snapshot == null
+  _StudioDraft({_StudioContent? content, this.id, this.name, this.version})
+    : document = content == null
           ? StudioDocument()
-          : StudioDocument.fromSnapshot(snapshot) {
-    saved = document.current;
+          : StudioDocument.fromSnapshot(content.snapshot),
+      htmlSource = content?.htmlSource,
+      useHtml = content?.useHtml ?? false {
+    saved = this.content;
     savedName = name;
   }
 
   final StudioDocument document;
-  late StudioSnapshot saved;
+  final htmlDesign = _StudioHtmlDesign();
+  String? htmlSource;
+  String? pendingBlockHtml;
+  bool useHtml;
+  _StudioContent get content =>
+      (snapshot: document.current, htmlSource: htmlSource, useHtml: useHtml);
+  late _StudioContent saved;
   String? savedName;
   String? pendingName;
   String? requestId;
@@ -19,9 +69,12 @@ class _StudioDraft {
   String? name;
 
   bool get dirty =>
+      pendingBlockHtml != null ||
       pendingName != null ||
       savedName != name ||
-      !mapEquals(saved.nodes, document.current.nodes);
+      saved.htmlSource != htmlSource ||
+      saved.useHtml != useHtml ||
+      !mapEquals(saved.snapshot.nodes, document.current.nodes);
 }
 
 class _SavedDesign {
@@ -29,11 +82,11 @@ class _SavedDesign {
     : id = json['id'] as int,
       version = json['version'] as int,
       name = json['name'] as String,
-      snapshot = decodeStudioSnapshot(json['design']);
+      content = _decodeStudioContent(json['design']);
 
   final int id, version;
   final String name;
-  final StudioSnapshot snapshot;
+  final _StudioContent content;
 }
 
 extension _StudioPersistence on _DocumentStudioPageState {
@@ -121,12 +174,13 @@ extension _StudioPersistence on _DocumentStudioPageState {
     final scope = _scope;
     final draft = _draft;
     if (_persistenceBusy || scope == null || _catalog == null) return;
+    if (!_applyPendingBlockHtml()) return;
     _refresh(() => _persistenceBusy = true);
     try {
       final name = draft.name ?? await _askDesignName(draft.pendingName);
       if (name == null || !mounted) return;
-      final submitted = draft.document.current;
-      final design = encodeStudioSnapshot(submitted);
+      final submitted = draft.content;
+      final design = _encodeStudioContent(submitted);
       final id = draft.id;
       if (id == null) draft.pendingName = name;
       final options = Options(extra: {ApiClient.preserveRequestText: true});
@@ -156,8 +210,7 @@ extension _StudioPersistence on _DocumentStudioPageState {
       if (!mounted) return;
       final saved = _SavedDesign(response.data!);
       final same =
-          jsonEncode(design) ==
-          jsonEncode(encodeStudioSnapshot(saved.snapshot));
+          jsonEncode(design) == jsonEncode(_encodeStudioContent(saved.content));
       _refresh(() {
         draft
           ..id = saved.id
@@ -165,7 +218,7 @@ extension _StudioPersistence on _DocumentStudioPageState {
           ..name = name
           ..pendingName = null
           ..savedName = saved.name
-          ..saved = same ? submitted : saved.snapshot;
+          ..saved = same ? submitted : saved.content;
       });
       _announce(
         same && saved.name == name
@@ -223,7 +276,7 @@ extension _StudioPersistence on _DocumentStudioPageState {
       _replaceDraft(
         scope,
         _StudioDraft(
-          snapshot: saved.snapshot,
+          content: saved.content,
           id: saved.id,
           name: saved.name,
           version: saved.version,

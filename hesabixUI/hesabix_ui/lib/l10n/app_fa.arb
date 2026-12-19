@@ -19519,5 +19519,16 @@
   "docStudioSaveFailed": "طرح ذخیره نشد. تغییرات در بوم مانده‌اند. اتصال یا دسترسی را بررسی کنید و دوباره تلاش کنید.",
   "docStudioOpenFailed": "طرح‌های ذخیره‌شده باز نشدند. طرح فعلی روی بوم باقی مانده است.",
   "docStudioUnsupportedDesign": "نسخهٔ این طرح در استودیو پشتیبانی نمی‌شود. نسخهٔ ذخیره‌شده حفظ شده است.",
-  "docStudioInvalidDesign": "ساختار طرح معتبر نیست. نسخهٔ ذخیره‌شده حفظ شده است."
+  "docStudioInvalidDesign": "ساختار طرح معتبر نیست. نسخهٔ ذخیره‌شده حفظ شده است.",
+  "docStudioDesignTab": "طراحی",
+  "docStudioHtmlTab": "کد HTML",
+  "docStudioVisualSource": "طرح بصری",
+  "docStudioCustomHtml": "HTML سفارشی",
+  "docStudioCopyHtml": "کپی کل کد",
+  "docStudioHtmlCopyFailed": "کپی خودکار انجام نشد. کد را انتخاب و کپی کنید.",
+  "docStudioHtmlFromVisual": "استفاده از خروجی طراحی",
+  "docStudioHtmlReplaceQuestion": "خروجی طرح بصری جایگزین متن HTML سفارشی شود؟",
+  "docStudioVisualHtmlHint": "کد همین طرح را ویرایش کنید و «اعمال» را بزنید یا به تب طراحی برگردید. متغیرها داخل دو جفت آکولاد دیده می‌شوند.",
+  "docStudioCustomHtmlHint": "HTML و CSS درون سند را اینجا بنویسید. تب طراحی نتیجه را نشان می‌دهد. متغیر قالب، اسکریپت، بارگیری منابع خارجی و PDF در این حالت در دسترس نیستند.",
+  "docStudioEmptyHtml": "برای دیدن طرح، در تب کد HTML متن وارد کنید."
 }

@@ -469,6 +469,13 @@ class StudioDocument {
     _current = _redo.removeLast();
   }
 
+  void applyHtmlSnapshot(StudioSnapshot snapshot) {
+    for (final id in snapshot.nodes.keys) {
+      if (id >= _nextId) _nextId = id + 1;
+    }
+    _commit(snapshot.nodes, snapshot.selection);
+  }
+
   void _insertChild(Map<int, StudioNode> nodes, StudioSlot slot, int id) {
     final parent = nodes[slot.parent]!;
     nodes[parent.id] = parent.copyWith(

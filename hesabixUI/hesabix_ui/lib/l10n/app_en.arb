@@ -19537,5 +19537,16 @@
   "docStudioSaveFailed": "The design could not be saved. Your edits are still on the canvas. Check your connection or permissions and try again.",
   "docStudioOpenFailed": "Saved designs could not be opened. The current design remains on the canvas.",
   "docStudioUnsupportedDesign": "This design version is unsupported. The saved design has been preserved.",
-  "docStudioInvalidDesign": "The design has an invalid structure. The saved design has been preserved."
+  "docStudioInvalidDesign": "The design has an invalid structure. The saved design has been preserved.",
+  "docStudioDesignTab": "Design",
+  "docStudioHtmlTab": "HTML code",
+  "docStudioVisualSource": "Visual design",
+  "docStudioCustomHtml": "Custom HTML",
+  "docStudioCopyHtml": "Copy all code",
+  "docStudioHtmlCopyFailed": "Automatic copying failed. Select and copy the code.",
+  "docStudioHtmlFromVisual": "Use visual output",
+  "docStudioHtmlReplaceQuestion": "Replace the custom HTML with the visual output?",
+  "docStudioVisualHtmlHint": "Edit the code for this design, then choose Apply or return to Design. Variables appear inside double curly braces.",
+  "docStudioCustomHtmlHint": "Write HTML and inline CSS here. View the result in Design. Template variables, scripts, external resources and PDF are unavailable in this mode.",
+  "docStudioEmptyHtml": "Enter code in the HTML code tab to see the design."
 }
