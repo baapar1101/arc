@@ -57,7 +57,12 @@ class AIVoicePolicyRepository:
 		row = self.db.query(AIVoicePolicy).order_by(AIVoicePolicy.id.asc()).first()
 		if row:
 			return row
-		row = AIVoicePolicy(allow_cloud_audio=False)
+		row = AIVoicePolicy(
+			allow_cloud_audio=False,
+			default_stt_code="stt-local-whisper-small",
+			default_tts_code="tts-local-piper-ganji",
+			conversation_mode="pipeline",
+		)
 		self.db.add(row)
 		self.db.flush()
 		return row
