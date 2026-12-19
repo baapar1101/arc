@@ -77,6 +77,14 @@ class AiChatHostController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// لایهٔ تمام‌صفحه را برمی‌دارد تا بعد از خروج از `/ai/chat` بقیهٔ شل کار کند.
+  /// State چت در حافظه می‌ماند تا استریم یا بازگشت به دستیار قطع نشود.
+  void leavePageSurface() {
+    if (presentation != AiChatHostPresentation.page) return;
+    presentation = AiChatHostPresentation.hidden;
+    notifyListeners();
+  }
+
   /// ارسال از پت به چتِ باز، بدون عوض کردن حالت نمایش.
   bool ingestPrompt({
     int? sessionId,

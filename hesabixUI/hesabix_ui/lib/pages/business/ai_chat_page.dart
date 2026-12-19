@@ -45,6 +45,15 @@ class _AIChatPageState extends State<AIChatPage> {
   }
 
   @override
+  void dispose() {
+    final host = AiChatHostController.instance;
+    if (host.shellAttached) {
+      host.leavePageSurface();
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     if (AiChatHostController.instance.shellAttached) {
       return const SizedBox.expand();

@@ -9,7 +9,7 @@ from app.core.auth_dependency import get_current_user, AuthContext
 from app.core.responses import success_response, ApiError
 from app.services.ai_plan_service import subscribe_to_plan
 from app.services.ai.ai_entitlement import resolve_ai_subscription
-from app.services.ai.ai_user_billing import checkout_ai_user_plan
+from app.services.ai.ai_user_billing import checkout_ai_user_plan, get_ai_default_gateway_id
 from app.services.ai.ai_payment_gateway import list_active_system_gateways
 from app.services.ai.ai_credit_meter import credit_progress
 from app.services.ai.ai_model_service import (
@@ -275,6 +275,7 @@ async def subscribe_to_plan_endpoint(
             user_id=ctx.get_user_id(),
             plan_id=plan_id,
             period=period,
+            gateway_id=get_ai_default_gateway_id(db),
         )
         return success_response(checkout, request, "SUBSCRIPTION_CREATED")
     if not effective_business_id:

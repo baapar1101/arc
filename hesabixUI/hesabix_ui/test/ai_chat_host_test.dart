@@ -48,4 +48,32 @@ void main() {
     expect(host.mutatedSessionId, 18);
     expect(host.openSessionId, 18);
   });
+
+  test('leavePageSurface hides the full-page chat without disposing it', () {
+    final host = AiChatHostController.instance;
+    host.open(sessionId: 9);
+    expect(host.presentation, AiChatHostPresentation.page);
+    expect(host.mountedChat, isTrue);
+
+    host.leavePageSurface();
+
+    expect(host.presentation, AiChatHostPresentation.hidden);
+    expect(host.mountedChat, isTrue);
+    expect(host.isSurfaceVisible, isFalse);
+    expect(host.openSessionId, 9);
+  });
+
+  test('leavePageSurface does not hide overlay or docked chat', () {
+    final host = AiChatHostController.instance;
+    host.open(fullscreen: true);
+    expect(host.presentation, AiChatHostPresentation.overlay);
+
+    host.leavePageSurface();
+    expect(host.presentation, AiChatHostPresentation.overlay);
+
+    host.requestClose(busy: true);
+    expect(host.presentation, AiChatHostPresentation.docked);
+    host.leavePageSurface();
+    expect(host.presentation, AiChatHostPresentation.docked);
+  });
 }

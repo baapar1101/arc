@@ -194,8 +194,16 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
   }
 
   Future<void> _subscribeToPlan(AIPlan plan) async {
+    await _checkoutPlan(plan, isUpgrade: false);
+  }
+
+  Future<void> _upgradeSubscription(AIPlan newPlan) async {
+    await _checkoutPlan(newPlan, isUpgrade: true);
+  }
+
+  Future<void> _checkoutPlan(AIPlan plan, {required bool isUpgrade}) async {
     if (_actionInProgress) return;
-    if (!await _confirmPlanAction(plan, isUpgrade: false)) return;
+    if (!await _confirmPlanAction(plan, isUpgrade: isUpgrade)) return;
     setState(() => _actionInProgress = true);
     try {
       final gateways = await _aiService.listAIGateways();
@@ -206,17 +214,29 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
         gatewayId: gatewayId,
       );
       final paymentUrl = checkout['payment_url']?.toString() ?? '';
+      final status = checkout['status']?.toString() ?? '';
+      final requiresPayment = checkout['requires_payment'] == true;
       if (paymentUrl.isNotEmpty) {
         final uri = Uri.tryParse(paymentUrl);
         if (uri != null) {
           await launchUrl(uri, mode: LaunchMode.externalApplication);
         }
+      } else if (requiresPayment && status != 'active') {
+        if (mounted) {
+          SnackBarHelper.showError(
+            context,
+            message: appL10n().walletTopUpNoPaymentLink,
+          );
+        }
+        return;
       }
       if (mounted) {
         SnackBarHelper.show(
           context,
-          message: checkout['status'] == 'active'
-              ? appL10n().aiSubSubscriptionActivated
+          message: status == 'active'
+              ? (isUpgrade
+                  ? appL10n().aiSubSubscriptionUpgraded
+                  : appL10n().aiSubSubscriptionActivated)
               : appL10n().pluginMarketplaceConfirmPay,
         );
         _load();
@@ -247,33 +267,6 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
             );
           }
         }
-      }
-    } catch (e) {
-      if (mounted) {
-        final t = appL10n();
-        SnackBarHelper.showError(
-          context,
-          message: ErrorExtractor.extractErrorMessage(e, t),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _actionInProgress = false);
-    }
-  }
-
-  Future<void> _upgradeSubscription(AIPlan newPlan) async {
-    if (_actionInProgress) return;
-    if (!await _confirmPlanAction(newPlan, isUpgrade: true)) return;
-    setState(() => _actionInProgress = true);
-    try {
-      await _aiService.upgradeSubscription(
-        newPlanId: newPlan.id!,
-        businessId: widget.businessId,
-        period: _billingPeriod,
-      );
-      if (mounted) {
-        SnackBarHelper.show(context, message: appL10n().aiSubSubscriptionUpgraded);
-        _load();
       }
     } catch (e) {
       if (mounted) {

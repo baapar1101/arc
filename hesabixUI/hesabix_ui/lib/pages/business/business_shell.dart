@@ -2480,6 +2480,11 @@ class _BusinessShellState extends State<BusinessShell> {
         syncPath,
         isDesktop: useRail,
       );
+      final host = AiChatHostController.instance;
+      final onAiChat = syncPath.contains('/ai/chat');
+      if (!onAiChat && host.presentation == AiChatHostPresentation.page) {
+        host.leavePageSurface();
+      }
     });
 
     Future<void> onSelect(int index, {bool longPress = false}) async {

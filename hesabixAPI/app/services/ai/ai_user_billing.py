@@ -233,6 +233,9 @@ def checkout_ai_user_plan(
         }
 
     if gateway_id is None:
+        gateway_id = get_ai_default_gateway_id(db)
+
+    if gateway_id is None:
         db.commit()
         return {
             "status": "payment_required",

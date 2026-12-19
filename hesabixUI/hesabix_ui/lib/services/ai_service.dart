@@ -2012,9 +2012,10 @@ class AIService {
         if (gatewayId != null) 'gateway_id': gatewayId,
       },
     );
-    final body = res.data as Map<String, dynamic>;
+    final body = res.data;
+    if (body == null) return {};
     final data = body['data'];
-    if (data is Map<String, dynamic>) return data;
+    if (data is Map) return Map<String, dynamic>.from(data);
     return {};
   }
 
