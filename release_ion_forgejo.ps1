@@ -179,7 +179,10 @@ function Invoke-ForgejoJson {
         TimeoutSec = $TimeoutSec
     }
     if ($BodyJson) {
-        $params["Body"] = $BodyJson
+        # Windows PowerShell otherwise posts JSON as the console code page and
+        # Persian release notes land in Forgejo as "????".
+        $utf8 = New-Object System.Text.UTF8Encoding $false
+        $params["Body"] = $utf8.GetBytes($BodyJson)
         $h["Content-Type"] = "application/json; charset=utf-8"
     }
 
@@ -258,6 +261,17 @@ if ($null -ne $existing -and $null -ne $existing.id -and "$($existing.id)" -ne "
     if (-not $created.id) { throw "Failed to create release: $($created | ConvertTo-Json -Compress)" }
     $releaseId = $created.id
     Write-Host ("INFO: Release id={0} {1}" -f $releaseId, $created.html_url)
+}
+
+if ($Body -and $releaseId) {
+    $notesPayload = @{
+        name = "Ion $Version"
+        body = $Body
+    } | ConvertTo-Json -Compress -Depth 5
+    $updated = Invoke-ForgejoJson -Method PATCH -Url "$ApiBase/repos/$Owner/$Repo/releases/$releaseId" -BodyJson $notesPayload
+    if ($updated) {
+        Write-Host "INFO: Release notes updated."
+    }
 }
 
 foreach ($u in $uploads) {
