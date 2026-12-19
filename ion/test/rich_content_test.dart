@@ -70,4 +70,71 @@ void main() {
     expect(find.text('روند'), findsOneWidget);
     expect(find.textContaining('امروز'), findsOneWidget);
   });
+
+  testWidgets('bar charts show axis labels like Hesabix', (tester) async {
+    const raw = '''
+```chart
+{"type":"bar","title":"فروش ماهانه","labels":["فروردین","اردیبهشت"],"values":[1200000,980000],"unit":"ریال"}
+```
+''';
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: RichMessageView(text: raw)),
+      ),
+    );
+    expect(find.byKey(const Key('ion-chart')), findsOneWidget);
+    expect(find.text('فروش ماهانه'), findsOneWidget);
+    expect(find.text('ریال'), findsOneWidget);
+    expect(find.text('فروردین'), findsOneWidget);
+    expect(find.text('اردیبهشت'), findsOneWidget);
+    expect(find.text('0'), findsWidgets);
+  });
+
+  testWidgets('pie charts show slice labels and values', (tester) async {
+    const raw = '''
+```chart
+{"type":"pie","title":"سهم مشتریان","labels":["علی","رضا"],"values":[60,40]}
+```
+''';
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: RichMessageView(text: raw)),
+      ),
+    );
+    expect(find.text('سهم مشتریان'), findsOneWidget);
+    expect(find.text('علی (60)'), findsOneWidget);
+    expect(find.text('رضا (40)'), findsOneWidget);
+  });
+
+  testWidgets('table column labels stay visible for json tables', (tester) async {
+    const raw = '''
+```table
+{"title":"فاکتورهای امروز","columns":[{"key":"code","label":"شماره","align":"right"},{"key":"amount","label":"مبلغ","align":"right"}],"rows":[{"code":"#1024","amount":2500000}]}
+```
+''';
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: RichMessageView(text: raw)),
+      ),
+    );
+    expect(find.byKey(const Key('ion-table')), findsOneWidget);
+    expect(find.text('فاکتورهای امروز'), findsOneWidget);
+    expect(find.text('شماره'), findsOneWidget);
+    expect(find.text('مبلغ'), findsOneWidget);
+    expect(find.text('#1024'), findsOneWidget);
+    expect(find.text('2500000'), findsOneWidget);
+  });
+
+  test('chart fence still parses when extra text wraps the json', () {
+    const raw = '''
+```chart
+این نمودار است
+{"type":"bar","title":"فروش","labels":["الف"],"values":[3]}
+```
+''';
+    final blocks = parseRichContent(raw);
+    expect(blocks.single.chart, isNotNull);
+    expect(blocks.single.chart!.title, 'فروش');
+    expect(blocks.single.chart!.labels, ['الف']);
+  });
 }
