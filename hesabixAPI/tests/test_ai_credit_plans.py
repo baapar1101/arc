@@ -42,6 +42,15 @@ def test_tehran_windows_start_on_local_boundaries():
     assert monthly_start < now < monthly_end
 
 
+def test_daily_window_key_changes_after_tehran_midnight():
+    before = datetime(2026, 12, 18, 23, 50, tzinfo=ZoneInfo("Asia/Tehran"))
+    after = datetime(2026, 12, 19, 0, 5, tzinfo=ZoneInfo("Asia/Tehran"))
+    _, _, key_before = daily_window(before)
+    _, _, key_after = daily_window(after)
+    assert key_before == "2026-12-18"
+    assert key_after == "2026-12-19"
+
+
 def test_paid_plan_does_not_fall_back_to_free_when_limited():
     plan = SimpleNamespace(daily_credits=10, weekly_credits=20, monthly_credits=30)
     db = MagicMock()

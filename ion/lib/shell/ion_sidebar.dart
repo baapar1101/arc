@@ -56,7 +56,10 @@ class _IonSidebarState extends State<IonSidebar> {
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
               child: _NewChatButton(
                 label: l10n.newChat,
-                enabled: workspace.hasBusiness && !workspace.sending,
+                enabled:
+                    workspace.hasBusiness &&
+                    !workspace.sending &&
+                    !workspace.quotaBlocked,
                 onPressed: workspace.startNewChat,
               ),
             ),

@@ -6,7 +6,9 @@ import 'package:ion/l10n/generated/app_localizations.dart';
 import 'package:ion/settings/chat_preferences.dart';
 import 'package:ion/shell/assistant_sheets.dart';
 import 'package:ion/shell/mode_picker.dart';
+import 'package:ion/shell/create_business_dialog.dart';
 import 'package:ion/shell/package_offer.dart';
+import 'package:ion/shell/quota_banner.dart';
 import 'package:ion/shell/upgrade_banner.dart';
 import 'package:ion/theme/ion_theme.dart';
 import 'package:ion/workspace/workspace_api.dart';
@@ -188,12 +190,20 @@ class _ChatColumnState extends State<ChatColumn> {
             if (workspace.hasBusiness &&
                 workspace.packageActive &&
                 workspace.messages.isNotEmpty &&
+                workspace.quotaBlocked &&
                 workspace.voice == null)
+              QuotaBanner(workspace: workspace),
+            if (workspace.hasBusiness &&
+                workspace.packageActive &&
+                workspace.messages.isNotEmpty &&
+                workspace.voice == null &&
+                !workspace.quotaBlocked)
               UpgradeBanner(workspace: workspace),
             if (workspace.hasBusiness &&
                 workspace.packageActive &&
                 workspace.messages.isNotEmpty &&
-                workspace.voice == null)
+                workspace.voice == null &&
+                !workspace.quotaBlocked)
               _Composer(
                 workspace: workspace,
                 controller: _input,
@@ -227,14 +237,17 @@ class _ChatColumnState extends State<ChatColumn> {
       return const Center(child: CircularProgressIndicator(strokeWidth: 2));
     }
     if (!workspace.hasBusiness) {
-      final failed = workspace.errorCode != null;
+      final failed = workspace.errorCode != null &&
+          workspace.errorCode != 'CHAT_NOTICE';
       return _EmptyMessage(
         title: failed ? l10n.errorGeneric : l10n.noBusinessTitle,
         body: failed
             ? (_notice(l10n, workspace) ?? l10n.errorGeneric)
             : l10n.noBusinessBody,
-        actionLabel: failed ? l10n.retryLabel : null,
-        onAction: failed ? workspace.load : null,
+        actionLabel: failed ? l10n.retryLabel : l10n.createBusinessTitle,
+        onAction: failed
+            ? workspace.load
+            : () => showCreateBusinessDialog(context, workspace),
       );
     }
     if (workspace.voice != null) {
@@ -409,25 +422,30 @@ class _Home extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 28),
-                for (final suggestion in suggestions)
-                  _SuggestionRow(
-                    suggestion: suggestion,
-                    onTap: () => workspace.send(suggestion.prompt),
-                  ),
+                if (!workspace.quotaBlocked)
+                  for (final suggestion in suggestions)
+                    _SuggestionRow(
+                      suggestion: suggestion,
+                      onTap: () => workspace.send(suggestion.prompt),
+                    ),
                 const SizedBox(height: 20),
-                UpgradeBanner(workspace: workspace),
-                _Composer(
-                  workspace: workspace,
-                  controller: input,
-                  focusNode: focusNode,
-                  chat: chat,
-                  sending: workspace.sending,
-                  onSubmit: onSubmit,
-                  onStop: workspace.stop,
-                  onDictate: () => workspace.showVoice(VoiceMode.dictate),
-                  onLive: () => workspace.showVoice(VoiceMode.live),
-                  onAttach: onAttach,
-                ),
+                if (workspace.quotaBlocked)
+                  QuotaBanner(workspace: workspace)
+                else
+                  UpgradeBanner(workspace: workspace),
+                if (!workspace.quotaBlocked)
+                  _Composer(
+                    workspace: workspace,
+                    controller: input,
+                    focusNode: focusNode,
+                    chat: chat,
+                    sending: workspace.sending,
+                    onSubmit: onSubmit,
+                    onStop: workspace.stop,
+                    onDictate: () => workspace.showVoice(VoiceMode.dictate),
+                    onLive: () => workspace.showVoice(VoiceMode.live),
+                    onAttach: onAttach,
+                  ),
               ],
             ),
           ),
@@ -947,7 +965,10 @@ class _Composer extends StatelessWidget {
                               ? TextInputAction.send
                               : TextInputAction.newline,
                           style: ionText(size: 16),
-                          onSubmitted: chat.enterToSend ? onSubmit : null,
+                          enabled: !workspace.quotaBlocked,
+                          onSubmitted: chat.enterToSend && !workspace.quotaBlocked
+                              ? onSubmit
+                              : null,
                           decoration: ionBareField(
                             hint: workspace.pendingQuestion == null
                                 ? l10n.composerHint
@@ -1281,6 +1302,7 @@ String _voiceStatus(AppLocalizations l10n, WorkspaceController workspace) {
 String? _notice(AppLocalizations l10n, WorkspaceController workspace) {
   final code = workspace.errorCode;
   if (code == null || code.isEmpty) return null;
+  if (code == 'QUOTA_EXCEEDED' || code == 'CREDIT') return null;
   if (code == 'NETWORK') return l10n.errorNetwork;
   if (code == 'EMPTY_FILE') return l10n.emptyFile;
   if (code == 'UNSUPPORTED_FILE_TYPE' ||

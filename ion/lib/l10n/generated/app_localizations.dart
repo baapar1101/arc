@@ -1588,6 +1588,192 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'با هر بار باز شدن برنامه، نسخهٔ تازه را بررسی کن.'**
   String get updateAutoCheck;
+
+  /// No description provided for @quotaReachedTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'سهمیه تمام شده است'**
+  String get quotaReachedTitle;
+
+  /// No description provided for @quotaReachedBody.
+  ///
+  /// In fa, this message translates to:
+  /// **'سهمیه {window} این پلن پر شده و تا ریست محدودیت نمی‌توان پیام فرستاد یا گفتگوی صوتی شروع کرد.'**
+  String quotaReachedBody(String window);
+
+  /// No description provided for @quotaWindowDaily.
+  ///
+  /// In fa, this message translates to:
+  /// **'روزانه'**
+  String get quotaWindowDaily;
+
+  /// No description provided for @quotaWindowWeekly.
+  ///
+  /// In fa, this message translates to:
+  /// **'هفتگی'**
+  String get quotaWindowWeekly;
+
+  /// No description provided for @quotaWindowMonthly.
+  ///
+  /// In fa, this message translates to:
+  /// **'ماهانه'**
+  String get quotaWindowMonthly;
+
+  /// No description provided for @quotaResetSoon.
+  ///
+  /// In fa, this message translates to:
+  /// **'محدودیت به‌زودی ریست می‌شود.'**
+  String get quotaResetSoon;
+
+  /// No description provided for @quotaResetIn.
+  ///
+  /// In fa, this message translates to:
+  /// **'ریست محدودیت {when} دیگر'**
+  String quotaResetIn(String when);
+
+  /// No description provided for @quotaResetDaysHoursMinutes.
+  ///
+  /// In fa, this message translates to:
+  /// **'{days} روز و {hours} ساعت و {minutes} دقیقه'**
+  String quotaResetDaysHoursMinutes(int days, int hours, int minutes);
+
+  /// No description provided for @quotaResetHoursMinutes.
+  ///
+  /// In fa, this message translates to:
+  /// **'{hours} ساعت و {minutes} دقیقه'**
+  String quotaResetHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @quotaResetMinutes.
+  ///
+  /// In fa, this message translates to:
+  /// **'{minutes} دقیقه'**
+  String quotaResetMinutes(int minutes);
+
+  /// No description provided for @createBusinessTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'ایجاد کسب‌وکار'**
+  String get createBusinessTitle;
+
+  /// No description provided for @createBusinessBody.
+  ///
+  /// In fa, this message translates to:
+  /// **'آیون روی یک کسب‌وکار آرک کار می‌کند. یکی بسازید تا گفتگو شروع شود.'**
+  String get createBusinessBody;
+
+  /// No description provided for @createBusinessManual.
+  ///
+  /// In fa, this message translates to:
+  /// **'ایجاد دستی'**
+  String get createBusinessManual;
+
+  /// No description provided for @createBusinessAi.
+  ///
+  /// In fa, this message translates to:
+  /// **'ساخت با هوش مصنوعی'**
+  String get createBusinessAi;
+
+  /// No description provided for @createBusinessAiHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'مثلاً بگویید فروشگاه پوشاک گل‌پوش در تهران.'**
+  String get createBusinessAiHint;
+
+  /// No description provided for @createBusinessName.
+  ///
+  /// In fa, this message translates to:
+  /// **'نام کسب‌وکار'**
+  String get createBusinessName;
+
+  /// No description provided for @createBusinessType.
+  ///
+  /// In fa, this message translates to:
+  /// **'نوع'**
+  String get createBusinessType;
+
+  /// No description provided for @createBusinessField.
+  ///
+  /// In fa, this message translates to:
+  /// **'زمینه'**
+  String get createBusinessField;
+
+  /// No description provided for @createBusinessSubmit.
+  ///
+  /// In fa, this message translates to:
+  /// **'ایجاد'**
+  String get createBusinessSubmit;
+
+  /// No description provided for @createBusinessAiSubmit.
+  ///
+  /// In fa, this message translates to:
+  /// **'بساز'**
+  String get createBusinessAiSubmit;
+
+  /// No description provided for @businessTypeStore.
+  ///
+  /// In fa, this message translates to:
+  /// **'فروشگاه'**
+  String get businessTypeStore;
+
+  /// No description provided for @businessTypeShop.
+  ///
+  /// In fa, this message translates to:
+  /// **'مغازه'**
+  String get businessTypeShop;
+
+  /// No description provided for @businessTypeCompany.
+  ///
+  /// In fa, this message translates to:
+  /// **'شرکت'**
+  String get businessTypeCompany;
+
+  /// No description provided for @businessTypeInstitute.
+  ///
+  /// In fa, this message translates to:
+  /// **'موسسه'**
+  String get businessTypeInstitute;
+
+  /// No description provided for @businessTypeClub.
+  ///
+  /// In fa, this message translates to:
+  /// **'باشگاه'**
+  String get businessTypeClub;
+
+  /// No description provided for @businessTypeUnion.
+  ///
+  /// In fa, this message translates to:
+  /// **'اتحادیه'**
+  String get businessTypeUnion;
+
+  /// No description provided for @businessTypeIndividual.
+  ///
+  /// In fa, this message translates to:
+  /// **'شخصی'**
+  String get businessTypeIndividual;
+
+  /// No description provided for @businessFieldCommercial.
+  ///
+  /// In fa, this message translates to:
+  /// **'بازرگانی'**
+  String get businessFieldCommercial;
+
+  /// No description provided for @businessFieldManufacturing.
+  ///
+  /// In fa, this message translates to:
+  /// **'تولیدی'**
+  String get businessFieldManufacturing;
+
+  /// No description provided for @businessFieldService.
+  ///
+  /// In fa, this message translates to:
+  /// **'خدماتی'**
+  String get businessFieldService;
+
+  /// No description provided for @businessFieldOther.
+  ///
+  /// In fa, this message translates to:
+  /// **'سایر'**
+  String get businessFieldOther;
 }
 
 class _AppLocalizationsDelegate

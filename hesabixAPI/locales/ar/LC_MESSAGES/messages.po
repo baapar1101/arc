@@ -5979,7 +5979,7 @@ msgid "QUICK_SALE_CHANGE_ALLOCATION_INVALID"
 msgstr "صف المرتجع {detail} غير صالح"
 
 msgid "QUOTA_EXCEEDED"
-msgstr "نفدت الحصة المجانية. المتبقي: {detail} رمز"
+msgstr "نفدت حصة هذه الخطة. المتبقي: {credits_remaining} رصيد. انتظر إعادة التعيين أو قم بالترقية."
 
 msgid "RUN_NOT_EDITABLE"
 msgstr "تشغيل الرواتب في الحالة {detail} غير قابل للتحرير."

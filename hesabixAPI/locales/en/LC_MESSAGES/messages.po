@@ -5932,7 +5932,7 @@ msgid "QUICK_SALE_CHANGE_ALLOCATION_INVALID"
 msgstr "Quick Sale Change Allocation Invalid"
 
 msgid "QUOTA_EXCEEDED"
-msgstr "Quota Exceeded"
+msgstr "This plan's quota is used up. Remaining: {credits_remaining} credits. Wait for the reset or upgrade the plan."
 
 msgid "RUN_NOT_EDITABLE"
 msgstr "Run Not Editable"

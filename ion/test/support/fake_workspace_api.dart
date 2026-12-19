@@ -17,6 +17,7 @@ class FakeWorkspaceApi implements WorkspaceApi {
     this.gateways = const [],
     this.checkoutResult = const IonCheckout(active: true),
     this.checkoutDelay = Duration.zero,
+    this.creditsResult,
   });
 
   List<IonBusiness> businessesResult;
@@ -33,6 +34,7 @@ class FakeWorkspaceApi implements WorkspaceApi {
   List<IonGateway> gateways;
   IonCheckout checkoutResult;
   Duration checkoutDelay;
+  IonCredits? creditsResult;
   String transcript = 'سلام از صدا';
   final sent = <String>[];
   String lastExecutionMode = '';
@@ -55,6 +57,30 @@ class FakeWorkspaceApi implements WorkspaceApi {
     required String languageCode,
   }) async {
     return businessesResult;
+  }
+
+  @override
+  Future<IonBusiness> createBusiness({
+    required String apiKey,
+    required String languageCode,
+    required String name,
+    required String businessType,
+    required String businessField,
+  }) async {
+    final created = IonBusiness(id: 101, name: name);
+    businessesResult = [created, ...businessesResult];
+    return created;
+  }
+
+  @override
+  Future<IonBusiness> createBusinessFromDescription({
+    required String apiKey,
+    required String languageCode,
+    required String description,
+  }) async {
+    final created = IonBusiness(id: 102, name: description.trim());
+    businessesResult = [created, ...businessesResult];
+    return created;
   }
 
   @override
@@ -93,7 +119,10 @@ class FakeWorkspaceApi implements WorkspaceApi {
     required String languageCode,
     required int businessId,
     required int conversationId,
-  }) async {}
+  }) async {
+    conversationsResult =
+        conversationsResult.where((item) => item.id != conversationId).toList();
+  }
 
   @override
   Future<List<IonMessage>> messages({
@@ -120,12 +149,22 @@ class FakeWorkspaceApi implements WorkspaceApi {
     required String languageCode,
     required int businessId,
   }) async {
+    final credits = creditsResult ??
+        IonCredits(
+          planName: packageActive
+              ? (packageSource == 'paid' ? 'پلن حرفه‌ای' : 'پلن رایگان')
+              : '',
+          source: packageActive ? packageSource : '',
+        );
     return IonAccess(
       active: packageActive,
-      planName: packageActive
-          ? (packageSource == 'paid' ? 'پلن حرفه‌ای' : 'پلن رایگان')
-          : '',
+      planName: credits.planName.isNotEmpty
+          ? credits.planName
+          : (packageActive
+              ? (packageSource == 'paid' ? 'پلن حرفه‌ای' : 'پلن رایگان')
+              : ''),
       source: packageActive ? packageSource : '',
+      credits: credits,
     );
   }
 
@@ -166,10 +205,11 @@ class FakeWorkspaceApi implements WorkspaceApi {
     required String languageCode,
     required int businessId,
   }) async {
-    return IonCredits(
-      planName: packageSource == 'paid' ? 'پلن حرفه‌ای' : 'پلن رایگان',
-      source: packageActive ? packageSource : '',
-    );
+    return creditsResult ??
+        IonCredits(
+          planName: packageSource == 'paid' ? 'پلن حرفه‌ای' : 'پلن رایگان',
+          source: packageActive ? packageSource : '',
+        );
   }
 
   @override

@@ -5952,7 +5952,7 @@ msgid "QUICK_SALE_CHANGE_ALLOCATION_INVALID"
 msgstr "ردیف برگشت {detail} نامعتبر است"
 
 msgid "QUOTA_EXCEEDED"
-msgstr "سهمیه رایگان تمام شده است. باقیمانده: {detail} توکن"
+msgstr "سهمیه این پلن تمام شده است. باقی‌مانده: {credits_remaining} کردیت. تا ریست سهمیه صبر کنید یا پلن را ارتقا دهید."
 
 msgid "RUN_NOT_EDITABLE"
 msgstr "اجرای حقوق در وضعیت {detail} قابل ویرایش نیست."

@@ -675,6 +675,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                         "credits_used": window.get("used"),
                         "credits_limit": window.get("limit"),
                         "credits_remaining": window.get("remaining"),
+                        "detail": window.get("remaining"),
                         "reset_at": window.get("reset_at"),
                         "timezone": "Asia/Tehran",
                         "suggestions": [

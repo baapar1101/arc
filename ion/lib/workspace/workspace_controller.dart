@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:ion/settings/chat_preferences.dart';
 import 'package:ion/shell/package_url.dart';
 import 'package:ion/voice/voice_host.dart';
+import 'package:ion/workspace/quota_reset.dart';
 import 'package:ion/workspace/workspace_api.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -81,7 +82,30 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
       packageSource != 'paid' &&
       packageSource != 'byok';
 
-  bool get quotaBlocked => (credits?.blockedWindow ?? '').trim().isNotEmpty;
+  bool creatingBusiness = false;
+
+  bool get quotaBlocked {
+    if ((credits?.blockedWindow ?? '').trim().isNotEmpty) return true;
+    return errorCode == 'QUOTA_EXCEEDED' || errorCode == 'CREDIT';
+  }
+
+  IonCreditWindow? get blockedCreditWindow {
+    switch ((credits?.blockedWindow ?? '').trim()) {
+      case 'weekly':
+        return credits?.weekly;
+      case 'monthly':
+        return credits?.monthly;
+      case 'daily':
+        return credits?.daily;
+      default:
+        return credits?.daily ?? credits?.weekly ?? credits?.monthly;
+    }
+  }
+
+  QuotaResetParts? get quotaReset {
+    final raw = blockedCreditWindow?.resetAt ?? '';
+    return quotaResetParts(raw);
+  }
 
   double get creditPressure {
     var max = 0.0;
@@ -251,6 +275,58 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
     _notify();
   }
 
+  Future<void> createBusiness({
+    required String name,
+    required String businessType,
+    required String businessField,
+  }) async {
+    if (creatingBusiness) return;
+    creatingBusiness = true;
+    errorCode = null;
+    errorMessage = null;
+    _notify();
+    try {
+      final created = await api.createBusiness(
+        apiKey: apiKey,
+        languageCode: languageCode,
+        name: name,
+        businessType: businessType,
+        businessField: businessField,
+      );
+      if (_disposed) return;
+      businesses = [created, ...businesses.where((item) => item.id != created.id)];
+      await selectBusiness(created);
+    } catch (error) {
+      _capture(error);
+    } finally {
+      creatingBusiness = false;
+      _notify();
+    }
+  }
+
+  Future<void> createBusinessFromDescription(String description) async {
+    if (creatingBusiness) return;
+    creatingBusiness = true;
+    errorCode = null;
+    errorMessage = null;
+    _notify();
+    try {
+      final created = await api.createBusinessFromDescription(
+        apiKey: apiKey,
+        languageCode: languageCode,
+        description: description,
+      );
+      if (_disposed) return;
+      businesses = [created, ...businesses.where((item) => item.id != created.id)];
+      await selectBusiness(created);
+    } catch (error) {
+      _capture(error);
+    } finally {
+      creatingBusiness = false;
+      _notify();
+    }
+  }
+
   Future<void> selectConversation(IonConversation next) async {
     if (sending) stop();
     conversation = next;
@@ -263,7 +339,9 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
     activatedSkills = const [];
     voice = null;
     loadingMessages = true;
-    errorCode = null;
+    if (errorCode != 'QUOTA_EXCEEDED' && errorCode != 'CREDIT') {
+      errorCode = null;
+    }
     _notify();
     final current = business;
     if (current == null) {
@@ -301,7 +379,9 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
     pendingQuestion = null;
     activatedSkills = const [];
     voice = null;
-    errorCode = null;
+    if (errorCode != 'QUOTA_EXCEEDED' && errorCode != 'CREDIT') {
+      errorCode = null;
+    }
     _notify();
   }
 
@@ -316,7 +396,7 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> showVoice(VoiceMode mode) async {
-    if (!hasBusiness || sending || !packageActive) return;
+    if (!hasBusiness || sending || !packageActive || quotaBlocked) return;
     final ticket = ++_voiceTicket;
     voice = mode;
     voiceStatus = mode == VoiceMode.live ? 'connecting' : 'idle';
@@ -455,6 +535,7 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void dismissError() {
+    if (errorCode == 'QUOTA_EXCEEDED' || errorCode == 'CREDIT') return;
     errorCode = null;
     errorMessage = null;
     voiceError = null;
@@ -556,7 +637,7 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
   }) async {
     final text = content.trim();
     final current = business;
-    if (current == null || !packageActive) return;
+    if (current == null || !packageActive || quotaBlocked) return;
     if (sending) {
       await _sendWhileBusy(text, busySendMode ?? this.busySendMode);
       return;
@@ -588,6 +669,7 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
     sending = true;
     status = '';
     _notify();
+    var createdThisSend = false;
     try {
       var active = conversation;
       if (active == null) {
@@ -596,6 +678,7 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
           languageCode: languageCode,
           businessId: current.id,
         );
+        createdThisSend = true;
         if (_disposed || !identical(ticket, _ticket)) return;
         final line = plainChatTitle(text.split('\n').first);
         final titled = line.isEmpty
@@ -636,6 +719,10 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
           status = null;
           _stopPresenceWatch();
           _capture(error);
+          if (createdThisSend &&
+              (errorCode == 'QUOTA_EXCEEDED' || errorCode == 'CREDIT')) {
+            unawaited(_dropEmptyQuotaConversation(current.id));
+          }
           _notify();
         },
         onDone: () {
@@ -657,6 +744,10 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
       status = null;
       _stopPresenceWatch();
       _capture(error);
+      if (createdThisSend &&
+          (errorCode == 'QUOTA_EXCEEDED' || errorCode == 'CREDIT')) {
+        unawaited(_dropEmptyQuotaConversation(current.id));
+      }
       _notify();
     }
   }
@@ -757,6 +848,17 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
     _notify();
   }
 
+  Future<void> _dropEmptyQuotaConversation(int businessId) async {
+    if (_disposed || business?.id != businessId) return;
+    final active = conversation;
+    if (active == null) return;
+    final hasAssistant = messages.any(
+      (message) => !message.fromUser && message.content.trim().isNotEmpty,
+    );
+    if (hasAssistant) return;
+    await deleteConversation(active);
+  }
+
   Future<void> deleteConversation(IonConversation target) async {
     final current = business;
     if (current == null) return;
@@ -776,6 +878,11 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
       _capture(error);
       _notify();
       await _loadConversations(current.id);
+    } finally {
+      conversations =
+          conversations.where((item) => item.id != target.id).toList();
+      if (conversation?.id == target.id) startNewChat();
+      _notify();
     }
   }
 
@@ -1054,6 +1161,12 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
       credits = next;
       if (next.planName.isNotEmpty) packageName = next.planName;
       if (next.source.isNotEmpty) packageSource = next.source;
+      final stillBlocked = (next.blockedWindow ?? '').trim().isNotEmpty;
+      if (!stillBlocked &&
+          (errorCode == 'QUOTA_EXCEEDED' || errorCode == 'CREDIT')) {
+        errorCode = null;
+        errorMessage = null;
+      }
       _notify();
     } catch (_) {}
   }
@@ -1175,7 +1288,11 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
           final current = business;
           if (current != null) unawaited(_loadPackage(current.id));
         }
-        if (errorCode == 'QUOTA_EXCEEDED') {
+        if (errorCode == 'QUOTA_EXCEEDED' || errorCode == 'CREDIT') {
+          final current = business;
+          if (current != null) {
+            unawaited(_dropEmptyQuotaConversation(current.id));
+          }
           unawaited(refreshCredits());
         }
       case IonChatEventKind.steer:

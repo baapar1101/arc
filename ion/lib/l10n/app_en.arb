@@ -289,5 +289,64 @@
       "size": { "type": "String" }
     }
   },
-  "updateAutoCheck": "Check for a new version each time the app opens."
+  "updateAutoCheck": "Check for a new version each time the app opens.",
+  "quotaReachedTitle": "The quota is used up",
+  "quotaReachedBody": "The {window} quota for this plan is full. You cannot send a message or start voice chat until it resets.",
+  "@quotaReachedBody": {
+    "placeholders": {
+      "window": { "type": "String" }
+    }
+  },
+  "quotaWindowDaily": "daily",
+  "quotaWindowWeekly": "weekly",
+  "quotaWindowMonthly": "monthly",
+  "quotaResetSoon": "The limit resets shortly.",
+  "quotaResetIn": "The limit resets in {when}",
+  "@quotaResetIn": {
+    "placeholders": {
+      "when": { "type": "String" }
+    }
+  },
+  "quotaResetDaysHoursMinutes": "{days} days, {hours} hours and {minutes} minutes",
+  "@quotaResetDaysHoursMinutes": {
+    "placeholders": {
+      "days": { "type": "int" },
+      "hours": { "type": "int" },
+      "minutes": { "type": "int" }
+    }
+  },
+  "quotaResetHoursMinutes": "{hours} hours and {minutes} minutes",
+  "@quotaResetHoursMinutes": {
+    "placeholders": {
+      "hours": { "type": "int" },
+      "minutes": { "type": "int" }
+    }
+  },
+  "quotaResetMinutes": "{minutes} minutes",
+  "@quotaResetMinutes": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "createBusinessTitle": "Create a business",
+  "createBusinessBody": "Ion works on an Arc business. Create one so the chat can start.",
+  "createBusinessManual": "Create manually",
+  "createBusinessAi": "Create with AI",
+  "createBusinessAiHint": "For example: a clothing store named Golpoosh in Tehran.",
+  "createBusinessName": "Business name",
+  "createBusinessType": "Type",
+  "createBusinessField": "Field",
+  "createBusinessSubmit": "Create",
+  "createBusinessAiSubmit": "Create",
+  "businessTypeStore": "Store",
+  "businessTypeShop": "Shop",
+  "businessTypeCompany": "Company",
+  "businessTypeInstitute": "Institute",
+  "businessTypeClub": "Club",
+  "businessTypeUnion": "Union",
+  "businessTypeIndividual": "Personal",
+  "businessFieldCommercial": "Commerce",
+  "businessFieldManufacturing": "Manufacturing",
+  "businessFieldService": "Services",
+  "businessFieldOther": "Other"
 }

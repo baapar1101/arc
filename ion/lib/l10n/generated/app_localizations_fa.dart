@@ -798,4 +798,109 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get updateAutoCheck =>
       'با هر بار باز شدن برنامه، نسخهٔ تازه را بررسی کن.';
+
+  @override
+  String get quotaReachedTitle => 'سهمیه تمام شده است';
+
+  @override
+  String quotaReachedBody(String window) {
+    return 'سهمیه $window این پلن پر شده و تا ریست محدودیت نمی‌توان پیام فرستاد یا گفتگوی صوتی شروع کرد.';
+  }
+
+  @override
+  String get quotaWindowDaily => 'روزانه';
+
+  @override
+  String get quotaWindowWeekly => 'هفتگی';
+
+  @override
+  String get quotaWindowMonthly => 'ماهانه';
+
+  @override
+  String get quotaResetSoon => 'محدودیت به‌زودی ریست می‌شود.';
+
+  @override
+  String quotaResetIn(String when) {
+    return 'ریست محدودیت $when دیگر';
+  }
+
+  @override
+  String quotaResetDaysHoursMinutes(int days, int hours, int minutes) {
+    return '$days روز و $hours ساعت و $minutes دقیقه';
+  }
+
+  @override
+  String quotaResetHoursMinutes(int hours, int minutes) {
+    return '$hours ساعت و $minutes دقیقه';
+  }
+
+  @override
+  String quotaResetMinutes(int minutes) {
+    return '$minutes دقیقه';
+  }
+
+  @override
+  String get createBusinessTitle => 'ایجاد کسب‌وکار';
+
+  @override
+  String get createBusinessBody =>
+      'آیون روی یک کسب‌وکار آرک کار می‌کند. یکی بسازید تا گفتگو شروع شود.';
+
+  @override
+  String get createBusinessManual => 'ایجاد دستی';
+
+  @override
+  String get createBusinessAi => 'ساخت با هوش مصنوعی';
+
+  @override
+  String get createBusinessAiHint =>
+      'مثلاً بگویید فروشگاه پوشاک گل‌پوش در تهران.';
+
+  @override
+  String get createBusinessName => 'نام کسب‌وکار';
+
+  @override
+  String get createBusinessType => 'نوع';
+
+  @override
+  String get createBusinessField => 'زمینه';
+
+  @override
+  String get createBusinessSubmit => 'ایجاد';
+
+  @override
+  String get createBusinessAiSubmit => 'بساز';
+
+  @override
+  String get businessTypeStore => 'فروشگاه';
+
+  @override
+  String get businessTypeShop => 'مغازه';
+
+  @override
+  String get businessTypeCompany => 'شرکت';
+
+  @override
+  String get businessTypeInstitute => 'موسسه';
+
+  @override
+  String get businessTypeClub => 'باشگاه';
+
+  @override
+  String get businessTypeUnion => 'اتحادیه';
+
+  @override
+  String get businessTypeIndividual => 'شخصی';
+
+  @override
+  String get businessFieldCommercial => 'بازرگانی';
+
+  @override
+  String get businessFieldManufacturing => 'تولیدی';
+
+  @override
+  String get businessFieldService => 'خدماتی';
+
+  @override
+  String get businessFieldOther => 'سایر';
 }

@@ -857,6 +857,20 @@ abstract class WorkspaceApi {
     required String languageCode,
   });
 
+  Future<IonBusiness> createBusiness({
+    required String apiKey,
+    required String languageCode,
+    required String name,
+    required String businessType,
+    required String businessField,
+  });
+
+  Future<IonBusiness> createBusinessFromDescription({
+    required String apiKey,
+    required String languageCode,
+    required String description,
+  });
+
   Future<List<IonConversation>> conversations({
     required String apiKey,
     required String languageCode,
@@ -1096,6 +1110,66 @@ class ArcWorkspaceApi implements WorkspaceApi {
         .map(IonBusiness.fromJson)
         .where((business) => business.id > 0 && business.name.isNotEmpty)
         .toList();
+  }
+
+  @override
+  Future<IonBusiness> createBusiness({
+    required String apiKey,
+    required String languageCode,
+    required String name,
+    required String businessType,
+    required String businessField,
+  }) async {
+    final currencies = await _send(
+      method: 'GET',
+      path: '/api/v1/currencies',
+      apiKey: apiKey,
+      languageCode: languageCode,
+    );
+    final currencyId = _preferredCurrencyId(currencies);
+    if (currencyId == null) {
+      throw WorkspaceException('CURRENCY_NOT_FOUND', '');
+    }
+    final data = await _send(
+      method: 'POST',
+      path: '/api/v1/businesses',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      body: {
+        'name': name.trim(),
+        'business_type': businessType,
+        'business_field': businessField,
+        'default_currency_id': currencyId,
+        'fiscal_years': [_defaultFiscalYear()],
+      },
+    );
+    if (data is! Map) throw WorkspaceException('HTTP_ERROR', '');
+    final created = IonBusiness.fromJson(Map<String, dynamic>.from(data));
+    if (created.id <= 0 || created.name.isEmpty) {
+      throw WorkspaceException('HTTP_ERROR', '');
+    }
+    return created;
+  }
+
+  @override
+  Future<IonBusiness> createBusinessFromDescription({
+    required String apiKey,
+    required String languageCode,
+    required String description,
+  }) async {
+    final data = await _send(
+      method: 'POST',
+      path: '/api/v1/businesses/from-description',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      body: {'description': description.trim()},
+    );
+    if (data is! Map) throw WorkspaceException('HTTP_ERROR', '');
+    final created = IonBusiness.fromJson(Map<String, dynamic>.from(data));
+    if (created.id <= 0 || created.name.isEmpty) {
+      throw WorkspaceException('HTTP_ERROR', '');
+    }
+    return created;
   }
 
   @override
@@ -1906,6 +1980,35 @@ class ArcWorkspaceApi implements WorkspaceApi {
     }
     return WorkspaceException(code, message);
   }
+}
+
+int? _preferredCurrencyId(Object? data) {
+  final items = _maps(data);
+  for (final item in items) {
+    final code = item['code']?.toString().toUpperCase() ?? '';
+    if (code == 'IRR' || code == 'IRT' || code == 'RIAL') {
+      final id = (item['id'] as num?)?.toInt();
+      if (id != null && id > 0) return id;
+    }
+  }
+  if (items.isEmpty) return null;
+  return (items.first['id'] as num?)?.toInt();
+}
+
+Map<String, Object?> _defaultFiscalYear() {
+  final now = DateTime.now();
+  final afterNowruz = now.month > 3 || (now.month == 3 && now.day >= 21);
+  final startYear = afterNowruz ? now.year : now.year - 1;
+  final start = DateTime(startYear, 3, 21);
+  final end = DateTime(startYear + 1, 3, 20);
+  String iso(DateTime value) =>
+      '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
+  return {
+    'title': 'سال مالی ${startYear - 621}',
+    'start_date': iso(start),
+    'end_date': iso(end),
+    'is_last': true,
+  };
 }
 
 List<Map<String, dynamic>> _maps(Object? data, [String? key]) {

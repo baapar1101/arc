@@ -305,5 +305,64 @@
       "size": { "type": "String" }
     }
   },
-  "updateAutoCheck": "با هر بار باز شدن برنامه، نسخهٔ تازه را بررسی کن."
+  "updateAutoCheck": "با هر بار باز شدن برنامه، نسخهٔ تازه را بررسی کن.",
+  "quotaReachedTitle": "سهمیه تمام شده است",
+  "quotaReachedBody": "سهمیه {window} این پلن پر شده و تا ریست محدودیت نمی‌توان پیام فرستاد یا گفتگوی صوتی شروع کرد.",
+  "@quotaReachedBody": {
+    "placeholders": {
+      "window": { "type": "String" }
+    }
+  },
+  "quotaWindowDaily": "روزانه",
+  "quotaWindowWeekly": "هفتگی",
+  "quotaWindowMonthly": "ماهانه",
+  "quotaResetSoon": "محدودیت به‌زودی ریست می‌شود.",
+  "quotaResetIn": "ریست محدودیت {when} دیگر",
+  "@quotaResetIn": {
+    "placeholders": {
+      "when": { "type": "String" }
+    }
+  },
+  "quotaResetDaysHoursMinutes": "{days} روز و {hours} ساعت و {minutes} دقیقه",
+  "@quotaResetDaysHoursMinutes": {
+    "placeholders": {
+      "days": { "type": "int" },
+      "hours": { "type": "int" },
+      "minutes": { "type": "int" }
+    }
+  },
+  "quotaResetHoursMinutes": "{hours} ساعت و {minutes} دقیقه",
+  "@quotaResetHoursMinutes": {
+    "placeholders": {
+      "hours": { "type": "int" },
+      "minutes": { "type": "int" }
+    }
+  },
+  "quotaResetMinutes": "{minutes} دقیقه",
+  "@quotaResetMinutes": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "createBusinessTitle": "ایجاد کسب‌وکار",
+  "createBusinessBody": "آیون روی یک کسب‌وکار آرک کار می‌کند. یکی بسازید تا گفتگو شروع شود.",
+  "createBusinessManual": "ایجاد دستی",
+  "createBusinessAi": "ساخت با هوش مصنوعی",
+  "createBusinessAiHint": "مثلاً بگویید فروشگاه پوشاک گل‌پوش در تهران.",
+  "createBusinessName": "نام کسب‌وکار",
+  "createBusinessType": "نوع",
+  "createBusinessField": "زمینه",
+  "createBusinessSubmit": "ایجاد",
+  "createBusinessAiSubmit": "بساز",
+  "businessTypeStore": "فروشگاه",
+  "businessTypeShop": "مغازه",
+  "businessTypeCompany": "شرکت",
+  "businessTypeInstitute": "موسسه",
+  "businessTypeClub": "باشگاه",
+  "businessTypeUnion": "اتحادیه",
+  "businessTypeIndividual": "شخصی",
+  "businessFieldCommercial": "بازرگانی",
+  "businessFieldManufacturing": "تولیدی",
+  "businessFieldService": "خدماتی",
+  "businessFieldOther": "سایر"
 }

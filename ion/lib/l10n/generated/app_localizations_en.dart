@@ -807,4 +807,109 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get updateAutoCheck =>
       'Check for a new version each time the app opens.';
+
+  @override
+  String get quotaReachedTitle => 'The quota is used up';
+
+  @override
+  String quotaReachedBody(String window) {
+    return 'The $window quota for this plan is full. You cannot send a message or start voice chat until it resets.';
+  }
+
+  @override
+  String get quotaWindowDaily => 'daily';
+
+  @override
+  String get quotaWindowWeekly => 'weekly';
+
+  @override
+  String get quotaWindowMonthly => 'monthly';
+
+  @override
+  String get quotaResetSoon => 'The limit resets shortly.';
+
+  @override
+  String quotaResetIn(String when) {
+    return 'The limit resets in $when';
+  }
+
+  @override
+  String quotaResetDaysHoursMinutes(int days, int hours, int minutes) {
+    return '$days days, $hours hours and $minutes minutes';
+  }
+
+  @override
+  String quotaResetHoursMinutes(int hours, int minutes) {
+    return '$hours hours and $minutes minutes';
+  }
+
+  @override
+  String quotaResetMinutes(int minutes) {
+    return '$minutes minutes';
+  }
+
+  @override
+  String get createBusinessTitle => 'Create a business';
+
+  @override
+  String get createBusinessBody =>
+      'Ion works on an Arc business. Create one so the chat can start.';
+
+  @override
+  String get createBusinessManual => 'Create manually';
+
+  @override
+  String get createBusinessAi => 'Create with AI';
+
+  @override
+  String get createBusinessAiHint =>
+      'For example: a clothing store named Golpoosh in Tehran.';
+
+  @override
+  String get createBusinessName => 'Business name';
+
+  @override
+  String get createBusinessType => 'Type';
+
+  @override
+  String get createBusinessField => 'Field';
+
+  @override
+  String get createBusinessSubmit => 'Create';
+
+  @override
+  String get createBusinessAiSubmit => 'Create';
+
+  @override
+  String get businessTypeStore => 'Store';
+
+  @override
+  String get businessTypeShop => 'Shop';
+
+  @override
+  String get businessTypeCompany => 'Company';
+
+  @override
+  String get businessTypeInstitute => 'Institute';
+
+  @override
+  String get businessTypeClub => 'Club';
+
+  @override
+  String get businessTypeUnion => 'Union';
+
+  @override
+  String get businessTypeIndividual => 'Personal';
+
+  @override
+  String get businessFieldCommercial => 'Commerce';
+
+  @override
+  String get businessFieldManufacturing => 'Manufacturing';
+
+  @override
+  String get businessFieldService => 'Services';
+
+  @override
+  String get businessFieldOther => 'Other';
 }

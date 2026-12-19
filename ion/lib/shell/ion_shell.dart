@@ -5,6 +5,7 @@ import 'package:ion/messenger/messenger_link_dialog.dart';
 import 'package:ion/settings/chat_preferences.dart';
 import 'package:ion/settings/settings_page.dart';
 import 'package:ion/shell/chat_column.dart';
+import 'package:ion/shell/create_business_dialog.dart';
 import 'package:ion/shell/ion_sidebar.dart';
 import 'package:ion/theme/theme_controller.dart';
 import 'package:ion/voice/voice_host.dart';
@@ -48,6 +49,7 @@ class _IonShellState extends State<IonShell> {
   );
 
   bool _promptShown = false;
+  bool _businessPromptShown = false;
 
   @override
   void initState() {
@@ -55,9 +57,11 @@ class _IonShellState extends State<IonShell> {
     _workspace.languageCode = widget.locales.locale.languageCode;
     _workspace.attachLifecycle();
     _workspace.load();
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _maybeShowMessengerPrompt(),
-    );
+    _workspace.addListener(_maybeShowBusinessPrompt);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _maybeShowMessengerPrompt();
+      _maybeShowBusinessPrompt();
+    });
   }
 
   Future<void> _maybeShowMessengerPrompt() async {
@@ -93,8 +97,20 @@ class _IonShellState extends State<IonShell> {
     _workspace.languageCode = widget.locales.locale.languageCode;
   }
 
+  void _maybeShowBusinessPrompt() {
+    if (!mounted || _businessPromptShown) return;
+    if (_workspace.loading || _workspace.hasBusiness) return;
+    if (_workspace.errorCode != null) return;
+    _businessPromptShown = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _workspace.hasBusiness) return;
+      showCreateBusinessDialog(context, _workspace);
+    });
+  }
+
   @override
   void dispose() {
+    _workspace.removeListener(_maybeShowBusinessPrompt);
     _workspace.dispose();
     super.dispose();
   }

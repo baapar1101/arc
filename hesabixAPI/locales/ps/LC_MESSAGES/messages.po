@@ -6227,7 +6227,7 @@ msgid "QUICK_SALE_CHANGE_ALLOCATION_INVALID"
 msgstr "ردیف برگشت {detail} نامعتبر دی"
 
 msgid "QUOTA_EXCEEDED"
-msgstr "سهمیه رایگان تمام شوی دی. باقیپاتې: {detail} توکن"
+msgstr "د دې پلان سهمیه خلاصه شوې. پاتې: {credits_remaining} کردیت. د ریست انتظار وکړئ یا پلان لوړ کړئ."
 
 msgid "RUN_NOT_EDITABLE"
 msgstr "اجرای حقوق په حالت {detail} قابل سمول نه دی."

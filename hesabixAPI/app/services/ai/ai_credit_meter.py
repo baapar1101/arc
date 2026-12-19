@@ -156,6 +156,7 @@ def assert_credit_available(
             continue
         remaining = Decimal(str(window["remaining"] or 0))
         if needed > remaining:
+            remaining_value = window["remaining"]
             raise ApiError(
                 "QUOTA_EXCEEDED",
                 "QUOTA_EXCEEDED",
@@ -164,10 +165,11 @@ def assert_credit_available(
                     "window": name,
                     "credits_used": window["used"],
                     "credits_limit": window["limit"],
-                    "credits_remaining": window["remaining"],
+                    "credits_remaining": remaining_value,
                     "credits_required": float(needed),
                     "reset_at": window["reset_at"],
                     "timezone": "Asia/Tehran",
+                    "detail": remaining_value,
                     "suggestion": "باید تا رفع لیمیت همین پلن منتظر بمانید",
                 },
             )

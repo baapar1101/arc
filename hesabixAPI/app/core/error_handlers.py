@@ -111,6 +111,8 @@ def _translate_http_exception(request: Request, exc: HTTPException) -> JSONRespo
 			details = error.get("details")
 			if isinstance(details, dict) and isinstance(error.get("message"), str):
 				fmt = {str(k): v for k, v in details.items() if k is not None}
+				if "detail" not in fmt and "credits_remaining" in fmt:
+					fmt["detail"] = fmt["credits_remaining"]
 				if fmt:
 					error["message"] = apply_format(error["message"], **fmt)
 		if status_code in (400, 409, 422) or status_code >= 500:

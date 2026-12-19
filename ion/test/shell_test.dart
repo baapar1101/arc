@@ -418,4 +418,93 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('گفتگوی امروز'), findsOneWidget);
   });
+
+  testWidgets('exhausted quota hides composer and shows reset plus upgrade', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final locales = LocaleController();
+    final session = AuthSession();
+    await Future.wait([locales.load(), session.load()]);
+    await session.signIn(apiKey: 'session-key', displayName: 'کاویان مرادی');
+    final resetAt = DateTime.now()
+        .toUtc()
+        .add(const Duration(days: 2, hours: 7, minutes: 20))
+        .toIso8601String();
+    await tester.pumpWidget(
+      IonApp(
+        locales: locales,
+        session: session,
+        workspaceApi: FakeWorkspaceApi(
+          businessesResult: const [IonBusiness(id: 3, name: 'فروشگاه نمونه')],
+          plans: const [
+            IonPlan(
+              id: 2,
+              name: 'حرفه‌ای',
+              description: 'سهمیه بیشتر',
+              monthlyPrice: 900000,
+              yearlyPrice: 9000000,
+            ),
+          ],
+          creditsResult: IonCredits(
+            blockedWindow: 'daily',
+            daily: IonCreditWindow(
+              used: 40,
+              limit: 40,
+              remaining: 0,
+              percent: 100,
+              resetAt: resetAt,
+              capped: true,
+            ),
+          ),
+        ),
+        messengerApi: FakeMessengerApi(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('quota-banner')), findsOneWidget);
+    expect(find.byKey(const Key('chat-input')), findsNothing);
+    expect(find.byKey(const Key('voice-live')), findsNothing);
+    expect(find.textContaining('2 روز و'), findsOneWidget);
+    expect(find.textContaining('ساعت'), findsWidgets);
+    expect(find.byKey(const Key('quota-upgrade')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('quota-upgrade')));
+    await tester.pumpAndSettle();
+    expect(find.text('ارتقا پلن هوش مصنوعی'), findsWidgets);
+  });
+
+  testWidgets('no business opens the create dialog and AI can create it', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final locales = LocaleController();
+    final session = AuthSession();
+    await Future.wait([locales.load(), session.load()]);
+    await session.signIn(apiKey: 'session-key', displayName: 'کاویان مرادی');
+    final workspace = FakeWorkspaceApi();
+    await tester.pumpWidget(
+      IonApp(
+        locales: locales,
+        session: session,
+        workspaceApi: workspace,
+        messengerApi: FakeMessengerApi(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('ایجاد کسب‌وکار'), findsWidgets);
+    await tester.enterText(
+      find.byKey(const Key('create-business-ai')),
+      'فروشگاه پوشاک گل‌پوش در تهران',
+    );
+    await tester.tap(find.byKey(const Key('create-business-submit')));
+    await tester.pumpAndSettle();
+    expect(workspace.businessesResult.single.name, 'فروشگاه پوشاک گل‌پوش در تهران');
+    expect(find.byKey(const Key('chat-input')), findsOneWidget);
+  });
 }
