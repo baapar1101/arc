@@ -744,12 +744,11 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
         ...messages,
         IonMessage(
           role: 'user',
-          content: text.isEmpty
-              ? attachments.map((item) => item.filename).join('، ')
-              : text,
+          content: text.isEmpty ? _composerAttachmentLabel() : text,
           queued: true,
         ),
       ];
+      _clearComposerAttachments();
       _notify();
       await _drainQueuedSend();
       return;
@@ -766,6 +765,7 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
     status = '';
     _notify();
     var createdThisSend = false;
+    var pendingComposer = const <IonAttachment>[];
     try {
       var active = conversation;
       if (active == null) {
@@ -788,12 +788,12 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
           ...messages,
           IonMessage(
             role: 'user',
-            content: text.isEmpty
-                ? attachments.map((item) => item.filename).join('، ')
-                : text,
+            content: text.isEmpty ? _composerAttachmentLabel() : text,
           ),
         ];
       }
+      pendingComposer = attachments;
+      _clearComposerAttachments();
       _notify();
       final stream = api.send(
         apiKey: apiKey,
@@ -814,6 +814,9 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
         _createdThisSend = createdThisSend;
         unawaited(_resumeActiveRun(ticket: ticket, force: true));
         return;
+      }
+      if (attachments.isEmpty && pendingComposer.isNotEmpty) {
+        attachments = pendingComposer;
       }
       sending = false;
       status = null;
@@ -892,12 +895,11 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
       ...messages,
       IonMessage(
         role: 'user',
-        content: text.isEmpty
-            ? attachments.map((item) => item.filename).join('، ')
-            : text,
+        content: text.isEmpty ? _composerAttachmentLabel() : text,
         queued: true,
       ),
     ];
+    _clearComposerAttachments();
     _notify();
   }
 
@@ -1082,15 +1084,30 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
       if (_disposed || business?.id != businessId || conversation?.id != conversationId) {
         return;
       }
-      attachments = [
-        for (final item in withPreview)
-          if (!item.isGenerated) item,
-      ];
       generatedFiles = [
         for (final item in withPreview)
           if (item.isGenerated) item,
       ];
+      final userFiles = [
+        for (final item in withPreview)
+          if (!item.isGenerated) item,
+      ];
+      // Composer chips are pending files for the next send. After a user
+      // message exists they stay on the session for the model, but must not
+      // reappear as attached in the input.
+      if (!messages.any((message) => message.fromUser)) {
+        attachments = userFiles;
+      }
     } catch (_) {}
+  }
+
+  String _composerAttachmentLabel() {
+    return attachments.map((item) => item.filename).join('، ');
+  }
+
+  void _clearComposerAttachments() {
+    if (attachments.isEmpty) return;
+    attachments = const [];
   }
 
   List<IonAttachment> generatedFilesFor(IonMessage message) {
