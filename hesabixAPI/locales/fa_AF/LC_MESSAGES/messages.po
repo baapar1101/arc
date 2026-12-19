@@ -3207,7 +3207,7 @@ msgid "GATEWAY_DISABLED"
 msgstr "درگاه پرداخت غیرفعال است"
 
 msgid "GATEWAY_INIT_FAILED"
-msgstr "امکان ایجاد تراکنش در زرین‌پال نیست"
+msgstr "امکان ایجاد تراکنش در درگاه پرداخت نیست"
 
 msgid "GATEWAY_NOT_CONFIGURED"
 msgstr "برای فعال‌سازی، انتخاب درگاه ضروری است"
@@ -5952,7 +5952,7 @@ msgid "QUICK_SALE_CHANGE_ALLOCATION_INVALID"
 msgstr "ردیف برگشت {detail} نامعتبر است"
 
 msgid "QUOTA_EXCEEDED"
-msgstr "سهمیه رایگان تمام شده است. باقیمانده: {detail} توکن"
+msgstr "سهمیه این پلن تمام شده است. باقی‌مانده: {credits_remaining} کردیت. تا ریست سهمیه صبر کنید یا پلن را ارتقا دهید."
 
 msgid "RUN_NOT_EDITABLE"
 msgstr "اجرای حقوق در وضعیت {detail} قابل ویرایش نیست."

@@ -530,6 +530,7 @@ class AIChatStreamController extends ChangeNotifier {
     String? sseCursorRunId,
     void Function()? onContentTick,
     void Function(AIStreamToolEvent event)? onToolEvent,
+    void Function(String text)? onUserSteer,
   }) async {
     final turn = AIChatStreamTurn();
     var completed = false;
@@ -540,6 +541,10 @@ class AIChatStreamController extends ChangeNotifier {
         }
         if (chunk.toolEvent != null) {
           onToolEvent?.call(chunk.toolEvent!);
+        }
+        final steered = chunk.userSteer?.trim() ?? '';
+        if (steered.isNotEmpty) {
+          onUserSteer?.call(steered);
         }
         final action = ingestLiveChunk(
           chunk,

@@ -101,7 +101,34 @@ def test_prompt_resume_and_approval_paths():
         approve_writes=False,
     )
     assert "search_hesabix_tools" in full
+    assert "call task" in full
+    assert "run_hesabix_tool" in full
+    assert "APPROVAL_REQUIRED" in full
+    assert "webSearch" in full
+    assert "webFetch" in full
+    assert "updateTodos" in full
+    assert "ask_user" in full
     assert "فروش این ماه؟" in full
+    offline = build_grok_prompt(
+        system_text="sys",
+        messages=[{"role": "user", "content": "فروش این ماه؟"}],
+        user_query="فروش این ماه؟",
+        resume=False,
+        approve_writes=False,
+        web_search_enabled=False,
+    )
+    assert "turned off" in offline
+    assert "You can use webSearch" not in offline
+    sovereign = build_grok_prompt(
+        system_text="sys",
+        messages=[{"role": "user", "content": "فاکتور را حذف کن"}],
+        user_query="فاکتور را حذف کن",
+        resume=False,
+        approve_writes=False,
+        execution_mode="sovereign",
+    )
+    assert "Do not ask the user to confirm a write" in sovereign
+    assert "APPROVAL_REQUIRED" not in sovereign
     resumed = build_grok_prompt(
         system_text="sys",
         messages=[{"role": "user", "content": "و بدهکاران؟"}],
@@ -270,6 +297,12 @@ async def test_stream_maps_sdk_events_and_stores_agent_id(monkeypatch, tmp_path)
     assert driver.requests[0].model == "composer-2.5"
     assert "search_hesabix_tools" in driver.requests[0].prompt
     assert "Do not use shell" in driver.requests[0].prompt
+    assert "out/" in driver.requests[0].prompt
+    assert "create_chat_file" in driver.requests[0].prompt
+    assert driver.requests[0].web_search_enabled is True
+    # usage استریم نباید با usage تجمعی نتیجه دوباره جمع شود.
+    assert done["usage"]["input_tokens"] == 5
+    assert done["usage"]["output_tokens"] == 2
 
 
 def test_stream_attaches_images_and_files(monkeypatch, tmp_path):
@@ -375,6 +408,39 @@ async def test_stream_pauses_on_approval(monkeypatch, tmp_path):
     assert done["final_content"]
 
 
+def test_stream_can_disable_web_search(monkeypatch, tmp_path):
+    import asyncio
+
+    monkeypatch.setattr(
+        "app.services.ai.grok_build_runtime.authorized_catalog_items",
+        lambda context, registry=None: [_item()],
+    )
+    monkeypatch.setattr(
+        "app.services.ai.grok_build_runtime.catalog_workspace_root",
+        lambda session_id: tmp_path,
+    )
+    driver = _FakeDriver([{"type": "assistant", "text": "بدون وب"}])
+
+    async def _run():
+        chunks = []
+        async for chunk in stream_grok_build_chat(
+            _Service(),
+            messages=[{"role": "user", "content": "قیمت دلار؟"}],
+            prebuilt_system_prompt="sys",
+            driver=driver,
+            session_id=21,
+            chat_language="fa",
+            web_search_enabled=False,
+        ):
+            chunks.append(chunk)
+        return chunks
+
+    chunks = asyncio.run(_run())
+    assert driver.requests[0].web_search_enabled is False
+    assert "turned off" in driver.requests[0].prompt
+    assert chunks[-1]["done"] is True
+
+
 def test_grok_build_provider_stays_text_only(monkeypatch, tmp_path):
     monkeypatch.setenv("HESABIX_SUPPORT_SRC_DIR", str(tmp_path / "missing-support-src"))
     captured = {}
@@ -423,5 +489,13 @@ def test_grok_build_provider_stays_text_only(monkeypatch, tmp_path):
     assert captured["tools"] == []
     assert "shell" not in GROK_ALLOWED_TOOLS
     assert "shell" in GROK_DISALLOWED_TOOLS
+    assert "task" in GROK_ALLOWED_TOOLS
+    assert "task" not in GROK_DISALLOWED_TOOLS
+    assert "edit" in GROK_ALLOWED_TOOLS
+    assert "edit" not in GROK_DISALLOWED_TOOLS
+    assert "webSearch" in GROK_ALLOWED_TOOLS
+    assert "webFetch" in GROK_ALLOWED_TOOLS
+    assert "updateTodos" in GROK_ALLOWED_TOOLS
+    assert "readTodos" in GROK_ALLOWED_TOOLS
     assert result["message"]["content"] == "ticket reply"
     assert result["message"]["function_calls"] is None

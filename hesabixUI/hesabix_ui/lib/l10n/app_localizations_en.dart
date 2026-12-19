@@ -7398,7 +7398,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsFieldTelegramProxyApiKey => 'Proxy access key';
 
   @override
-  String get notificationsTelegramOutboundLabel => 'How the server reaches Telegram';
+  String get notificationsTelegramOutboundLabel =>
+      'How the server reaches Telegram';
 
   @override
   String get notificationsTelegramOutboundIntermediary => 'Intermediary server';
@@ -7430,7 +7431,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsTelegramDirectWebhookNote =>
-      'Direct mode registers the webhook on the public address of this server. Telegram must be able to reach that address.';
+      'Direct mode registers the webhook on this server\'s public address. Telegram must be able to reach that address.';
 
   @override
   String get notificationsAdvancedRestartHint =>
@@ -7848,6 +7849,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get walletOpenGatewayDialogInstructions =>
       'To continue, open the link below:';
+
+  @override
+  String get aiPaymentResultTitle => 'AI plan payment result';
+
+  @override
+  String get aiPaymentReturnToIon =>
+      'You can return to Ion. The purchased plan belongs to your user account.';
+
+  @override
+  String get aiPaymentBackToDashboard => 'Back to dashboard';
 
   @override
   String get walletPaymentResultTitle => 'Wallet payment result';
@@ -11591,6 +11602,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiChatAttachmentAdded => 'Attachment added';
 
   @override
+  String get aiChatDownloadFile => 'Download file';
+
+  @override
+  String get aiChatDownloadFileFailed => 'Could not download the file';
+
+  @override
+  String aiChatUploadingAttachment(String name) {
+    return 'Uploading $name';
+  }
+
+  @override
   String aiChatAttachmentUploadFailed(String error) {
     return 'Could not upload the attachment: $error';
   }
@@ -12123,10 +12145,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiToolSpawnSubagent => 'Spawn subagent';
 
   @override
+  String get aiToolListChatAttachments => 'Chat attachments';
+
+  @override
+  String get aiToolSendChatFile => 'Send chat file';
+
+  @override
   String get aiToolAwaitSubagent => 'Await subagent';
 
   @override
   String get aiToolCancelSubagent => 'Cancel subagent';
+
+  @override
+  String get aiToolWebSearch => 'Web search';
+
+  @override
+  String get aiToolWebFetch => 'Read web page';
 
   @override
   String get aiSubagentLabel => 'Subagent';
@@ -29981,7 +30015,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get qsOfflineCouldNotStore => 'The sale could not be stored on this device.';
+  String get qsOfflineCouldNotStore =>
+      'The sale could not be stored on this device.';
 
   @override
   String get qsOfflineCustomer => 'Customer';
@@ -33239,6 +33274,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aAiSettingsPagePetEnabledHint =>
       'When on, users can show the AI cat from chat settings. It stays hidden until they turn it on.';
+
+  @override
+  String get aAiSettingsPageAdminUnlimitedAccess =>
+      'Unlimited AI credits for system admins';
+
+  @override
+  String get aAiSettingsPageAdminUnlimitedAccessHint =>
+      'When off, system admins and support operators use the same daily, weekly, and monthly credit caps as other users. When on, their usage is unlimited and does not consume credits.';
 
   @override
   String aAiSkillsAdminPageP0OfficialSkillsAdded(String p0) {
@@ -36805,19 +36848,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openingBalRepairWarehouseButton => 'Post missing opening receipts';
 
   @override
-  String get openingBalRepairWarehouseTooltip => 'Creates posted warehouse receipts for opening quantities that never got a warehouse document. The opening-balance voucher and invoices are not changed.';
+  String get openingBalRepairWarehouseTooltip =>
+      'Creates posted warehouse receipts for opening quantities that never got a warehouse document. The opening-balance voucher and invoices are not changed.';
 
   @override
-  String get openingBalRepairWarehouseTitle => 'Post missing opening warehouse receipts';
+  String get openingBalRepairWarehouseTitle =>
+      'Post missing opening warehouse receipts';
 
   @override
-  String get openingBalRepairWarehouseIntro => 'The opening-balance voucher records accounting stock. Warehouse stock changes only when a warehouse receipt is posted. If warehouse documents were skipped when saving, or the voucher was finalized before this feature existed, accounting can show a quantity while warehouse stock is zero or negative.';
+  String get openingBalRepairWarehouseIntro =>
+      'The opening-balance voucher records accounting stock. Warehouse stock changes only when a warehouse receipt is posted. If warehouse documents were skipped when saving, or the voucher was finalized before this feature existed, accounting can show a quantity while warehouse stock is zero or negative.';
 
   @override
-  String get openingBalRepairWarehouseDoes => 'This action does not unfinalize the voucher and does not change sales invoices or existing issues. It only posts inbound receipts for the same quantity and warehouse as each opening-balance line, linked to this voucher.';
+  String get openingBalRepairWarehouseDoes =>
+      'This action does not unfinalize the voucher and does not change sales invoices or existing issues. It only posts inbound receipts for the same quantity and warehouse as each opening-balance line, linked to this voucher.';
 
   @override
-  String get openingBalRepairWarehouseDoesNot => 'It does not record purchases, stock counts, or what is physically on the shelf. Run it once; a second run creates nothing if the opening receipts already exist.';
+  String get openingBalRepairWarehouseDoesNot =>
+      'It does not record purchases, stock counts, or what is physically on the shelf. Run it once; a second run creates nothing if the opening receipts already exist.';
 
   @override
   String openingBalRepairWarehouseWillCreate(String p0) {
@@ -36845,10 +36893,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get openingBalRepairWarehouseHasSales => 'Has a posted sales/other warehouse document; that is expected and is not a reason to skip.';
+  String get openingBalRepairWarehouseHasSales =>
+      'Has a posted sales/other warehouse document; that is expected and is not a reason to skip.';
 
   @override
-  String get openingBalRepairWarehouseNothing => 'Every product on this opening balance already has a linked warehouse receipt. Nothing to post.';
+  String get openingBalRepairWarehouseNothing =>
+      'Every product on this opening balance already has a linked warehouse receipt. Nothing to post.';
 
   @override
   String get openingBalRepairWarehouseConfirm => 'Post selected receipts';
@@ -36857,7 +36907,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openingBalRepairWarehouseCancel => 'Cancel';
 
   @override
-  String get openingBalRepairWarehouseSelectNone => 'Select at least one product to post receipts.';
+  String get openingBalRepairWarehouseSelectNone =>
+      'Select at least one product to post receipts.';
 
   @override
   String openingBalRepairWarehouseSuccessP0(String p0) {
@@ -36865,7 +36916,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get openingBalRepairWarehouseSuccessNone => 'No receipts were posted. Selected products already had opening warehouse receipts.';
+  String get openingBalRepairWarehouseSuccessNone =>
+      'No receipts were posted. Selected products already had opening warehouse receipts.';
 
   @override
   String openingBalRepairWarehouseFailedP0(String p0) {
@@ -36873,22 +36925,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get openingBalRepairWarehousePostedHint => 'Accounting stock comes from this voucher. Warehouse stock comes only from posted warehouse documents. If they do not match, use “Post missing opening receipts”.';
+  String get openingBalRepairWarehousePostedHint =>
+      'Accounting stock comes from this voucher. Warehouse stock comes only from posted warehouse documents. If they do not match, use “Post missing opening receipts”.';
 
   @override
-  String get openingBalRepairWarehouseOverlapConfirm => 'Selected products already have a posted manual or adjustment inbound. Posting an opening receipt will add warehouse stock again. Continue only if those receipts were not meant to replace this missing opening receipt.';
+  String get openingBalRepairWarehouseOverlapConfirm =>
+      'Selected products already have a posted manual or adjustment inbound. Posting an opening receipt will add warehouse stock again. Continue only if those receipts were not meant to replace this missing opening receipt.';
 
   @override
-  String get openingBalRepairWarehouseSkipReasonNoTrack => 'Inventory tracking is off';
+  String get openingBalRepairWarehouseSkipReasonNoTrack =>
+      'Inventory tracking is off';
 
   @override
-  String get openingBalRepairWarehouseSkipReasonUnique => 'Unique-item inventory is not filled from this repair';
+  String get openingBalRepairWarehouseSkipReasonUnique =>
+      'Unique-item inventory is not filled from this repair';
 
   @override
-  String get openingBalRepairWarehouseSkipReasonExceeds => 'Linked opening receipts already exceed the voucher quantity';
+  String get openingBalRepairWarehouseSkipReasonExceeds =>
+      'Linked opening receipts already exceed the voucher quantity';
 
   @override
-  String get openingBalRepairWarehouseSkipReasonOther => 'Cannot create an opening receipt for this product';
+  String get openingBalRepairWarehouseSkipReasonOther =>
+      'Cannot create an opening receipt for this product';
 
   @override
   String get openingBalSavedWithWarehouseDocs =>
@@ -42529,6 +42587,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invDraftStartNew => 'Start new';
 
   @override
+  String get rptExcludeYearEndClosingDocuments =>
+      'Exclude year-end closing entries';
+
+  @override
   String get stCntPleaseSelectTheCountDate => 'Please select the count date';
 
   @override
@@ -42985,6 +43047,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiSubUpgrade => 'Upgrade';
+
+  @override
+  String get aiSubUpgradeForHigherUsage => 'Upgrade for higher usage';
+
+  @override
+  String get aiSubUpgradeForHigherUsageBody =>
+      'You are on the free plan. Upgrade to raise the daily, weekly, and monthly limits.';
 
   @override
   String aiSubP0P1FeeMonth(String p0, String p1) {
@@ -46931,6 +47000,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiChatUpgradePlan => 'Upgrade plan';
 
   @override
+  String get aiChatUpgradeForHigherUsage => 'Upgrade for higher usage';
+
+  @override
+  String get aiChatUpgradeNearLimit =>
+      'You are close to the free plan limit. Upgrade for higher usage.';
+
+  @override
+  String get aiChatUpgradeQuotaReached =>
+      'The free plan limit is used up. Upgrade to continue.';
+
+  @override
   String get aiChatInsufficientWalletBalance => 'Insufficient wallet balance';
 
   @override
@@ -50451,10 +50531,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Show accounts with no activity';
 
   @override
-  String get rptExcludeYearEndClosingDocuments =>
-      'Exclude year-end closing entries';
-
-  @override
   String get pnlShPeriodComparison => 'Period comparison';
 
   @override
@@ -53590,7 +53666,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supportBusinessAccessSelect => 'Business';
 
   @override
-  String get supportBusinessAccessRequired => 'Select a business to allow access';
+  String get supportBusinessAccessRequired =>
+      'Select a business to allow access';
 
   @override
   String get supportBusinessAccessNone => 'No business access';
@@ -53618,19 +53695,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supportBusinessAccessRequest => 'Request business access';
 
   @override
-  String get supportBusinessAccessRequestHint => 'Ask the customer to let AI read a business for this ticket.';
+  String get supportBusinessAccessRequestHint =>
+      'Ask the customer to let AI read a business for this ticket.';
 
   @override
-  String get supportBusinessAccessNoBusiness => 'This user has no business to share.';
+  String get supportBusinessAccessNoBusiness =>
+      'This user has no business to share.';
 
   @override
-  String get supportBusinessAccessRequested => 'Access requested. Waiting for the customer.';
+  String get supportBusinessAccessRequested =>
+      'Access requested. Waiting for the customer.';
 
   @override
   String get aiToolGetTicketBusinessAccess => 'Ticket business access';
 
   @override
-  String get aiToolRequestTicketBusinessAccess => 'Request ticket business access';
+  String get aiToolRequestTicketBusinessAccess =>
+      'Request ticket business access';
 
   @override
   String get aiToolGetTicketBusinessInfo => 'Ticket business info';
@@ -56639,4 +56720,83 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get docStudioEmptyHtml =>
       'Enter code in the HTML code tab to see the design.';
+
+  @override
+  String get aiExecSovereign => 'Unattended';
+
+  @override
+  String get aiExecSovereignDescription =>
+      'Runs every allowed change directly, without asking for approval';
+
+  @override
+  String get aiChatEnableSovereignMode => 'Enable unattended mode';
+
+  @override
+  String get aiChatSovereignModeWarning =>
+      'In this mode the assistant applies every allowed change, including deletes and sends, without asking you.\n\nContinue?';
+
+  @override
+  String get aiThrdSovereignModeIsOn =>
+      'Unattended mode is on — every allowed change runs without approval.';
+
+  @override
+  String get aiChatWebSearchOn => 'Internet search is on';
+
+  @override
+  String get aiChatWebSearchOff => 'Internet search is off';
+
+  @override
+  String get aiChatBusySendLabel => 'Sending while the assistant works';
+
+  @override
+  String get aiChatBusySendQueue => 'Queue';
+
+  @override
+  String get aiChatBusySendSteer => 'Send into the current work';
+
+  @override
+  String get aiChatMessageQueued =>
+      'The message is queued until the current work finishes.';
+
+  @override
+  String get messengerLinkPromptTitle => 'Connect Telegram or Bale';
+
+  @override
+  String get messengerLinkPromptMessage =>
+      'Your account is not connected to a bot yet. Connect Telegram or Bale to receive alerts and use the assistant there.';
+
+  @override
+  String get messengerLinkPromptLater => 'Later';
+
+  @override
+  String get messengerLinkPromptDontShowAgain => 'Don\'t show again';
+
+  @override
+  String get messengerLinkPromptOpenBot => 'Open bot';
+
+  @override
+  String get messengerLinkPromptWaiting =>
+      'Waiting for the connection to finish…';
+
+  @override
+  String get messengerLinkPromptNewLink => 'Create a new link';
+
+  @override
+  String get messengerLinkPromptBack => 'Back';
+
+  @override
+  String get messengerLinkPromptSettingTitle =>
+      'Remind me to connect Telegram or Bale';
+
+  @override
+  String get messengerLinkPromptSettingHint =>
+      'When on, the app asks you to connect a bot each time it opens if neither Telegram nor Bale is linked.';
+
+  @override
+  String get aSystemConfigurationPageShowMessengerLinkPrompt =>
+      'Show messenger connection prompt';
+
+  @override
+  String get aSystemConfigurationPageShowMessengerLinkPromptHint =>
+      'When on, users who have not connected Telegram or Bale see a dialog each time they open the app. Users can turn the reminder off for themselves.';
 }

@@ -398,8 +398,35 @@ async def _iter_noop_done_sse(run_id: Optional[str] = None):
     yield format_sse_payload(payload)
 
 
+def _session_has_live_run(db: Session, session_id: int, user_id: int) -> bool:
+    from adapters.db.models.ai_agent_run import AIAgentRunStatus
+    from app.services.ai.ai_agent_run_store import get_latest_active_run
+    from app.services.ai.ai_run_hub import agent_run_hub, is_running_row_fresh
+
+    row = get_latest_active_run(db, session_id=session_id, user_id=user_id)
+    if row is None or row.status != AIAgentRunStatus.RUNNING:
+        return False
+    return agent_run_hub.is_live(row.run_id) or is_running_row_fresh(row.updated_at)
+
+
 def _session_execution_mode(session: AIChatSession) -> str:
     return resolve_execution_mode(getattr(session, "execution_mode", None))
+
+
+def _session_web_search_enabled(session: AIChatSession) -> bool:
+    value = getattr(session, "web_search_enabled", None)
+    return True if value is None else bool(value)
+
+
+def _resolve_request_web_search(
+    session: AIChatSession,
+    request_value: Optional[bool],
+) -> bool:
+    if request_value is None:
+        return _session_web_search_enabled(session)
+    enabled = bool(request_value)
+    session.web_search_enabled = enabled
+    return enabled
 
 
 def _resolve_request_execution_mode(
@@ -429,6 +456,7 @@ def _session_response_dict(session: AIChatSession) -> Dict[str, Any]:
         "title": session.title,
         "business_id": session.business_id,
         "execution_mode": _session_execution_mode(session),
+        "web_search_enabled": _session_web_search_enabled(session),
         "created_at": session.created_at.isoformat() if session.created_at else None,
         "updated_at": session.updated_at.isoformat() if session.updated_at else None,
     }
@@ -440,8 +468,21 @@ class ChatMessageRequest(BaseModel):
     approve_writes: bool = False
     silent: bool = False
     mode: Optional[str] = None  # explore | auto | off
-    execution_mode: Optional[str] = None  # analyzer | supervised | autonomous
+    execution_mode: Optional[str] = None  # analyzer | supervised | autonomous | sovereign
     model: Optional[str] = None
+    web_search_enabled: Optional[bool] = None
+    watch_presence: Optional[bool] = None
+    page_visible: Optional[bool] = None
+
+
+class ChatPresenceRequest(BaseModel):
+    visible: bool = True
+
+
+class ChatCompletionNotifyRequest(BaseModel):
+    telegram_enabled: Optional[bool] = None
+    bale_enabled: Optional[bool] = None
+    email_enabled: Optional[bool] = None
 
 
 class CheckAvailabilityRequest(BaseModel):
@@ -483,6 +524,7 @@ class ChatContinueRunRequest(BaseModel):
     execution_mode: Optional[str] = None
     model: Optional[str] = None
     last_event_id: Optional[int] = None
+    web_search_enabled: Optional[bool] = None
 
 
 class ChatEditMessageRequest(BaseModel):
@@ -492,11 +534,13 @@ class ChatEditMessageRequest(BaseModel):
     mode: Optional[str] = None
     execution_mode: Optional[str] = None
     model: Optional[str] = None
+    web_search_enabled: Optional[bool] = None
 
 
 class ChatSessionUpdateRequest(BaseModel):
     execution_mode: Optional[str] = None
     title: Optional[str] = None
+    web_search_enabled: Optional[bool] = None
 
 
 class AIConnectorCreateRequest(BaseModel):
@@ -558,6 +602,36 @@ async def get_business_insights(
     from app.services.ai.ai_insight_service import get_business_insights as load_insights
 
     data = load_insights(db, int(effective_business_id), ctx)
+    return success_response(data, request)
+
+
+@router.get("/completion-notify", summary="تنظیم اطلاع پایان کار چت", description="محصول چت است و ابزار جداگانه MCP نیست.")
+def get_chat_completion_notify(
+    request: Request,
+    db: Session = Depends(get_db),
+    ctx: AuthContext = Depends(get_current_user),
+) -> Dict[str, Any]:
+    from app.services.ai.ai_chat_completion_notify import completion_notify_settings
+
+    return success_response(completion_notify_settings(db, ctx.user), request)
+
+
+@router.put("/completion-notify", summary="ذخیره تنظیم اطلاع پایان کار چت", description="محصول چت است و ابزار جداگانه MCP نیست.")
+def put_chat_completion_notify(
+    payload: ChatCompletionNotifyRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+    ctx: AuthContext = Depends(get_current_user),
+) -> Dict[str, Any]:
+    from app.services.ai.ai_chat_completion_notify import update_completion_notify_settings
+
+    data = update_completion_notify_settings(
+        db,
+        ctx.user,
+        telegram_enabled=payload.telegram_enabled,
+        bale_enabled=payload.bale_enabled,
+        email_enabled=payload.email_enabled,
+    )
     return success_response(data, request)
 
 
@@ -1113,7 +1187,40 @@ async def list_session_attachments(
     return success_response([attachment_to_dict(r) for r in rows], request)
 
 
-@router.post("/sessions/{session_id}/attachments", summary="آپلود پیوست متنی", description="محصول چت است و ابزار جداگانه MCP نیست.")
+@router.get("/sessions/{session_id}/attachments/{attachment_id}/content", summary="دریافت فایل پیوست", description="محصول چت است و ابزار جداگانه MCP نیست.")
+async def download_session_attachment(
+    session_id: int = Path(...),
+    attachment_id: int = Path(...),
+    db: Session = Depends(get_db),
+    ctx: AuthContext = Depends(get_current_user),
+):
+    session_repo = AIChatSessionRepository(db)
+    session = session_repo.get_by_id(session_id)
+    if not session or session.user_id != ctx.get_user_id():
+        raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
+
+    from app.services.ai.ai_attachment_service import get_session_attachment
+
+    row = get_session_attachment(db, session_id, attachment_id, ctx.get_user_id())
+    if not row or not row.file_bytes:
+        raise ApiError("ATTACHMENT_NOT_FOUND", "ATTACHMENT_NOT_FOUND", http_status=404)
+    from urllib.parse import quote
+
+    filename = (row.filename or "file").replace('"', "")
+    ascii_name = filename.encode("ascii", "ignore").decode("ascii") or "file"
+    media = row.mime_type or "application/octet-stream"
+    return Response(
+        content=bytes(row.file_bytes),
+        media_type=media,
+        headers={
+            "Content-Disposition": (
+                f'inline; filename="{ascii_name}"; filename*=UTF-8\'\'{quote(filename)}'
+            )
+        },
+    )
+
+
+@router.post("/sessions/{session_id}/attachments", summary="آپلود پیوست گفت‌وگو", description="محصول چت است و ابزار جداگانه MCP نیست.")
 async def upload_session_attachment(
     session_id: int = Path(...),
     request: Request = None,
@@ -1265,6 +1372,41 @@ async def get_chat_session(
     return success_response(_session_response_dict(session), request)
 
 
+@router.post("/sessions/{session_id}/presence", summary="گزارش دیده‌شدن صفحهٔ گفت‌وگو", description="محصول چت است و ابزار جداگانه MCP نیست.")
+async def report_chat_presence(
+    session_id: int = Path(...),
+    payload: ChatPresenceRequest = Body(default_factory=ChatPresenceRequest),
+    request: Request = None,
+    db: Session = Depends(get_db),
+    ctx: AuthContext = Depends(get_current_user),
+) -> Dict[str, Any]:
+    from app.services.ai.ai_chat_presence import update_presence
+    from app.services.ai.ai_run_hub import agent_run_hub
+
+    session_repo = AIChatSessionRepository(db)
+    session = session_repo.get_by_id(session_id)
+    if not session or session.user_id != ctx.get_user_id():
+        raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
+
+    live = agent_run_hub.live_for_session(session_id)
+    state = update_presence(
+        session_id=session_id,
+        user_id=ctx.get_user_id(),
+        visible=bool(payload.visible),
+        run_id=live.run_id if live is not None else "",
+    )
+    if live is not None:
+        live.watch_presence = True
+    return success_response(
+        {
+            "session_id": session_id,
+            "visible": bool(payload.visible),
+            "watching": bool(state and state.get("watch")),
+        },
+        request,
+    )
+
+
 @router.get("/sessions/{session_id}/active-run", summary="اجرای ناتمام یا زندهٔ جلسه", description="محصول چت است و ابزار جداگانه MCP نیست.")
 async def get_active_agent_run(
     session_id: int = Path(...),
@@ -1332,11 +1474,38 @@ async def update_chat_session(
         session.title = params.title.strip()[:255]
     if params.execution_mode is not None:
         session.execution_mode = resolve_execution_mode(params.execution_mode)
+    if params.web_search_enabled is not None:
+        session.web_search_enabled = bool(params.web_search_enabled)
     from datetime import datetime
     session.updated_at = datetime.utcnow()
     db.commit()
     db.refresh(session)
     return success_response(_session_response_dict(session), request, "گفت‌وگو به‌روزرسانی شد")
+
+
+@router.get(
+    "/sessions/{session_id}/todos",
+    summary="برنامهٔ کاری جلسه",
+    description="محصول چت است و ابزار جداگانه MCP نیست.",
+)
+async def list_session_todo_items(
+    session_id: int = Path(...),
+    request: Request = None,
+    db: Session = Depends(get_db),
+    ctx: AuthContext = Depends(get_current_user),
+) -> Dict[str, Any]:
+    session_repo = AIChatSessionRepository(db)
+    session = session_repo.get_by_id(session_id)
+    if not session or session.user_id != ctx.get_user_id():
+        raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
+    from app.services.ai.ai_grok_todos import snapshot_session_todos
+
+    payload = snapshot_session_todos(db, session_id) or {
+        "event": "session_todo_snapshot",
+        "items": [],
+        "summary": {"total": 0, "completed": 0, "in_progress": 0, "pending": 0},
+    }
+    return success_response(payload, request)
 
 
 @router.patch(
@@ -1445,6 +1614,9 @@ async def send_message(
     if not session or session.user_id != ctx.get_user_id():
         raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
 
+    if _session_has_live_run(db, session_id, ctx.get_user_id()):
+        raise ApiError("SESSION_RUN_ACTIVE", "SESSION_RUN_ACTIVE", http_status=409)
+
     execution_mode = _resolve_request_execution_mode(
         session, message_data.execution_mode
     )
@@ -1452,6 +1624,17 @@ async def send_message(
         mode, message_data.mode, execution_mode
     )
     session.execution_mode = execution_mode
+    web_search_enabled = _resolve_request_web_search(
+        session, message_data.web_search_enabled
+    )
+    if message_data.watch_presence:
+        from app.services.ai.ai_chat_presence import begin_watch
+
+        begin_watch(
+            session_id=session_id,
+            user_id=ctx.get_user_id(),
+            visible=True if message_data.page_visible is None else bool(message_data.page_visible),
+        )
 
     from app.services.ai.ai_write_approval_turn import (
         SILENT_WRITE_APPROVAL_LLM_TURN,
@@ -1466,7 +1649,16 @@ async def send_message(
         content=message_data.content,
     )
     if not silent_approval and not (message_data.content or "").strip():
-        raise ApiError("EMPTY_MESSAGE", "EMPTY_MESSAGE", http_status=400)
+        from app.services.ai.ai_attachment_service import list_session_attachments
+
+        user_files = [
+            row
+            for row in list_session_attachments(db, session_id)
+            if (row.source or "user") != "assistant"
+        ]
+        if not user_files:
+            raise ApiError("EMPTY_MESSAGE", "EMPTY_MESSAGE", http_status=400)
+        message_data.content = "پیوست‌های این پیام را بررسی کن."
 
     # دریافت پیام‌های قبلی
     message_repo = AIChatMessageRepository(db)
@@ -1524,6 +1716,27 @@ async def send_message(
     if silent_approval:
         effective_user_query = last_real_user_query(previous_messages) or effective_user_query
 
+    goal_note = ""
+    if not silent_approval:
+        from app.services.ai.ai_chat_goal import (
+            GOAL_USAGE,
+            goal_prompt_note,
+            parse_goal_command,
+            start_user_goal,
+        )
+
+        goal_cmd = parse_goal_command(effective_user_query)
+        if goal_cmd.usage_only:
+            raise ApiError("GOAL_USAGE", GOAL_USAGE, http_status=400)
+        if goal_cmd.matched:
+            start_user_goal(db, session_id, goal_cmd.objective)
+            db.commit()
+            effective_user_query = goal_cmd.objective
+            goal_note = goal_prompt_note(
+                goal_cmd.objective,
+                dropped_time_limit=goal_cmd.dropped_time_limit,
+            )
+
     # پیش‌چک اجباری قبل از ذخیره پیام / فراخوانی provider
     _ensure_chat_availability(
         db,
@@ -1538,9 +1751,19 @@ async def send_message(
     messages.append({
         "role": "user",
         "content": (
-            SILENT_WRITE_APPROVAL_LLM_TURN if silent_approval else message_data.content
+            SILENT_WRITE_APPROVAL_LLM_TURN
+            if silent_approval
+            else (
+                f"{goal_note}\n\n{effective_user_query}"
+                if goal_note
+                else message_data.content
+            )
         ),
     })
+    if not silent_approval:
+        from app.services.ai.ai_attachment_service import apply_session_attachments_to_messages
+
+        apply_session_attachments_to_messages(db, session_id, messages)
 
     persist_user_message = not silent_approval
     if persist_user_message:
@@ -1590,6 +1813,8 @@ async def send_message(
                 exploration_mode=exploration_mode,
                 execution_mode=execution_mode,
                 request_model=message_data.model,
+                web_search_enabled=web_search_enabled,
+                watch_presence=bool(message_data.watch_presence),
             ),
             media_type="text/event-stream",
             headers={
@@ -1634,6 +1859,7 @@ async def send_message(
             user_query=effective_user_query,
             request_model=message_data.model,
             execution_mode=execution_mode,
+            web_search_enabled=web_search_enabled,
         )
     
     response_content_preview = (response.get("message", {}).get("content") or "")[:500]
@@ -1726,6 +1952,12 @@ async def send_message(
         commit_db.commit()
         commit_db.refresh(assistant_message)
         message_id = assistant_message.id
+        try:
+            from app.services.ai.ai_chat_workspace_files import bind_generated_attachments
+
+            bind_generated_attachments(commit_db, session_id, int(message_id))
+        except Exception:
+            logger.debug("Could not bind generated chat files", exc_info=True)
 
         if needs_title and _session_needs_title(commit_session):
             _schedule_session_title_generation(
@@ -1999,6 +2231,7 @@ async def _persist_stream_assistant_message(
                 output_tokens,
                 model_code=new_ai_service.get_effective_model_code(),
                 usage=usage,
+                allow_overage=True,
             )
             provider_name, model_code = _usage_provider_and_model(new_ai_service)
             new_ai_service.log_usage(
@@ -2059,6 +2292,12 @@ async def _persist_stream_assistant_message(
         new_db.commit()
         new_db.refresh(assistant_message)
         message_id = assistant_message.id
+        try:
+            from app.services.ai.ai_chat_workspace_files import bind_generated_attachments
+
+            bind_generated_attachments(new_db, session_id, int(message_id))
+        except Exception:
+            logger.debug("Could not bind generated chat files", exc_info=True)
 
         if needs_title and _session_needs_title(updated_session):
             _schedule_session_title_generation(
@@ -2294,6 +2533,8 @@ async def _stream_message_response(
     request_model: Optional[str] = None,
     resume_from_run: Optional[Dict[str, Any]] = None,
     last_event_id: Optional[int] = None,
+    web_search_enabled: bool = True,
+    watch_presence: bool = False,
 ):
     """مشترک SSE به یک run که روی سرور مستقل از اتصال کلاینت اجرا می‌شود."""
     import asyncio
@@ -2311,7 +2552,17 @@ async def _stream_message_response(
     run_id = str(resume_run_id) if resume_run_id else new_agent_run_id()
     user_id = ctx.get_user_id()
 
+    if watch_presence:
+        from app.services.ai.ai_chat_presence import begin_watch, session_watch_state
+
+        watched = session_watch_state(session_id, user_id)
+        if watched is None:
+            begin_watch(session_id=session_id, user_id=user_id, visible=True, run_id=run_id)
+
     if agent_run_hub.is_live(run_id):
+        live = agent_run_hub.get(run_id)
+        if live is not None and watch_presence:
+            live.watch_presence = True
         async for sse in agent_run_hub.iter_formatted(run_id, int(last_event_id or 0)):
             yield sse
         return
@@ -2345,16 +2596,19 @@ async def _stream_message_response(
             execution_mode=execution_mode,
             request_model=request_model,
             resume_from_run=resume_from_run,
+            web_search_enabled=web_search_enabled,
         )
 
     start_id = int(last_event_id or 0) if resume_run_id else 0
-    await agent_run_hub.attach_or_start(
+    live = await agent_run_hub.attach_or_start(
         run_id=run_id,
         session_id=session_id,
         user_id=user_id,
         producer=producer,
         start_id=start_id,
     )
+    if watch_presence:
+        live.watch_presence = True
     try:
         async for sse in agent_run_hub.iter_formatted(run_id, int(last_event_id or 0)):
             yield sse
@@ -2377,6 +2631,7 @@ async def _produce_agent_stream(
     execution_mode: str = "analyzer",
     request_model: Optional[str] = None,
     resume_from_run: Optional[Dict[str, Any]] = None,
+    web_search_enabled: bool = True,
 ) -> None:
     """حلقهٔ ایجنت؛ قطع SSE این تابع را کنسل نمی‌کند — فقط cancel صریح."""
     import asyncio
@@ -2387,7 +2642,11 @@ async def _produce_agent_stream(
         STOP_REASON_DISCONNECT,
     )
     from app.services.ai.ai_agent_run_store import persist_agent_run_checkpoint
-    from app.services.ai.ai_stream_errors import stream_error_payload
+    from app.services.ai.ai_stream_errors import (
+        STREAM_ERROR_CREDIT,
+        classify_stream_exception,
+        stream_error_payload,
+    )
     from app.services.ai.ai_stream_helpers import (
         build_chat_done_sse_data,
         iter_with_heartbeat,
@@ -2589,6 +2848,7 @@ async def _produce_agent_stream(
                     execution_mode=execution_mode,
                     user_query=message_content,
                     request_model=request_model,
+                    web_search_enabled=web_search_enabled,
                     prebuilt_system_prompt=(
                         prebuilt_structured
                         if prebuilt_structured is not None
@@ -2666,6 +2926,7 @@ async def _produce_agent_stream(
         if stop_reason == "cancel":
             from app.services.ai.ai_stream_errors import stream_error_payload
 
+            live.notify_kind = "cancelled"
             live.publish(
                 stream_error_payload(
                     code="RUN_CANCELLED",
@@ -2673,6 +2934,7 @@ async def _produce_agent_stream(
                 )
             )
         else:
+            live.notify_kind = "approval" if final_awaiting_approval else "ready"
             live.publish(
                 build_chat_done_sse_data(
                     message_id=message_id,
@@ -2705,6 +2967,7 @@ async def _produce_agent_stream(
 
     except asyncio.CancelledError:
         user_stop = bool(getattr(live, "cancel_requested", False))
+        live.notify_kind = "cancelled" if user_stop else "error"
         if final_agent_run or live.run_id:
             _persist_live_run(
                 dict(final_agent_run or {"run_id": live.run_id, "status": "interrupted"}),
@@ -2721,13 +2984,21 @@ async def _produce_agent_stream(
             )
         raise
     except Exception as e:
+        live.notify_kind = "error"
         if final_agent_run or live.run_id:
             _persist_live_run(
                 dict(final_agent_run or {"run_id": live.run_id, "status": "interrupted"}),
                 interrupted=True,
             )
         _schedule_persist_on_disconnect()
-        logger.error("Error in streaming response: %s", e, exc_info=True)
+        credit_block = (
+            isinstance(e, ApiError)
+            and classify_stream_exception(e) == STREAM_ERROR_CREDIT
+        )
+        if credit_block:
+            logger.warning("AI stream credit block: %s", e)
+        else:
+            logger.error("Error in streaming response: %s", e, exc_info=True)
         live.publish(
             stream_error_payload(
                 e,
@@ -2859,8 +3130,14 @@ async def continue_agent_run(
         execution_mode = _resolve_request_execution_mode(session, body.execution_mode)
         exploration_mode = exploration_mode_for_execution(execution_mode)
         session.execution_mode = execution_mode
+        web_search_enabled = _resolve_request_web_search(
+            session, body.web_search_enabled
+        )
         messages = build_llm_messages_from_history(previous_messages)
         messages.append({"role": "user", "content": SILENT_WRITE_APPROVAL_LLM_TURN})
+        from app.services.ai.ai_attachment_service import apply_session_attachments_to_messages
+
+        apply_session_attachments_to_messages(db, session.id, messages)
         message_content = last_real_user_query(previous_messages) or "تأیید عملیات"
         checkpoint = run_to_checkpoint(row)
         _ensure_chat_availability(
@@ -2895,6 +3172,7 @@ async def continue_agent_run(
                 request_model=body.model,
                 resume_from_run=checkpoint,
                 last_event_id=last_event_id,
+                web_search_enabled=web_search_enabled,
             ),
             media_type="text/event-stream",
             headers=_sse_stream_headers(),
@@ -2910,6 +3188,9 @@ async def continue_agent_run(
     messages.append(
         {"role": "user", "content": build_resume_continue_prompt(checkpoint)}
     )
+    from app.services.ai.ai_attachment_service import apply_session_attachments_to_messages
+
+    apply_session_attachments_to_messages(db, session.id, messages)
 
     last_user_text = ""
     for msg in reversed(previous_messages):
@@ -2922,6 +3203,7 @@ async def continue_agent_run(
     execution_mode = _resolve_request_execution_mode(session, body.execution_mode)
     exploration_mode = exploration_mode_for_execution(execution_mode)
     session.execution_mode = execution_mode
+    web_search_enabled = _resolve_request_web_search(session, body.web_search_enabled)
     approved_write_calls = (
         _extract_pending_write_approvals(previous_messages) if approve_writes else []
     )
@@ -2958,6 +3240,7 @@ async def continue_agent_run(
             request_model=body.model,
             resume_from_run=checkpoint,
             last_event_id=last_event_id,
+            web_search_enabled=web_search_enabled,
         ),
         media_type="text/event-stream",
         headers=_sse_stream_headers(),
@@ -3063,6 +3346,79 @@ async def cancel_agent_run(
     )
 
 
+class ChatSteerRequest(BaseModel):
+    content: str = ""
+
+
+@router.post(
+    "/sessions/{session_id}/steer",
+    summary="ارسال متن به اجرای زنده",
+    description="محصول چت است و ابزار جداگانه MCP نیست.",
+)
+async def steer_chat_run(
+    session_id: int = Path(...),
+    request: Request = None,
+    body: ChatSteerRequest = Body(...),
+    db: Session = Depends(get_db),
+    ctx: AuthContext = Depends(get_current_user),
+):
+    import asyncio
+
+    from app.services.ai.ai_grok_steer import live_grok_hesabix_run_id, steer_live_grok_run
+    from app.services.ai.ai_run_hub import agent_run_hub
+
+    session_repo = AIChatSessionRepository(db)
+    session = session_repo.get_by_id(session_id)
+    if not session or session.user_id != ctx.get_user_id():
+        raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
+
+    text = (body.content or "").strip()
+    if not text:
+        raise ApiError("EMPTY_MESSAGE", "EMPTY_MESSAGE", http_status=400)
+    if not _session_has_live_run(db, session_id, ctx.get_user_id()):
+        return success_response(
+            {"delivered": False, "fallback": "queue", "outcome": "fallback"},
+            request,
+        )
+
+    outcome = await asyncio.to_thread(steer_live_grok_run, session_id, text)
+    if outcome not in {"delivered", "queued"}:
+        return success_response(
+            {"delivered": False, "fallback": "queue", "outcome": outcome},
+            request,
+        )
+
+    user_message = AIChatMessage(
+        session_id=session_id,
+        role=MessageRole.USER.value,
+        content=text,
+        tokens_used=0,
+    )
+    db.add(user_message)
+    db.commit()
+    db.refresh(user_message)
+
+    live = agent_run_hub.live_for_session(session_id)
+    if live is not None:
+        live.publish(
+            {
+                "type": "user_steer",
+                "content": text,
+                "message_id": user_message.id,
+                "run_id": live.run_id,
+            }
+        )
+    return success_response(
+        {
+            "delivered": True,
+            "outcome": outcome,
+            "message_id": user_message.id,
+            "run_id": live_grok_hesabix_run_id(session_id) or (live.run_id if live else None),
+        },
+        request,
+    )
+
+
 @router.post("/sessions/{session_id}/regenerate", summary="تولید مجدد آخرین پاسخ AI", description="محصول چت است و ابزار جداگانه MCP نیست.")
 async def regenerate_last_response(
     session_id: int = Path(...),
@@ -3070,6 +3426,7 @@ async def regenerate_last_response(
     stream: bool = Query(True, description="استفاده از streaming"),
     approve_writes: bool = Query(False),
     model: Optional[str] = Query(None, description="مدل AI"),
+    web_search_enabled: Optional[bool] = Query(None),
     db: Session = Depends(get_db),
     ctx: AuthContext = Depends(get_current_user),
 ):
@@ -3079,6 +3436,9 @@ async def regenerate_last_response(
 
     if not session or session.user_id != ctx.get_user_id():
         raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
+
+    if _session_has_live_run(db, session_id, ctx.get_user_id()):
+        raise ApiError("SESSION_RUN_ACTIVE", "SESSION_RUN_ACTIVE", http_status=409)
 
     message_repo = AIChatMessageRepository(db)
     all_messages = message_repo.get_session_messages(session_id, limit=200)
@@ -3100,11 +3460,17 @@ async def regenerate_last_response(
     remaining = all_messages[: last_user_idx + 1]
     last_user = remaining[-1]
     messages = build_llm_messages_from_history(remaining)
+    from app.services.ai.ai_attachment_service import apply_session_attachments_to_messages
+
+    apply_session_attachments_to_messages(db, session_id, messages)
 
     business_id = session.business_id
     approved_write_calls = _extract_pending_write_approvals(remaining) if approve_writes else []
     execution_mode = _session_execution_mode(session)
     exploration_mode = exploration_mode_for_execution(execution_mode)
+    resolved_web_search = _resolve_request_web_search(session, web_search_enabled)
+    if web_search_enabled is not None:
+        db.commit()
 
     _ensure_chat_availability(
         db,
@@ -3130,6 +3496,7 @@ async def regenerate_last_response(
                 exploration_mode=exploration_mode,
                 execution_mode=execution_mode,
                 request_model=model,
+                web_search_enabled=resolved_web_search,
             ),
             media_type="text/event-stream",
             headers={
@@ -3155,6 +3522,7 @@ async def regenerate_last_response(
             user_query=last_user.content,
             request_model=model,
             execution_mode=execution_mode,
+            web_search_enabled=resolved_web_search,
         )
 
     usage = response.get("usage", {})
@@ -3212,6 +3580,12 @@ async def regenerate_last_response(
         commit_session.updated_at = datetime.utcnow()
         commit_db.commit()
         commit_db.refresh(assistant_message)
+        try:
+            from app.services.ai.ai_chat_workspace_files import bind_generated_attachments
+
+            bind_generated_attachments(commit_db, session_id, int(assistant_message.id))
+        except Exception:
+            logger.debug("Could not bind generated chat files", exc_info=True)
 
     return success_response(
         {
@@ -3302,6 +3676,9 @@ def _prepare_edit_or_regenerate_context(
         user_text = remaining[-1].content
 
     llm_messages = build_llm_messages_from_history(remaining)
+    from app.services.ai.ai_attachment_service import apply_session_attachments_to_messages
+
+    apply_session_attachments_to_messages(db, session.id, llm_messages)
     return session, remaining, llm_messages, user_text, True
 
 
@@ -3315,6 +3692,8 @@ async def edit_user_message(
     db: Session = Depends(get_db),
     ctx: AuthContext = Depends(get_current_user),
 ):
+    if _session_has_live_run(db, session_id, ctx.get_user_id()):
+        raise ApiError("SESSION_RUN_ACTIVE", "SESSION_RUN_ACTIVE", http_status=409)
     session, remaining, messages, user_text, should_stream = _prepare_edit_or_regenerate_context(
         db,
         session_id,
@@ -3332,6 +3711,9 @@ async def edit_user_message(
     execution_mode = _resolve_request_execution_mode(session, params.execution_mode)
     exploration_mode = _resolve_exploration_mode(None, params.mode, execution_mode)
     session.execution_mode = execution_mode
+    resolved_web_search = _resolve_request_web_search(
+        session, params.web_search_enabled
+    )
     db.commit()
 
     if not should_stream:
@@ -3371,6 +3753,7 @@ async def edit_user_message(
                 exploration_mode=exploration_mode,
                 execution_mode=execution_mode,
                 request_model=params.model,
+                web_search_enabled=resolved_web_search,
             ),
             media_type="text/event-stream",
             headers={
@@ -3396,6 +3779,7 @@ async def edit_user_message(
             user_query=user_text,
             request_model=params.model,
             execution_mode=execution_mode,
+            web_search_enabled=resolved_web_search,
         )
 
     usage = response.get("usage", {})
@@ -3454,6 +3838,12 @@ async def edit_user_message(
         commit_session.updated_at = datetime.utcnow()
         commit_db.commit()
         commit_db.refresh(assistant_message)
+        try:
+            from app.services.ai.ai_chat_workspace_files import bind_generated_attachments
+
+            bind_generated_attachments(commit_db, session_id, int(assistant_message.id))
+        except Exception:
+            logger.debug("Could not bind generated chat files", exc_info=True)
 
     return success_response(
         {

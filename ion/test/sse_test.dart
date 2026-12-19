@@ -48,4 +48,17 @@ void main() {
     expect(events.single.code, 'MODEL_NOT_ALLOWED');
     expect(events.single.text, 'این مدل در پلن این کسب‌وکار پشتیبانی نمی‌شود.');
   });
+
+  test('todo snapshots and assistant questions reach the chat', () {
+    final events = SseBuffer().add(
+      'data: {"type":"session_todo_snapshot","plan_title":"بستن حساب","items":[{"id":"a1","title":"خواندن فاکتور","status":"in_progress"}],"summary":{"total":1,"completed":0},"done":false}\n\n'
+      'data: {"type":"ask_user","question":{"title":"کدام انبار؟","questions":[{"id":"q1","prompt":"کدام انبار؟","options":[{"id":"c","label":"مرکزی"}]}]},"done":false}\n\n',
+    );
+    expect(events, hasLength(2));
+    expect(events.first.kind, IonChatEventKind.todos);
+    expect(events.first.todos?.planTitle, 'بستن حساب');
+    expect(events.first.todos?.items.single.title, 'خواندن فاکتور');
+    expect(events.last.kind, IonChatEventKind.question);
+    expect(events.last.question?.questions.single.options.single.label, 'مرکزی');
+  });
 }

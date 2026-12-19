@@ -74,12 +74,35 @@
   "noBusinessTitle": "No business yet",
   "noBusinessBody": "Ion works on an Arc business. When one is on this account, the chat starts here.",
   "startTitle": "Where should we begin?",
-  "composerHint": "Write",
+  "composerHint": "Write, or start with /goal",
+  "todosTitle": "Plan",
+  "questionTitle": "Assistant question",
+  "questionAnswerHint": "Write your answer",
+  "skillsTitle": "Skills",
+  "skillsHint": "Enabled skills are used in the assistant reply.",
+  "skillsInstalled": "Installed",
+  "skillsMarketplace": "Marketplace",
+  "skillsEmpty": "No skills are installed yet.",
+  "skillsInstall": "Install",
+  "skillsInstalledBadge": "Installed",
+  "skillsLoadFailed": "Skills could not be loaded.",
+  "skillsOpen": "Manage skills",
+  "memoryTitle": "Assistant memory",
+  "memoryHint": "Standing instructions and facts the assistant has learned.",
+  "memoryInstructionsHint": "For example, always speak amounts in Toman.",
+  "memorySave": "Save",
+  "memoryClear": "Clear memory",
+  "memoryLearned": "Learned",
+  "memoryEmpty": "Nothing learned yet.",
+  "memoryDeleteItem": "Delete",
+  "memoryLoadFailed": "Memory could not be loaded.",
+  "memoryOpen": "View memory",
   "sendLabel": "Send",
   "stopLabel": "Stop",
   "voiceLive": "Voice",
   "voiceDictate": "Dictate",
   "voiceUnavailable": "The microphone could not be opened.",
+  "voiceMicDenied": "Microphone access is required for voice chat.",
   "voiceConnecting": "Connecting",
   "voiceListening": "Listening",
   "voiceThinking": "Thinking",
@@ -96,7 +119,9 @@
   "modeConfirm": "Confirm first",
   "modeConfirmHint": "Each change waits for your confirmation",
   "modeAutomatic": "Automatic",
-  "modeAutomaticHint": "Changes run directly and do not ask for confirmation",
+  "modeAutomaticHint": "Ordinary changes run directly; high-risk operations still ask for confirmation",
+  "modeSovereign": "Unattended",
+  "modeSovereignHint": "Every allowed change runs directly and does not ask for confirmation",
   "voiceClose": "Close",
   "groupToday": "Today",
   "groupYesterday": "Yesterday",
@@ -107,8 +132,17 @@
   "approvalTitle": "This step needs a confirmation before it continues.",
   "approvalConfirm": "Confirm",
   "workingLabel": "Working",
+  "busySendLabel": "Sending while the assistant works",
+  "busySendHint": "What to do with a new message before the current reply finishes.",
+  "busySendQueue": "Queue",
+  "busySendQueueHint": "Send the new message after the current work finishes.",
+  "busySendSteer": "Send into the current work",
+  "busySendSteerHint": "Deliver the text now. Attachments stay in the queue.",
+  "queuedLabel": "Queued",
   "enterToSend": "Enter sends the message",
   "enterToSendHint": "When this is off, Enter starts a new line.",
+  "webSearchEnabled": "Internet search",
+  "webSearchEnabledHint": "The assistant can search the web for current information. This is on by default.",
   "suggestToday": "Today",
   "suggestTodayPrompt": "Give a short picture of this business today.",
   "suggestBalances": "Balances",
@@ -117,19 +151,202 @@
   "suggestNextPrompt": "What is the most useful thing to do today?",
   "retryLabel": "Try again",
   "openMenu": "Menu",
-  "packageTitle": "This business has no package",
-  "packageBody": "AI chat is closed for this business. If the wallet is short, the purchase charges only the difference and activates the package when payment succeeds.",
+  "packageTitle": "Upgrade the AI plan",
+  "packageBody": "The free plan works without activation. A purchased plan belongs to your user account and covers every business. Payment is independent of the business wallet.",
   "packageWallet": "Wallet balance",
   "packageMonthly": "Monthly",
   "packageYearly": "Yearly",
   "packagePerMonth": "per month",
   "packagePerYear": "per year",
+  "packageToman": "Toman",
   "packageFree": "Free",
   "packageBuy": "Buy and activate",
   "packageBuying": "Buying",
   "packagePaymentPending": "Finish the payment in the bank page. Coming back completes the package purchase.",
   "packageOpenPayment": "Open payment",
   "packagePaid": "I have paid",
-  "packageNoGateway": "This business has no active payment gateway.",
-  "packageEmpty": "There is no plan to buy right now."
+  "packagePaymentNotConfirmed": "Payment is not confirmed yet. If the amount was deducted, check again in a moment.",
+  "packageNoGateway": "There is no active payment gateway for plan purchase.",
+  "planUsageTitle": "Plan and usage",
+  "planUsageDaily": "Daily",
+  "planUsageWeekly": "Weekly",
+  "planUsageMonthly": "Monthly",
+  "planUsageCredits": "credits",
+  "planUsageReset": "Resets",
+  "planUsageUpgrade": "Buy or upgrade plan",
+  "upgradeForHigherUsage": "Upgrade for higher usage",
+  "upgradeForHigherUsageBody": "You are on the free plan. Upgrade to raise the daily, weekly, and monthly limits.",
+  "upgradeNow": "Upgrade",
+  "upgradeNearLimit": "You are close to the free plan limit. Upgrade for higher usage.",
+  "upgradeQuotaReached": "The free plan limit is used up. Upgrade to continue.",
+  "packageEmpty": "There is no plan to buy right now.",
+  "attachFile": "Attach file",
+  "uploadingFile": "Uploading {name}",
+  "@uploadingFile": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "removeAttachment": "Remove attachment",
+  "attachmentFailed": "The file could not be uploaded.",
+  "downloadFile": "Download file",
+  "emptyFile": "The file is empty or could not be read.",
+  "reviewAttachments": "Please review the attached files.",
+  "subagentLabel": "Subagent",
+  "subagentActive": "Working",
+  "subagentDone": "Done",
+  "subagentError": "Failed",
+  "messengerLinkPromptTitle": "Connect Telegram or Bale",
+  "messengerLinkPromptMessage": "Your account is not connected to a bot yet. Connect Telegram or Bale to receive alerts and use the assistant there.",
+  "messengerLinkPromptLater": "Later",
+  "messengerLinkPromptDontShowAgain": "Don't show again",
+  "messengerConnectTelegram": "Connect Telegram",
+  "messengerConnectBale": "Connect Bale",
+  "messengerTelegramLinkInstructions": "Open the Telegram bot or scan this code and send /start {token}.",
+  "@messengerTelegramLinkInstructions": {
+    "placeholders": {
+      "token": { "type": "String" }
+    }
+  },
+  "messengerBaleLinkInstructions": "Open the Bale bot or scan this code and send /start {token}.",
+  "@messengerBaleLinkInstructions": {
+    "placeholders": {
+      "token": { "type": "String" }
+    }
+  },
+  "messengerCopyLink": "Copy link",
+  "messengerOpenBot": "Open bot",
+  "messengerLinkWaiting": "Waiting for the connection to finish…",
+  "messengerLinkExpired": "The connection link expired. Create a new link.",
+  "messengerLinkNewLink": "Create a new link",
+  "messengerLinkBack": "Back",
+  "messengerPromptSettingTitle": "Remind me to connect Telegram or Bale",
+  "messengerPromptSettingHint": "When on, Ion asks you to connect a bot each time it opens if neither Telegram nor Bale is linked.",
+  "messengerConnectionsTitle": "Connect Telegram and Bale",
+  "messengerTelegram": "Telegram",
+  "messengerBale": "Bale",
+  "messengerLinked": "Connected",
+  "messengerNotLinked": "Not connected",
+  "messengerDisconnect": "Disconnect",
+  "messengerNotConfigured": "The Telegram or Bale bot is not configured on the server.",
+  "messengerConnectFailed": "The connection could not be started.",
+  "messengerDisconnectFailed": "The connection could not be removed.",
+  "completionNotifyTitle": "Notify when work finishes",
+  "completionNotifyHint": "If you are away from Ion when a reply finishes, we can tell you on the channels you leave on.",
+  "completionNotifyTelegram": "Notify on Telegram",
+  "completionNotifyBale": "Notify on Bale",
+  "completionNotifyEmail": "Notify by email",
+  "completionNotifyNeedLink": "Connect this messenger first.",
+  "completionNotifyNeedEmail": "A verified email address is required.",
+  "archiveLabel": "Archive",
+  "archiveChat": "Archive chat",
+  "unarchiveChat": "Unarchive",
+  "chatActions": "Chat actions",
+  "updateTitle": "App update",
+  "updateCurrentVersion": "Current version: {version}",
+  "@updateCurrentVersion": {
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  },
+  "updateCheck": "Check for update",
+  "updateChecking": "Checking",
+  "updateAvailableTitle": "A new version is ready",
+  "updateAvailableMessage": "Version {remote} is ready. Installed version is {installed}.",
+  "@updateAvailableMessage": {
+    "placeholders": {
+      "remote": { "type": "String" },
+      "installed": { "type": "String" }
+    }
+  },
+  "updateUpToDate": "This version is up to date.",
+  "updateCheckFailed": "The update check could not finish.",
+  "updateDownloadAndInstall": "Download and install",
+  "updateLater": "Later",
+  "updateDownloading": "Downloading the update",
+  "updateDownloadCancelled": "The update download was cancelled.",
+  "updateDownloadFailed": "The update could not be downloaded: {error}",
+  "@updateDownloadFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "updateInstallStarted": "The installer opened.",
+  "updateInstallFailed": "The update could not be installed: {error}",
+  "@updateInstallFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "updatePermissionTitle": "Install permission is needed",
+  "updatePermissionMessage": "To install the new version, allow installs from this source in Android settings.",
+  "updateOpenPermissionSettings": "Open settings",
+  "updateChangelogTitle": "Changes",
+  "updateUnsupported": "In-app updates are not supported on this device.",
+  "updatePackageSize": "File size: {size}",
+  "@updatePackageSize": {
+    "placeholders": {
+      "size": { "type": "String" }
+    }
+  },
+  "updateAutoCheck": "Check for a new version each time the app opens.",
+  "quotaReachedTitle": "The quota is used up",
+  "quotaReachedBody": "The {window} quota for this plan is full. You cannot send a message or start voice chat until it resets.",
+  "@quotaReachedBody": {
+    "placeholders": {
+      "window": { "type": "String" }
+    }
+  },
+  "quotaWindowDaily": "daily",
+  "quotaWindowWeekly": "weekly",
+  "quotaWindowMonthly": "monthly",
+  "quotaResetSoon": "The limit resets shortly.",
+  "quotaResetIn": "The limit resets in {when}",
+  "@quotaResetIn": {
+    "placeholders": {
+      "when": { "type": "String" }
+    }
+  },
+  "quotaResetDaysHoursMinutes": "{days} days, {hours} hours and {minutes} minutes",
+  "@quotaResetDaysHoursMinutes": {
+    "placeholders": {
+      "days": { "type": "int" },
+      "hours": { "type": "int" },
+      "minutes": { "type": "int" }
+    }
+  },
+  "quotaResetHoursMinutes": "{hours} hours and {minutes} minutes",
+  "@quotaResetHoursMinutes": {
+    "placeholders": {
+      "hours": { "type": "int" },
+      "minutes": { "type": "int" }
+    }
+  },
+  "quotaResetMinutes": "{minutes} minutes",
+  "@quotaResetMinutes": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "createBusinessTitle": "Create a business",
+  "createBusinessBody": "Ion works on an Arc business. Create one so the chat can start.",
+  "createBusinessManual": "Create manually",
+  "createBusinessAi": "Create with AI",
+  "createBusinessAiHint": "For example: a clothing store named Golpoosh in Tehran.",
+  "createBusinessName": "Business name",
+  "createBusinessType": "Type",
+  "createBusinessField": "Field",
+  "createBusinessSubmit": "Create",
+  "createBusinessAiSubmit": "Create",
+  "businessTypeStore": "Store",
+  "businessTypeShop": "Shop",
+  "businessTypeCompany": "Company",
+  "businessTypeInstitute": "Institute",
+  "businessTypeClub": "Club",
+  "businessTypeUnion": "Union",
+  "businessTypeIndividual": "Personal",
+  "businessFieldCommercial": "Commerce",
+  "businessFieldManufacturing": "Manufacturing",
+  "businessFieldService": "Services",
+  "businessFieldOther": "Other"
 }

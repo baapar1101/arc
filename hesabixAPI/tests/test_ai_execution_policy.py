@@ -3,8 +3,10 @@ from __future__ import annotations
 
 from app.services.ai.ai_execution_policy import (
     EXECUTION_MODE_AUTONOMOUS,
+    EXECUTION_MODE_SOVEREIGN,
     EXECUTION_MODE_SUPERVISED,
     is_high_risk_write,
+    resolve_execution_mode,
     should_require_write_approval,
 )
 
@@ -60,3 +62,16 @@ def test_autonomous_still_requires_approval_for_high_risk_delete():
         approve_writes=False,
         registry=reg,
     )
+
+
+def test_sovereign_skips_approval_for_high_risk_delete():
+    reg = _Reg({"delete_invoice": _Fn("high")})
+    assert is_high_risk_write("delete_invoice", reg)
+    assert not should_require_write_approval(
+        EXECUTION_MODE_SOVEREIGN,
+        "delete_invoice",
+        approve_writes=False,
+        registry=reg,
+    )
+    assert resolve_execution_mode("sovereign") == EXECUTION_MODE_SOVEREIGN
+    assert resolve_execution_mode("unknown-mode") == "analyzer"

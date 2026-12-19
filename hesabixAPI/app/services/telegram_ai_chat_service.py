@@ -420,6 +420,9 @@ class MessengerAIChatService:
 				"role": "user",
 				"content": llm_content if llm_content is not None else text,
 			})
+			from app.services.ai.ai_attachment_service import apply_session_attachments_to_messages
+
+			apply_session_attachments_to_messages(self.db, active_session.session_id, messages)
 			
 			# ذخیره پیام کاربر
 			from adapters.db.models.ai_chat_message import AIChatMessage, MessageRole

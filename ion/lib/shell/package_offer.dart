@@ -6,6 +6,22 @@ import 'package:ion/workspace/workspace_api.dart';
 import 'package:ion/workspace/workspace_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
+Future<void> openPackageOffer(
+  BuildContext context,
+  WorkspaceController workspace,
+) {
+  return Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (context) => Scaffold(
+        appBar: AppBar(
+          title: Text(AppLocalizations.of(context).packageTitle),
+        ),
+        body: SafeArea(child: PackageOffer(workspace: workspace)),
+      ),
+    ),
+  );
+}
+
 class PackageOffer extends StatefulWidget {
   const PackageOffer({required this.workspace, super.key});
 
@@ -22,6 +38,13 @@ class _PackageOfferState extends State<PackageOffer> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: widget.workspace,
+      builder: (context, _) => _buildOffer(context),
+    );
+  }
+
+  Widget _buildOffer(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final workspace = widget.workspace;
     final scheme = Theme.of(context).colorScheme;
@@ -30,6 +53,7 @@ class _PackageOfferState extends State<PackageOffer> {
     final yearlyAvailable = plans.any((plan) => plan.yearlyPrice > 0);
     final gateways = workspace.gateways;
     final gatewayId = _gatewayId ?? (gateways.isEmpty ? null : gateways.first.id);
+    final errorText = _offerError(l10n, workspace);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -58,7 +82,6 @@ class _PackageOfferState extends State<PackageOffer> {
                     style: ionText(size: 15, height: 1.7, color: scheme.onSurfaceVariant),
                   ),
                   const SizedBox(height: 22),
-                  _Balance(workspace: workspace, l10n: l10n),
                   if (yearlyAvailable) ...[
                     const SizedBox(height: 16),
                     IonSegmented(
@@ -88,7 +111,6 @@ class _PackageOfferState extends State<PackageOffer> {
                       _PlanCard(
                         plan: plan,
                         yearly: _yearly && yearlyAvailable,
-                        currency: workspace.walletCurrency,
                         selected: selected?.id == plan.id,
                         l10n: l10n,
                         onTap: () => setState(() => _planId = plan.id),
@@ -108,6 +130,14 @@ class _PackageOfferState extends State<PackageOffer> {
                       ],
                     ),
                   ],
+                  if (errorText != null) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      errorText,
+                      textAlign: TextAlign.center,
+                      style: ionText(size: 13, height: 1.6, color: scheme.error),
+                    ),
+                  ],
                   if (workspace.paymentUrl.isNotEmpty) ...[
                     const SizedBox(height: 16),
                     Text(
@@ -124,14 +154,20 @@ class _PackageOfferState extends State<PackageOffer> {
                     const SizedBox(height: 8),
                     OutlinedButton(
                       key: const Key('package-paid'),
-                      onPressed: workspace.purchasing || selected == null
+                      onPressed: workspace.purchasing
                           ? null
-                          : () => workspace.purchase(
-                                planId: selected.id,
-                                period: _yearly && yearlyAvailable ? 'yearly' : 'monthly',
-                                gatewayId: gatewayId,
-                              ),
-                      child: Text(workspace.purchasing ? l10n.packageBuying : l10n.packagePaid),
+                          : () async {
+                              await workspace.confirmPayment();
+                              if (context.mounted &&
+                                  (workspace.packageSource == 'paid' ||
+                                      workspace.packageSource == 'byok')) {
+                                Navigator.of(context).maybePop();
+                              }
+                            },
+                      child: _buyLabel(
+                        workspace.purchasing ? l10n.packageBuying : l10n.packagePaid,
+                        workspace.purchasing,
+                      ),
                     ),
                   ] else ...[
                     const SizedBox(height: 8),
@@ -153,7 +189,10 @@ class _PackageOfferState extends State<PackageOffer> {
                                 period: _yearly && yearlyAvailable ? 'yearly' : 'monthly',
                                 gatewayId: gatewayId,
                               ),
-                      child: Text(workspace.purchasing ? l10n.packageBuying : l10n.packageBuy),
+                      child: _buyLabel(
+                        workspace.purchasing ? l10n.packageBuying : l10n.packageBuy,
+                        workspace.purchasing,
+                      ),
                     ),
                   ],
                 ],
@@ -176,47 +215,41 @@ class _PackageOfferState extends State<PackageOffer> {
   bool _needsGateway(IonPlan? plan, bool yearlyAvailable) {
     if (plan == null) return false;
     final price = _yearly && yearlyAvailable ? plan.yearlyPrice : plan.monthlyPrice;
-    return price > widget.workspace.walletBalance;
+    return price > 0;
   }
 }
 
-class _Balance extends StatelessWidget {
-  const _Balance({required this.workspace, required this.l10n});
-
-  final WorkspaceController workspace;
-  final AppLocalizations l10n;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final amount = _money(workspace.walletBalance);
-    final currency = workspace.walletCurrency;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(16),
+Widget _buyLabel(String label, bool purchasing) {
+  if (!purchasing) return Text(label);
+  return Row(
+    mainAxisAlignment: MainAxisAlignment.center,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      const SizedBox(
+        width: 16,
+        height: 16,
+        child: CircularProgressIndicator(strokeWidth: 2),
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
-          children: [
-            Expanded(child: Text(l10n.packageWallet, style: ionText(size: 14))),
-            Text(
-              currency.isEmpty ? amount : '$amount $currency',
-              style: ionText(size: 15, weight: FontWeight.w600),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+      const SizedBox(width: 8),
+      Text(label),
+    ],
+  );
+}
+
+String? _offerError(AppLocalizations l10n, WorkspaceController workspace) {
+  final code = workspace.errorCode;
+  if (code == null || code.isEmpty) return null;
+  if (code == 'NETWORK') return l10n.errorNetwork;
+  if (code == 'PAYMENT_PENDING') return l10n.packagePaymentNotConfirmed;
+  final message = workspace.errorMessage?.trim() ?? '';
+  if (message.isNotEmpty && message != code) return message;
+  return l10n.errorGeneric;
 }
 
 class _PlanCard extends StatelessWidget {
   const _PlanCard({
     required this.plan,
     required this.yearly,
-    required this.currency,
     required this.selected,
     required this.l10n,
     required this.onTap,
@@ -224,7 +257,6 @@ class _PlanCard extends StatelessWidget {
 
   final IonPlan plan;
   final bool yearly;
-  final String currency;
   final bool selected;
   final AppLocalizations l10n;
   final VoidCallback onTap;
@@ -235,7 +267,7 @@ class _PlanCard extends StatelessWidget {
     final price = yearly ? plan.yearlyPrice : plan.monthlyPrice;
     final label = price <= 0
         ? l10n.packageFree
-        : '${_money(price)}${currency.isEmpty ? '' : ' $currency'} ${yearly ? l10n.packagePerYear : l10n.packagePerMonth}';
+        : '${_money(_tomanFromRial(price))} ${l10n.packageToman} ${yearly ? l10n.packagePerYear : l10n.packagePerMonth}';
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
@@ -279,6 +311,8 @@ class _PlanCard extends StatelessWidget {
     );
   }
 }
+
+double _tomanFromRial(double rial) => rial / 10;
 
 String _money(double value) {
   final rounded = value.round().abs().toString();

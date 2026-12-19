@@ -1,0 +1,40 @@
+{% extends "payment/base.html" %}
+
+{% block title %}{{ tr.t("AI_PAY_RESULT_TITLE", default="AI plan payment result") }}{% endblock %}
+
+{% block content %}
+{% if success %}
+<div class="icon success">✓</div>
+<h1>{{ tr.t("AI_PAY_SUCCESS_HEADING", default="Payment successful") }}</h1>
+<p class="message">{{ tr.t("AI_PAY_SUCCESS_MESSAGE", default="Your AI plan payment was confirmed. Close this page and return to Ion. Login is not required.") }}</p>
+{% else %}
+<div class="icon failed">✕</div>
+<h1>{{ tr.t("AI_PAY_FAILED_HEADING", default="Payment was not confirmed") }}</h1>
+<p class="message">{{ tr.t("AI_PAY_FAILED_MESSAGE", default="This payment could not be confirmed. Close this page and return to Ion to check the plan status. Login is not required.") }}</p>
+{% endif %}
+
+<div class="details">
+    {% if amount_toman %}
+    <div class="detail-row">
+        <span class="detail-label">{{ tr.t("AI_PAY_AMOUNT", default="Amount:") }}</span>
+        <span class="detail-value">{{ amount_toman | format_number }} {{ tr.t("AI_PAY_CURRENCY_TOMAN", default="Toman") }}</span>
+    </div>
+    {% endif %}
+    <div class="detail-row">
+        <span class="detail-label">{{ tr.t("PAY_TRANSACTION_NO", default="Transaction no:") }}</span>
+        <span class="detail-value">{{ transaction_id }}</span>
+    </div>
+    {% if external_ref %}
+    <div class="detail-row">
+        <span class="detail-label">{{ tr.t("PAY_TRACKING_NO", default="Tracking no:") }}</span>
+        <span class="detail-value">{{ external_ref }}</span>
+    </div>
+    {% endif %}
+    <div class="detail-row">
+        <span class="detail-label">{{ tr.t("PAY_DATE_TIME", default="Date and time:") }}</span>
+        <span class="detail-value">{{ timestamp }}</span>
+    </div>
+</div>
+
+<p class="message">{{ tr.t("AI_PAY_RETURN_TO_ION", default="You can close this browser tab and continue in Ion.") }}</p>
+{% endblock %}

@@ -219,7 +219,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get registerFailed => 'نوملیکنه ناکامه شوه. بیا هڅه وکړئ.';
 
   @override
-  String get resetFailed => 'لېږل کوډ بازیابی ناکام بود. مهرباني وکړئ بیا تلاش کړئ.';
+  String get resetFailed =>
+      'لېږل کوډ بازیابی ناکام بود. مهرباني وکړئ بیا تلاش کړئ.';
 
   @override
   String get fixFormErrors => 'مهرباني وکړئ تېروتنهونه فرم برطرف کړئ.';
@@ -375,8 +376,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get bulkDefaultWarehouseNewWarehouseLabel => 'ګدام نوی';
 
   @override
-  String get bulkDefaultWarehouseClearOption =>
-      'پاک کول ګدام تلواله';
+  String get bulkDefaultWarehouseClearOption => 'پاک کول ګدام تلواله';
 
   @override
   String get bulkDefaultWarehouseScopeLabel => 'دامنه اعمال:';
@@ -442,10 +442,12 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get bulkDefaultWarehouseReasonAlreadySet => 'له قبل همین‌طور تنظیم شده';
+  String get bulkDefaultWarehouseReasonAlreadySet =>
+      'له قبل همین‌طور تنظیم شده';
 
   @override
-  String get bulkDefaultWarehouseReasonScopeMismatch => 'سره دامنه ټاکلی شما هم‌خوانی ندارد';
+  String get bulkDefaultWarehouseReasonScopeMismatch =>
+      'سره دامنه ټاکلی شما هم‌خوانی ندارد';
 
   @override
   String get bulkDefaultWarehouseReasonNotFound => 'پیدا نشو';
@@ -530,8 +532,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get loanFacilityFieldFirstInstallmentHint => 'اختیاري';
 
   @override
-  String get loanFacilityFieldLenderBank =>
-      'حساب بانکی ترلاسه / تادیه تسهیلات';
+  String get loanFacilityFieldLenderBank => 'حساب بانکی ترلاسه / تادیه تسهیلات';
 
   @override
   String get loanFacilityFieldNotes => 'یادښت';
@@ -695,8 +696,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get loanFacilityRegenerateFirstDueRequired => 'اولین سررسید *';
 
   @override
-  String get loanFacilityRegenerateDisburseBank =>
-      'حساب بانکی ترلاسه تسهیلات';
+  String get loanFacilityRegenerateDisburseBank => 'حساب بانکی ترلاسه تسهیلات';
 
   @override
   String get loanFacilityRegeneratePostAccounting =>
@@ -721,8 +721,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get apiErrorLoanInvalidCurrency => 'Currency is اړین or ناسم.';
 
   @override
-  String get apiErrorLoanInvalidPrincipal =>
-      'مبلغ اصل باید مثبت وي.';
+  String get apiErrorLoanInvalidPrincipal => 'مبلغ اصل باید مثبت وي.';
 
   @override
   String get apiErrorLoanContractDateRequired =>
@@ -757,15 +756,13 @@ class AppLocalizationsPs extends AppLocalizations {
       'مخکې له ثبت تادیه، ابتدا جدول اقساط تولید کړئ.';
 
   @override
-  String get apiErrorLoanInvalidAmount =>
-      'مبلغ اړین دی او باید مثبت وي.';
+  String get apiErrorLoanInvalidAmount => 'مبلغ اړین دی او باید مثبت وي.';
 
   @override
   String get apiErrorLoanInvalidPaymentDate => 'نېټه تادیه نامعتبر دی.';
 
   @override
-  String get apiErrorLoanScheduleError =>
-      'امکان محاسبهٔ جدول اقساط شتون نلري.';
+  String get apiErrorLoanScheduleError => 'امکان محاسبهٔ جدول اقساط شتون نلري.';
 
   @override
   String get apiErrorLoanInvalidBankAccount =>
@@ -787,16 +784,13 @@ class AppLocalizationsPs extends AppLocalizations {
       'تادیه به‌درستی تسویه نشو؛ مبلغ کم کړئ یا سره پشتیبانی تماس بگیرید.';
 
   @override
-  String get apiErrorLoanFacilityNotFound =>
-      'دا قرارداد تسهیلات یافت نشد.';
+  String get apiErrorLoanFacilityNotFound => 'دا قرارداد تسهیلات یافت نشد.';
 
   @override
-  String get apiErrorLoanInstallmentNotFound =>
-      'دا قسط یافت نشد.';
+  String get apiErrorLoanInstallmentNotFound => 'دا قسط یافت نشد.';
 
   @override
-  String get apiErrorLoanPaymentNotFound =>
-      'دا رکورد تادیه یافت نشد.';
+  String get apiErrorLoanPaymentNotFound => 'دا رکورد تادیه یافت نشد.';
 
   @override
   String get apiErrorLoanFacilityMissingAfterCommit =>
@@ -834,7 +828,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'د کرښې اضافه کولو لارښود وټاکئ';
 
   @override
-  String get invoiceLineItemsShortcutOptionF2 => 'F2 (تلواله؛ د ویب لپاره مناسب)';
+  String get invoiceLineItemsShortcutOptionF2 =>
+      'F2 (تلواله؛ د ویب لپاره مناسب)';
 
   @override
   String get invoiceLineItemsShortcutOptionCtrlShiftN =>
@@ -899,12 +894,10 @@ class AppLocalizationsPs extends AppLocalizations {
       'تغییر کلمه عبور ناکام بود. مهرباني وکړئ بیا تلاش کړئ.';
 
   @override
-  String get passwordsDoNotMatch =>
-      'کلمه عبور جدید او تکرار هغه مطابقت ندارند';
+  String get passwordsDoNotMatch => 'کلمه عبور جدید او تکرار هغه مطابقت ندارند';
 
   @override
-  String get samePassword =>
-      'نوی پاسورډ باید له اوسني پاسورډ څخه توپیر ولري';
+  String get samePassword => 'نوی پاسورډ باید له اوسني پاسورډ څخه توپیر ولري';
 
   @override
   String get invalidCurrentPassword => 'اوسنی پټنوم ناسم دی';
@@ -1324,7 +1317,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get businessBasicInfo => 'د سوداګرۍ بنسټیز معلومات';
 
   @override
-  String get includeSampleDataLabel => 'د ګړندي پیل لپاره د نمونې ډېټا اضافه کړئ';
+  String get includeSampleDataLabel =>
+      'د ګړندي پیل لپاره د نمونې ډېټا اضافه کړئ';
 
   @override
   String get includeSampleDataSubtitle =>
@@ -1398,8 +1392,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get confirmInfo => 'تایید Information';
 
   @override
-  String get confirmInfoMessage =>
-      'آیا له صحت اطلاعات وارد شده اطمینان دارید؟';
+  String get confirmInfoMessage => 'آیا له صحت اطلاعات وارد شده اطمینان دارید؟';
 
   @override
   String get businessCreatedSuccessfully => 'سوداګرۍ په بریالیتوب جوړه شوه';
@@ -1408,7 +1401,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get businessCreationFailed => 'د سوداګرۍ جوړول ناکام شول';
 
   @override
-  String get pleaseFillRequiredFields => 'مهرباني وکړئ تمام فیلدونه اجباری پر کړئ';
+  String get pleaseFillRequiredFields =>
+      'مهرباني وکړئ تمام فیلدونه اجباری پر کړئ';
 
   @override
   String get required => 'اړین';
@@ -1457,8 +1451,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get newBusinessIdentityStepTitle => 'د سوداګرۍ هویت';
 
   @override
-  String get newBusinessIdentityStepSubtitle =>
-      'نوم او د سوداګرۍ ډول وټاکئ.';
+  String get newBusinessIdentityStepSubtitle => 'نوم او د سوداګرۍ ډول وټاکئ.';
 
   @override
   String get newBusinessFinancialStepTitle => 'اسعار او مالیه کال';
@@ -1564,7 +1557,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get importBackupProcessing => 'پروسه کیږي...';
 
   @override
-  String get importBackupSuccess => 'بیزنس په بریالیتوب سره له بیک اپ څخه جوړ شو';
+  String get importBackupSuccess =>
+      'بیزنس په بریالیتوب سره له بیک اپ څخه جوړ شو';
 
   @override
   String importBackupPartialSuccess(int count) {
@@ -1761,7 +1755,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get ticketTitleLabel => 'د ټیکټ سرلیک';
 
   @override
-  String get ticketTitleHint => 'د خپلې ستونزې لپاره لنډ او روښانه سرلیک دننه کړئ';
+  String get ticketTitleHint =>
+      'د خپلې ستونزې لپاره لنډ او روښانه سرلیک دننه کړئ';
 
   @override
   String get categoryLabel => 'دسته‌بندی';
@@ -1773,8 +1768,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get descriptionLabel => 'د ستونزې تشریح';
 
   @override
-  String get descriptionHint =>
-      'مشکل یا سوال خود ته تفصیل شرح دهید...';
+  String get descriptionHint => 'مشکل یا سوال خود ته تفصیل شرح دهید...';
 
   @override
   String get submitTicket => 'لېږل تیکت';
@@ -1798,8 +1792,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get descriptionRequired => 'شرح مشکل اړین دی';
 
   @override
-  String get descriptionMinLength =>
-      'شرح باید حداقل 10 کاراکتر وي';
+  String get descriptionMinLength => 'شرح باید حداقل 10 کاراکتر وي';
 
   @override
   String get loadingData => 'په بارولو کې...';
@@ -2072,8 +2065,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get testEmailSentSuccessfully => 'ایمیل تست سره بریالیتوب لېږل شد';
 
   @override
-  String get emailConfigDeletedSuccessfully =>
-      'تنظیمات ړنګول شد';
+  String get emailConfigDeletedSuccessfully => 'تنظیمات ړنګول شد';
 
   @override
   String get confirm => 'تایید';
@@ -2146,15 +2138,13 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get deleteConfirmMessage =>
-      'آیا له ړنګول دا فایل مطمئن یاست؟';
+  String get deleteConfirmMessage => 'آیا له ړنګول دا فایل مطمئن یاست؟';
 
   @override
   String get restoreConfirm => 'تایید Restore';
 
   @override
-  String get restoreConfirmMessage =>
-      'آیا له بازیابی دا فایل مطمئن یاست؟';
+  String get restoreConfirmMessage => 'آیا له بازیابی دا فایل مطمئن یاست؟';
 
   @override
   String get fileDeleted => 'فایل ړنګول شد';
@@ -2249,8 +2239,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get systemConfiguration => 'پیکربندی سیستم';
 
   @override
-  String get systemConfigurationDescription =>
-      'تنظیمات عمومی سیستم او ترجیحات';
+  String get systemConfigurationDescription => 'تنظیمات عمومی سیستم او ترجیحات';
 
   @override
   String get userManagement => 'مدیریت کارنان';
@@ -2344,8 +2333,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get systemLogs => 'راپورونهی سیستم';
 
   @override
-  String get systemLogsDescription =>
-      'کتل راپورونه او لاگونه سیستم';
+  String get systemLogsDescription => 'کتل راپورونه او لاگونه سیستم';
 
   @override
   String get backToSettings => 'بیرته تنظیماتو ته';
@@ -2377,7 +2365,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'د وخت په موده کې د هرې شمېرې د لیږلو حد پلي کړئ';
 
   @override
-  String get smsDestinationRateMaxSends => 'حداکثر لېږل په پنجره (لپاره هر شماره)';
+  String get smsDestinationRateMaxSends =>
+      'حداکثر لېږل په پنجره (لپاره هر شماره)';
 
   @override
   String get smsDestinationRateWindowMinutes => 'طول پنجره (دقیقه)';
@@ -2526,7 +2515,8 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get businessesHubRestoreSuccess => 'سوداګرۍ په بریالیتوب بیا راګرځول شوه';
+  String get businessesHubRestoreSuccess =>
+      'سوداګرۍ په بریالیتوب بیا راګرځول شوه';
 
   @override
   String businessesHubRestoreFailed(String error) {
@@ -2758,8 +2748,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get stockCountMenu => 'ګدام گردانی';
 
   @override
-  String get quickSalesStockDiscrepanciesMenu =>
-      'مغایرتونه موجودی پلور سریع';
+  String get quickSalesStockDiscrepanciesMenu => 'مغایرتونه موجودی پلور سریع';
 
   @override
   String get goodsExpenseIncomeMenu => 'لګښت/عاید شوي توکي';
@@ -3197,8 +3186,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'د افزونو بازار لیدو اجازه نلرئ.';
 
   @override
-  String get pluginMarketplaceNoPermissionBuy =>
-      'دسترسی پیرود افزونه ندارید.';
+  String get pluginMarketplaceNoPermissionBuy => 'دسترسی پیرود افزونه ندارید.';
 
   @override
   String get pluginMarketplaceNoPlansHidden =>
@@ -3415,7 +3403,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'دا د دې کارونکي لپاره ټولې اجازې بندوي. دوی به تر هغه وخته پورې ډېرو ځانګړتیاوو ته لاسرسی له لاسه ورکړي چې تاسو بیا تنظیمات بدل کړئ. دوام ورکړئ؟';
 
   @override
-  String get permissionsConfirmDisableCategoryTitle => 'دا کټګوري غیر فعال کړئ؟';
+  String get permissionsConfirmDisableCategoryTitle =>
+      'دا کټګوري غیر فعال کړئ؟';
 
   @override
   String permissionsConfirmDisableCategoryBody(String categoryName) {
@@ -3480,8 +3469,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get ownerWarningTitle => 'سوداګرۍ Owner';
 
   @override
-  String get alreadyAddedWarning =>
-      'این کارن قبلاً ته سوداګرۍ اضافه شوی دی';
+  String get alreadyAddedWarning => 'این کارن قبلاً ته سوداګرۍ اضافه شوی دی';
 
   @override
   String get alreadyAddedWarningTitle => 'کارن موجود';
@@ -3645,7 +3633,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get storageConfigSetAsDefault => 'تنظیمات ته عنوان پیش‌فرض تنظیم شد';
 
   @override
-  String get storageConfigSetDefaultFailed => 'تېروتنه په تنظیم ته عنوان تلواله';
+  String get storageConfigSetDefaultFailed =>
+      'تېروتنه په تنظیم ته عنوان تلواله';
 
   @override
   String get adminStorageFtpPurposeSubtitle =>
@@ -3821,16 +3810,14 @@ class AppLocalizationsPs extends AppLocalizations {
   String get permissionCrmWebChatReply => 'پاسخ او لېږل پیام په چت وب';
 
   @override
-  String get permissionCrmWebChatManageWidgets =>
-      'ایجاد او سمول ویجت چت';
+  String get permissionCrmWebChatManageWidgets => 'ایجاد او سمول ویجت چت';
 
   @override
   String get permissionCrmWebChatEditConversations =>
       'خبرې اترې ترمیم کړئ (حالت، ګمارنه، مشر)';
 
   @override
-  String get permissionCrmWebChatDeleteMessages =>
-      'ړنګول پیام په چت وب';
+  String get permissionCrmWebChatDeleteMessages => 'ړنګول پیام په چت وب';
 
   @override
   String get permissionFiscalYearEditCurrent => 'د روان مالي کال تعدیل کول';
@@ -3987,8 +3974,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get deleteAccountingDocuments => 'د حسابدارۍ لاسوندونه ړنګول';
 
   @override
-  String get manageAccountingDocumentDrafts =>
-      'مدیریت مسودهونه لاسوندونه';
+  String get manageAccountingDocumentDrafts => 'مدیریت مسودهونه لاسوندونه';
 
   @override
   String get addAccount => 'حساب زیاتول';
@@ -4033,8 +4019,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get deleteWarehouseTransfers => 'ړنګول حواله‌ها';
 
   @override
-  String get manageWarehouseTransferDrafts =>
-      'مدیریت مسودهونه حواله';
+  String get manageWarehouseTransferDrafts => 'مدیریت مسودهونه حواله';
 
   @override
   String get printSettings => 'چاپ امستنې';
@@ -4081,8 +4066,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'مدیریت کارنان او تعیین سطح دسترسی';
 
   @override
-  String get printDocumentsDescription =>
-      'د چاپ قالبونه او بڼه تنظیم کړئ';
+  String get printDocumentsDescription => 'د چاپ قالبونه او بڼه تنظیم کړئ';
 
   @override
   String get languageDescription => 'ټاکل زبان رابط کارنی';
@@ -4091,8 +4075,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get themeDescription => 'ټاکل تم روشن، تاریک یا سیستمی';
 
   @override
-  String get calendarDescription =>
-      'ټاکل ډول تقویم (جلالی یا میلادی)';
+  String get calendarDescription => 'ټاکل ډول تقویم (جلالی یا میلادی)';
 
   @override
   String get dataBackup => 'پشتیبان‌گیری';
@@ -4176,14 +4159,16 @@ class AppLocalizationsPs extends AppLocalizations {
       'زمان نښلېدنه ته سرور ته پایان رسید. مهرباني وکړئ نښلېدنه اینترنت خود بررسی کړئ.';
 
   @override
-  String get errorReceiveTimeout => 'زمان ترلاسه پاسخ له سرور ته پایان رسید. مهرباني وکړئ بیا تلاش کړئ.';
+  String get errorReceiveTimeout =>
+      'زمان ترلاسه پاسخ له سرور ته پایان رسید. مهرباني وکړئ بیا تلاش کړئ.';
 
   @override
   String get errorConnectionError =>
       'تېروتنه په نښلېدنه ته سرور. مهرباني وکړئ نښلېدنه اینترنت خود بررسی کړئ.';
 
   @override
-  String get errorFileUploadFailed => 'تېروتنه په آپلود فایل. مهرباني وکړئ بیا تلاش کړئ.';
+  String get errorFileUploadFailed =>
+      'تېروتنه په آپلود فایل. مهرباني وکړئ بیا تلاش کړئ.';
 
   @override
   String get errorDataSaveFailed =>
@@ -4196,7 +4181,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get errorUnknownServer => 'تېروتنهی نامشخص په ارتباط سره سرور';
 
   @override
-  String get errorRequestTimeout => 'زمان درخواست ته پایان رسید. مهرباني وکړئ بیا تلاش کړئ.';
+  String get errorRequestTimeout =>
+      'زمان درخواست ته پایان رسید. مهرباني وکړئ بیا تلاش کړئ.';
 
   @override
   String get errorExtractorSaveData => 'تېروتنه په ساتل اطلاعات';
@@ -4216,14 +4202,14 @@ class AppLocalizationsPs extends AppLocalizations {
   String get errorBackupNotFound => 'بکاپ مورد نظر ونه موندل شو.';
 
   @override
-  String get errorBusinessMismatch =>
-      'این بکاپ متعلق ته سوداګرۍ دیگری دی.';
+  String get errorBusinessMismatch => 'این بکاپ متعلق ته سوداګرۍ دیگری دی.';
 
   @override
   String get errorNotSupported => 'دا عملیات په حال حاضر پشتیبانی نکېږي.';
 
   @override
-  String get errorRateLimit => 'شمېر درخواستونه تاسو بیش له حد مجاز دی. مهرباني وکړئ کمی صبر کړئ.';
+  String get errorRateLimit =>
+      'شمېر درخواستونه تاسو بیش له حد مجاز دی. مهرباني وکړئ کمی صبر کړئ.';
 
   @override
   String get errorInvalidBackup => 'فایل بکاپ نامعتبر دی یا آسیب دیده دی.';
@@ -4266,15 +4252,15 @@ class AppLocalizationsPs extends AppLocalizations {
       'تاسو عضو دا سوداګرۍ نه دیید.';
 
   @override
-  String get apiErrorBusinessUsersLeaveFailed =>
-      'تېروتنه په خروج له سوداګرۍ.';
+  String get apiErrorBusinessUsersLeaveFailed => 'تېروتنه په خروج له سوداګرۍ.';
 
   @override
   String get apiErrorLegacyAccproRequired =>
       'لپاره انجام دا کار، افزونه «حسابداري پرمختللی» په نسخه قدیم حسابیکس فعال یا تمدید کړئ.';
 
   @override
-  String get apiErrorNoFiscalYearForDate => 'مالیه کال‌ای لپاره دا نېټه تعریف نشوی دی.';
+  String get apiErrorNoFiscalYearForDate =>
+      'مالیه کال‌ای لپاره دا نېټه تعریف نشوی دی.';
 
   @override
   String get apiErrorFiscalYearRangeOverlap =>
@@ -4541,7 +4527,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get addPersonSocialRow => 'اړیکه زیات کړئ';
 
   @override
-  String get noPersonSocialRows => 'تر اوسه هیڅ پیغام رسونکی یا ټولنیز ننوتل نشته.';
+  String get noPersonSocialRows =>
+      'تر اوسه هیڅ پیغام رسونکی یا ټولنیز ننوتل نشته.';
 
   @override
   String get personBankAccounts => 'بانکي حسابونه';
@@ -4601,13 +4588,15 @@ class AppLocalizationsPs extends AppLocalizations {
   String get personAliasNameRequired => 'د مستعار نوم اړتیا ده';
 
   @override
-  String get personAliasPickFromNamesHint => 'د نوم / تخلص څخه د مستعار نوم ډکول…';
+  String get personAliasPickFromNamesHint =>
+      'د نوم / تخلص څخه د مستعار نوم ډکول…';
 
   @override
   String get personTypeRequired => 'د شخص ډول اړین دی';
 
   @override
-  String get bankAccountAddedSuccessfully => 'حساب بانکی سره بریالیتوب اضافه شد';
+  String get bankAccountAddedSuccessfully =>
+      'حساب بانکی سره بریالیتوب اضافه شد';
 
   @override
   String get bankAccountUpdatedSuccessfully =>
@@ -4687,15 +4676,13 @@ class AppLocalizationsPs extends AppLocalizations {
   String get commissionSalePercentLabel => 'درصد پورسانت پلور';
 
   @override
-  String get commissionSalesReturnPercentLabel =>
-      'درصد پورسانت برگشت له پلور';
+  String get commissionSalesReturnPercentLabel => 'درصد پورسانت برگشت له پلور';
 
   @override
   String get commissionSalesAmountLabel => 'مبلغ پورسانت پلور';
 
   @override
-  String get commissionSalesReturnAmountLabel =>
-      'مبلغ پورسانت برگشت له پلور';
+  String get commissionSalesReturnAmountLabel => 'مبلغ پورسانت برگشت له پلور';
 
   @override
   String get importPersonsFromExcel => 'له اکسل څخه اشخاص وارد کړئ';
@@ -4849,10 +4836,12 @@ class AppLocalizationsPs extends AppLocalizations {
       'خالی حجرې په تازه کولو کې پخوانۍ ارزښت ساتي. د یوې اختیار د بندولو لپاره په څرګند ډول \"نه\" ولیکئ.';
 
   @override
-  String get productImportMissingCategory => 'که چیرې کټګورۍ په فایل کې شتون ونلري';
+  String get productImportMissingCategory =>
+      'که چیرې کټګورۍ په فایل کې شتون ونلري';
 
   @override
-  String get productImportMissingAttribute => 'که چیرې ځانګړتیا په فایل کې شتون ونلري';
+  String get productImportMissingAttribute =>
+      'که چیرې ځانګړتیا په فایل کې شتون ونلري';
 
   @override
   String get productImportPolicyInsert => 'فقط توکیی جدید';
@@ -4961,8 +4950,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get deleteCategory => 'ړنګول Category';
 
   @override
-  String get deleteCategoryConfirm =>
-      'آیا له ړنګول دا دسته‌بندی مطمئن یاست؟';
+  String get deleteCategoryConfirm => 'آیا له ړنګول دا دسته‌بندی مطمئن یاست؟';
 
   @override
   String get categoryNameFa => 'نوم (فارسی)';
@@ -5152,8 +5140,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get productCommercialInsightsSaleQuantity => 'پلور مقدار';
 
   @override
-  String get productCommercialInsightsPurchaseLinesCount =>
-      'شمېر خطوط پیرود';
+  String get productCommercialInsightsPurchaseLinesCount => 'شمېر خطوط پیرود';
 
   @override
   String get productCommercialInsightsSaleLinesCount => 'شمېر خطوط پلور';
@@ -5163,10 +5150,12 @@ class AppLocalizationsPs extends AppLocalizations {
       'د واحد قیمت (بنسټیز اسعار) اوسط وزن لرونکي رجحان';
 
   @override
-  String get productCommercialInsightsTopSuppliers => 'تأمین‌کنندگان پرحجم په بازه';
+  String get productCommercialInsightsTopSuppliers =>
+      'تأمین‌کنندگان پرحجم په بازه';
 
   @override
-  String get productCommercialInsightsTopBuyers => 'په موده کې ډیر شمیر پیرودونکي';
+  String get productCommercialInsightsTopBuyers =>
+      'په موده کې ډیر شمیر پیرودونکي';
 
   @override
   String get productCommercialInsightsRecentEventsTitle =>
@@ -5316,8 +5305,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get labelPdfBuildError => 'ونه شو build PDF';
 
   @override
-  String get labelPdfPreviewHintDesktop =>
-      'زوم او پیموږیش له نوار مخکتنه';
+  String get labelPdfPreviewHintDesktop => 'زوم او پیموږیش له نوار مخکتنه';
 
   @override
   String get labelPdfPreviewHintWeb =>
@@ -5574,8 +5562,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get bulkProductPricesSheetNoPriceLists => 'هنوز لیست قیمتی نه دی';
 
   @override
-  String get bulkProductPricesSheetHelpTooltip =>
-      'راهنمای ورود او خروج اکسل';
+  String get bulkProductPricesSheetHelpTooltip => 'راهنمای ورود او خروج اکسل';
 
   @override
   String get preview => 'مخکې کتل';
@@ -5687,8 +5674,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get managePriceLists => 'مدیریت لیستونه بیه';
 
   @override
-  String get noProductsReadAccess =>
-      'دسترسی کتل توکی او خدمات ندارید';
+  String get noProductsReadAccess => 'دسترسی کتل توکی او خدمات ندارید';
 
   @override
   String get productId => 'توکی ID';
@@ -5786,13 +5772,16 @@ class AppLocalizationsPs extends AppLocalizations {
   String get pettyCashIsDefault => 'تلواله';
 
   @override
-  String get pettyCashCreatedSuccessfully => 'تنخواه گردان سره بریالیتوب ایجاد شد';
+  String get pettyCashCreatedSuccessfully =>
+      'تنخواه گردان سره بریالیتوب ایجاد شد';
 
   @override
-  String get pettyCashUpdatedSuccessfully => 'تنخواه گردان سره بریالیتوب سمول شد';
+  String get pettyCashUpdatedSuccessfully =>
+      'تنخواه گردان سره بریالیتوب سمول شد';
 
   @override
-  String get pettyCashDeletedSuccessfully => 'تنخواه گردان سره بریالیتوب ړنګول شد';
+  String get pettyCashDeletedSuccessfully =>
+      'تنخواه گردان سره بریالیتوب ړنګول شد';
 
   @override
   String get pettyCashNotFound => 'تنخواه گردان ونه موندل شو';
@@ -6047,8 +6036,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'ښودل PDF په همین صفحه ناکام بود؛ له تب HTML دیفاده کړئ.';
 
   @override
-  String get reportTemplateBuilderDesignEmpty =>
-      'طرح سازندهٔ بصری خالی دی.';
+  String get reportTemplateBuilderDesignEmpty => 'طرح سازندهٔ بصری خالی دی.';
 
   @override
   String get reportTemplatePaperCustomLabel => 'سایز سفارشی کاغذ (اختیاري)';
@@ -6082,15 +6070,15 @@ class AppLocalizationsPs extends AppLocalizations {
   String get reportTemplateSubtypeLabel => 'زیرډول';
 
   @override
-  String get reportTemplateModuleKeyTooltip => 'شناسهٔ ماژول راپور لېږلی ته API.';
+  String get reportTemplateModuleKeyTooltip =>
+      'شناسهٔ ماژول راپور لېږلی ته API.';
 
   @override
   String get reportTemplateSubtypeTooltip =>
       'زیرډول راپور په API (مثلاً list یا detail).';
 
   @override
-  String get reportTemplateHintHtmlBody =>
-      'HTML محتوا (Jinja2 متغیرونه مجاز)';
+  String get reportTemplateHintHtmlBody => 'HTML محتوا (Jinja2 متغیرونه مجاز)';
 
   @override
   String get reportTemplateHintCss => 'CSS اختیاري';
@@ -6218,8 +6206,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'لاسوندونه ترلاسه/تادیه مرتبط:';
 
   @override
-  String get deleteInvoiceWarehouseWarning =>
-      'حوالهونه ګدام قطعی شوی مرتبط:';
+  String get deleteInvoiceWarehouseWarning => 'حوالهونه ګدام قطعی شوی مرتبط:';
 
   @override
   String deleteInvoiceInstallmentsWarning(String count) {
@@ -6297,8 +6284,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get invalidInstallmentsCount => 'د اقساطو شمېر ناسم دی';
 
   @override
-  String get unitPricePickHint =>
-      'قیمت واحد (ټاکل له لیست یا ورود دستی)';
+  String get unitPricePickHint => 'قیمت واحد (ټاکل له لیست یا ورود دستی)';
 
   @override
   String get unitPriceReadOnlyFieldHint =>
@@ -6534,7 +6520,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get reportsCreditorsSubtitle => 'ښودل اشخاص سره پاتې بستانکار';
 
   @override
-  String get reportsPeopleTransactionsTitle => 'معین اشخاص (پیرود/پلور + ترلاسه/تادیه)';
+  String get reportsPeopleTransactionsTitle =>
+      'معین اشخاص (پیرود/پلور + ترلاسه/تادیه)';
 
   @override
   String get reportsPeopleTransactionsSubtitle =>
@@ -6585,8 +6572,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get reportsChecksTitle => 'چک‌ها';
 
   @override
-  String get reportsChecksSubtitle =>
-      'ترلاسهی، تادیهی، سررسیدها او حالت‌ها';
+  String get reportsChecksSubtitle => 'ترلاسهی، تادیهی، سررسیدها او حالت‌ها';
 
   @override
   String get reportsDailySalesTitle => 'Daily پلور';
@@ -6598,8 +6584,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get reportsMonthlySalesTitle => 'Monthly پلور';
 
   @override
-  String get reportsMonthlySalesSubtitle =>
-      'مقایسه ماهانه او رشو پلور';
+  String get reportsMonthlySalesSubtitle => 'مقایسه ماهانه او رشو پلور';
 
   @override
   String get reportsTopCustomersTitle => 'مشتریان برتر';
@@ -6611,14 +6596,14 @@ class AppLocalizationsPs extends AppLocalizations {
   String get reportsDailyPurchasesTitle => 'پیرود روزانه';
 
   @override
-  String get reportsDailyPurchasesSubtitle =>
-      'عملکرد پیرود ورځانه او روندها';
+  String get reportsDailyPurchasesSubtitle => 'عملکرد پیرود ورځانه او روندها';
 
   @override
   String get reportsTopSuppliersTitle => 'Top عرضه کوونکی';
 
   @override
-  String get reportsTopSuppliersSubtitle => 'رتبه‌بندی تامین‌کنندگان بر اساس پیرود';
+  String get reportsTopSuppliersSubtitle =>
+      'رتبه‌بندی تامین‌کنندگان بر اساس پیرود';
 
   @override
   String get reportsMaterialsConsumptionTitle => 'راپور مصرف مواد';
@@ -6663,8 +6648,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get reportsPnlPeriodTitle => 'راپور سود او زیان دوره';
 
   @override
-  String get reportsPnlPeriodSubtitle =>
-      'درآمدها، هزینه‌ها او سود/زیان خالص';
+  String get reportsPnlPeriodSubtitle => 'درآمدها، هزینه‌ها او سود/زیان خالص';
 
   @override
   String get reportsPnlCumulativeTitle => 'سود او زیان تجمیعی';
@@ -6716,11 +6700,11 @@ class AppLocalizationsPs extends AppLocalizations {
   String get reportsApAgingSubtitle => 'تحلیل د پوره کېدو نېټه بدهی‌ها';
 
   @override
-  String get reportsApAgingKeywords => 'سن بستانکاری|بدهی|تامین کننده|د پوره کېدو نېټه|aging|ap';
+  String get reportsApAgingKeywords =>
+      'سن بستانکاری|بدهی|تامین کننده|د پوره کېدو نېټه|aging|ap';
 
   @override
-  String get reportsPersonBalancesByCurrencyTitle =>
-      'پاتې اشخاص ته تفکیک ارز';
+  String get reportsPersonBalancesByCurrencyTitle => 'پاتې اشخاص ته تفکیک ارز';
 
   @override
   String get reportsPersonBalancesByCurrencySubtitle =>
@@ -6743,8 +6727,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get reportsFxRevaluationTitle => 'راپور تسعیر ارز';
 
   @override
-  String get reportsFxRevaluationSubtitle =>
-      'سود او زیان ناشی له تسعیر ارز';
+  String get reportsFxRevaluationSubtitle => 'سود او زیان ناشی له تسعیر ارز';
 
   @override
   String get reportsFxRevaluationKeywords => 'تسعیر|ارز|fx|revaluation';
@@ -6753,12 +6736,10 @@ class AppLocalizationsPs extends AppLocalizations {
   String get exportFinancialPackagePdf => 'یوځای PDF (مالي بسته)';
 
   @override
-  String get exportFinancialPackageExcel =>
-      'خروجی اکسل یکجا (بسته مالی)';
+  String get exportFinancialPackageExcel => 'خروجی اکسل یکجا (بسته مالی)';
 
   @override
-  String get reportsPnlCumulativeSubtitle =>
-      'مقایسه دوره‌ای او تجمیعی';
+  String get reportsPnlCumulativeSubtitle => 'مقایسه دوره‌ای او تجمیعی';
 
   @override
   String get reportsComingSoonMessage => 'دا راپور به‌زودی په دسترس خواهد بود.';
@@ -6785,7 +6766,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get reportsRecentTitle => 'وروستی کارونه';
 
   @override
-  String get reportsRecentEmptyMessage => 'راپورونهیی که باز کوئ اینجا ښودل کېږي.';
+  String get reportsRecentEmptyMessage =>
+      'راپورونهیی که باز کوئ اینجا ښودل کېږي.';
 
   @override
   String get reportsWarehouseSection => 'راپورات ګدام';
@@ -6812,8 +6794,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get reportsRemoveFromFavorites => 'ړنګول له علاقه‌مندی‌ها';
 
   @override
-  String get reportsInstallmentsSubtitle =>
-      'حالت اقساط، سررسیدها او مانده';
+  String get reportsInstallmentsSubtitle => 'حالت اقساط، سررسیدها او مانده';
 
   @override
   String get reportsStockCountTitle => 'راپور ګدامگردانی';
@@ -6916,8 +6897,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get quickSalesProductPinned => 'توکی لپاره تاسو ثابت شو';
 
   @override
-  String get quickSalesProductUnpinned =>
-      'توکی له فهرست ثابت تاسو برداشته شو';
+  String get quickSalesProductUnpinned => 'توکی له فهرست ثابت تاسو برداشته شو';
 
   @override
   String get lotPickerTitlePrefix => 'لات او نېټه —';
@@ -6937,8 +6917,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get lotPickerAddAnother => 'لات دیگر';
 
   @override
-  String get lotPickerDatesRequired =>
-      'نېټه تولید یا نېټه پای اړین دی';
+  String get lotPickerDatesRequired => 'نېټه تولید یا نېټه پای اړین دی';
 
   @override
   String get lotPickerMinOne => 'لږترلږه یک لات سره مقدار وارد کړئ';
@@ -6974,15 +6953,13 @@ class AppLocalizationsPs extends AppLocalizations {
   String get lotAndDates => 'لات او نېټه';
 
   @override
-  String get lotPickerInboundPrompt =>
-      'لات او نېټه تولید/پای ثبت کړئ';
+  String get lotPickerInboundPrompt => 'لات او نېټه تولید/پای ثبت کړئ';
 
   @override
   String get openingBalanceLotCode => 'شمېره لات / بچ موجودی اولیه';
 
   @override
-  String get openingBalanceManufacturing =>
-      'نېټه تولید موجودی اولیه';
+  String get openingBalanceManufacturing => 'نېټه تولید موجودی اولیه';
 
   @override
   String get openingBalanceExpiry => 'نېټه انقضای موجودی اولیه';
@@ -6999,8 +6976,7 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get uniqueInstanceSearchHint =>
-      'لټون (سریال/بارکد/ویژگی‌ها)';
+  String get uniqueInstanceSearchHint => 'لټون (سریال/بارکد/ویژگی‌ها)';
 
   @override
   String get uniqueWarehouseSearchHint => 'لټون (سریال/بارکد)';
@@ -7115,8 +7091,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get productExpiredSalePolicyConfirm => 'سره تایید مدیر';
 
   @override
-  String get productMinRemainingShelfLifeDays =>
-      'لږترلږه ورځ پاتې هنگام پلور';
+  String get productMinRemainingShelfLifeDays => 'لږترلږه ورځ پاتې هنگام پلور';
 
   @override
   String get reportsInterWarehouseTransfersTitle => 'راپور انتقالات بین ګدامها';
@@ -7136,8 +7111,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get reportsWarehousePerformanceTitle => 'ګدام performance';
 
   @override
-  String get reportsWarehousePerformanceSubtitle =>
-      'مقایسه عملکرد ګدامها';
+  String get reportsWarehousePerformanceSubtitle => 'مقایسه عملکرد ګدامها';
 
   @override
   String get reportsProductMovementHistoryTitle => 'راپور نېټهچه حرکات یک توکی';
@@ -7150,8 +7124,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get reportsInventoryValuationTitle => 'موجودي valuation';
 
   @override
-  String get reportsInventoryValuationSubtitle =>
-      'ارزش ریالی موجودی ګدامها';
+  String get reportsInventoryValuationSubtitle => 'ارزش ریالی موجودی ګدامها';
 
   @override
   String get reportsPendingDocumentsTitle => 'راپور حوالهونه په انتظار تایید';
@@ -7164,8 +7137,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get reportsInventoryTurnoverTitle => 'موجودي turnover';
 
   @override
-  String get reportsInventoryTurnoverSubtitle =>
-      'نرخ گردش موجودی توکیها';
+  String get reportsInventoryTurnoverSubtitle => 'نرخ گردش موجودی توکیها';
 
   @override
   String get reportsSortTooltip => 'ترتیب';
@@ -7265,13 +7237,15 @@ class AppLocalizationsPs extends AppLocalizations {
       'اتصال بله سره بریالیتوب برقرار شد.';
 
   @override
-  String get notificationsBaleConnectionError => '%s :دوتنه پرانيستلو کې ستونزه';
+  String get notificationsBaleConnectionError =>
+      '%s :دوتنه پرانيستلو کې ستونزه';
 
   @override
   String get notificationsBaleDisconnectSuccess => 'بېل جلا شو.';
 
   @override
-  String get notificationsBaleDisconnectError => 'د بیل د قطع کولو په وخت کې تېروتنه.';
+  String get notificationsBaleDisconnectError =>
+      'د بیل د قطع کولو په وخت کې تېروتنه.';
 
   @override
   String get notificationsChannelEmail => 'برېښنالیک';
@@ -7323,7 +7297,8 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get notificationsWebsocketInfoTitle => 'په اپلیکیشن کې د ریښتیني وخت خبرتیاوې';
+  String get notificationsWebsocketInfoTitle =>
+      'په اپلیکیشن کې د ریښتیني وخت خبرتیاوې';
 
   @override
   String notificationsWebsocketInfoDescription(String endpoint) {
@@ -7331,8 +7306,7 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get notificationsAdvancedSectionTitle =>
-      'پیکربندی پیشرفته (ادمین)';
+  String get notificationsAdvancedSectionTitle => 'پیکربندی پیشرفته (ادمین)';
 
   @override
   String get notificationsAdvancedSectionSubtitle =>
@@ -7478,8 +7452,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'د ټیلیګرام سره وصل کېدل ناکام شول.';
 
   @override
-  String get notificationsTelegramDisconnectSuccess =>
-      'نښلېدنه تلگرام قطع شو.';
+  String get notificationsTelegramDisconnectSuccess => 'نښلېدنه تلگرام قطع شو.';
 
   @override
   String get notificationsTelegramDisconnectError =>
@@ -7758,18 +7731,17 @@ class AppLocalizationsPs extends AppLocalizations {
       'در دا بخش تاسو کولی شئ درخواستونه تسویه کیف‌پول کتل او حالت واریز بانکي آن‌ها ثبت کړئ.';
 
   @override
-  String get walletPayoutsAdminEmpty => 'در حال حاضر درخواستی لپاره ښودل شتون نلري.';
+  String get walletPayoutsAdminEmpty =>
+      'در حال حاضر درخواستی لپاره ښودل شتون نلري.';
 
   @override
-  String get walletPayoutsAdminSettleDialogTitle =>
-      'ثبت اطلاعات واریز بانکی';
+  String get walletPayoutsAdminSettleDialogTitle => 'ثبت اطلاعات واریز بانکی';
 
   @override
   String get walletPayoutsAdminSettleAction => 'ثبت او تسویه';
 
   @override
-  String get walletPayoutsAdminSuccess =>
-      'اطلاعات تسویه سره بریالیتوب ثبت شد.';
+  String get walletPayoutsAdminSuccess => 'اطلاعات تسویه سره بریالیتوب ثبت شد.';
 
   @override
   String get walletPayoutsAdminFormRequired => 'این فیلد اړین دی';
@@ -7850,6 +7822,16 @@ class AppLocalizationsPs extends AppLocalizations {
       'لپاره ادامه تادیه، لینک زیر باز کړئ:';
 
   @override
+  String get aiPaymentResultTitle => 'AI plan payment result';
+
+  @override
+  String get aiPaymentReturnToIon =>
+      'You can return to Ion. The purchased plan belongs to your user account.';
+
+  @override
+  String get aiPaymentBackToDashboard => 'Back to dashboard';
+
+  @override
   String get walletPaymentResultTitle => 'نتیجه تادیه کیف‌پول';
 
   @override
@@ -7892,8 +7874,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get creditSettingsTitle => 'اعتبار کاروونکي';
 
   @override
-  String get creditSettingsSubtitle =>
-      'تنظیم سقف اعتبار او سیاستونه تاخیر';
+  String get creditSettingsSubtitle => 'تنظیم سقف اعتبار او سیاستونه تاخیر';
 
   @override
   String get creditEnableTitle => 'فعال‌سازی اعتبار';
@@ -7998,8 +7979,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get personOpeningBalanceTypeLabel => 'ډول پاتې';
 
   @override
-  String get personOpeningBalanceTypeDebit =>
-      'پورې (یو څوک موږ ته پور لري)';
+  String get personOpeningBalanceTypeDebit => 'پورې (یو څوک موږ ته پور لري)';
 
   @override
   String get personOpeningBalanceTypeCredit =>
@@ -8159,12 +8139,10 @@ class AppLocalizationsPs extends AppLocalizations {
   String get moadianPermissionOperate => 'لېږل او عملیات کارپوشه مودیان';
 
   @override
-  String get moadianPermissionManageSettings =>
-      'مدیریت تنظیمات نښلېدنه مودیان';
+  String get moadianPermissionManageSettings => 'مدیریت تنظیمات نښلېدنه مودیان';
 
   @override
-  String get moadianPermissionExportReports =>
-      'خروجی راپور لېږلونه مودیان';
+  String get moadianPermissionExportReports => 'خروجی راپور لېږلونه مودیان';
 
   @override
   String get moadianMenuSection => 'سامانه مودیان';
@@ -8242,8 +8220,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'در صورت مفقودی کلید خصوصی باید فرآیند تولید کلید له ابتدا طی کړئ.';
 
   @override
-  String get taxGuideStep3Title =>
-      '۳) ثبت کلید عمومی په سامانه مودیان';
+  String get taxGuideStep3Title => '۳) ثبت کلید عمومی په سامانه مودیان';
 
   @override
   String get taxGuideStep3Description =>
@@ -8281,8 +8258,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'در صورت کارول له محیط تست، اختیار حالت لاسوندباکس فعال کړئ.';
 
   @override
-  String get taxGuideStep5Title =>
-      '۵) ترلاسه گواهی میانی سره CSR';
+  String get taxGuideStep5Title => '۵) ترلاسه گواهی میانی سره CSR';
 
   @override
   String get taxGuideStep5Description =>
@@ -8320,8 +8296,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'لپاره خدمات خاص، کوډ مربوطه له portal.gs1-ir.org ترلاسه کړئ.';
 
   @override
-  String get taxGuideStep7Title =>
-      '۷) کنترل کیفیت داده او لېږل امن';
+  String get taxGuideStep7Title => '۷) کنترل کیفیت داده او لېږل امن';
 
   @override
   String get taxGuideStep7Description =>
@@ -8421,8 +8396,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get taxNationalIdNaturalInvalid => 'کوډ ملی باید ۱۰ رقم وي';
 
   @override
-  String get taxNationalIdLegalInvalid =>
-      'پېژندنه ملی باید ۱۱ رقم وي';
+  String get taxNationalIdLegalInvalid => 'پېژندنه ملی باید ۱۱ رقم وي';
 
   @override
   String get taxNaturalNameFaLabel => 'نام او نام خانوادگی';
@@ -8479,7 +8453,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get taxDataQualityNoSamples => 'نمونه‌ای ونه موندل شو.';
 
   @override
-  String get taxDataQualityNoIssues => 'ټول چیز آماده دی! موردی لپاره تکمیل شتون نلري.';
+  String get taxDataQualityNoIssues =>
+      'ټول چیز آماده دی! موردی لپاره تکمیل شتون نلري.';
 
   @override
   String get taxDataQualityNoData => 'راپوری لپاره ښودل شتون نلري.';
@@ -8563,7 +8538,8 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get taxCancelInModianSuccess => 'درخودی ابطال ته سامانه مودیان لېږل شد.';
+  String get taxCancelInModianSuccess =>
+      'درخودی ابطال ته سامانه مودیان لېږل شد.';
 
   @override
   String get taxSendCorrective => 'لېږل اصلاحی';
@@ -8577,7 +8553,8 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get taxSendCorrectiveSuccess => 'صورتحساب اصلاحی ته سامانه مودیان لېږل شو.';
+  String get taxSendCorrectiveSuccess =>
+      'صورتحساب اصلاحی ته سامانه مودیان لېږل شو.';
 
   @override
   String get taxLinkReference => 'نښلېدنه فاکتور مرجع';
@@ -8737,7 +8714,8 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get taxSendSelectedTooltip => 'لېږل فاکتورونه ټاکل‌شوی ته سامانه مودیان';
+  String get taxSendSelectedTooltip =>
+      'لېږل فاکتورونه ټاکل‌شوی ته سامانه مودیان';
 
   @override
   String taxSendSelectedButton(int count) {
@@ -8762,7 +8740,8 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get taxSendSelectedSuccess => 'فاکتورونه ټاکل‌شوی ته سامانه مودیان لېږل شوند.';
+  String get taxSendSelectedSuccess =>
+      'فاکتورونه ټاکل‌شوی ته سامانه مودیان لېږل شوند.';
 
   @override
   String get taxSendSelectedAllAlreadySent =>
@@ -8789,8 +8768,7 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get taxInquireSelectedTooltip =>
-      'استعلام حالت فاکتورونه ټاکل‌شوی';
+  String get taxInquireSelectedTooltip => 'استعلام حالت فاکتورونه ټاکل‌شوی';
 
   @override
   String taxInquireSelectedButton(int count) {
@@ -8820,8 +8798,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get taxInquiryStatusUnknown => 'حالت نامشخص';
 
   @override
-  String get taxRemoveSelectedDialogTitle =>
-      'ړنګول ټاکل‌شوی‌ها له کارپوشه';
+  String get taxRemoveSelectedDialogTitle => 'ړنګول ټاکل‌شوی‌ها له کارپوشه';
 
   @override
   String taxRemoveSelectedDialogMessage(int count) {
@@ -9090,12 +9067,10 @@ class AppLocalizationsPs extends AppLocalizations {
   String get subscriptionPackages => 'پکیجونه اشتراک';
 
   @override
-  String get noActivePackage =>
-      'هیچ پکیج فعالی لپاره دا سوداګرۍ ثبت نشوی دی.';
+  String get noActivePackage => 'هیچ پکیج فعالی لپاره دا سوداګرۍ ثبت نشوی دی.';
 
   @override
-  String get noPackageAvailable =>
-      'اوس مهال د پیرود لپاره هیڅ بنډل شتون نلري.';
+  String get noPackageAvailable => 'اوس مهال د پیرود لپاره هیڅ بنډل شتون نلري.';
 
   @override
   String get activePackage => 'پکیج فعال';
@@ -9798,8 +9773,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get workflowNodeSettings => 'تنظیمات';
 
   @override
-  String get workflowNodeNoSettings =>
-      'این node نیاز ته تنظیمات خاصی ندارد.';
+  String get workflowNodeNoSettings => 'این node نیاز ته تنظیمات خاصی ندارد.';
 
   @override
   String get workflowBasalamPluginInactiveHint =>
@@ -9810,7 +9784,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'افزونهٔ باسلام غیرفعال دی؛ له بازار افزونه‌ها فعال کړئ.';
 
   @override
-  String get workflowBasalamOpenPluginMarketplace => 'د پلګ انونو بازار ته لاړ شئ';
+  String get workflowBasalamOpenPluginMarketplace =>
+      'د پلګ انونو بازار ته لاړ شئ';
 
   @override
   String get workflowBasalamRefreshPluginStatus =>
@@ -9848,7 +9823,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get workflowConfigDateHelper => 'ټاکل نېټه (ISO: YYYY-MM-DD)';
 
   @override
-  String get workflowConfigNoNodesToSelect => 'د ټاکلو لپاره هیڅ نوډونه شتون نلري';
+  String get workflowConfigNoNodesToSelect =>
+      'د ټاکلو لپاره هیڅ نوډونه شتون نلري';
 
   @override
   String get workflowConfigNoTelegramUsers =>
@@ -9872,8 +9848,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'تاسو کولی شئ پېژندنه وارد کړئ یا له نود پخوانی کارول کړئ: \$node_id.person_id';
 
   @override
-  String get workflowConfigSearchSelectProduct =>
-      'جست‌وجو او ټاکل توکی/خدمت';
+  String get workflowConfigSearchSelectProduct => 'جست‌وجو او ټاکل توکی/خدمت';
 
   @override
   String get workflowConfigProductIdLabel => 'توکی ID';
@@ -9988,7 +9963,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get workflowConfigReferenceTitle => 'د پخوانیو نوډونو څخه انتخاب';
 
   @override
-  String get workflowConfigNoNodesAvailable => 'د ټاکلو لپاره هیڅ نوډونه شتون نلري';
+  String get workflowConfigNoNodesAvailable =>
+      'د ټاکلو لپاره هیڅ نوډونه شتون نلري';
 
   @override
   String get workflowConfigStep1Node => 'لومړی ګام: د نوډ غوره کول';
@@ -10008,8 +9984,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get workflowConfigUseFullNodeOutput => 'دیفاده له کل خروجی نود';
 
   @override
-  String get workflowConfigFullNodeOutputDesc =>
-      'د نوډ ټولې محصولي ډېټا';
+  String get workflowConfigFullNodeOutputDesc => 'د نوډ ټولې محصولي ډېټا';
 
   @override
   String get workflowConfigBack => 'بازگشت';
@@ -10205,11 +10180,11 @@ class AppLocalizationsPs extends AppLocalizations {
   String get workflowConfigFieldCurrencyId => 'اسعار';
 
   @override
-  String get workflowConfigFieldIncludeTaxDetails => 'د مالیاتو جزئیات شامل کړئ';
+  String get workflowConfigFieldIncludeTaxDetails =>
+      'د مالیاتو جزئیات شامل کړئ';
 
   @override
-  String get workflowConfigFieldIncludePaymentStatus =>
-      'د تادیې حالت شامل کړئ';
+  String get workflowConfigFieldIncludePaymentStatus => 'د تادیې حالت شامل کړئ';
 
   @override
   String get workflowConfigFieldAccountIdFilter => 'فیلتر حساب';
@@ -10421,7 +10396,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get workflowErrorLoadAnalytics => 'تېروتنه په بارولو کې analytics';
 
   @override
-  String get workflowErrorLoadErrorStats => 'تېروتنه په بارولو کې تېروتنه stats';
+  String get workflowErrorLoadErrorStats =>
+      'تېروتنه په بارولو کې تېروتنه stats';
 
   @override
   String get workflowTotalExecutions => 'کل اجراها';
@@ -10516,7 +10492,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get workflowErrorUpdatingStatus => 'تېروتنه په تغییر حالت';
 
   @override
-  String get workflowHierarchicalLayoutApplied => 'چیدمان Hierarchical اعمال شو';
+  String get workflowHierarchicalLayoutApplied =>
+      'چیدمان Hierarchical اعمال شو';
 
   @override
   String get workflowForceDirectedLayoutApplied =>
@@ -10621,7 +10598,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get workflowToolbarConnections => 'نښلېدنهات';
 
   @override
-  String get workflowNoSuggestedFields => 'فیلدونه پیشنهادی لپاره دا نود موجود نه دی';
+  String get workflowNoSuggestedFields =>
+      'فیلدونه پیشنهادی لپاره دا نود موجود نه دی';
 
   @override
   String workflowTypeFieldManually(String nodeId) {
@@ -10959,7 +10937,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get workflowFieldTelegramChatId => 'پېژندنه چت تلگرام';
 
   @override
-  String get workflowFieldDescTelegramChatId => 'د ترلاسه کوونکي د ټیلیګرام چیټ ID';
+  String get workflowFieldDescTelegramChatId =>
+      'د ترلاسه کوونکي د ټیلیګرام چیټ ID';
 
   @override
   String get workflowFieldBaleChatId => 'پېژندنه چت بله';
@@ -11013,8 +10992,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get workflowFieldCrmChatMessageId => 'پېژندنه پیام چت';
 
   @override
-  String get workflowFieldDescCrmChatMessageId =>
-      'د ثبت شوي ویب چیټ پیغام ID';
+  String get workflowFieldDescCrmChatMessageId => 'د ثبت شوي ویب چیټ پیغام ID';
 
   @override
   String get workflowFieldCrmChatBody => 'متن پیام';
@@ -11116,15 +11094,13 @@ class AppLocalizationsPs extends AppLocalizations {
   String get workflowFieldEmailTo => 'گیرنده';
 
   @override
-  String get workflowFieldDescEmailTo =>
-      'آدرس ایمیل گیرنده (پس له حل متغیرها)';
+  String get workflowFieldDescEmailTo => 'آدرس ایمیل گیرنده (پس له حل متغیرها)';
 
   @override
   String get workflowFieldEmailSubject => 'موضوع';
 
   @override
-  String get workflowFieldDescEmailSubject =>
-      'موضوع ایمیل (پس له حل متغیرها)';
+  String get workflowFieldDescEmailSubject => 'موضوع ایمیل (پس له حل متغیرها)';
 
   @override
   String get workflowFieldHttpStatusCode => 'کد حالت HTTP';
@@ -11143,8 +11119,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get workflowFieldVariableName => 'نوم متغیر';
 
   @override
-  String get workflowFieldDescVariableName =>
-      'نام متغیر ساتل‌شده په context';
+  String get workflowFieldDescVariableName => 'نام متغیر ساتل‌شده په context';
 
   @override
   String get workflowFieldVariableValue => 'مقدار متغیر';
@@ -11174,8 +11149,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get workflowFieldWarehouseId => 'ګدام ID';
 
   @override
-  String get workflowFieldDescWarehouseId =>
-      'ګدام مرتبط سره رویداد موجودی';
+  String get workflowFieldDescWarehouseId => 'ګدام مرتبط سره رویداد موجودی';
 
   @override
   String get workflowFieldCurrentQuantity => 'Current مقدار';
@@ -11257,8 +11231,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get workflowCategoryCrm => 'CRM';
 
   @override
-  String get workflowTemplateCrmNewLeadNotifyName =>
-      'اعلان سرنخ نوی';
+  String get workflowTemplateCrmNewLeadNotifyName => 'اعلان سرنخ نوی';
 
   @override
   String get workflowTemplateCrmNewLeadNotifyDesc =>
@@ -11304,8 +11277,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get collapseAllCategories => 'تړل همه';
 
   @override
-  String get categoryTreeShowProductsInCategory =>
-      'ښودل توکیونه دا دسته';
+  String get categoryTreeShowProductsInCategory => 'ښودل توکیونه دا دسته';
 
   @override
   String get categoryTreeActionsMenuTooltip => 'عملیات';
@@ -11319,7 +11291,8 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get categoryTreeNoProductsInCategory => 'توکییی په دا دسته‌بندی یافت نشد';
+  String get categoryTreeNoProductsInCategory =>
+      'توکییی په دا دسته‌بندی یافت نشد';
 
   @override
   String get categoryTreeIncludeSubcategoriesLabel => 'شامل زیردسته‌ها';
@@ -11328,12 +11301,10 @@ class AppLocalizationsPs extends AppLocalizations {
   String get categoryTreeDirectMembersOnlyLabel => 'فقط اعضای مستقیم';
 
   @override
-  String get categoryTreeIncludesSubcategoriesHint =>
-      'شامل توکیونه زیردسته‌ها';
+  String get categoryTreeIncludesSubcategoriesHint => 'شامل توکیونه زیردسته‌ها';
 
   @override
-  String get categoryTreeDirectMembersOnlyHint =>
-      'یوازې توکیونه دا دسته';
+  String get categoryTreeDirectMembersOnlyHint => 'یوازې توکیونه دا دسته';
 
   @override
   String get categoryDescriptionHint => 'توضیحات اختیاري دسته‌بندی';
@@ -11348,7 +11319,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get categorySortOrderRequired => 'ترتیب ښودل اړین دی';
 
   @override
-  String get categorySortOrderInvalidNumber => 'مهرباني وکړئ یک عدد معتبر وارد کړئ';
+  String get categorySortOrderInvalidNumber =>
+      'مهرباني وکړئ یک عدد معتبر وارد کړئ';
 
   @override
   String get categoryParentFieldLabel => 'والد (دسته‌بندی مادر)';
@@ -11589,6 +11561,17 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get aiChatAttachmentAdded => 'ضمیمه اضافه شوه';
+
+  @override
+  String get aiChatDownloadFile => 'فایل ډاونلوډ کړئ';
+
+  @override
+  String get aiChatDownloadFileFailed => 'د فایل ډاونلوډ ونه شو';
+
+  @override
+  String aiChatUploadingAttachment(String name) {
+    return 'د $name اپلوډ روان دی';
+  }
 
   @override
   String aiChatAttachmentUploadFailed(String error) {
@@ -12096,8 +12079,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aiVoiceKindTts => 'متن ته صدا';
 
   @override
-  String get aiVoiceBusinessAllowCloud =>
-      'اجازهٔ گفتار ابری لپاره دا سوداګرۍ';
+  String get aiVoiceBusinessAllowCloud => 'اجازهٔ گفتار ابری لپاره دا سوداګرۍ';
 
   @override
   String get aiVoiceBusinessAllowCloudHint =>
@@ -12123,10 +12105,22 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aiToolSpawnSubagent => 'ساخت زیر-ایجنت';
 
   @override
+  String get aiToolListChatAttachments => 'د خبرو ضمیمې';
+
+  @override
+  String get aiToolSendChatFile => 'د خبرو فایل لېږل';
+
+  @override
   String get aiToolAwaitSubagent => 'انتظار زیر-ایجنت';
 
   @override
   String get aiToolCancelSubagent => 'پرېښودل subagent';
+
+  @override
+  String get aiToolWebSearch => 'د وېب لټون';
+
+  @override
+  String get aiToolWebFetch => 'د وېب پاڼه لوستل';
 
   @override
   String get aiSubagentLabel => 'زیر-ایجنت';
@@ -12690,7 +12684,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get personShareMaxViewsLabel => 'حداکثر شمېر بازدید مجاز';
 
   @override
-  String get personShareMaxViewsHint => '1-1000 یا خالي (بې محدوده). د بیلګې په توګه 5';
+  String get personShareMaxViewsHint =>
+      '1-1000 یا خالي (بې محدوده). د بیلګې په توګه 5';
 
   @override
   String get personShareDocumentsLimit => 'د حساب د کارت د قطارونو شمېر';
@@ -12746,7 +12741,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get personShareNotSet => 'ټاکل شوی نه دی';
 
   @override
-  String get personShareLinkCreated => 'د شریکولو لینک په بریالیتوب سره جوړ شو.';
+  String get personShareLinkCreated =>
+      'د شریکولو لینک په بریالیتوب سره جوړ شو.';
 
   @override
   String get personShareLinkRevoked => 'لینک اشتراک پرېښودل شد';
@@ -12778,8 +12774,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get personShareCreateLinkFirst => 'لومړی یو لینک جوړ کړئ.';
 
   @override
-  String get personShareSendToNumberLabel =>
-      'بلې شمېرې ته یې ولیږئ (اختیاري)';
+  String get personShareSendToNumberLabel => 'بلې شمېرې ته یې ولیږئ (اختیاري)';
 
   @override
   String get personShareSendToNumberHint =>
@@ -12838,8 +12833,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get quickSalesPaySettled => 'تسویه کامل';
 
   @override
-  String get quickSalesPayPartialStatus =>
-      'پاتې روی حساب مشتری پاتې کېږي';
+  String get quickSalesPayPartialStatus => 'پاتې روی حساب مشتری پاتې کېږي';
 
   @override
   String get quickSalesPayOverpaid => 'مجموعه تادیه‌ها له مبلغ فاکتور بیشتر دی';
@@ -12864,12 +12858,10 @@ class AppLocalizationsPs extends AppLocalizations {
       'لپاره تادیه صندوق، صندوق ټاکل کړئ';
 
   @override
-  String get quickSalesPaySelectBank =>
-      'لپاره تادیه بانکی، حساب بانک ټاکل کړئ';
+  String get quickSalesPaySelectBank => 'لپاره تادیه بانکی، حساب بانک ټاکل کړئ';
 
   @override
-  String get quickSalesPaySelectCheck =>
-      'لپاره تادیه چکی، چک ټاکل یا ثبت کړئ';
+  String get quickSalesPaySelectCheck => 'لپاره تادیه چکی، چک ټاکل یا ثبت کړئ';
 
   @override
   String get quickSalesPayOverpaidError =>
@@ -12963,8 +12955,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get quickSalesShareEmailSent => 'ایمیل سره بریالیتوب لېږل شد.';
 
   @override
-  String get quickSalesSettingsShareDefaultsTitle =>
-      'تلواله شریکول فاکتور';
+  String get quickSalesSettingsShareDefaultsTitle => 'تلواله شریکول فاکتور';
 
   @override
   String get quickSalesSettingsShareDefaultsHint =>
@@ -13303,8 +13294,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'اعطا یا پرېښودل دسترسی اپراتور پشتیبانی لپاره کارنان';
 
   @override
-  String get settingsNotificationModeration =>
-      'څېړنه بڼهونه نوتیفیکیشن';
+  String get settingsNotificationModeration => 'څېړنه بڼهونه نوتیفیکیشن';
 
   @override
   String get settingsNotificationModerationDescription =>
@@ -13366,7 +13356,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get settingsAIPlans => 'پلنونه AI';
 
   @override
-  String get settingsAIPlansDescription => 'مدیریت پلنونه کارول له AI او تعیین بیه‌ها';
+  String get settingsAIPlansDescription =>
+      'مدیریت پلنونه کارول له AI او تعیین بیه‌ها';
 
   @override
   String get settingsAIModels => 'مدلونه AI';
@@ -13376,7 +13367,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'د موجود مصنوعي استخباراتو ماډلونو کتلاګ اداره کړئ';
 
   @override
-  String get settingsAIProviderCredentials => 'د مصنوعي استخباراتو (AI) د چمتو کوونکي اسناد';
+  String get settingsAIProviderCredentials =>
+      'د مصنوعي استخباراتو (AI) د چمتو کوونکي اسناد';
 
   @override
   String get settingsAIProviderCredentialsDescription =>
@@ -13449,7 +13441,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get serviceLogsPauseAutoRefreshTooltip => 'توقف بورځرسانی خودکار';
 
   @override
-  String get serviceLogsResumeAutoRefreshTooltip => 'د اتوماتیک تازه کولو ته دوام ورکړئ';
+  String get serviceLogsResumeAutoRefreshTooltip =>
+      'د اتوماتیک تازه کولو ته دوام ورکړئ';
 
   @override
   String get serviceLogsRefreshTooltip => 'تاندول';
@@ -13459,7 +13452,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'چسبیدن ته آخرین خط روشن است؛ لپاره خواندن لاگونه قدیمی خاموش کړئ';
 
   @override
-  String get serviceLogsFollowTailOffTooltip => 'د وروستي لاګ کرښې تعقیب بند دی';
+  String get serviceLogsFollowTailOffTooltip =>
+      'د وروستي لاګ کرښې تعقیب بند دی';
 
   @override
   String get serviceLogsLinesLabel => 'د کرښو شمیر';
@@ -13690,8 +13684,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get warrantySecuritySettings => 'امنیتي تنظیمات';
 
   @override
-  String get warrantyRequireSerialVerification =>
-      'نیاز ته تایید سریال توکی';
+  String get warrantyRequireSerialVerification => 'نیاز ته تایید سریال توکی';
 
   @override
   String get warrantyRequireProductInstanceMatch =>
@@ -13725,8 +13718,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get warrantyInvalidSerial => 'سریال گارانتی معتبر نه دی';
 
   @override
-  String get warrantyAlreadyActivated =>
-      'دا گارانتی قبلاً فعال شده دی';
+  String get warrantyAlreadyActivated => 'دا گارانتی قبلاً فعال شده دی';
 
   @override
   String get warrantyActivationSuccess => 'گارانتی سره بریالیتوب فعال شد';
@@ -13836,23 +13828,20 @@ class AppLocalizationsPs extends AppLocalizations {
       'افزونه اتوماسیون اداری لپاره دا سوداګرۍ فعال نه دی. له بازار افزونه‌ها هغه فعال کړئ.';
 
   @override
-  String get oaPermissionCompose =>
-      'ایجاد او سمول پیش‌نویس او پیوست نامه';
+  String get oaPermissionCompose => 'ایجاد او سمول پیش‌نویس او پیوست نامه';
 
   @override
   String get oaPermissionRefer =>
       'لیکونه راجع کړئ، لاسلیک کړئ، بیرته ورکړئ او تعقیب یې کړئ';
 
   @override
-  String get oaPermissionSecretariat =>
-      'ثبت نامه وارده او صادره په دبیرخانه';
+  String get oaPermissionSecretariat => 'ثبت نامه وارده او صادره په دبیرخانه';
 
   @override
   String get oaPermissionArchive => 'لیکونه ارشیف کړئ';
 
   @override
-  String get oaPermissionAdmin =>
-      'مدیریت سازمان، سمت، تصدی او تنظیمات';
+  String get oaPermissionAdmin => 'مدیریت سازمان، سمت، تصدی او تنظیمات';
 
   @override
   String get oaInbox => 'انباکس';
@@ -14126,8 +14115,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get oaProviderLive => 'نتیجه له نشانی سرویس راځي';
 
   @override
-  String get oaProviderManual =>
-      'نتیجه سره مرجع خارجی ثبت کېږي';
+  String get oaProviderManual => 'نتیجه سره مرجع خارجی ثبت کېږي';
 
   @override
   String get oaRequestProviderSignature => 'درخودی امضای ارائه‌دهنده';
@@ -14157,8 +14145,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get oaTargetPositionId => 'پېژندنه سمت دبیرخانه مقصد';
 
   @override
-  String get oaExchangeNormalOnly =>
-      'فقط نامه عادی ثبت‌شده تبادل کېږي.';
+  String get oaExchangeNormalOnly => 'فقط نامه عادی ثبت‌شده تبادل کېږي.';
 
   @override
   String get oaProviderSignatureNote =>
@@ -14648,8 +14635,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get oaInboxHint => 'نامهونه ارجاع‌شوی ته سمت فعال';
 
   @override
-  String get oaNewLetterHint =>
-      'نگارش نامه سره قالب، سربرگ او جست‌وجوی سمت';
+  String get oaNewLetterHint => 'نگارش نامه سره قالب، سربرگ او جست‌وجوی سمت';
 
   @override
   String oaPositionWithHolder(String title, String holder) {
@@ -14729,8 +14715,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get oaPublicTrack => 'رهگیری نامه';
 
   @override
-  String get oaPublicTrackHint =>
-      'رمز رهگیری درج‌شوی روی رسید ثبت وارد کړئ.';
+  String get oaPublicTrackHint => 'رمز رهگیری درج‌شوی روی رسید ثبت وارد کړئ.';
 
   @override
   String get oaPublicTrackRestricted =>
@@ -14761,8 +14746,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get oaEmptySignPaths => 'تر اوسه د لاسلیک کولو لارې نشته.';
 
   @override
-  String get oaRequireBeforeRegister =>
-      'اړین مخکې له ثبت صادره';
+  String get oaRequireBeforeRegister => 'اړین مخکې له ثبت صادره';
 
   @override
   String get oaCartableRules => 'د ان باکس قواعد';
@@ -14945,8 +14929,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get fixedAssetsAcquisitionKind => 'ډول تحصیل';
 
   @override
-  String get fixedAssetsKindPurchase =>
-      'پیرود مستقل (پرته له فاکتور پلورنده)';
+  String get fixedAssetsKindPurchase => 'پیرود مستقل (پرته له فاکتور پلورنده)';
 
   @override
   String get invoiceLineFixedAsset => 'ثابت دارایی / PPE';
@@ -15044,12 +15027,10 @@ class AppLocalizationsPs extends AppLocalizations {
       'له نېټه بهره‌برداری (دیاندارد ۱۱)';
 
   @override
-  String get fixedAssetsConventionNextMonth =>
-      'له اول ماه بعد (ماده ۱۴۹)';
+  String get fixedAssetsConventionNextMonth => 'له اول ماه بعد (ماده ۱۴۹)';
 
   @override
-  String get fixedAssetsClassesHint =>
-      'نگاشت پیش‌فرض طبقات ته دفتر کل';
+  String get fixedAssetsClassesHint => 'نگاشت پیش‌فرض طبقات ته دفتر کل';
 
   @override
   String get fixedAssetsNotDepreciable => 'غیردیهلاک‌پذیر';
@@ -15107,12 +15088,10 @@ class AppLocalizationsPs extends AppLocalizations {
   String get fixedAssetsExpenditureAmount => 'مبلغ (پرته له مالیه)';
 
   @override
-  String get fixedAssetsRemainingLife =>
-      'عمر باقیمانده (ماه) له نېټه مؤثر';
+  String get fixedAssetsRemainingLife => 'عمر باقیمانده (ماه) له نېټه مؤثر';
 
   @override
-  String get fixedAssetsExpenditurePosted =>
-      'لاسوند مخارج بعدی ثبت شد.';
+  String get fixedAssetsExpenditurePosted => 'لاسوند مخارج بعدی ثبت شد.';
 
   @override
   String get fixedAssetsEstimateChange => 'تغییر روش / عمر باقیپاتې';
@@ -15131,7 +15110,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get fixedAssetsStatusDisposed => 'خارج‌شوی';
 
   @override
-  String get fixedAssetsOpeningEquityAccount => 'پېژندنه حساب افتتاحیه / حقوق صاحبان سهام';
+  String get fixedAssetsOpeningEquityAccount =>
+      'پېژندنه حساب افتتاحیه / حقوق صاحبان سهام';
 
   @override
   String get fixedAssetsGainAccount =>
@@ -15350,8 +15330,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'داراییونه په رکود. استهلاک حسابداري ادامه دارد؛ عامل مالیهی یوازې وروسته له آستانه تنظیمات کاهش مومي.';
 
   @override
-  String get fixedAssetsReportIdleSubtitle =>
-      'رکود او عامل استهلاک مالیهی';
+  String get fixedAssetsReportIdleSubtitle => 'رکود او عامل استهلاک مالیهی';
 
   @override
   String get fixedAssetsReportLocations => 'دیقرار او تحویل‌گیرنده';
@@ -15413,8 +15392,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get payrollPermissionManage => 'مدیریت تنظیمات حقوق او آیتم‌ها';
 
   @override
-  String get payrollPermissionOperate =>
-      'ثبت او سمول لاسوندونه او اجرای حقوق';
+  String get payrollPermissionOperate => 'ثبت او سمول لاسوندونه او اجرای حقوق';
 
   @override
   String get payrollPermissionPost => 'صدور او ثبت لاسوندونه حسابداری حقوق';
@@ -15749,8 +15727,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get payrollPostPayment => 'ثبت لاسوند تادیه';
 
   @override
-  String get payrollPostPaymentHint =>
-      'حساب بانکی یا صندوق تادیه ټاکل کړئ.';
+  String get payrollPostPaymentHint => 'حساب بانکی یا صندوق تادیه ټاکل کړئ.';
 
   @override
   String get payrollPaymentAccount => 'حساب تادیه';
@@ -15823,8 +15800,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get payrollInsuranceEmployerRate => 'نرخ بیمه کارفرما (٪)';
 
   @override
-  String get payrollInsuranceUnemploymentRate =>
-      'نرخ بیکاری کارفرما (٪)';
+  String get payrollInsuranceUnemploymentRate => 'نرخ بیکاری کارفرما (٪)';
 
   @override
   String get payrollTaxFlatRate => 'نرخ مالیه ثابت (٪)';
@@ -15846,7 +15822,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'وروسته له قطعی‌سازی، لاسوند په حالت «در انتظار تایید» پاتې کېږي.';
 
   @override
-  String get payrollAutoPostOnFinalize => 'ثبت خودکار لاسوند حسابداری پس له قطعی';
+  String get payrollAutoPostOnFinalize =>
+      'ثبت خودکار لاسوند حسابداری پس له قطعی';
 
   @override
   String get payrollAutoPostOnFinalizeHint =>
@@ -15901,7 +15878,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get customerClubPercentHint => 'مثلاً ۱ ته معنای یک درصد له مبلغ مبنا';
 
   @override
-  String get customerClubStepAmount => 'بازهٔ مبلغ (په حالت امتیله ته ازای بازه)';
+  String get customerClubStepAmount =>
+      'بازهٔ مبلغ (په حالت امتیله ته ازای بازه)';
 
   @override
   String get customerClubPointsPerStep => 'امتیله ته ازای هر بازه';
@@ -15910,8 +15888,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get customerClubRounding => 'نوع گرد کول امتیاز';
 
   @override
-  String get customerClubMaxPointsInvoice =>
-      'سقف امتیاز هر فاکتور (اختیاري)';
+  String get customerClubMaxPointsInvoice => 'سقف امتیاز هر فاکتور (اختیاري)';
 
   @override
   String get customerClubMinBasis => 'حداقل مبلغ مبنا لپاره اعطای امتیاز';
@@ -15940,8 +15917,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'تش پرېږدئ چې امتیازونه پای ته ونه رسېږي.';
 
   @override
-  String get customerClubRequireCustomerType =>
-      'فقط اشخاص سره نقش مشتری';
+  String get customerClubRequireCustomerType => 'فقط اشخاص سره نقش مشتری';
 
   @override
   String get customerClubSettingsSaved => 'تنظیمات باشگاه ساتل شو.';
@@ -16059,15 +16035,13 @@ class AppLocalizationsPs extends AppLocalizations {
   String get customerClubLedgerFilterPerson => 'معاملات د شخص له مخې فلټر کړئ';
 
   @override
-  String get customerClubCurrentPointsBalance =>
-      'ماندهٔ فعلی امتیله دا شخص';
+  String get customerClubCurrentPointsBalance => 'ماندهٔ فعلی امتیله دا شخص';
 
   @override
   String get customerClubViewLedgerAction => 'معاملې';
 
   @override
-  String get customerClubAdjustmentLargeDeltaTitle =>
-      'تایید تغییر بزرگ امتیاز';
+  String get customerClubAdjustmentLargeDeltaTitle => 'تایید تغییر بزرگ امتیاز';
 
   @override
   String customerClubAdjustmentLargeDeltaBody(String delta) {
@@ -16075,8 +16049,7 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get customerClubSummaryInactive =>
-      'باشگاه په دا سوداګرۍ غیرفعال دی.';
+  String get customerClubSummaryInactive => 'باشگاه په دا سوداګرۍ غیرفعال دی.';
 
   @override
   String get customerClubTabAnalytics => 'تحلیل RFM / CLV';
@@ -16179,7 +16152,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get customerClubAnalyticsSortComposite => 'ګډ';
 
   @override
-  String get customerClubAnalyticsRecalculateDone => 'محاسته سره بریالیتوب انجام شد.';
+  String get customerClubAnalyticsRecalculateDone =>
+      'محاسته سره بریالیتوب انجام شد.';
 
   @override
   String get customerClubSettingsSectionAnalytics =>
@@ -16236,7 +16210,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'وروسته له تغییر تنظیمات، یک‌بار بازمحاسبه له تب تحلیل بزنید.';
 
   @override
-  String get customerClubSettingsSectionLoyaltyRfm => 'ارتباط امتیله وفاداری سره RFM';
+  String get customerClubSettingsSectionLoyaltyRfm =>
+      'ارتباط امتیله وفاداری سره RFM';
 
   @override
   String get customerClubLoyaltyRfmMode => 'حالت یکپارچگی';
@@ -16260,8 +16235,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get customerClubAnalyticsCampaignExport => 'خروجی کمپین';
 
   @override
-  String get customerClubAnalyticsCampaignTitle =>
-      'لیست مخاطبان لپاره کمپین';
+  String get customerClubAnalyticsCampaignTitle => 'لیست مخاطبان لپاره کمپین';
 
   @override
   String get customerClubAnalyticsCampaignBody =>
@@ -16337,7 +16311,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get noMatch => 'عدم تطابق';
 
   @override
-  String get noMatchDescription => 'کد ملی او نېټه تولد سره یکدیگر مطابقت ندارند';
+  String get noMatchDescription =>
+      'کد ملی او نېټه تولد سره یکدیگر مطابقت ندارند';
 
   @override
   String get personalInformation => 'وکړيزې خبرتياوې';
@@ -16365,8 +16340,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get accountSettingsTitle => 'د حساب تنظیمات';
 
   @override
-  String get accountSettingsSubtitle =>
-      'خپل حساب ټولې برخې اداره او تنظیم کړئ';
+  String get accountSettingsSubtitle => 'خپل حساب ټولې برخې اداره او تنظیم کړئ';
 
   @override
   String get accountSettingsMarketingDescription =>
@@ -16552,7 +16526,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get androidUpdateContinueInBackground => 'ادامه په پس‌زمینه';
 
   @override
-  String get androidUpdateBackgroundNotificationRunning => 'در حال ښکته‌کول نوي کول';
+  String get androidUpdateBackgroundNotificationRunning =>
+      'در حال ښکته‌کول نوي کول';
 
   @override
   String get androidUpdateBackgroundNotificationComplete => 'ښکته‌کول کامل شو';
@@ -16564,7 +16539,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get androidUpdateBackgroundNotificationPaused => 'ښکته‌کول متوقف شو';
 
   @override
-  String get androidUpdateBackgroundNotificationCanceled => 'ښکته‌کول پرېښودل شو';
+  String get androidUpdateBackgroundNotificationCanceled =>
+      'ښکته‌کول پرېښودل شو';
 
   @override
   String get androidUpdateDownloadCompleteTitle => 'نسخه جدید آماده نصب دی';
@@ -16659,8 +16635,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get windowsExitConfirmTitle => 'د Hesabix Arc بنده کړئ';
 
   @override
-  String get windowsExitConfirmMessage =>
-      'ایا ډاډه یاست چې اپ وتړئ؟';
+  String get windowsExitConfirmMessage => 'ایا ډاډه یاست چې اپ وتړئ؟';
 
   @override
   String get windowsExitConfirmAction => 'تړل';
@@ -16814,7 +16789,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get biometricSettingsEnabledSuccess => 'ورود سره اثر انگشت فعال شد';
 
   @override
-  String get biometricSettingsDisabledSuccess => 'ورود سره اثر انگشت غیرفعال شد';
+  String get biometricSettingsDisabledSuccess =>
+      'ورود سره اثر انگشت غیرفعال شد';
 
   @override
   String get biometricSettingsAvailableMethods => 'روشونه په دسترس';
@@ -16842,8 +16818,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get biometricTypeStrong => 'بیومتریک قوی';
 
   @override
-  String get accountSettingsChangePasswordDescription =>
-      'د حساب پټنوم بدل کړئ';
+  String get accountSettingsChangePasswordDescription => 'د حساب پټنوم بدل کړئ';
 
   @override
   String get accountSettingsVerificationTitle => 'موبایل او برېښنالیک تایید';
@@ -16894,8 +16869,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get notificationCenterCleared => 'خبرتیاوې پاکې شوې';
 
   @override
-  String get notificationsInappRetentionTitle =>
-      'د دننه اپ اعلانونو ساتنه';
+  String get notificationsInappRetentionTitle => 'د دننه اپ اعلانونو ساتنه';
 
   @override
   String get notificationsInappRetentionSubtitle =>
@@ -16976,10 +16950,12 @@ class AppLocalizationsPs extends AppLocalizations {
   String get apiKeyCreateNewButton => 'جوړول کلید نوی';
 
   @override
-  String get apiKeyCreateHint => 'لپاره ایجاد یک کلید جدید، روی دکمه ایجاد کلیک کړئ';
+  String get apiKeyCreateHint =>
+      'لپاره ایجاد یک کلید جدید، روی دکمه ایجاد کلیک کړئ';
 
   @override
-  String get apiKeyNoRevokedHint => 'هیڅ کلید پرېښودل شوی‌ای لپاره ښودل شتون نلري';
+  String get apiKeyNoRevokedHint =>
+      'هیڅ کلید پرېښودل شوی‌ای لپاره ښودل شتون نلري';
 
   @override
   String get apiKeyUsageHint =>
@@ -17026,8 +17002,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get apiKeyIPsLabel => 'لیست IP ونه مجاز';
 
   @override
-  String get apiKeyIPsHint =>
-      'جدا شده سره کاما - مثال: 192.168.1.1, 10.0.0.1';
+  String get apiKeyIPsHint => 'جدا شده سره کاما - مثال: 192.168.1.1, 10.0.0.1';
 
   @override
   String get apiKeyExpiryLabel => 'نېټه او زمان پای (اختیاري)';
@@ -17048,8 +17023,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get datePickerSelectDate => 'نېټه ټاکل';
 
   @override
-  String get dateInputInvalidFormat =>
-      'نېټه معتبر ته صورت YYYY/MM/DD وارد کړئ';
+  String get dateInputInvalidFormat => 'نېټه معتبر ته صورت YYYY/MM/DD وارد کړئ';
 
   @override
   String get dateInputOutOfRange => 'نېټه په بازه مجاز نه دی';
@@ -17079,7 +17053,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get sessionsErrorLoading => 'تېروتنه په بارولو کې sessions';
 
   @override
-  String get sessionsCannotDeleteCurrent => 'تاسو نشئ کولی اوسنۍ ناسته ړنګه کړئ';
+  String get sessionsCannotDeleteCurrent =>
+      'تاسو نشئ کولی اوسنۍ ناسته ړنګه کړئ';
 
   @override
   String get sessionsDeleteTitle => 'ړنګول سشن';
@@ -17226,8 +17201,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'نښلېدنه ته سرور FTP لپاره لېږل خودکار یا دستی فایلونه پشتیبان.';
 
   @override
-  String get ftpPasswordLeaveEmptyHint =>
-      'لپاره حفظ رمز فعلی خالی بگذارید';
+  String get ftpPasswordLeaveEmptyHint => 'لپاره حفظ رمز فعلی خالی بگذارید';
 
   @override
   String get ftpRemotePath => 'پوشه روی سرور';
@@ -17515,15 +17489,13 @@ class AppLocalizationsPs extends AppLocalizations {
   String get crmNotesPickDateTime => 'نېټه او وخت وټاکئ';
 
   @override
-  String get crmNotesDeleteConfirmMessage =>
-      'دا یادښت لرې کېږي. دوام ورکوئ؟';
+  String get crmNotesDeleteConfirmMessage => 'دا یادښت لرې کېږي. دوام ورکوئ؟';
 
   @override
   String get crmNotesDeleteConfirmTitle => 'یادښت حذف';
 
   @override
-  String get crmNotesDeleteWarnComments =>
-      'ثبت شوي نظرونه هم لرې کېږي.';
+  String get crmNotesDeleteWarnComments => 'ثبت شوي نظرونه هم لرې کېږي.';
 
   @override
   String get crmNoteTabDetails => 'جزئیات';
@@ -17551,8 +17523,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'ټول هغه غړي چې CRM ته لاسرسی لري.';
 
   @override
-  String get crmNotesVisibilityHintShared =>
-      'یوازې تاسو او هغه کسان چې ټاکئ.';
+  String get crmNotesVisibilityHintShared => 'یوازې تاسو او هغه کسان چې ټاکئ.';
 
   @override
   String get crmNotesSharedPickHint =>
@@ -17565,8 +17536,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get crmNotesNoLeadsFound => 'د دې پلټنې سره سمون نلري سرچینه.';
 
   @override
-  String get crmNotesLeadSearchInDialogHint =>
-      'نوم، کوډ، موبایل یا برېښنالیک…';
+  String get crmNotesLeadSearchInDialogHint => 'نوم، کوډ، موبایل یا برېښنالیک…';
 
   @override
   String get crmNotesCommentsDisabledTab =>
@@ -17667,8 +17637,7 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get crmLeadFormSubtitle =>
-      'د اړیکې معلومات، د فانل مرحله او پیگیری.';
+  String get crmLeadFormSubtitle => 'د اړیکې معلومات، د فانل مرحله او پیگیری.';
 
   @override
   String get crmActivityFormSubtitle =>
@@ -17823,8 +17792,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'ورک‌فلوونه منتشرشوی توسط کاروونکي ببینید او ته سوداګرۍ خود اضافه کړئ.';
 
   @override
-  String get workflowMarketplaceSearchHint =>
-      'لټون په عنوان او توضیح کوتاه…';
+  String get workflowMarketplaceSearchHint => 'لټون په عنوان او توضیح کوتاه…';
 
   @override
   String get workflowMarketplaceTagFilterHint => 'فیلتر تگ (اختیاري)';
@@ -17875,8 +17843,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get workflowMarketplaceShortDescriptionLabel => 'خلاصه (کارت لیست)';
 
   @override
-  String get workflowMarketplaceLongDescriptionLabel =>
-      'توضیح کامل لپاره مخزن';
+  String get workflowMarketplaceLongDescriptionLabel => 'توضیح کامل لپاره مخزن';
 
   @override
   String get workflowMarketplaceTagsLabel => 'تگ‌ها (سره ویرگول جدا کړئ)';
@@ -17888,8 +17855,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get workflowMarketplacePublishSubmit => 'انتشار';
 
   @override
-  String get workflowMarketplacePublishSaved =>
-      'ورک‌فلو په مخزن منتشر شو.';
+  String get workflowMarketplacePublishSaved => 'ورک‌فلو په مخزن منتشر شو.';
 
   @override
   String get workflowMarketplaceInstalled => 'ورک‌فلو به‌صورت مسوده اضافه شو.';
@@ -17908,8 +17874,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get workflowMarketplaceStatusPrivate => 'خارج له مخزن';
 
   @override
-  String get workflowMarketplaceMyEmpty =>
-      'هنوز چیزی په مخزن منتشر نکرده‌اید.';
+  String get workflowMarketplaceMyEmpty => 'هنوز چیزی په مخزن منتشر نکرده‌اید.';
 
   @override
   String get workflowMarketplaceUnpublish => 'ړنګول له مخزن';
@@ -17926,12 +17891,10 @@ class AppLocalizationsPs extends AppLocalizations {
   String get workflowMarketplaceRepublish => 'انتشار مجدد په مخزن';
 
   @override
-  String get workflowMarketplaceRemovedFromRepo =>
-      'له مخزن عمومی ړنګول شد.';
+  String get workflowMarketplaceRemovedFromRepo => 'له مخزن عمومی ړنګول شد.';
 
   @override
-  String get workflowMarketplaceRepublishedToast =>
-      'دوباره په مخزن منتشر شد.';
+  String get workflowMarketplaceRepublishedToast => 'دوباره په مخزن منتشر شد.';
 
   @override
   String get distributionMenu => 'پخش مویرگی';
@@ -18036,8 +17999,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'این قلمرو ړنګول شود؟ مسیرها پاتې کېږي ولی پیوند قلمرو برداشته کېږي.';
 
   @override
-  String get distributionDeleteStopConfirm =>
-      'دا مشتری له مسیر ړنګول شود؟';
+  String get distributionDeleteStopConfirm => 'دا مشتری له مسیر ړنګول شود؟';
 
   @override
   String get distributionDeletePromoConfirm => 'این پروموشن ړنګول شود؟';
@@ -18096,8 +18058,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'افزونه پخش مویرگی فعال نه دی. له بازار افزونه‌ها هغه فعال کړئ.';
 
   @override
-  String get distributionPluginInactiveTitle =>
-      'افزونه پخش مویرگی فعال نه دی';
+  String get distributionPluginInactiveTitle => 'افزونه پخش مویرگی فعال نه دی';
 
   @override
   String get distributionPluginInactiveMessage =>
@@ -18376,8 +18337,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get distributionVanTransferLines => 'اقلام انتقال';
 
   @override
-  String get distributionVanPickProductFirst =>
-      'ابتدا توکی له فهرست ټاکل کړئ.';
+  String get distributionVanPickProductFirst => 'ابتدا توکی له فهرست ټاکل کړئ.';
 
   @override
   String get distributionVanLinesEmpty => 'تر اوسه هیڅ کرښې نه دي اضافه شوي.';
@@ -18518,7 +18478,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get reportsDistributionSection => 'پخش او ویزیت میدانی';
 
   @override
-  String get reportsDistributionDashboardTitle => 'خلاصه عملکرد ویزیت او مرجوعی';
+  String get reportsDistributionDashboardTitle =>
+      'خلاصه عملکرد ویزیت او مرجوعی';
 
   @override
   String get reportsDistributionDashboardSubtitle =>
@@ -18662,8 +18623,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get settingsBasalamTitle => 'یکپارچه‌سازی باسلام';
 
   @override
-  String get settingsBasalamSubtitle =>
-      'API، وب‌هوک، سینک او تلوالهونه تعارض';
+  String get settingsBasalamSubtitle => 'API، وب‌هوک، سینک او تلوالهونه تعارض';
 
   @override
   String get basalamSettingsEnableConnection => 'فعال‌سازی نښلېدنه باسلام';
@@ -18852,8 +18812,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get reportsWooBridgeTitle => 'سلامت پل ووکامرس';
 
   @override
-  String get reportsWooBridgeSubtitle =>
-      'نسخهٔ افزونه، ووکامرس او حالت اتصال';
+  String get reportsWooBridgeSubtitle => 'نسخهٔ افزونه، ووکامرس او حالت اتصال';
 
   @override
   String get reportsWooKeywordsOverview =>
@@ -18866,8 +18825,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get reportsWooKeywordsCatalog => 'محصول|products|کاتالوگ|sku|woo';
 
   @override
-  String get reportsWooKeywordsBridge =>
-      'پل|bridge|نښلېدنه|woo|وردپرس';
+  String get reportsWooKeywordsBridge => 'پل|bridge|نښلېدنه|woo|وردپرس';
 
   @override
   String get reportsWooStatCustomers => 'ګاهکونه';
@@ -18917,8 +18875,7 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get wooBridgeFieldGenericSubtitle =>
-      'مقدار خام پاسخ پل.';
+  String get wooBridgeFieldGenericSubtitle => 'مقدار خام پاسخ پل.';
 
   @override
   String get reportsWooRefreshTooltip => 'تازه کول';
@@ -18928,7 +18885,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'ساتلٔ سفارش سره جداول اختصاصی (HPOS)';
 
   @override
-  String get reportsWooOrderStoragePosts => 'ساتلٔ سفارش کلاسیک (جدول نوشته‌ها)';
+  String get reportsWooOrderStoragePosts =>
+      'ساتلٔ سفارش کلاسیک (جدول نوشته‌ها)';
 
   @override
   String reportsWooOrderStorageUnknown(String code) {
@@ -19067,7 +19025,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'تنظیمات افزونه، صف، لاگ او عملیات ArcWOC په تنظیمات ووکامرس.';
 
   @override
-  String get woocommerceSettingsSavedSnackbar => 'د WooCommerce تنظیمات خوندي شول';
+  String get woocommerceSettingsSavedSnackbar =>
+      'د WooCommerce تنظیمات خوندي شول';
 
   @override
   String get woocommerceSettingsBridgeIntroTitle => 'وابسته توب';
@@ -19122,8 +19081,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get woocommerceHubControlTab => 'د ArcWOC کنټرول';
 
   @override
-  String get woocommerceHubArcwocSettingsBannerTitle =>
-      'تنظیمات افزونه ArcWOC';
+  String get woocommerceHubArcwocSettingsBannerTitle => 'تنظیمات افزونه ArcWOC';
 
   @override
   String get woocommerceHubArcwocSettingsBannerSubtitle =>
@@ -19235,7 +19193,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'ټاکل شوی محصول به د پلګ ان API له لارې Hesabix ته ولیږل شي.';
 
   @override
-  String get woocommerceHubSyncCustomerConfirmTitle => 'دا پیرودونکی همغږي کړئ؟';
+  String get woocommerceHubSyncCustomerConfirmTitle =>
+      'دا پیرودونکی همغږي کړئ؟';
 
   @override
   String get woocommerceHubSyncCustomerConfirmBody =>
@@ -19285,7 +19244,8 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get woocommerceHubBulkEmpty => 'په دې لید کې د همغږي کولو لپاره هیڅ نشته.';
+  String get woocommerceHubBulkEmpty =>
+      'په دې لید کې د همغږي کولو لپاره هیڅ نشته.';
 
   @override
   String woocommerceHubBulkFinishedOk(String processed, String batches) {
@@ -19315,8 +19275,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get woocommerceOpeningInvPrepare => 'یوازې چمتو کړئ';
 
   @override
-  String get woocommerceOpeningInvRunAllToEnd =>
-      'اجرای ټولٔ دسته‌ها تا پایان';
+  String get woocommerceOpeningInvRunAllToEnd => 'اجرای ټولٔ دسته‌ها تا پایان';
 
   @override
   String get woocommerceOpeningInvFinalizeOnly => 'نهایی‌سازی';
@@ -19353,10 +19312,12 @@ class AppLocalizationsPs extends AppLocalizations {
       'پېژندنهٔ ګدام (۰ = تلواله افزونه)';
 
   @override
-  String get woocommerceOpeningInvIncludeTaxLabel => 'په واحد لګښت کې VAT شامل کړئ';
+  String get woocommerceOpeningInvIncludeTaxLabel =>
+      'په واحد لګښت کې VAT شامل کړئ';
 
   @override
-  String get woocommerceOpeningInvAutoBalanceLabel => 'په مساوي ډول اتوماتیک توازن';
+  String get woocommerceOpeningInvAutoBalanceLabel =>
+      'په مساوي ډول اتوماتیک توازن';
 
   @override
   String get woocommerceOpeningInvDoPostLabel =>
@@ -19401,8 +19362,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get woocommerceOpeningInvLogTitle => 'لاگ';
 
   @override
-  String get woocommerceOpeningInvPickInventoryHint =>
-      'حساب موجودی ټاکل کړئ.';
+  String get woocommerceOpeningInvPickInventoryHint => 'حساب موجودی ټاکل کړئ.';
 
   @override
   String get woocommerceOpeningInvPickEquityHint =>
@@ -19423,8 +19383,7 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get woocommerceControlQueueProcessOnceButton =>
-      'پردازش یک دسته له صف';
+  String get woocommerceControlQueueProcessOnceButton => 'پردازش یک دسته له صف';
 
   @override
   String get woocommerceControlPluginForceCheckButton =>
@@ -19480,8 +19439,7 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get woocommerceControlPluginCheckDone =>
-      'بررسی نسخهٔ مخزن به‌ورځ شو';
+  String get woocommerceControlPluginCheckDone => 'بررسی نسخهٔ مخزن به‌ورځ شو';
 
   @override
   String get woocommerceOrdersFiltersTitle => 'امر filters';
@@ -19570,7 +19528,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get woocommerceConnectionTestDetailsTitle => 'جزئیات تست نښلېدنه';
 
   @override
-  String get woocommerceConnectionHealthTitle => 'د پلورنځي د روغتیا وروستۍ معلوماتي بار';
+  String get woocommerceConnectionHealthTitle =>
+      'د پلورنځي د روغتیا وروستۍ معلوماتي بار';
 
   @override
   String get woocommerceShowRawSettingsJson => 'ښودل JSON خام تنظیمات';
@@ -19662,8 +19621,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'خلاصهٔ راپورونهی ووکامرس';
 
   @override
-  String get woocommerceOpenOpeningInventoryTooltip =>
-      'موجودی افتتاحیه له پل';
+  String get woocommerceOpenOpeningInventoryTooltip => 'موجودی افتتاحیه له پل';
 
   @override
   String get woocommerceSettingsOpeningInventoryLinkTitle =>
@@ -19831,7 +19789,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'په حال ایجاد پشتیبان کامل په سیستم…';
 
   @override
-  String get fiscalYearRollbackBackupStartFailed => 'شروع پشتیبان‌گیری ناکام بود.';
+  String get fiscalYearRollbackBackupStartFailed =>
+      'شروع پشتیبان‌گیری ناکام بود.';
 
   @override
   String get fiscalYearRollbackBackupJobIdMissing =>
@@ -19864,8 +19823,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'این عملیات تمام لاسوندونه مالیه کال جاری ړنګول کوي او سال قبل بیا «جاری» کوي.';
 
   @override
-  String get fiscalYearRollbackCurrentYearLabel =>
-      'سال جاری (ړنګول کېږي)';
+  String get fiscalYearRollbackCurrentYearLabel => 'سال جاری (ړنګول کېږي)';
 
   @override
   String fiscalYearRollbackYearIdSuffix(String id) {
@@ -19924,7 +19882,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'ارتباط سره سرور برقرار نشو. اینترنت او حالت ورود بررسی کړئ.';
 
   @override
-  String get fiscalYearRollbackExecuteFailed => 'اجرای برگشت له مالیه کال ناکام بود.';
+  String get fiscalYearRollbackExecuteFailed =>
+      'اجرای برگشت له مالیه کال ناکام بود.';
 
   @override
   String get fiscalYearRollbackExecuteFailedSupport =>
@@ -20004,7 +19963,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get fxAutoSyncAddTime => 'زیاتول';
 
   @override
-  String get fxAutoSyncInvalidTime => 'ساعت نامعتبر دی. فرمت HH:MM (مثلاً ۰۹:۰۰).';
+  String get fxAutoSyncInvalidTime =>
+      'ساعت نامعتبر دی. فرمت HH:MM (مثلاً ۰۹:۰۰).';
 
   @override
   String fxAutoSyncTimezoneHint(String tz) {
@@ -20037,8 +19997,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get fxAutoSyncRefreshPreview => 'تازه‌سازی پیش‌ښودل';
 
   @override
-  String get fxAutoSyncNoSecondaryCurrencies =>
-      'ارز فرعی‌ای ونه موندل شو.';
+  String get fxAutoSyncNoSecondaryCurrencies => 'ارز فرعی‌ای ونه موندل شو.';
 
   @override
   String get fxAutoSyncOffsetType => 'ډول آفست';
@@ -20120,20 +20079,17 @@ class AppLocalizationsPs extends AppLocalizations {
       'این اختیار‌ها تعیین کوي «لحظه مرجع» نرخ تسعیر (نسبت ته ارز اصلی) لپاره فاکتورونه ارزی چگونه محاسبه شود او که نرخی نبود چه رفتاری انجام شود.';
 
   @override
-  String get fxRevaluationAsOfSourceLabel =>
-      'لحظه مرجع نرخ (as_of)';
+  String get fxRevaluationAsOfSourceLabel => 'لحظه مرجع نرخ (as_of)';
 
   @override
   String get fxRevaluationAsOfSourceDocumentDate =>
       'نېټه لاسوند (با ساعت طبق اختیار زیر)';
 
   @override
-  String get fxRevaluationAsOfSourceRegisteredAt =>
-      'زمان ثبت لاسوند په سیستم';
+  String get fxRevaluationAsOfSourceRegisteredAt => 'زمان ثبت لاسوند په سیستم';
 
   @override
-  String get fxRevaluationDateEffectiveLabel =>
-      'لحظه مؤثر په همان روز (UTC)';
+  String get fxRevaluationDateEffectiveLabel => 'لحظه مؤثر په همان روز (UTC)';
 
   @override
   String get fxRevaluationTimeStartOfDay => 'شروع ورځ ۰۰:۰۰';
@@ -20224,8 +20180,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'فایل ونه لوستل شو (کچه یا د براوزر حد). کوچنی فایل وټاکئ.';
 
   @override
-  String get crmWebChatFileIdMissing =>
-      'د فایل پېژندنه له سروره نه راغله.';
+  String get crmWebChatFileIdMissing => 'د فایل پېژندنه له سروره نه راغله.';
 
   @override
   String get crmWebChatFileSent => 'فایل لیږل شو';
@@ -20259,8 +20214,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get crmWebChatOptionalLeadId => 'سرچینه پلټئ او وټاکئ (اختیاري)';
 
   @override
-  String get crmWebChatOptionalPersonId =>
-      'شخص پلټئ او وټاکئ (اختیاري)';
+  String get crmWebChatOptionalPersonId => 'شخص پلټئ او وټاکئ (اختیاري)';
 
   @override
   String get crmWebChatClearLead => 'د سرچینې تړلې لرې کړئ';
@@ -20408,8 +20362,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get crmWebChatNoWidgetsYet => 'تر اوسه ویجت نشته — د + کارونه وکړئ.';
 
   @override
-  String get crmWebChatNoConversations =>
-      'خبرې اترې نشته — فلټر بدل کړئ';
+  String get crmWebChatNoConversations => 'خبرې اترې نشته — فلټر بدل کړئ';
 
   @override
   String crmWebChatConversationNumber(int id) {
@@ -20424,8 +20377,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'خبرې اترې ونه موندل شوې — تازه کول وکاروئ';
 
   @override
-  String get crmWebChatVisitorStartPageLabel =>
-      'چیرې چې چټ پیل شو (لیدونکی)';
+  String get crmWebChatVisitorStartPageLabel => 'چیرې چې چټ پیل شو (لیدونکی)';
 
   @override
   String get crmWebChatVisitorCurrentPageLabel => 'د لیدونکي اوسنۍ پاڼه';
@@ -20506,15 +20458,15 @@ class AppLocalizationsPs extends AppLocalizations {
   String get crmWebChatWidgetOriginsLabel => 'اجازه درخواست دامنې';
 
   @override
-  String get crmWebChatWidgetOriginsHint =>
-      'shop.ir، blog.shop.ir';
+  String get crmWebChatWidgetOriginsHint => 'shop.ir، blog.shop.ir';
 
   @override
   String get crmWebChatWidgetOriginsHelper =>
       'اختیاري. یوازې د کوربه نوم (بې https://)، د کاما سره جلا. که تش وي، د API له مستنداتو سره سم پلي کېږي.';
 
   @override
-  String get crmWebChatVisitorFileSwitchTitle => 'د وېبپاڼې لیدونکو ته فایل لیږد';
+  String get crmWebChatVisitorFileSwitchTitle =>
+      'د وېبپاڼې لیدونکو ته فایل لیږد';
 
   @override
   String get crmWebChatVisitorFileSwitchOn =>
@@ -20567,8 +20519,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'د غږ پیغامونه لکه نور فایلونه په سوداګرۍ ذخیره کې حسابېږي.';
 
   @override
-  String get crmWebChatVisitorVoiceSwitchTitle =>
-      'د لیدونکي غږیز پیغامونه';
+  String get crmWebChatVisitorVoiceSwitchTitle => 'د لیدونکي غږیز پیغامونه';
 
   @override
   String get crmWebChatVisitorVoiceSwitchOn =>
@@ -20738,8 +20689,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get mobileLauncherOpenFullPanel => 'بشپړ پینل';
 
   @override
-  String get mobileLauncherChooseModeTitle =>
-      'دا سوداګرۍ څنګه پرانیزئ؟';
+  String get mobileLauncherChooseModeTitle => 'دا سوداګرۍ څنګه پرانیزئ؟';
 
   @override
   String get mobileLauncherModeStandard => 'معیاري پینل';
@@ -20759,8 +20709,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'اپ به پروفایل ته پرانیزي تر څو بیا لانچر وټاکئ.';
 
   @override
-  String get mobileLauncherBusinessNoAccess =>
-      'نور د دې سوداګرۍ لاسرسی نلرئ.';
+  String get mobileLauncherBusinessNoAccess => 'نور د دې سوداګرۍ لاسرسی نلرئ.';
 
   @override
   String get mobileLauncherExitAppHint => 'د وتلو لپاره بیا بیرته ووهئ';
@@ -20855,7 +20804,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'لپاره کارول له دستیار هوشمند ابتدا یک سوداګرۍ باز کړئ.';
 
   @override
-  String get aiQuickLauncherNeedLogin => 'لپاره دیفاده له دستیار هوشمند وارد حساب شوید.';
+  String get aiQuickLauncherNeedLogin =>
+      'لپاره دیفاده له دستیار هوشمند وارد حساب شوید.';
 
   @override
   String get businessShellCalculatorTooltip => 'حسابګر';
@@ -20908,8 +20858,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'ابتدا یک‌بار روی ناحیهٔ جدول (نه داخل کادر جست‌وجو) کلیک کړئ تا فوکوس روی جدول وي.\n\n• J یا فلش پایین: ردیف بعدی.\n• K یا فلش بالا: ردیف پخوانی.\n• Enter: پرانیزل ردیف برجسته که دا پاڼه له باز شون ردیف پشتیبانی کند.\n• Space: روشن/خاموش کول ټاکل ردیف برجسته وقتی ټاکل ردیف فعال دی.\n• Escape: پرېښودل ټاکل ردیف‌ها.\n• Ctrl+A: ټاکل ټولٔ کرښې همین پاڼه وقتی ټاکل چندگانه فعال دی.';
 
   @override
-  String get dataTableHelpSectionScrollTitle =>
-      'جدولونه پهنا او اسکرول افقی';
+  String get dataTableHelpSectionScrollTitle => 'جدولونه پهنا او اسکرول افقی';
 
   @override
   String get dataTableHelpSectionScrollBody =>
@@ -20963,7 +20912,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'حداکثر ۵۰۰ شرح پرتکرار لپاره همین بخش مجله دی.';
 
   @override
-  String get frequentDescriptionsNoSearchMatch => 'موردی سره دا جست‌وجاو یافت نشد.';
+  String get frequentDescriptionsNoSearchMatch =>
+      'موردی سره دا جست‌وجاو یافت نشد.';
 
   @override
   String get frequentDescriptionsSearchInList => 'جست‌وجاو په لیست';
@@ -21066,8 +21016,7 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get profileDashboardWidgetNotRegistered =>
-      'دا ویجټ ثبت نه دی';
+  String get profileDashboardWidgetNotRegistered => 'دا ویجټ ثبت نه دی';
 
   @override
   String get profileDashboardIncreaseWidth => 'عرض زیات کړئ';
@@ -21133,8 +21082,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'د فعالو سوداګرۍ افزونو تنظیمات';
 
   @override
-  String get businessSettingsCategoryAdministration =>
-      'مدیریت او امنیت';
+  String get businessSettingsCategoryAdministration => 'مدیریت او امنیت';
 
   @override
   String get businessSettingsCategoryAdministrationDescription =>
@@ -21271,12 +21219,10 @@ class AppLocalizationsPs extends AppLocalizations {
   String get payPageMaxAmount => 'حداکثر مبلغ (اختیاري)';
 
   @override
-  String get payPageNotifyInApp =>
-      'نوتیفیکیشن پنل پس له تادیه بریالی';
+  String get payPageNotifyInApp => 'نوتیفیکیشن پنل پس له تادیه بریالی';
 
   @override
-  String get payPageNotifySms =>
-      'پیامک ته مالک سوداګرۍ وروسته له تادیه بریالی';
+  String get payPageNotifySms => 'پیامک ته مالک سوداګرۍ وروسته له تادیه بریالی';
 
   @override
   String get payPageNotifyRequired =>
@@ -21349,15 +21295,13 @@ class AppLocalizationsPs extends AppLocalizations {
   String get payPageNameOptional => 'نوم (اختیاري)';
 
   @override
-  String get payPageInvalidName =>
-      'نام فقط حروف دی او حداکثر ۳۰ کاراکتر';
+  String get payPageInvalidName => 'نام فقط حروف دی او حداکثر ۳۰ کاراکتر';
 
   @override
   String get payPageMobileOptional => 'موبایل (اختیاري)';
 
   @override
-  String get payPageInvalidMobile =>
-      'موبایل باید ۱۱ رقم او سره ۰۹ شروع شود';
+  String get payPageInvalidMobile => 'موبایل باید ۱۱ رقم او سره ۰۹ شروع شود';
 
   @override
   String get payPageNoteOptional => 'توضیح کوتاه (اختیاري)';
@@ -21378,8 +21322,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get payPageReceiptSuccess => 'تادیه په بریالیتوب سره انجام شو';
 
   @override
-  String get payPageReceiptFailed =>
-      'تادیه ناکام بود یا توسط بانک تایید نشو';
+  String get payPageReceiptFailed => 'تادیه ناکام بود یا توسط بانک تایید نشو';
 
   @override
   String get payPageTrackingRef => 'شمېره پیگیری';
@@ -21390,8 +21333,7 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get payPageNoGateway =>
-      'لپاره دا سوداګرۍ درگاه تادیه فعالی شتون نلري';
+  String get payPageNoGateway => 'لپاره دا سوداګرۍ درگاه تادیه فعالی شتون نلري';
 
   @override
   String get walletTypePublicPayLink => 'واریز لینک تادیه';
@@ -21602,8 +21544,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get barcodeLabelBlankCanvas => 'بوم خالی';
 
   @override
-  String get barcodeLabelBlankCanvasHint =>
-      'شروع له صفر په دیودیوی طراحی';
+  String get barcodeLabelBlankCanvasHint => 'شروع له صفر په دیودیوی طراحی';
 
   @override
   String get barcodeLabelNewTemplate => 'طرح نوی';
@@ -21694,8 +21635,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get barcodeLabelSymbology => 'ډول بارکد';
 
   @override
-  String get barcodeLabelPermissionDesign =>
-      'طراحی او مدیریت طرحونه برچسب';
+  String get barcodeLabelPermissionDesign => 'طراحی او مدیریت طرحونه برچسب';
 
   @override
   String get barcodeLabelPermissionPrint => 'چاپ برچسب سره طرح‌ها';
@@ -21758,8 +21698,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get barcodeLabelAdvancedPrint => 'چاپ حرفه‌ای برچسب';
 
   @override
-  String get barcodeLabelPrintWithTemplate =>
-      'چاپ بارکد عمومی سره طرح…';
+  String get barcodeLabelPrintWithTemplate => 'چاپ بارکد عمومی سره طرح…';
 
   @override
   String get barcodeLabelPrintUniqueWithTemplate =>
@@ -21831,7 +21770,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get barcodeLabelSerialInvalidRange => 'بازه شروع/پایان نامعتبر دی';
 
   @override
-  String get barcodeLabelSerialTooMany => 'حداکثر ۱۰۰۰۰ برچسب په یک job مجله دی';
+  String get barcodeLabelSerialTooMany =>
+      'حداکثر ۱۰۰۰۰ برچسب په یک job مجله دی';
 
   @override
   String get barcodeLabelPrintersTitle => 'پروفایل چاپگر رولی';
@@ -21897,8 +21837,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get barcodeLabelRollPrint => 'چاپ رولی';
 
   @override
-  String get barcodeLabelNoPrinterProfile =>
-      'پروفایل چاپگر فعالی ټاکل نشده دی';
+  String get barcodeLabelNoPrinterProfile => 'پروفایل چاپگر فعالی ټاکل نشده دی';
 
   @override
   String get barcodeLabelPrinterZplNeedsTcp =>
@@ -22170,8 +22109,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get distributionPermissionSettle => 'تایید تسویه ورځانه';
 
   @override
-  String get distributionPermissionApproveReturns =>
-      'تایید مرجوعی پخش';
+  String get distributionPermissionApproveReturns => 'تایید مرجوعی پخش';
 
   @override
   String get distributionSourceInvoice => 'فاکتور منبع مرجوعی';
@@ -22202,8 +22140,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get distributionPodTitle => 'تایید تحویل (POD)';
 
   @override
-  String get distributionPodHint =>
-      'در صورت تحویل توکی، نوم گیرنده ثبت کړئ.';
+  String get distributionPodHint => 'در صورت تحویل توکی، نوم گیرنده ثبت کړئ.';
 
   @override
   String get distributionPodConfirm => 'تحویل تایید شد';
@@ -22277,7 +22214,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get distributionTeamMapTrail => 'مسیر ورځ';
 
   @override
-  String get distributionTeamMapNoTrail => 'لپاره دا روز مسیر حرکتی ثبت نشده دی.';
+  String get distributionTeamMapNoTrail =>
+      'لپاره دا روز مسیر حرکتی ثبت نشده دی.';
 
   @override
   String get distributionTeamMapOnlineOnly => 'فقط هغهلدا';
@@ -22860,8 +22798,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get distributionNewOutlet => 'مشتری نوی میدانی';
 
   @override
-  String get distributionNewOutletHint =>
-      'نام، موقعیت او کلاس مشتری ثبت کړئ.';
+  String get distributionNewOutletHint => 'نام، موقعیت او کلاس مشتری ثبت کړئ.';
 
   @override
   String get distributionOutletType => 'نوع پلورگاه';
@@ -22939,8 +22876,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get distributionOfflinePack => 'ښکته‌کول کاتالوگ ورځ';
 
   @override
-  String get distributionOfflinePackDone =>
-      'کاتالوگ روز روی دستگاه ساتل شد';
+  String get distributionOfflinePackDone => 'کاتالوگ روز روی دستگاه ساتل شد';
 
   @override
   String get distributionAssortment => 'سبد اجباری';
@@ -23011,8 +22947,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get distributionReasonRequired => 'دلیل معیار ټاکل کړئ';
 
   @override
-  String get distributionPodSignatureRequired =>
-      'امضای گیرنده اړین دی';
+  String get distributionPodSignatureRequired => 'امضای گیرنده اړین دی';
 
   @override
   String get distributionPodPhotoRequired => 'عکس تحویل اړین دی';
@@ -23046,8 +22981,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get distributionOsaOk => 'موجودی قفسه کامل دی';
 
   @override
-  String get distributionJointVisitHint =>
-      'سوپروایزر همراه دا ویزیت ثبت کېږي';
+  String get distributionJointVisitHint => 'سوپروایزر همراه دا ویزیت ثبت کېږي';
 
   @override
   String get distributionSetupWizardAgain => 'ویزارد راه‌اندازی';
@@ -23091,8 +23025,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get distributionNearExpiryDays => 'آستانه نزدیک‌به‌انقضا (ورځ)';
 
   @override
-  String get distributionFefoHint =>
-      'تخلیه او پلور له نزدیک‌ترین انقضا (FEFO)';
+  String get distributionFefoHint => 'تخلیه او پلور له نزدیک‌ترین انقضا (FEFO)';
 
   @override
   String get distributionUnitWeightKg => 'وزن واحد (کیلو)';
@@ -23122,8 +23055,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'اتصال فن‌آوا هنوز توسط مدیر سیستم راه‌اندازی نشده دی.';
 
   @override
-  String get fanavaConnected =>
-      'حساب دا سوداګرۍ په فن‌آوا متصل دی.';
+  String get fanavaConnected => 'حساب دا سوداګرۍ په فن‌آوا متصل دی.';
 
   @override
   String get fanavaNotConnected =>
@@ -23144,8 +23076,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'اجازه ورکوم حساب دا سوداګرۍ په فن‌آوا ساخته او لپاره لېږل صورت‌حساب کارول شود.';
 
   @override
-  String get fanavaRegistrationDataTitle =>
-      'اطلاعات مالک لپاره ثبت خودکار';
+  String get fanavaRegistrationDataTitle => 'اطلاعات مالک لپاره ثبت خودکار';
 
   @override
   String get fanavaRegistrationDataHint =>
@@ -23176,8 +23107,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get fanavaEnableButton => 'تایید او اتصال فن‌آوا';
 
   @override
-  String get fanavaConnectedSuccess =>
-      'حساب سوداګرۍ په فن‌آوا ثبت او متصل شو.';
+  String get fanavaConnectedSuccess => 'حساب سوداګرۍ په فن‌آوا ثبت او متصل شو.';
 
   @override
   String get fanavaSyncSuccess => 'اطلاعات نښلېدنه فن‌آوا به‌ورځ شو.';
@@ -23237,8 +23167,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'ورود ته فن‌آوا او ترلاسه فهرست بروکرها بریالی بود. هیچ حساب یا صورت‌حسابی ساخته نشو.';
 
   @override
-  String get taxProviderNotConfigured =>
-      'اعتبارنامه بروکر هنوز ساتل نشده دی.';
+  String get taxProviderNotConfigured => 'اعتبارنامه بروکر هنوز ساتل نشده دی.';
 
   @override
   String get taxProviderActiveState => 'حالت اتصال بروکر';
@@ -23344,8 +23273,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get motamedAsaContinueButton => 'ادامه په معتمد آسا';
 
   @override
-  String get motamedAsaConnected =>
-      'این سوداګرۍ ته معتمد آسا متصل دی.';
+  String get motamedAsaConnected => 'این سوداګرۍ ته معتمد آسا متصل دی.';
 
   @override
   String get motamedAsaOnboarding =>
@@ -23356,8 +23284,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'کلید API دا سوداګرۍ درونه موندل شو. پېژندنه او رمز کلاینت له پنل معتمد آسا وارد کړئ.';
 
   @override
-  String get motamedAsaNotConnected =>
-      'این سوداګرۍ ته معتمد آسا متصل نه دی.';
+  String get motamedAsaNotConnected => 'این سوداګرۍ ته معتمد آسا متصل نه دی.';
 
   @override
   String get motamedAsaMemoryId => 'شناسه یکتای حافظه مالیهی';
@@ -23384,8 +23311,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'پاڼه باز نشو. دا لینک په مرورگر باز کړئ:';
 
   @override
-  String get motamedAsaSyncSuccess =>
-      'حالت اتصال معتمد آسا به‌روز شد.';
+  String get motamedAsaSyncSuccess => 'حالت اتصال معتمد آسا به‌روز شد.';
 
   @override
   String get motamedAsaCredentialsTitle => 'کلید API معتمد آسا';
@@ -23428,7 +23354,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get motamedAsaPartnerClientSecret => 'رمز کلدات همکار';
 
   @override
-  String get motamedAsaKeepSecretHint => 'لپاره نگه‌داشتن مقدار ساتل‌شوی، دا کادر خالی بگذارید.';
+  String get motamedAsaKeepSecretHint =>
+      'لپاره نگه‌داشتن مقدار ساتل‌شوی، دا کادر خالی بگذارید.';
 
   @override
   String get motamedAsaActivate => 'فعال بودن لېږل له طریق معتمد آسا';
@@ -23438,7 +23365,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'سوداګرۍها کولی شي معتمد آسا به‌عنوان روش لېږل ټاکل کنند.';
 
   @override
-  String get motamedAsaDisabledHint => 'سوداګرۍها نشي کولی معتمد آسا ټاکل کنند.';
+  String get motamedAsaDisabledHint =>
+      'سوداګرۍها نشي کولی معتمد آسا ټاکل کنند.';
 
   @override
   String get motamedAsaSave => 'ساتل تنظیمات معتمد آسا';
@@ -23518,7 +23446,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'ثبت تادیه تازه روی دا صورت‌حساب ممکن نه دی.';
 
   @override
-  String get motamedAsaPaymentsEmpty => 'هنوز ردیف تادیهی لپاره دا صورت‌حساب نه دی.';
+  String get motamedAsaPaymentsEmpty =>
+      'هنوز ردیف تادیهی لپاره دا صورت‌حساب نه دی.';
 
   @override
   String get motamedAsaPaymentsAddRow => 'زیاتول تادیه';
@@ -23598,13 +23527,15 @@ class AppLocalizationsPs extends AppLocalizations {
   String get motamedAsaPaymentStatusRegistered => 'ثبت شوی';
 
   @override
-  String get motamedAsaPaymentStatusSentWithInvoice => 'همراه صورت‌حساب لېږل شوی';
+  String get motamedAsaPaymentStatusSentWithInvoice =>
+      'همراه صورت‌حساب لېږل شوی';
 
   @override
   String get motamedAsaPaymentStatusQueued => 'په صف ثبت';
 
   @override
-  String get motamedAsaPaymentStatusNotRegistered => 'همراه صورت‌حساب لېږل کېږي';
+  String get motamedAsaPaymentStatusNotRegistered =>
+      'همراه صورت‌حساب لېږل کېږي';
 
   @override
   String get motamedAsaPaymentStatusUnknown => 'نتیجه نامشخص';
@@ -23639,8 +23570,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get distributionPlanPublished => 'برنامه امروز منتشر شده دی';
 
   @override
-  String get distributionPlanUnpublished =>
-      'برنامه امورځ هنوز منتشر نشوه';
+  String get distributionPlanUnpublished => 'برنامه امورځ هنوز منتشر نشوه';
 
   @override
   String get distributionPlanLockedHint =>
@@ -23720,8 +23650,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get distributionTerritorySupervisor => 'ناظر منطقه';
 
   @override
-  String get distributionWorkspaceSupervisor =>
-      'پخش — نظارت منطقه';
+  String get distributionWorkspaceSupervisor => 'پخش — نظارت منطقه';
 
   @override
   String get distributionWorkspaceOffice => 'پخش — دفتر';
@@ -23746,8 +23675,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get repairShopCreateFirstOrder => 'ثبت سفارش نوی';
 
   @override
-  String get repairShopSearchHint =>
-      'لټون (کد، مشتری، شمېره تماس، توکی)...';
+  String get repairShopSearchHint => 'لټون (کد، مشتری، شمېره تماس، توکی)...';
 
   @override
   String get repairShopDateFilter => 'فیلتر نېټه ترلاسه';
@@ -23905,8 +23833,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get repairShopEstimatedCostOptional => 'برآورد لګښت (اختیاري)';
 
   @override
-  String get repairShopEstimatedCostHelper =>
-      'به واحد ارز تلواله سوداګرۍ';
+  String get repairShopEstimatedCostHelper => 'به واحد ارز تلواله سوداګرۍ';
 
   @override
   String get repairShopEstimatedDeliveryOptional =>
@@ -24093,7 +24020,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get repairShopTechnician => 'تعمیرکار';
 
   @override
-  String get repairShopNoTechnicianAssigned => 'هنوز تعمیرکاری اختصاص نوموندل شوه';
+  String get repairShopNoTechnicianAssigned =>
+      'هنوز تعمیرکاری اختصاص نوموندل شوه';
 
   @override
   String get repairShopCosts => 'لګښت‌ها';
@@ -24305,8 +24233,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get repairShopEnterValidNumber => 'عدد معتبر وارد کړئ';
 
   @override
-  String get repairShopTechnicianActive =>
-      'تعمیرکار فعال لپاره اختصاص سفارش';
+  String get repairShopTechnicianActive => 'تعمیرکار فعال لپاره اختصاص سفارش';
 
   @override
   String get repairShopSettingsSaved => 'تنظیمات په بریالیتوب سره ساتل شو';
@@ -24340,8 +24267,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get repairShopPrefixMaxLength => 'حداکثر 10 توری';
 
   @override
-  String get repairShopInvoiceWarehouseSection =>
-      'فاکتور and ګدام defaults';
+  String get repairShopInvoiceWarehouseSection => 'فاکتور and ګدام defaults';
 
   @override
   String get repairShopServiceProduct => 'محصول خدمات تعمیر';
@@ -24374,8 +24300,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get repairShopSmsOnStatus => 'پیامک تغییر حالت';
 
   @override
-  String get repairShopSmsOnStatusHint =>
-      'لېږل خودکار پیامک هنگام تغییر حالت';
+  String get repairShopSmsOnStatusHint => 'لېږل خودکار پیامک هنگام تغییر حالت';
 
   @override
   String get repairShopEmailOnReceive => 'ایمیل ترلاسه سفارش';
@@ -24526,8 +24451,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get telephonyAllowSharedExt => 'اجازه اشتراک داخلي';
 
   @override
-  String get telephonyAllowSharedExtHint =>
-      'خاموش = هر داخلی فقط یک کارن';
+  String get telephonyAllowSharedExtHint => 'خاموش = هر داخلی فقط یک کارن';
 
   @override
   String get telephonyCreateExtFirst => 'ابتدا داخلی تعریف کړئ';
@@ -24595,8 +24519,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'رجیستر مستقیم WebRTC/PJSIP (نیاز ته دسترسی شبکه ته PBX)';
 
   @override
-  String get telephonyMaxSoftphoneSessions =>
-      'سقف سشن همزمان سافټ‌فون';
+  String get telephonyMaxSoftphoneSessions => 'سقف سشن همزمان سافټ‌فون';
 
   @override
   String get telephonyAudiosocketPort => 'پورټ AudioSocket محلی Connector';
@@ -24612,7 +24535,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'فقط مدیر تلفن کولی شي نښلېدنه، داخلي او واگذاری مدیریت کند.';
 
   @override
-  String get telephonyConnectorTokenOnce => 'توکن Connector (فقط یک‌بار ښودل داده کېږي)';
+  String get telephonyConnectorTokenOnce =>
+      'توکن Connector (فقط یک‌بار ښودل داده کېږي)';
 
   @override
   String get telephonyCopyToken => 'کپی توکن';
@@ -24692,8 +24616,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'اپراتورها یوازې ضبط تماسونه مجاز خود/تیم';
 
   @override
-  String get telephonyRecordingAccessOwnerHint =>
-      'مالک تماس او سرپرست/مدیر';
+  String get telephonyRecordingAccessOwnerHint => 'مالک تماس او سرپرست/مدیر';
 
   @override
   String get telephonyRecordingAccessPermissionHint =>
@@ -24937,8 +24860,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get telephonyDeskDialer => 'شماره‌گیر تماس سره کلیک (حالت Desk)';
 
   @override
-  String get telephonyConfigureExtSoftphone =>
-      'تنظیم حالت داخلي / سافټ‌فون';
+  String get telephonyConfigureExtSoftphone => 'تنظیم حالت داخلي / سافټ‌فون';
 
   @override
   String get telephonyBackToHub => 'بازگشت ته مرکز تماس';
@@ -25168,8 +25090,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get telephonyApiKeyMissing => 'کلید API ونه موندل شو';
 
   @override
-  String get telephonyIncompleteSession =>
-      'سشن سافټ‌فون ناقص برگشت';
+  String get telephonyIncompleteSession => 'سشن سافټ‌فون ناقص برگشت';
 
   @override
   String get telephonyGoOnlineFirst => 'ابتدا سافټ‌فون آنلاین کړئ';
@@ -25448,8 +25369,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get documentDefaultCurrency => 'ریال';
 
   @override
-  String get documentOnlyManualEditable =>
-      'یوازې لاسوندونه دستی قابل سمول دي';
+  String get documentOnlyManualEditable => 'یوازې لاسوندونه دستی قابل سمول دي';
 
   @override
   String get documentOnlyManualDeletable =>
@@ -25532,8 +25452,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get documentUnbalanced => 'لاسوند متوازن نه دی';
 
   @override
-  String get documentSearchCodeDesc =>
-      'لټون په شماره لاسوند او توضیحات…';
+  String get documentSearchCodeDesc => 'لټون په شماره لاسوند او توضیحات…';
 
   @override
   String get documentEndOfList => 'پایان لیست';
@@ -25577,12 +25496,10 @@ class AppLocalizationsPs extends AppLocalizations {
   String get documentLoadingFiscalYear => 'در حال ترلاسه مالیه کال جاری...';
 
   @override
-  String get documentCurrentFiscalYearMissing =>
-      'مالیه کال جاری ونه موندل شو';
+  String get documentCurrentFiscalYearMissing => 'مالیه کال جاری ونه موندل شو';
 
   @override
-  String get documentFiscalYearLoadError =>
-      'تېروتنه په ترلاسه مالیه کال جاری';
+  String get documentFiscalYearLoadError => 'تېروتنه په ترلاسه مالیه کال جاری';
 
   @override
   String get documentDateRequired => 'نېټه لاسوند اړین دی';
@@ -25641,8 +25558,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get digipaySettlementBankLabel => 'حساب بانکی تسویه';
 
   @override
-  String get digipayAutoDeliverLabel =>
-      'اعلام خودکار تحویل لپاره پیرود حضوری';
+  String get digipayAutoDeliverLabel => 'اعلام خودکار تحویل لپاره پیرود حضوری';
 
   @override
   String get digipaySettingsSaved => 'تنظیمات دیجی‌پی ساتل شو';
@@ -25771,8 +25687,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'صدور تیکت دیجی‌پی او ثبت پیرود QR/پوز';
 
   @override
-  String get digipayPermissionManage =>
-      'مدیریت تنظیمات او تسویه دیجی‌پی';
+  String get digipayPermissionManage => 'مدیریت تنظیمات او تسویه دیجی‌پی';
 
   @override
   String get settingsDigipayTitle => 'تادیه اعتباری دیجی‌پی';
@@ -25816,8 +25731,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get productVariantEnableInventory => 'فعال‌سازی تفکیک موجودی';
 
   @override
-  String get productVariantEnableWizardTitle =>
-      'تخصیص موجودی فعلی ته ترکیب‌ها';
+  String get productVariantEnableWizardTitle => 'تخصیص موجودی فعلی ته ترکیب‌ها';
 
   @override
   String get productVariantEnableWizardHelp =>
@@ -25841,7 +25755,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'وروسته له ساتل توکی تاسو کولی شئ ترکیب‌ها جوړ کړئ';
 
   @override
-  String get productVariantNoCombinations => 'تر اوسه پورې هیڅ ترکیب نه دی جوړ شوی.';
+  String get productVariantNoCombinations =>
+      'تر اوسه پورې هیڅ ترکیب نه دی جوړ شوی.';
 
   @override
   String get productVariantAllocatedQty => 'Allocated مقدار';
@@ -25853,8 +25768,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get productVariantEnableSuccess => 'تفکیک موجودی فعال شو';
 
   @override
-  String get productVariantRequired =>
-      'لپاره دا توکی ټاکل ترکیب ګدامی اړین دی';
+  String get productVariantRequired => 'لپاره دا توکی ټاکل ترکیب ګدامی اړین دی';
 
   @override
   String get productVariantAllocationMismatch =>
@@ -26109,7 +26023,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get advancedProductionReportRecyclable => 'ضایعات قابل بازوموندل شو';
 
   @override
-  String get advancedProductionReportNonrecyclable => 'ضایعات غیرقابل بازوموندل شو';
+  String get advancedProductionReportNonrecyclable =>
+      'ضایعات غیرقابل بازوموندل شو';
 
   @override
   String get advancedProductionReportQcCause => 'د عدم مطابقت لاملونه';
@@ -26325,8 +26240,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get advancedProductionSaved => 'تنظیمات ساتل شو';
 
   @override
-  String get advancedProductionPluginRequired =>
-      'پرمختللی تولید فعال ندی';
+  String get advancedProductionPluginRequired => 'پرمختللی تولید فعال ندی';
 
   @override
   String get advancedProductionPluginRequiredBody =>
@@ -26340,16 +26254,13 @@ class AppLocalizationsPs extends AppLocalizations {
       'مدیریت تنظیمات تولید پیشرفته';
 
   @override
-  String get advancedProductionPermissionOperate =>
-      'ثبت عملیات تولید پیشرفته';
+  String get advancedProductionPermissionOperate => 'ثبت عملیات تولید پیشرفته';
 
   @override
-  String get advancedProductionPermissionCost =>
-      'محاسبه بونه تولید پرمختللی';
+  String get advancedProductionPermissionCost => 'محاسبه بونه تولید پرمختللی';
 
   @override
-  String get advancedProductionPermissionPost =>
-      'صدور لاسوند تولید پیشرفته';
+  String get advancedProductionPermissionPost => 'صدور لاسوند تولید پیشرفته';
 
   @override
   String get advancedProductionStatusDraft => 'مسوده';
@@ -26540,7 +26451,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get systemReportStorageUsageTitle => 'د زېرمه کارونه';
 
   @override
-  String get systemReportStorageUsageDescription => 'د فایل حجم د سوداګرۍ له مخې';
+  String get systemReportStorageUsageDescription =>
+      'د فایل حجم د سوداګرۍ له مخې';
 
   @override
   String get systemReportInactiveBusinessesTitle => 'کم‌فعال سوداګرۍ';
@@ -26553,15 +26465,13 @@ class AppLocalizationsPs extends AppLocalizations {
   String get systemReportFailedLoginsTitle => 'ناکام ننوتل';
 
   @override
-  String get systemReportFailedLoginsDescription =>
-      'ناکام ننوتل او کیپچا';
+  String get systemReportFailedLoginsDescription => 'ناکام ننوتل او کیپچا';
 
   @override
   String get systemReportSupportRevenueTitle => 'د ملاتړ عاید';
 
   @override
-  String get systemReportSupportRevenueDescription =>
-      'د ملاتړ ګډون او بیلونه';
+  String get systemReportSupportRevenueDescription => 'د ملاتړ ګډون او بیلونه';
 
   @override
   String get systemAdminOpsHomeTitle => 'Operations home';
@@ -26799,8 +26709,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get printSaveDeviceSettings => 'ساتل تنظیمات دستگاه';
 
   @override
-  String get printDeviceSettingsSaved =>
-      'تنظیمات خروجی دا دستگاه ساتل شو';
+  String get printDeviceSettingsSaved => 'تنظیمات خروجی دا دستگاه ساتل شو';
 
   @override
   String get printDeviceSettingsHint =>
@@ -26975,8 +26884,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get procSearchTheLoadedLists => 'بار شوي لیستونه وپلټئ';
 
   @override
-  String get procRequisitionsAwaitingApproval =>
-      'غوښتنې د تصویب په تمه دي';
+  String get procRequisitionsAwaitingApproval => 'غوښتنې د تصویب په تمه دي';
 
   @override
   String get procOpenOrders => 'پرانیستې فرمایشونه';
@@ -26992,7 +26900,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'هغه قراردادونه چې په 30 ورځو کې پای ته رسیږي';
 
   @override
-  String get procNoContractsAreEndingSoon => 'هیڅ تړونونه ډیر ژر پای ته نه رسیږي.';
+  String get procNoContractsAreEndingSoon =>
+      'هیڅ تړونونه ډیر ژر پای ته نه رسیږي.';
 
   @override
   String get procBudgetWarnings => 'بودیجه warnings';
@@ -27381,7 +27290,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get procHeaderDiscount => 'تخفیف سربرگ';
 
   @override
-  String get procFileIdsCommaSeparated => 'د فایل پیژندګیري، د کامې په واسطه جلا شوي';
+  String get procFileIdsCommaSeparated =>
+      'د فایل پیژندګیري، د کامې په واسطه جلا شوي';
 
   @override
   String get procLineDiscount => 'د کرښې تخفیف';
@@ -27427,8 +27337,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get procRejectedQuantity => 'Rejected مقدار';
 
   @override
-  String get procWarehouseForAStockedProduct =>
-      'ګدام، لپاره توکیی پېژندنه‌دار';
+  String get procWarehouseForAStockedProduct => 'ګدام، لپاره توکیی پېژندنه‌دار';
 
   @override
   String get procAcceptConditionalOrReject => 'منل، مشروط یا رد کول';
@@ -27548,14 +27457,16 @@ class AppLocalizationsPs extends AppLocalizations {
   String get procN1IfABudgetIsRequired => '۱ که بودجه اجباری دی';
 
   @override
-  String get procN1IfADirectOrderIsAllowed => '1 که چیرې مستقیم امر ته اجازه ورکړل شوې وي';
+  String get procN1IfADirectOrderIsAllowed =>
+      '1 که چیرې مستقیم امر ته اجازه ورکړل شوې وي';
 
   @override
   String get procN1IfTheSupplierMustBeApproved =>
       '1 که چیرې عرضه کوونکی باید تصویب شي';
 
   @override
-  String get procDefaultApproverUserId => 'د ډیفالټ تصویب کوونکي کارونکي پیژندپاڼه';
+  String get procDefaultApproverUserId =>
+      'د ډیفالټ تصویب کوونکي کارونکي پیژندپاڼه';
 
   @override
   String get procCostCenter => 'د لګښت مرکز';
@@ -27567,7 +27478,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get procDelegation => 'واک ورکول';
 
   @override
-  String get procOriginalApproverUserId => 'د اصلي تایید کوونکي کارونکي پېژندپاڼه';
+  String get procOriginalApproverUserId =>
+      'د اصلي تایید کوونکي کارونکي پېژندپاڼه';
 
   @override
   String get procDelegateUserId => 'پېژندنه جانشین';
@@ -27650,8 +27562,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get procProductId => 'توکی id';
 
   @override
-  String get procSuppliersAlreadyInThisBusiness =>
-      'تأمین‌کنندگان همین سوداګرۍ';
+  String get procSuppliersAlreadyInThisBusiness => 'تأمین‌کنندگان همین سوداګرۍ';
 
   @override
   String get procThereIsNoPreferredSourceOrPreviousOrderPrice =>
@@ -27798,8 +27709,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get procEndDateYYYYMMDD => 'نېټه پایان میلادی';
 
   @override
-  String get clubCommunicationPreferencesSaved =>
-      'تنظیم رضایت ارتباطی ساتل شد';
+  String get clubCommunicationPreferencesSaved => 'تنظیم رضایت ارتباطی ساتل شد';
 
   @override
   String get clubReferralCode => 'کوډ معرفی';
@@ -27879,8 +27789,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get clubMinimumPointsBalance => 'حداقل پاتې امتیاز';
 
   @override
-  String get clubMinimumDaysSinceLastPurchase =>
-      'لږترلږه ورځ له آخرین پیرود';
+  String get clubMinimumDaysSinceLastPurchase => 'لږترلږه ورځ له آخرین پیرود';
 
   @override
   String get clubMaximumDaysSincePurchase => 'زیات نه زیات ورځ له پیرود';
@@ -27972,8 +27881,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get clubRewardCatalogue => 'کاتالوگ پاداش‌ها';
 
   @override
-  String get clubNoRewardsHaveBeenDefinedYet =>
-      'هنوز پاداشی تعریف نشده دی.';
+  String get clubNoRewardsHaveBeenDefinedYet => 'هنوز پاداشی تعریف نشده دی.';
 
   @override
   String get clubPoints => 'نمره';
@@ -28003,8 +27911,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get clubCustomerReferralCode => 'کوډ معرفی مشتری';
 
   @override
-  String get clubReferrerCodeForThisCustomer =>
-      'کد معرف دا مشتری';
+  String get clubReferrerCodeForThisCustomer => 'کد معرف دا مشتری';
 
   @override
   String get clubBothInviterAndReferredCustomerEarnPointsAfterTheFirstSale =>
@@ -28045,7 +27952,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get productSupplierPreferred => 'ترجیحی';
 
   @override
-  String get productSuppliersEmpty => 'لپاره دا توکی تأمین‌کننده‌ای ثبت نشوی دی.';
+  String get productSuppliersEmpty =>
+      'لپاره دا توکی تأمین‌کننده‌ای ثبت نشوی دی.';
 
   @override
   String get basalamConflictQueueCleared => 'صف تضادها پاک شو';
@@ -28248,7 +28156,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'د Basalam ↔ CRM چیټ پل (عملي ازموینه)';
 
   @override
-  String get basalamInboundChatPayloadJSON => 'د راتلونکي چټ پیغام نمونه (JSON)';
+  String get basalamInboundChatPayloadJSON =>
+      'د راتلونکي چټ پیغام نمونه (JSON)';
 
   @override
   String get basalamSyncInboundChatMessage => 'د راتلونکي چیټ پیغام همغږي کړئ';
@@ -28447,8 +28356,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get loanTotalRepayment => 'جمع بازتادیه';
 
   @override
-  String get wfNodeExampleEmail =>
-      'مثال: user@example.com یا \$node_id.email';
+  String get wfNodeExampleEmail => 'مثال: user@example.com یا \$node_id.email';
 
   @override
   String get wfNodeExampleAmount => 'مثال: 100000 یا \$node_id.total_amount';
@@ -28539,8 +28447,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'ټاکل درگاه تادیه اړین دی.';
 
   @override
-  String get docDlgOnlinePaymentSettingsSaved =>
-      'تنظیمات تادیه آنلاین ساتل شو';
+  String get docDlgOnlinePaymentSettingsSaved => 'تنظیمات تادیه آنلاین ساتل شو';
 
   @override
   String docDlgErrorSavingP0(String p0) {
@@ -28830,8 +28737,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'تراکنش سره بریالیتوب اضافه شد';
 
   @override
-  String get docDlgTheInvoiceMustHaveAPerson =>
-      'فاکتور باید دارای شخص وي';
+  String get docDlgTheInvoiceMustHaveAPerson => 'فاکتور باید دارای شخص وي';
 
   @override
   String docDlgErrorAddingTransactionP0(String p0) {
@@ -28927,8 +28833,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get docDlgCashRegister2 => 'صندوق *';
 
   @override
-  String get docDlgSearchAndSelectCashRegister =>
-      'صندوق پلټئ او وټاکئ';
+  String get docDlgSearchAndSelectCashRegister => 'صندوق پلټئ او وټاکئ';
 
   @override
   String get docDlgPettyCash2 => 'تنخوا *';
@@ -28984,20 +28889,16 @@ class AppLocalizationsPs extends AppLocalizations {
   String get docDlgSelectingABankIsRequired => 'بانک ټاکل اړین دي';
 
   @override
-  String get docDlgSelectingACashRegisterIsRequired =>
-      'صندوق ټاکل اړین دی';
+  String get docDlgSelectingACashRegisterIsRequired => 'صندوق ټاکل اړین دی';
 
   @override
-  String get docDlgSelectingPettyCashIsRequired =>
-      'تنخوا ټاکل اړینه ده';
+  String get docDlgSelectingPettyCashIsRequired => 'تنخوا ټاکل اړینه ده';
 
   @override
-  String get docDlgSelectingAChequeIsRequired =>
-      'چک ټاکل اړین دی';
+  String get docDlgSelectingAChequeIsRequired => 'چک ټاکل اړین دی';
 
   @override
-  String get docDlgSelectingAnAccountIsRequired =>
-      'حساب ټاکل اړین دی';
+  String get docDlgSelectingAnAccountIsRequired => 'حساب ټاکل اړین دی';
 
   @override
   String get docDlgSelectingAnAccountDetailIsRequired =>
@@ -29258,28 +29159,24 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get rpCurrentInstallmentSelectionMethod =>
-      'روش ټاکل قسط جاری';
+  String get rpCurrentInstallmentSelectionMethod => 'روش ټاکل قسط جاری';
 
   @override
-  String get rpFirstInstallmentWithRemainingBalance =>
-      'اولین قسط سره مانده';
+  String get rpFirstInstallmentWithRemainingBalance => 'اولین قسط سره مانده';
 
   @override
   String get rpNearestDueDateWithRemainingBalance =>
       'نزدیک‌ترین سررسید سره مانده';
 
   @override
-  String get rpPartiallyPaidInstallmentsFirst =>
-      'اول قسطونه نیمه‌تادیه';
+  String get rpPartiallyPaidInstallmentsFirst => 'اول قسطونه نیمه‌تادیه';
 
   @override
   String get rpSetTheDefaultInstallmentStrategyFor =>
       'تنظیم استراتژی تلواله اقساط لپاره دا سوداګرۍ';
 
   @override
-  String get rpSetDefaultInstallmentStrategy =>
-      'تنظیم دیراتژی پیش‌فرض اقساط';
+  String get rpSetDefaultInstallmentStrategy => 'تنظیم دیراتژی پیش‌فرض اقساط';
 
   @override
   String get rpDefaultStrategy => 'دیراتژی پیش‌فرض';
@@ -29465,8 +29362,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get whDocOptionalNotes => 'توضیحات اختیاري';
 
   @override
-  String get whDocTrackingBillOfLadingNumber =>
-      'د تعقیب شمیره/د بار وړلو سند';
+  String get whDocTrackingBillOfLadingNumber => 'د تعقیب شمیره/د بار وړلو سند';
 
   @override
   String get whDocShippingTrackingNumber => 'شماره پیگیری لېږل';
@@ -29546,8 +29442,7 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get whDocThisProductIsNotInUnique =>
-      'این توکی په حالت یونیک نه دی';
+  String get whDocThisProductIsNotInUnique => 'این توکی په حالت یونیک نه دی';
 
   @override
   String get whDocProduct => 'توکی';
@@ -29558,10 +29453,12 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get whDocPleaseSelectATransferType => 'مهرباني وکړئ د لیږد ډول غوره کړئ';
+  String get whDocPleaseSelectATransferType =>
+      'مهرباني وکړئ د لیږد ډول غوره کړئ';
 
   @override
-  String get whDocPleaseAddAtLeastOneLine => 'مهرباني وکړئ لږترلږه یک خط اضافه کړئ';
+  String get whDocPleaseAddAtLeastOneLine =>
+      'مهرباني وکړئ لږترلږه یک خط اضافه کړئ';
 
   @override
   String get whDocPleaseSelectASourceWarehouse =>
@@ -29684,7 +29581,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get whDocShipping => 'ولېږئ';
 
   @override
-  String get whDocNoLinesHaveBeenAddedYet => 'تر اوسه هیڅ کرښې نه دي اضافه شوي.';
+  String get whDocNoLinesHaveBeenAddedYet =>
+      'تر اوسه هیڅ کرښې نه دي اضافه شوي.';
 
   @override
   String get whDocAddFirstLine => 'زیاتول اولین خط';
@@ -29792,8 +29690,7 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get qsYouDoNotHavePermissionTo =>
-      'اجازه زیاتول توکی او خدمات ندارید.';
+  String get qsYouDoNotHavePermissionTo => 'اجازه زیاتول توکی او خدمات ندارید.';
 
   @override
   String qsTheProductWasSavedButAdding(String p0) {
@@ -29981,7 +29878,8 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get qsOfflineCouldNotStore => 'The sale could not be stored on this device.';
+  String get qsOfflineCouldNotStore =>
+      'The sale could not be stored on this device.';
 
   @override
   String get qsOfflineCustomer => 'Customer';
@@ -29991,7 +29889,6 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get qsOfflineDate => 'Date';
-
 
   @override
   String get qsTheInvoiceWasSavedButThe =>
@@ -30064,8 +29961,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get qsLoadingAccountBalance => 'در حال ترلاسه پاتې حساب…';
 
   @override
-  String get qsAccountBalanceCouldNotBeLoaded =>
-      'پاتې حساب درونه موندل شو';
+  String get qsAccountBalanceCouldNotBeLoaded => 'پاتې حساب درونه موندل شو';
 
   @override
   String get qsTryAgain => 'بیا هڅه';
@@ -30184,8 +30080,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get qsCodeNameOrBarcode => 'کد، نوم یا بارکد';
 
   @override
-  String get qsScanOrEnterBarcodeCodeOr =>
-      'اسکن یا وارد کول بارکد، کد یا نام';
+  String get qsScanOrEnterBarcodeCodeOr => 'اسکن یا وارد کول بارکد، کد یا نام';
 
   @override
   String get qsAddNewProduct => 'زیاتول توکیی نوی';
@@ -30208,8 +30103,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get qsItemWarehouse => 'Item ګدام';
 
   @override
-  String get qsSelectWarehouseForInvoiceItems =>
-      'ټاکل ګدام لپاره اقلام فاکتور';
+  String get qsSelectWarehouseForInvoiceItems => 'ټاکل ګدام لپاره اقلام فاکتور';
 
   @override
   String get qsPayment => 'اداينه';
@@ -30380,8 +30274,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get monDocumentMonetization => 'لاسوند monetization';
 
   @override
-  String get monDocumentCostScenarioAndPolicy =>
-      'سناریو او سیاست لګښتٔ لاسوند';
+  String get monDocumentCostScenarioAndPolicy => 'سناریو او سیاست لګښتٔ لاسوند';
 
   @override
   String get monDefaultPoliciesForNewBusinesses =>
@@ -30455,8 +30348,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get monFreeThreshold => 'آستانه رایگان';
 
   @override
-  String get monThisPolicyTypeHasNoExtra =>
-      'این ډول سیاست تنظیمات خاصی ندارد';
+  String get monThisPolicyTypeHasNoExtra => 'این ډول سیاست تنظیمات خاصی ندارد';
 
   @override
   String get monDefaultPoliciesSavedSuccessfully =>
@@ -30568,8 +30460,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get monDelete => 'ړنګول';
 
   @override
-  String get monActivePoliciesForTheBusiness =>
-      'سیاستونه فعال لپاره سوداګرۍ';
+  String get monActivePoliciesForTheBusiness => 'سیاستونه فعال لپاره سوداګرۍ';
 
   @override
   String get monBusinessId => 'سوداګرۍ id';
@@ -30649,11 +30540,11 @@ class AppLocalizationsPs extends AppLocalizations {
   String get personDlgRetry => 'بیا هڅه';
 
   @override
-  String get personDlgNothingToDisplay => 'د ښودلو لپاره هیڅ معلومات شتون نلري.';
+  String get personDlgNothingToDisplay =>
+      'د ښودلو لپاره هیڅ معلومات شتون نلري.';
 
   @override
-  String get personDlgThisPersonDoesNotHaveA =>
-      'دا کس معتبر پیژندپاڼه نلري.';
+  String get personDlgThisPersonDoesNotHaveA => 'دا کس معتبر پیژندپاڼه نلري.';
 
   @override
   String get personDlgFullCounterpartyLedgerSalesPurchaseLines =>
@@ -30807,7 +30698,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get personDlgDeleteActivity => 'فعالیت حذف';
 
   @override
-  String get personDlgDeleteThisActivity => 'ایا تاسو ډاډه یاست چې دا فعالیت حذف کړئ؟';
+  String get personDlgDeleteThisActivity =>
+      'ایا تاسو ډاډه یاست چې دا فعالیت حذف کړئ؟';
 
   @override
   String get personDlgNo => 'نه';
@@ -30858,7 +30750,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get personDlgUnknown => 'نامعلوم';
 
   @override
-  String get personDlgFileAttachedSuccessfully => 'فایل په بریالیتوب سره ضمیمه شو';
+  String get personDlgFileAttachedSuccessfully =>
+      'فایل په بریالیتوب سره ضمیمه شو';
 
   @override
   String personDlgErrorUploadingFileP0(String p0) {
@@ -30926,7 +30819,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get bomNoMaterialsAreDefined => 'هیڅ مواد نه دي ټاکل شوي';
 
   @override
-  String get bomTapAtTheBottomToAdd => 'د موادو اضافه کولو لپاره په لاندې برخه کې + ټپ کړئ.';
+  String get bomTapAtTheBottomToAdd =>
+      'د موادو اضافه کولو لپاره په لاندې برخه کې + ټپ کړئ.';
 
   @override
   String get bomTapAddMaterialLineToAdd =>
@@ -31111,12 +31005,10 @@ class AppLocalizationsPs extends AppLocalizations {
   String get bomTitleCannotBeEmpty => 'سرلیک نشي کولی خالي وي';
 
   @override
-  String get bomYieldPercentMustBeBetween0 =>
-      'درصد بازده باید بین 0 تا 100 وي';
+  String get bomYieldPercentMustBeBetween0 => 'درصد بازده باید بین 0 تا 100 وي';
 
   @override
-  String get bomScrapPercentMustBeBetween0 =>
-      'درصد پرت باید بین 0 تا 100 وي';
+  String get bomScrapPercentMustBeBetween0 => 'درصد پرت باید بین 0 تا 100 وي';
 
   @override
   String bomProductionQuantityOnRowP0Must(String p0) {
@@ -31234,8 +31126,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get dashResetLayout => 'بازنشانی چیدمان';
 
   @override
-  String get dashPublishBusinessDefaultLayout =>
-      'انتشار چیدمان تلواله سوداګرۍ';
+  String get dashPublishBusinessDefaultLayout => 'انتشار چیدمان تلواله سوداګرۍ';
 
   @override
   String get dashExitEdit => 'له سمون څخه وتل';
@@ -31443,8 +31334,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get bizInfoBusinessLogoAndStamp => 'د سوداګرۍ لوګو او مهر';
 
   @override
-  String get bizInfoDefaultRegionForLocalNumbers =>
-      'د محلي شمېرو تلواله سیمه';
+  String get bizInfoDefaultRegionForLocalNumbers => 'د محلي شمېرو تلواله سیمه';
 
   @override
   String get bizInfoTwoLetterCountryCodeSuchAs =>
@@ -31578,8 +31468,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get bizInfoChooseTheProfitType => 'غوښتل شوی د ګټې ډول وټاکئ';
 
   @override
-  String get bizInfoGrossProfitWithoutExpenses =>
-      'ناخالصه ګټه (لګښتونه پرته)';
+  String get bizInfoGrossProfitWithoutExpenses => 'ناخالصه ګټه (لګښتونه پرته)';
 
   @override
   String get bizInfoNetProfitWithExpenses => 'خالصه ګټه (لګښتونه سره)';
@@ -31588,8 +31477,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get bizInfoBothGrossAndNet => 'دواړه (ناخالص او خالص)';
 
   @override
-  String get bizInfoRecognizePostedCostLedger =>
-      'قطعي بشپړې بیې پیژندل (دفتر)';
+  String get bizInfoRecognizePostedCostLedger => 'قطعي بشپړې بیې پیژندل (دفتر)';
 
   @override
   String get bizInfoTheAnalyticalGrossProfitIsAlways =>
@@ -31614,8 +31502,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get bizInfoOverheadCostType => 'د سرلیکي لګښتونو ډول';
 
   @override
-  String get bizInfoChooseTheOverheadCostType =>
-      'د سرلیکي لګښتونو ډول وټاکئ';
+  String get bizInfoChooseTheOverheadCostType => 'د سرلیکي لګښتونو ډول وټاکئ';
 
   @override
   String get bizInfoNoOverhead => 'سرلیکي لګښت نشته';
@@ -31720,11 +31607,11 @@ class AppLocalizationsPs extends AppLocalizations {
       'د توکو لګښت/عاید لاسوندونه (مالي اغیز سره)';
 
   @override
-  String get bizInfoPhysicalAdjustmentTransferOnly =>
-      'یوازې فزیکي تعدیل لیږد';
+  String get bizInfoPhysicalAdjustmentTransferOnly => 'یوازې فزیکي تعدیل لیږد';
 
   @override
-  String get bizInfoAskTheUserWhenSaving => 'په خوندي کولو کې له کارونکي پوښتنه';
+  String get bizInfoAskTheUserWhenSaving =>
+      'په خوندي کولو کې له کارونکي پوښتنه';
 
   @override
   String get bizInfoAllowManualUnitCostChanges =>
@@ -31760,8 +31647,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'له پیرود فاکتور څخه د پیرود بیه تازه کول';
 
   @override
-  String get bizInfoPostedPurchaseInvoicesOnly =>
-      'یوازې قطعي پیرود فاکتورونه';
+  String get bizInfoPostedPurchaseInvoicesOnly => 'یوازې قطعي پیرود فاکتورونه';
 
   @override
   String get bizInfoPurchasePriceBasis => 'د پیرود بیې محاسبې مبنا';
@@ -31843,8 +31729,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'معاملې له فاکتور مبلغ څخه زیاتې دي؛ لومړی مبلغونه سم کړئ.';
 
   @override
-  String get invTxThereIsNoRemainingAmountTo =>
-      'د ډکولو لپاره پاتې مبلغ نشته.';
+  String get invTxThereIsNoRemainingAmountTo => 'د ډکولو لپاره پاتې مبلغ نشته.';
 
   @override
   String get invTxFillTheRemainingAmountOnA =>
@@ -31875,8 +31760,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get invTxFinancialSummary => 'مالي لنډیز';
 
   @override
-  String get invTxNoTransactionsHaveBeenAdded =>
-      'هېڅ معامله اضافه نه شوې';
+  String get invTxNoTransactionsHaveBeenAdded => 'هېڅ معامله اضافه نه شوې';
 
   @override
   String get invTxTapAddTransactionToAddA =>
@@ -32031,8 +31915,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get invTxCashRegister => 'صندوق *';
 
   @override
-  String get invTxSearchAndSelectCashRegister =>
-      'صندوق پلټئ او وټاکئ';
+  String get invTxSearchAndSelectCashRegister => 'صندوق پلټئ او وټاکئ';
 
   @override
   String get invTxPettyCash => 'تنخوا *';
@@ -32065,27 +31948,22 @@ class AppLocalizationsPs extends AppLocalizations {
   String get invTxDetail => 'تفصیل';
 
   @override
-  String get invTxSelectingAPersonIsRequired =>
-      'شخص ټاکل اړین دی';
+  String get invTxSelectingAPersonIsRequired => 'شخص ټاکل اړین دی';
 
   @override
   String get invTxSelectingABankIsRequired => 'بانک ټاکل اړین دي';
 
   @override
-  String get invTxSelectingACashRegisterIsRequired =>
-      'صندوق ټاکل اړین دی';
+  String get invTxSelectingACashRegisterIsRequired => 'صندوق ټاکل اړین دی';
 
   @override
-  String get invTxSelectingPettyCashIsRequired =>
-      'تنخوا ټاکل اړینه ده';
+  String get invTxSelectingPettyCashIsRequired => 'تنخوا ټاکل اړینه ده';
 
   @override
-  String get invTxSelectingAChequeIsRequired =>
-      'چک ټاکل اړین دی';
+  String get invTxSelectingAChequeIsRequired => 'چک ټاکل اړین دی';
 
   @override
-  String get invTxSelectingAnAccountIsRequired =>
-      'حساب ټاکل اړین دی';
+  String get invTxSelectingAnAccountIsRequired => 'حساب ټاکل اړین دی';
 
   @override
   String get invTxSelectingAnAccountDetailIsRequired =>
@@ -32144,7 +32022,8 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get storageFilesInvoicePaidSuccessfully => 'صورتحساب په بریالیتوب سره تادیه شو';
+  String get storageFilesInvoicePaidSuccessfully =>
+      'صورتحساب په بریالیتوب سره تادیه شو';
 
   @override
   String get storageFilesPaymentFailed => 'تادیه failed';
@@ -32315,7 +32194,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get storageFilesThereAreNoInvoices => 'No فاکتور exists';
 
   @override
-  String get storageFilesAllYourInvoicesArePaid => 'تمام صورتحسابونه تاسو تادیه شوی دی';
+  String get storageFilesAllYourInvoicesArePaid =>
+      'تمام صورتحسابونه تاسو تادیه شوی دی';
 
   @override
   String get storageFilesAmount => 'مبلغ:';
@@ -32324,7 +32204,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get storageFilesPayFromWallet => 'تادیه له کیف پول';
 
   @override
-  String get storageFilesFileDeletedSuccessfully => 'فایل سره بریالیتوب ړنګول شد';
+  String get storageFilesFileDeletedSuccessfully =>
+      'فایل سره بریالیتوب ړنګول شد';
 
   @override
   String get storageFilesDeleteFile => 'ړنګول فایل';
@@ -32483,7 +32364,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get bizListConfirmationPhrase => 'د تایید عبارت';
 
   @override
-  String get bizListToCreditTypeGiftOrGift => 'لپاره شارژ، هدیه یا GIFT بنویسید';
+  String get bizListToCreditTypeGiftOrGift =>
+      'لپاره شارژ، هدیه یا GIFT بنویسید';
 
   @override
   String get bizListTypeGiftOrGift => 'Type هدیه or GIFT';
@@ -32534,8 +32416,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get bizListSave => 'خوندي کول';
 
   @override
-  String get bizListBusinessSubscriptionPackage =>
-      'د سوداګرۍ د ګډون بسته';
+  String get bizListBusinessSubscriptionPackage => 'د سوداګرۍ د ګډون بسته';
 
   @override
   String get bizListRefreshPlans => 'پلانونه بیا بار کړئ';
@@ -32831,7 +32712,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aAiEvalAdminPageScheduleSaved => 'زمان‌بندی ساتل شد';
 
   @override
-  String get aAiEvalAdminPageDefaultScenariosAdded => 'ډیفالټ سناریوګانې اضافه شوې';
+  String get aAiEvalAdminPageDefaultScenariosAdded =>
+      'ډیفالټ سناریوګانې اضافه شوې';
 
   @override
   String get aAiEvalAdminPageQualityEvaluation => 'ارزیابی کیفیت';
@@ -32865,8 +32747,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aAiEvalAdminPageRecentRuns => 'اجراونه اخیر';
 
   @override
-  String get aAiMarketplaceSettingsPageSkillsMarketplace =>
-      'بازارچه مهارت‌ها';
+  String get aAiMarketplaceSettingsPageSkillsMarketplace => 'بازارچه مهارت‌ها';
 
   @override
   String get aAiMarketplaceSettingsPageSkillPublisherRevenueShare =>
@@ -33185,7 +33066,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aAiProviderCredentialsAdminConfigured => 'تنظیم شوی';
 
   @override
-  String get aAiSettingsPageConnectionTestFailed => 'د اړیکې ازموینه ناکامه شوه';
+  String get aAiSettingsPageConnectionTestFailed =>
+      'د اړیکې ازموینه ناکامه شوه';
 
   @override
   String get aAiSettingsPageTestConnectionWithCredentials =>
@@ -33235,11 +33117,20 @@ class AppLocalizationsPs extends AppLocalizations {
       'د وسیلې پارسر سره د OpenAI یا vLLM لپاره یې فعال پریږدئ. بند یې کړئ که چیرې ګیټ وې ته د وسیلې انتخاب رد کړي.';
 
   @override
-  String get aAiSettingsPagePetEnabled => 'په سوداګرۍ پینل کې هوښیار ملګری وښایئ';
+  String get aAiSettingsPagePetEnabled =>
+      'په سوداګرۍ پینل کې هوښیار ملګری وښایئ';
 
   @override
   String get aAiSettingsPagePetEnabledHint =>
       'که چالان وي، کاروونکي کولی شي پیشو له خبرو ترتیباتو ښکاره کړي. په تلواله پټه وي.';
+
+  @override
+  String get aAiSettingsPageAdminUnlimitedAccess =>
+      'د سیسټم مدیر لپاره نامحدود کریډیټ';
+
+  @override
+  String get aAiSettingsPageAdminUnlimitedAccessHint =>
+      'که بند وي، د سیسټم مدیر او د ملاتړ چلوونکی د نورو کاروونکو په څیر ورځنی، اوونیز او میاشتنی سقف لري. که چالان وي، کارونه یې نامحدود وي او کریډیټ نه کمیږي.';
 
   @override
   String aAiSkillsAdminPageP0OfficialSkillsAdded(String p0) {
@@ -33333,8 +33224,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aBusinessActivityLogsAdminStorage => 'ساتل‌سازی';
 
   @override
-  String get aBusinessActivityLogsAdminSignOutEverywhere =>
-      'خروج له همه';
+  String get aBusinessActivityLogsAdminSignOutEverywhere => 'خروج له همه';
 
   @override
   String get aBusinessActivityLogsAdminFailedSignIn => 'ورود ناکام';
@@ -33359,16 +33249,14 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aBusinessActivityLogsAdminEntity => 'موجودیت';
 
   @override
-  String get aBusinessActivityLogsAdminBusinessActivityLogs =>
-      'لاگ سوداګرۍها';
+  String get aBusinessActivityLogsAdminBusinessActivityLogs => 'لاگ سوداګرۍها';
 
   @override
   String get aBusinessActivityLogsAdminEventsRecordedInBusinesses =>
       'رویدادونه ثبت‌شوی په سوداګرۍها';
 
   @override
-  String get aBusinessActivityLogsAdminSearchDescriptions =>
-      'تفصیلات ولټوئ';
+  String get aBusinessActivityLogsAdminSearchDescriptions => 'تفصیلات ولټوئ';
 
   @override
   String aBusinessActivityLogsAdminLogP0(String p0) {
@@ -33472,8 +33360,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aCurrenciesAdminPageSymbol => 'نماد';
 
   @override
-  String get aCurrenciesAdminPageCodeForExampleIrrOrUsd =>
-      'کد، مثل IRR یا USD';
+  String get aCurrenciesAdminPageCodeForExampleIrrOrUsd => 'کد، مثل IRR یا USD';
 
   @override
   String aCurrenciesAdminPageDecimalPlacesP0(String p0) {
@@ -33501,7 +33388,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aCurrenciesAdminPageRound => 'گرد';
 
   @override
-  String get aDatabaseBackupPageBackupDownloaded => 'بکاپ په بریالیتوب سره ښکته‌کول شو';
+  String get aDatabaseBackupPageBackupDownloaded =>
+      'بکاپ په بریالیتوب سره ښکته‌کول شو';
 
   @override
   String get aDatabaseBackupPageEnterAnEmailAddress => 'آدرس ایمیل وارد کړئ';
@@ -33516,11 +33404,11 @@ class AppLocalizationsPs extends AppLocalizations {
       'فرمت فایل باید .sql یا .sql.gz وي';
 
   @override
-  String get aDatabaseBackupPageCouldNotReadTheFile =>
-      'دوتنه نه شي لوستلی';
+  String get aDatabaseBackupPageCouldNotReadTheFile => 'دوتنه نه شي لوستلی';
 
   @override
-  String get aDatabaseBackupPageRestoreCompleted => 'ریستور سره بریالیتوب انجام شد';
+  String get aDatabaseBackupPageRestoreCompleted =>
+      'ریستور سره بریالیتوب انجام شد';
 
   @override
   String get aDatabaseBackupPageRestoreFailed => 'بیا رغونه ناکامه شوه';
@@ -33548,7 +33436,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aDatabaseBackupPageChooseAnFtpServer => 'یک سرور FTP ټاکل کړئ';
 
   @override
-  String get aDatabaseBackupPageBackupUploadedToFtp => 'بیک اپ FTP ته اپلوډ شوی';
+  String get aDatabaseBackupPageBackupUploadedToFtp =>
+      'بیک اپ FTP ته اپلوډ شوی';
 
   @override
   String get aDatabaseBackupPageFtpUploadFailed => 'تېروتنه په آپلود FTP';
@@ -33769,8 +33658,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'یو کیلي دمخه خوندي شوی دی';
 
   @override
-  String get aFxProvidersAdminPageFetchIntervalSeconds =>
-      'بازه واکشی (ثانیه)';
+  String get aFxProvidersAdminPageFetchIntervalSeconds => 'بازه واکشی (ثانیه)';
 
   @override
   String get aFxProvidersAdminPageDefaultIs900Every15Minutes =>
@@ -33842,10 +33730,12 @@ class AppLocalizationsPs extends AppLocalizations {
       'یو ریښتینی واردات تایید کړئ';
 
   @override
-  String get aLegacyDatabaseImportPageTypeImportOr => 'IMPORT یا ایمپورت ټایپ کړئ';
+  String get aLegacyDatabaseImportPageTypeImportOr =>
+      'IMPORT یا ایمپورت ټایپ کړئ';
 
   @override
-  String get aLegacyDatabaseImportPageTypeImportOr2 => 'IMPORT یا ایمپورت ټایپ کړئ';
+  String get aLegacyDatabaseImportPageTypeImportOr2 =>
+      'IMPORT یا ایمپورت ټایپ کړئ';
 
   @override
   String get aLegacyDatabaseImportPageEnterTheTargetBusinessId =>
@@ -33856,7 +33746,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'لپاره بازنویسی عبارت «بازنویسی» یا REWRITE وارد کړئ';
 
   @override
-  String get aLegacyDatabaseImportPageDryRunQueued => 'شبیه‌سازی په صف قرار گرفت';
+  String get aLegacyDatabaseImportPageDryRunQueued =>
+      'شبیه‌سازی په صف قرار گرفت';
 
   @override
   String get aLegacyDatabaseImportPageImportStartedInTheBackground =>
@@ -33970,8 +33861,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'لپاره غیرفعال کول trial، دا فیلد خالی بگذارید';
 
   @override
-  String get aMarketplacePluginsAdminPageEnabledInTheSystem =>
-      'فعال په سیستم';
+  String get aMarketplacePluginsAdminPageEnabledInTheSystem => 'فعال په سیستم';
 
   @override
   String get aMarketplacePluginsAdminPageWhenOffThePluginWorksFor =>
@@ -34001,7 +33891,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'اجازه دیفاده له دوره تست رایگان';
 
   @override
-  String get aMarketplacePluginsAdminPagePluginSaved => 'افزونه سره بریالیتوب به‌روزرسانی شد';
+  String get aMarketplacePluginsAdminPagePluginSaved =>
+      'افزونه سره بریالیتوب به‌روزرسانی شد';
 
   @override
   String get aMarketplacePluginsAdminPagePluginCreated => 'پلاګ ان جوړ شو';
@@ -34019,8 +33910,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aMarketplacePluginsAdminPageInvalidPrice => 'ناسم قیمت';
 
   @override
-  String get aMarketplacePluginsAdminPageCurrencyIsRequired =>
-      'اسعار اړین دي';
+  String get aMarketplacePluginsAdminPageCurrencyIsRequired => 'اسعار اړین دي';
 
   @override
   String get aMarketplacePluginsAdminPageSelectACurrency => 'یو اسعار غوره کړئ';
@@ -34035,11 +33925,11 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aMarketplacePluginsAdminPageConfirmDelete => 'تایید ړنګول';
 
   @override
-  String get aMarketplacePluginsAdminPageDeleteThisPlugin =>
-      'دا لګون ړنګ کړه';
+  String get aMarketplacePluginsAdminPageDeleteThisPlugin => 'دا لګون ړنګ کړه';
 
   @override
-  String get aMarketplacePluginsAdminPagePluginDeleted => 'افزونه سره بریالیتوب ړنګول شد';
+  String get aMarketplacePluginsAdminPagePluginDeleted =>
+      'افزونه سره بریالیتوب ړنګول شد';
 
   @override
   String get aMarketplacePluginsAdminPageDeleteThisPlan => 'دا پلان حذف کړئ؟';
@@ -34080,7 +33970,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aNotificationModerationQueuePageAiReviewed => 'بررسی شوی AI';
 
   @override
-  String get aNotificationModerationQueuePageInAdminReview => 'د مدیر لخوا د بیاکتنې په حال کې';
+  String get aNotificationModerationQueuePageInAdminReview =>
+      'د مدیر لخوا د بیاکتنې په حال کې';
 
   @override
   String get aNotificationModerationQueuePageReviewed => 'ملاحظه شد ';
@@ -34089,7 +33980,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aNotificationModerationQueuePageUnknown => 'نامعلوم';
 
   @override
-  String get aNotificationModerationQueuePageNeedsReview => 'بیاکتنې ته اړتیا لري';
+  String get aNotificationModerationQueuePageNeedsReview =>
+      'بیاکتنې ته اړتیا لري';
 
   @override
   String aNotificationModerationQueuePageP0P1(String p0, String p1) {
@@ -34106,16 +33998,14 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get aNotificationModerationQueuePageTemplateRejected =>
-      '❌ بڼه رد شو';
+  String get aNotificationModerationQueuePageTemplateRejected => '❌ بڼه رد شو';
 
   @override
   String get aNotificationModerationQueuePageTemplateUpdated =>
       'بڼه به‌ورځرسانی شو';
 
   @override
-  String get aNotificationModerationQueuePageApproveTemplate =>
-      'تایید بڼه';
+  String get aNotificationModerationQueuePageApproveTemplate => 'تایید بڼه';
 
   @override
   String get aNotificationModerationQueuePageAiNote => 'نظر هوش مصډولی:';
@@ -34129,8 +34019,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'دلیل تایید یا توضیح لپاره مالک';
 
   @override
-  String get aNotificationModerationQueuePageRejectTemplate =>
-      'رد بڼه';
+  String get aNotificationModerationQueuePageRejectTemplate => 'رد بڼه';
 
   @override
   String get aNotificationModerationQueuePageRejectionReasonRequired =>
@@ -34169,14 +34058,14 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get aNotificationModerationQueuePageEditTemplate => 'سمول قالب توسط مدیر';
+  String get aNotificationModerationQueuePageEditTemplate =>
+      'سمول قالب توسط مدیر';
 
   @override
   String get aNotificationModerationQueuePageTemplateBody => 'د ټېمپلیټ متن';
 
   @override
-  String get aNotificationModerationQueuePageTemplateDetails =>
-      'جزئیات بڼه';
+  String get aNotificationModerationQueuePageTemplateDetails => 'جزئیات بڼه';
 
   @override
   String aNotificationModerationQueuePageNameP0(String p0) {
@@ -34203,7 +34092,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aNotificationModerationQueuePageChannel => 'کانال';
 
   @override
-  String get aNotificationModerationQueuePageAiNote2 => 'د مصنوعي ځیرکتیا یادښت';
+  String get aNotificationModerationQueuePageAiNote2 =>
+      'د مصنوعي ځیرکتیا یادښت';
 
   @override
   String get aNotificationModerationQueuePageTemplateReviewQueue =>
@@ -34215,7 +34105,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'د خبرتیا ټیمپلیټونه د بیاکتنې په تمه دي';
 
   @override
-  String get aNotificationModerationQueuePageReviewedByAi => 'د مصنوعي ځیرکتیا لخوا بیاکتل شوی';
+  String get aNotificationModerationQueuePageReviewedByAi =>
+      'د مصنوعي ځیرکتیا لخوا بیاکتل شوی';
 
   @override
   String get aNotificationSmsPricingPageCouldNotLoadSettings =>
@@ -34262,7 +34153,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'خالی د ډیفالټ نرخ کاروي.';
 
   @override
-  String get aNotificationSmsPricingPageLoadingEvents => 'په بارولو کې events...';
+  String get aNotificationSmsPricingPageLoadingEvents =>
+      'په بارولو کې events...';
 
   @override
   String get aNotificationSmsPricingPageEmptyDefaultPrice =>
@@ -34425,8 +34317,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aRedisSettingsPageRedis => 'ردیس';
 
   @override
-  String get aRedisSettingsPageCacheAndBackgroundQueue =>
-      'کش او صف پس‌زمینه';
+  String get aRedisSettingsPageCacheAndBackgroundQueue => 'کش او صف پس‌زمینه';
 
   @override
   String get aRedisSettingsPageUseRedisForCache => 'ردیس لپاره کش دیفاده شود';
@@ -34489,7 +34380,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'ژوندی خروجی د سیسټم خدمتونو';
 
   @override
-  String get aShareLinkSettingsPageInvalidFeePercent => 'درصد کارمزد نامعتبر دی';
+  String get aShareLinkSettingsPageInvalidFeePercent =>
+      'درصد کارمزد نامعتبر دی';
 
   @override
   String get aShareLinkSettingsPageCouldNotSave => 'نه شي ساتلی %s';
@@ -34542,8 +34434,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aStoragePlansAdminPageStorageLimitGb => 'د ذخیرې حد (GB)';
 
   @override
-  String get aStoragePlansAdminPageStorageLimitIsRequired =>
-      'سقف حجم اړین دی';
+  String get aStoragePlansAdminPageStorageLimitIsRequired => 'سقف حجم اړین دی';
 
   @override
   String get aStoragePlansAdminPageValueMustBeGreaterThanZero =>
@@ -34553,8 +34444,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aStoragePlansAdminPageMonths => 'شمېر ماه';
 
   @override
-  String get aStoragePlansAdminPageMonthCountIsRequired =>
-      'شمېر ماه اړین دی';
+  String get aStoragePlansAdminPageMonthCountIsRequired => 'شمېر ماه اړین دی';
 
   @override
   String get aStoragePlansAdminPageTotalPrice => 'بیه کل';
@@ -34567,8 +34457,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'د فایل د حذف کولو مهلت (ورځې)';
 
   @override
-  String get aStoragePlansAdminPageGracePeriodIsRequired =>
-      'مهلت اړین دی';
+  String get aStoragePlansAdminPageGracePeriodIsRequired => 'مهلت اړین دی';
 
   @override
   String get aStoragePlansAdminPageInvalidValue => 'ناسم نېټه ارزښت';
@@ -34580,8 +34469,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aStoragePlansAdminPagePlanCreated => 'پلان جوړ شو';
 
   @override
-  String get aStoragePlansAdminPageFileStoragePackages =>
-      'بستهونه فضای فایل';
+  String get aStoragePlansAdminPageFileStoragePackages => 'بستهونه فضای فایل';
 
   @override
   String get aStoragePlansAdminPageExtraGb => 'هر گیگابایت اضافه';
@@ -34897,7 +34785,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'محدودیت جوړول سوداګرۍ';
 
   @override
-  String get aSystemConfigurationPageNoRestriction => 'بدون محدودیت (همه کارنان)';
+  String get aSystemConfigurationPageNoRestriction =>
+      'بدون محدودیت (همه کارنان)';
 
   @override
   String get aSystemConfigurationPageVerifiedEmailOnly => 'فقط ایمیل تایید شوی';
@@ -34941,7 +34830,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'مهلت ارفاق بعد له انقضا (روز)';
 
   @override
-  String get aSystemConfigurationPageInvoiceCodePrefix => 'پیشوند کوډ صورت‌حساب';
+  String get aSystemConfigurationPageInvoiceCodePrefix =>
+      'پیشوند کوډ صورت‌حساب';
 
   @override
   String get aSystemConfigurationPageReadOldTicketsWithoutASubscription =>
@@ -34971,8 +34861,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'زمان پایی کپچا (ثانیه، ۶۰–۶۰۰)';
 
   @override
-  String get aSystemConfigurationPageCaptchaCharacterSet =>
-      'ډول کاراکتر کپچا';
+  String get aSystemConfigurationPageCaptchaCharacterSet => 'ډول کاراکتر کپچا';
 
   @override
   String get aSystemConfigurationPageDigitsOnly => 'فقط عدد';
@@ -35052,7 +34941,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'مدت بن خودکار په فایروال (ثانیه، ۶۰ تا ۸۶۴۰۰)';
 
   @override
-  String get aSystemConfigurationPageOtherLimitsPerIp => 'نور محدودیتونه (په هر IP)';
+  String get aSystemConfigurationPageOtherLimitsPerIp =>
+      'نور محدودیتونه (په هر IP)';
 
   @override
   String get aSystemConfigurationPageSignUpMaxRequestsWindowIs =>
@@ -35094,7 +34984,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aSystemConfigurationPageRefreshReport => 'بروزرسانی راپور';
 
   @override
-  String get aSystemConfigurationPageNothingToShowYet => 'داده‌ای لپاره ښودل نه دی.';
+  String get aSystemConfigurationPageNothingToShowYet =>
+      'داده‌ای لپاره ښودل نه دی.';
 
   @override
   String aSystemConfigurationPageTotalEventsP0(String p0) {
@@ -35169,10 +35060,12 @@ class AppLocalizationsPs extends AppLocalizations {
       'د خبرتیا څارنې کارګر بیا پیل شي؟';
 
   @override
-  String get aSystemMonitoringPageRestartingWorker => 'په حال راه‌اندازی مجدد کارگر…';
+  String get aSystemMonitoringPageRestartingWorker =>
+      'په حال راه‌اندازی مجدد کارگر…';
 
   @override
-  String get aSystemMonitoringPageWorkerRestarted => 'کارگر دوباره راه‌اندازی شو';
+  String get aSystemMonitoringPageWorkerRestarted =>
+      'کارگر دوباره راه‌اندازی شو';
 
   @override
   String get aSystemMonitoringPageRestartFailed => 'تېروتنه په راه‌اندازی مجدد';
@@ -35181,7 +35074,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aSystemMonitoringPageDegraded => 'کاهش عملکرد';
 
   @override
-  String get aSystemScriptsPageCouldNotLoadScripts => 'تېروتنه په بارول اسکریپت‌ها';
+  String get aSystemScriptsPageCouldNotLoadScripts =>
+      'تېروتنه په بارول اسکریپت‌ها';
 
   @override
   String get aSystemScriptsPageConfirmARealRun => 'تایید اجرای واقعی';
@@ -35194,7 +35088,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'عبارت باید دقیقاً RUN وي';
 
   @override
-  String get aSystemScriptsPageScriptRunQueued => 'اجرای اسکریپت په صف قرار گرفت';
+  String get aSystemScriptsPageScriptRunQueued =>
+      'اجرای اسکریپت په صف قرار گرفت';
 
   @override
   String get aSystemScriptsPageCouldNotStartTheRun => 'تېروتنه په شروع اجرا';
@@ -35207,7 +35102,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aSystemScriptsPageRunAScript => 'اجرای اسکریپت';
 
   @override
-  String get aSystemScriptsPageDryRunNoChanges => 'اجرای آزمایشی (پرته له اعمال تغییر)';
+  String get aSystemScriptsPageDryRunNoChanges =>
+      'اجرای آزمایشی (پرته له اعمال تغییر)';
 
   @override
   String get aSystemScriptsPageBusinessIdOptional => 'سوداګرۍ ID (optional)';
@@ -35240,8 +35136,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'ایمپورټ آغاز شو. حالت په نوار بالا دیده کېږي.';
 
   @override
-  String get aTaxProductCodesPageCouldNotUploadTheFile =>
-      'لېږل فایل ناکام بود';
+  String get aTaxProductCodesPageCouldNotUploadTheFile => 'لېږل فایل ناکام بود';
 
   @override
   String get aTaxProductCodesPageImportFinished => 'ایمپورت تمام شو';
@@ -35273,7 +35168,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aTaxProductCodesPageUploadingFile => 'په حال بارول فایل';
 
   @override
-  String get aTaxProviderAdminPageTaxInvoiceProvider => 'ارائه‌دهندهٔ لېږل صورتحساب مالیهی';
+  String get aTaxProviderAdminPageTaxInvoiceProvider =>
+      'ارائه‌دهندهٔ لېږل صورتحساب مالیهی';
 
   @override
   String get aUserAppPermissionsPageSupportOperator => 'اپراتور پشتیبانی';
@@ -35290,7 +35186,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'تنظیمات سراسری سیستم';
 
   @override
-  String get aUserAppPermissionsPageApplicationUsers => 'کارنان په سطح اپلیکیشن';
+  String get aUserAppPermissionsPageApplicationUsers =>
+      'کارنان په سطح اپلیکیشن';
 
   @override
   String get aUserAppPermissionsPageSystemBusinesses => 'سوداګرۍونه سیستم';
@@ -35319,8 +35216,7 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get aUserManagementPageRefreshRecentActivity =>
-      'بازخوانی فعالیت اخیر';
+  String get aUserManagementPageRefreshRecentActivity => 'بازخوانی فعالیت اخیر';
 
   @override
   String get aUserManagementPageNoUsersFound => 'کارنی یافت نشد';
@@ -35330,8 +35226,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'فعال‌سازی کارنان ټاکل‌شده';
 
   @override
-  String get aUserManagementPageSuspendSelectedUsers =>
-      'تعلیق کارنان ټاکل‌شده';
+  String get aUserManagementPageSuspendSelectedUsers => 'تعلیق کارنان ټاکل‌شده';
 
   @override
   String get aUserManagementPageSuspend => 'تعلیق';
@@ -35442,7 +35337,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aUserManagementPageRecentActivity2 => 'آخرین فعالیت‌ها';
 
   @override
-  String get aUserManagementPageNoEventsToShow => 'رخدادی لپاره ښودل شتون نلري.';
+  String get aUserManagementPageNoEventsToShow =>
+      'رخدادی لپاره ښودل شتون نلري.';
 
   @override
   String get aUserManagementPageUnknownDevice => 'دستگاه نامشخص';
@@ -35514,8 +35410,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aWalletPayoutsAdminPageCreated => 'جوړ شو';
 
   @override
-  String get aWalletPayoutsAdminPageTrackingCodeCopied =>
-      'کوډ پیگیری کپی شو';
+  String get aWalletPayoutsAdminPageTrackingCodeCopied => 'کوډ پیگیری کپی شو';
 
   @override
   String get aWalletPayoutsAdminPageAccountHolder => 'صاحب حساب';
@@ -35633,16 +35528,14 @@ class AppLocalizationsPs extends AppLocalizations {
       'موضوع تلواله ایمیل';
 
   @override
-  String get aNotificationEventTypesAdminDefaultEmailBody =>
-      'متن تلواله ایمیل';
+  String get aNotificationEventTypesAdminDefaultEmailBody => 'متن تلواله ایمیل';
 
   @override
   String get aNotificationEventTypesAdminDefaultTemplatesSaved =>
       'بڼهونه تلواله ساتل شو';
 
   @override
-  String get aNotificationEventTypesAdminDefaultTemplates =>
-      'بڼهونه تلواله';
+  String get aNotificationEventTypesAdminDefaultTemplates => 'بڼهونه تلواله';
 
   @override
   String get aNotificationEventTypesAdminSmsAndEmailUseTheseTexts =>
@@ -35653,7 +35546,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'لټون په نام یا کد رویداد';
 
   @override
-  String get aNotificationEventTypesAdminNoEventsFound => 'رویدادی ونه موندل شو';
+  String get aNotificationEventTypesAdminNoEventsFound =>
+      'رویدادی ونه موندل شو';
 
   @override
   String get aNotificationTemplatesAdminPageNotificationTemplates =>
@@ -35710,8 +35604,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aNotificationTemplatesAdminPageChannel => 'کانال *';
 
   @override
-  String get aNotificationTemplatesAdminPageChooseAChannel =>
-      'ټاکل کانال';
+  String get aNotificationTemplatesAdminPageChooseAChannel => 'ټاکل کانال';
 
   @override
   String get aNotificationTemplatesAdminPageLanguageOptional =>
@@ -35749,15 +35642,15 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get aNotificationTemplatesAdminPageTemplateDeleted =>
-      'قالب ړنګول شد';
+  String get aNotificationTemplatesAdminPageTemplateDeleted => 'قالب ړنګول شد';
 
   @override
   String get aNotificationsSettingsPageBotTokensWebhooksAndSmsPersonal =>
       'توکن ربات، وب‌هوک او پیامک. ترجیح شخصی په تنظیمات حساب دی.';
 
   @override
-  String get aNotificationsSettingsPageAdvancedTelegram => 'تنظیمات پیشرفته تلگرام';
+  String get aNotificationsSettingsPageAdvancedTelegram =>
+      'تنظیمات پیشرفته تلگرام';
 
   @override
   String get aNotificationsSettingsPageBotTokenUsernameAndWebhook =>
@@ -35800,8 +35693,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'د راز لرې کولو لپاره پاک کړئ او خوندي کړئ. ماسک د ساتلو لپاره بې بدلون پریږدئ.';
 
   @override
-  String get aSupportMcpConnectionsPageMcpConnectionToken =>
-      'توکن نښلېدنه MCP';
+  String get aSupportMcpConnectionsPageMcpConnectionToken => 'توکن نښلېدنه MCP';
 
   @override
   String get aSupportMcpConnectionsPageThisTokenIsShownOnlyOnce =>
@@ -35895,8 +35787,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get invTxPaidPercent => 'تادیه‌شوې سلنه:';
 
   @override
-  String get invTxRateStoredOnTheTransaction =>
-      'په معامله کې ثبت شوی نرخ';
+  String get invTxRateStoredOnTheTransaction => 'په معامله کې ثبت شوی نرخ';
 
   @override
   String get invTxDocumentExchangeRate => 'د سند د تبادلې نرخ';
@@ -35975,8 +35866,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get invTxDiffersByMoreThan25 => 'له ۲۵٪ څخه زیات توپیر لري.\n';
 
   @override
-  String get invTxDoYouWantToSaveThis =>
-      'ایا په قصد دا مبلغ خوندي کوئ؟';
+  String get invTxDoYouWantToSaveThis => 'ایا په قصد دا مبلغ خوندي کوئ؟';
 
   @override
   String get invTxAmountIsRequired2 => 'مبلغ اړین دی';
@@ -36019,7 +35909,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get storageFilesExtraSize => 'حجم اضافی:';
 
   @override
-  String get storageFilesZipFileDownloaded => 'فایل ZIP په بریالیتوب سره ښکته‌کول شو';
+  String get storageFilesZipFileDownloaded =>
+      'فایل ZIP په بریالیتوب سره ښکته‌کول شو';
 
   @override
   String get storageFilesAvailable2 => 'موجود';
@@ -36068,8 +35959,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get storageFilesFileDownloaded => 'فایل په بریالیتوب سره ښکته‌کول شو';
 
   @override
-  String get aAnnouncementsAdminPageAtLeast10Characters =>
-      'حداقل ۱۰ توری';
+  String get aAnnouncementsAdminPageAtLeast10Characters => 'حداقل ۱۰ توری';
 
   @override
   String get aAnnouncementsAdminPageCritical => 'حیاتی';
@@ -36185,11 +36075,11 @@ class AppLocalizationsPs extends AppLocalizations {
   String get productTax3MobilePhones => '۳- موبایل';
 
   @override
-  String get productTax4ElectricalHomeAppliances =>
-      '۴- لوازم خانگی برقی';
+  String get productTax4ElectricalHomeAppliances => '۴- لوازم خانگی برقی';
 
   @override
-  String get productTax5VehicleSpareParts => '۵- قطعات مصرفی او یدکی وسایل نقلیه';
+  String get productTax5VehicleSpareParts =>
+      '۵- قطعات مصرفی او یدکی وسایل نقلیه';
 
   @override
   String get productTax6PetroleumGasAndPetrochemicalProducts =>
@@ -36210,8 +36100,7 @@ class AppLocalizationsPs extends AppLocalizations {
       '۱۰- ژوندي څاروي، سپینه او سره غوښه';
 
   @override
-  String get productTax11BasicAgriculturalProducts =>
-      '۱۱- اساسي کرنیز محصولات';
+  String get productTax11BasicAgriculturalProducts => '۱۱- اساسي کرنیز محصولات';
 
   @override
   String get productTax12OtherGoods => '۱۲- سایر توکی ها';
@@ -36636,8 +36525,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get openingBalAddCashRegister => 'زیاتول صندوق';
 
   @override
-  String get openingBalSelectAndAddACashRegister =>
-      'ټاکل او زیاتول صندوق';
+  String get openingBalSelectAndAddACashRegister => 'ټاکل او زیاتول صندوق';
 
   @override
   String get openingBalAddPettyCash => 'زیاتول تنخواه';
@@ -36690,8 +36578,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get openingBalAddAccount => 'زیاتول حساب';
 
   @override
-  String get openingBalSearchAndSelectAnAccount =>
-      'لټون او ټاکل حساب';
+  String get openingBalSearchAndSelectAnAccount => 'لټون او ټاکل حساب';
 
   @override
   String get openingBalEquityAccount => 'حساب حقوق صاحبان سهام';
@@ -36743,8 +36630,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get openingBalExample10203 => 'مثال: 10203';
 
   @override
-  String get openingBalCashRegisterControlAccount =>
-      'حساب کنترل صندوق';
+  String get openingBalCashRegisterControlAccount => 'حساب کنترل صندوق';
 
   @override
   String get openingBalExample10202 => 'مثال: 10202';
@@ -36806,19 +36692,24 @@ class AppLocalizationsPs extends AppLocalizations {
   String get openingBalRepairWarehouseButton => 'Post missing opening receipts';
 
   @override
-  String get openingBalRepairWarehouseTooltip => 'Creates posted warehouse receipts for opening quantities that never got a warehouse document. The opening-balance voucher and invoices are not changed.';
+  String get openingBalRepairWarehouseTooltip =>
+      'Creates posted warehouse receipts for opening quantities that never got a warehouse document. The opening-balance voucher and invoices are not changed.';
 
   @override
-  String get openingBalRepairWarehouseTitle => 'Post missing opening warehouse receipts';
+  String get openingBalRepairWarehouseTitle =>
+      'Post missing opening warehouse receipts';
 
   @override
-  String get openingBalRepairWarehouseIntro => 'The opening-balance voucher records accounting stock. Warehouse stock changes only when a warehouse receipt is posted. If warehouse documents were skipped when saving, or the voucher was finalized before this feature existed, accounting can show a quantity while warehouse stock is zero or negative.';
+  String get openingBalRepairWarehouseIntro =>
+      'The opening-balance voucher records accounting stock. Warehouse stock changes only when a warehouse receipt is posted. If warehouse documents were skipped when saving, or the voucher was finalized before this feature existed, accounting can show a quantity while warehouse stock is zero or negative.';
 
   @override
-  String get openingBalRepairWarehouseDoes => 'This action does not unfinalize the voucher and does not change sales invoices or existing issues. It only posts inbound receipts for the same quantity and warehouse as each opening-balance line, linked to this voucher.';
+  String get openingBalRepairWarehouseDoes =>
+      'This action does not unfinalize the voucher and does not change sales invoices or existing issues. It only posts inbound receipts for the same quantity and warehouse as each opening-balance line, linked to this voucher.';
 
   @override
-  String get openingBalRepairWarehouseDoesNot => 'It does not record purchases, stock counts, or what is physically on the shelf. Run it once; a second run creates nothing if the opening receipts already exist.';
+  String get openingBalRepairWarehouseDoesNot =>
+      'It does not record purchases, stock counts, or what is physically on the shelf. Run it once; a second run creates nothing if the opening receipts already exist.';
 
   @override
   String openingBalRepairWarehouseWillCreate(String p0) {
@@ -36846,10 +36737,12 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get openingBalRepairWarehouseHasSales => 'Has a posted sales/other warehouse document; that is expected and is not a reason to skip.';
+  String get openingBalRepairWarehouseHasSales =>
+      'Has a posted sales/other warehouse document; that is expected and is not a reason to skip.';
 
   @override
-  String get openingBalRepairWarehouseNothing => 'Every product on this opening balance already has a linked warehouse receipt. Nothing to post.';
+  String get openingBalRepairWarehouseNothing =>
+      'Every product on this opening balance already has a linked warehouse receipt. Nothing to post.';
 
   @override
   String get openingBalRepairWarehouseConfirm => 'Post selected receipts';
@@ -36858,7 +36751,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get openingBalRepairWarehouseCancel => 'Cancel';
 
   @override
-  String get openingBalRepairWarehouseSelectNone => 'Select at least one product to post receipts.';
+  String get openingBalRepairWarehouseSelectNone =>
+      'Select at least one product to post receipts.';
 
   @override
   String openingBalRepairWarehouseSuccessP0(String p0) {
@@ -36866,7 +36760,8 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get openingBalRepairWarehouseSuccessNone => 'No receipts were posted. Selected products already had opening warehouse receipts.';
+  String get openingBalRepairWarehouseSuccessNone =>
+      'No receipts were posted. Selected products already had opening warehouse receipts.';
 
   @override
   String openingBalRepairWarehouseFailedP0(String p0) {
@@ -36874,22 +36769,28 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get openingBalRepairWarehousePostedHint => 'Accounting stock comes from this voucher. Warehouse stock comes only from posted warehouse documents. If they do not match, use “Post missing opening receipts”.';
+  String get openingBalRepairWarehousePostedHint =>
+      'Accounting stock comes from this voucher. Warehouse stock comes only from posted warehouse documents. If they do not match, use “Post missing opening receipts”.';
 
   @override
-  String get openingBalRepairWarehouseOverlapConfirm => 'Selected products already have a posted manual or adjustment inbound. Posting an opening receipt will add warehouse stock again. Continue only if those receipts were not meant to replace this missing opening receipt.';
+  String get openingBalRepairWarehouseOverlapConfirm =>
+      'Selected products already have a posted manual or adjustment inbound. Posting an opening receipt will add warehouse stock again. Continue only if those receipts were not meant to replace this missing opening receipt.';
 
   @override
-  String get openingBalRepairWarehouseSkipReasonNoTrack => 'Inventory tracking is off';
+  String get openingBalRepairWarehouseSkipReasonNoTrack =>
+      'Inventory tracking is off';
 
   @override
-  String get openingBalRepairWarehouseSkipReasonUnique => 'Unique-item inventory is not filled from this repair';
+  String get openingBalRepairWarehouseSkipReasonUnique =>
+      'Unique-item inventory is not filled from this repair';
 
   @override
-  String get openingBalRepairWarehouseSkipReasonExceeds => 'Linked opening receipts already exceed the voucher quantity';
+  String get openingBalRepairWarehouseSkipReasonExceeds =>
+      'Linked opening receipts already exceed the voucher quantity';
 
   @override
-  String get openingBalRepairWarehouseSkipReasonOther => 'Cannot create an opening receipt for this product';
+  String get openingBalRepairWarehouseSkipReasonOther =>
+      'Cannot create an opening receipt for this product';
 
   @override
   String get openingBalSavedWithWarehouseDocs =>
@@ -37104,8 +37005,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get pubShareLineAmount => 'د کرښې مقدار';
 
   @override
-  String get pubShareInvoiceAdditionsAndDeductions =>
-      'د رسید اضافې او کمې';
+  String get pubShareInvoiceAdditionsAndDeductions => 'د رسید اضافې او کمې';
 
   @override
   String get pubShareAddition => 'اضافه';
@@ -37229,12 +37129,10 @@ class AppLocalizationsPs extends AppLocalizations {
   String get pubShareContinueToGateway => 'ګیټ وې ته دوام ورکړئ';
 
   @override
-  String get pubShareGatewayLinkWasNotReceived =>
-      'د ګیټ وې لینک ترلاسه نه شو';
+  String get pubShareGatewayLinkWasNotReceived => 'د ګیټ وې لینک ترلاسه نه شو';
 
   @override
-  String get pubShareTheGatewayLinkCouldNotBe =>
-      'د ګیټ وې لینک نشي خلاصی کیدی';
+  String get pubShareTheGatewayLinkCouldNotBe => 'د ګیټ وې لینک نشي خلاصی کیدی';
 
   @override
   String get pubShareInstallmentDetails => 'اطلاعات اقساط';
@@ -37306,14 +37204,14 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get expIncExpenseAndIncomeDocuments => 'مدیریت لاسوندونه هزینه او درآمد';
+  String get expIncExpenseAndIncomeDocuments =>
+      'مدیریت لاسوندونه هزینه او درآمد';
 
   @override
   String get expIncIncome => 'درآمدها';
 
   @override
-  String get expIncSelectAnAccountFromTheTree =>
-      'ټاکل حساب له درخت';
+  String get expIncSelectAnAccountFromTheTree => 'ټاکل حساب له درخت';
 
   @override
   String get expIncNoExpenseOrIncomeDocumentsFound =>
@@ -37341,8 +37239,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get expIncChooseDocumentType => 'ډول لاسوند ټاکل کړئ:';
 
   @override
-  String get expIncYouDoNotHavePermissionTo2 =>
-      'دسترسی لازم لپاره سمول ندارید';
+  String get expIncYouDoNotHavePermissionTo2 => 'دسترسی لازم لپاره سمول ندارید';
 
   @override
   String get expIncYouDoNotHavePermissionTo3 =>
@@ -37461,8 +37358,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'تېروتنه: فاکتور باید لږترلږه یک ردیف داشته وي';
 
   @override
-  String get docDetailsAmountMustBeAPositiveNumber =>
-      'مبلغ باید عدد مثبت وي';
+  String get docDetailsAmountMustBeAPositiveNumber => 'مبلغ باید عدد مثبت وي';
 
   @override
   String get docDetailsTransactionsTotalExceedsTheInvoiceAmount =>
@@ -37608,7 +37504,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get whDocPageRecipientPhone => 'تلفن تحویل گیرنده';
 
   @override
-  String get whDocPageTrackingBillOfLading => 'د تعقیب شمیره/د بار وړلو سند/رسید';
+  String get whDocPageTrackingBillOfLading =>
+      'د تعقیب شمیره/د بار وړلو سند/رسید';
 
   @override
   String get whDocPageNoLines => 'خطی شتون نلري';
@@ -37738,8 +37635,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'د اقساطو د اصل توپیر توازن شو';
 
   @override
-  String get invLeftBalancePrincipalDifference =>
-      'د اصل توپیر توازن';
+  String get invLeftBalancePrincipalDifference => 'د اصل توپیر توازن';
 
   @override
   String invLeftPrincipalTotalP0(String p0) {
@@ -37770,8 +37666,7 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get invLeftIsNotDefinedInTheBom =>
-      'په د فرمول خروجیو کې تعریف نشوی.';
+  String get invLeftIsNotDefinedInTheBom => 'په د فرمول خروجیو کې تعریف نشوی.';
 
   @override
   String invLeftProductP0(String p0) {
@@ -37846,12 +37741,10 @@ class AppLocalizationsPs extends AppLocalizations {
       'د فاکتور شمېره یوازې انګلیسي حروف، عددونه، خط ټیره او زیرخط لرلی شي';
 
   @override
-  String get invLeftInvoiceNumberIsBeingPrepared =>
-      'د فاکتور شمېره چمتو کېږي';
+  String get invLeftInvoiceNumberIsBeingPrepared => 'د فاکتور شمېره چمتو کېږي';
 
   @override
-  String get invLeftInvoiceNumberIsNotReadyYet =>
-      'د فاکتور شمېره لا چمتو نده';
+  String get invLeftInvoiceNumberIsNotReadyYet => 'د فاکتور شمېره لا چمتو نده';
 
   @override
   String get invLeftEnterAtLeastOneProductService =>
@@ -37915,8 +37808,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'د کارمزد سلنه باید د ۰ تر ۱۰۰ پورې وي';
 
   @override
-  String get invLeftFeeAmountCannotBeNegative =>
-      'د کارمزد مبلغ منفي نشي کیدی';
+  String get invLeftFeeAmountCannotBeNegative => 'د کارمزد مبلغ منفي نشي کیدی';
 
   @override
   String invLeftInstallmentPrincipalP0DoesNotMatch(String p0, String p1) {
@@ -37924,8 +37816,7 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get invLeftYouDoNotHaveAccessTo =>
-      'تاسو د دې فاکتور ډول لاسرسی نلرئ';
+  String get invLeftYouDoNotHaveAccessTo => 'تاسو د دې فاکتور ډول لاسرسی نلرئ';
 
   @override
   String get invLeftBomRelatedRowsWereRemovedBecause =>
@@ -38291,7 +38182,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get ntfLeftTemplateName => 'د ټیمپلیټ نوم *';
 
   @override
-  String get ntfLeftEGInvoiceCreatedSms2 => 'د بیلګې په توګه د رامینځته شوي رسید SMS';
+  String get ntfLeftEGInvoiceCreatedSms2 =>
+      'د بیلګې په توګه د رامینځته شوي رسید SMS';
 
   @override
   String get ntfLeftDescriptionOptional => 'توضیحات (اختیاري)';
@@ -38311,8 +38203,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'رویدادی که باعث لېږل نوتیفیکیشن کېږي';
 
   @override
-  String get ntfLeftSelectingAnEventIsRequired =>
-      'ټاکل رویداد اړین دی';
+  String get ntfLeftSelectingAnEventIsRequired => 'ټاکل رویداد اړین دی';
 
   @override
   String get ntfLeftSendChannel => 'کانال واستوئ *';
@@ -38339,7 +38230,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get ntfLeftMessageBody => 'محتوای پیام *';
 
   @override
-  String get ntfLeftEmailBodyUsingVariables => 'محتوای ایمیل سره دیفاده له متغیرها...';
+  String get ntfLeftEmailBodyUsingVariables =>
+      'محتوای ایمیل سره دیفاده له متغیرها...';
 
   @override
   String get ntfLeftContentIsRequired => 'Content is اړین';
@@ -38415,8 +38307,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'فاصله دور | په الگاو مهم دی (مثل Jinja2).';
 
   @override
-  String get crmEntLeftOrganizationContactsUpdated =>
-      'د سازمان اړیکې تازه شوې';
+  String get crmEntLeftOrganizationContactsUpdated => 'د سازمان اړیکې تازه شوې';
 
   @override
   String get crmEntLeftContactRemovedFromTheOrganization =>
@@ -38437,8 +38328,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get crmEntLeftQuotaSaved => 'سهمیه خوندي شوه';
 
   @override
-  String get crmEntLeftSelectTheManagerAndMember =>
-      'مدیر او غړی وټاکئ';
+  String get crmEntLeftSelectTheManagerAndMember => 'مدیر او غړی وټاکئ';
 
   @override
   String get crmEntLeftManagerRelationshipSaved => 'د مدیر اړیکه خوندي شوه';
@@ -38695,8 +38585,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get crmEntLeftLeadTakenFromTheQueue => 'سرچینه له صفه واخیستل شوه';
 
   @override
-  String get crmEntLeftManagerRelationshipRemoved =>
-      'د مدیر اړیکه لرې شوه';
+  String get crmEntLeftManagerRelationshipRemoved => 'د مدیر اړیکه لرې شوه';
 
   @override
   String get crmEntLeftAccessRemoved => 'لاسرسی لرې شو';
@@ -38803,12 +38692,10 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get yeCloseErrorClosingTheFiscalYear =>
-      'تېروتنه په تړل مالیه کال';
+  String get yeCloseErrorClosingTheFiscalYear => 'تېروتنه په تړل مالیه کال';
 
   @override
-  String get yeCloseClosingTheFiscalYearFailed =>
-      'د مالي کال بندول ناکام شول.';
+  String get yeCloseClosingTheFiscalYearFailed => 'د مالي کال بندول ناکام شول.';
 
   @override
   String get yeClosePleaseCheck => 'مهرباني وکړئ موارد زیر بررسی کړئ:\n';
@@ -38824,8 +38711,7 @@ class AppLocalizationsPs extends AppLocalizations {
       '• دا چې اوسنی مالي کال شتون لري';
 
   @override
-  String get yeCloseThatTheRequiredAccountsExist =>
-      '• وجود حسابونه لازم';
+  String get yeCloseThatTheRequiredAccountsExist => '• وجود حسابونه لازم';
 
   @override
   String get yeCloseIncomeAccounts => 'حسابونه درآمد';
@@ -38970,7 +38856,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get smsBankEnterASampleSms => 'د SMS یوه نمونه دننه کړئ';
 
   @override
-  String get smsBankNoPatternMatchedThisSms => 'هیڅ نمونې د دې SMS سره سمون نه خوري';
+  String get smsBankNoPatternMatchedThisSms =>
+      'هیڅ نمونې د دې SMS سره سمون نه خوري';
 
   @override
   String get smsBankDeposit => 'واریز';
@@ -38979,8 +38866,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get smsBankWithdrawal => 'برداشت';
 
   @override
-  String get smsBankBusinessSelectionRequired =>
-      ' · نیاز ته ټاکل سوداګرۍ';
+  String get smsBankBusinessSelectionRequired => ' · نیاز ته ټاکل سوداګرۍ';
 
   @override
   String smsBankMatchP0P1Irr(String p0, String p1) {
@@ -39018,8 +38904,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'مجوز پیامک هنوز داده نشده — سره روشن کول درخودی کېږي';
 
   @override
-  String get smsBankSeveralBusinessesAreActive =>
-      'چند سوداګرۍ فعال دی';
+  String get smsBankSeveralBusinessesAreActive => 'چند سوداګرۍ فعال دی';
 
   @override
   String get smsBankIfAnSmsMatchesSeveralBusinesses =>
@@ -39133,8 +39018,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get smsBankEnterASampleSmsFirst => 'لومړی د SMS یوه نمونه دننه کړئ';
 
   @override
-  String get smsBankNoAmountWasFoundInThe =>
-      'مبلغی په نمونه پیدا نشد';
+  String get smsBankNoAmountWasFoundInThe => 'مبلغی په نمونه پیدا نشد';
 
   @override
   String get smsBankDeposit2 => 'واريز';
@@ -39147,8 +39031,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get smsBankPatternNameIsRequired => 'نوم الگو لازم دی';
 
   @override
-  String get smsBankThePatternTemplateIsEmpty =>
-      'د نمونې ټیمپلیټ خالي دی';
+  String get smsBankThePatternTemplateIsEmpty => 'د نمونې ټیمپلیټ خالي دی';
 
   @override
   String get smsBankEditPattern => 'سمول الگو';
@@ -39157,8 +39040,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get smsBankPatternName => 'نوم الگو';
 
   @override
-  String get smsBankSenderHintsCommaSeparated =>
-      'راهنمای فرستنده (سره ویرگول)';
+  String get smsBankSenderHintsCommaSeparated => 'راهنمای فرستنده (سره ویرگول)';
 
   @override
   String get smsBankEGTejarat => 'مثلاً تجارت، Tejarat';
@@ -39245,8 +39127,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'څو شرطونه (AND/OR) یا یوه بولین عبارت';
 
   @override
-  String get wfNodeCombineSeveralSimpleConditions =>
-      'ترکیب چند شرط ساده';
+  String get wfNodeCombineSeveralSimpleConditions => 'ترکیب چند شرط ساده';
 
   @override
   String get wfNodeBehaviorOnEvaluationError => 'رفتار په تېروتنهی ارزیابی';
@@ -39271,7 +39152,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get wfNodeOnError => 'On تېروتنه';
 
   @override
-  String get wfNodeEnterAConditionExpression => 'عبارت شرط (expression) وارد کړئ';
+  String get wfNodeEnterAConditionExpression =>
+      'عبارت شرط (expression) وارد کړئ';
 
   @override
   String get wfNodeCombinedConditionsEachRowIsA =>
@@ -39782,8 +39664,7 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get chkLeftReturnIsNotAllowedInThe =>
-      'عودت په حالت فعلی مجله نه دی';
+  String get chkLeftReturnIsNotAllowedInThe => 'عودت په حالت فعلی مجله نه دی';
 
   @override
   String get chkLeftInvalidCheckType => 'د چیک ډول ناسمه ده';
@@ -39798,8 +39679,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get chkLeftBounceCheck => 'برگشت چک';
 
   @override
-  String get chkLeftAreYouSureYouWantTo =>
-      'آیا له برگشت دا چک مطمئن یاست؟';
+  String get chkLeftAreYouSureYouWantTo => 'آیا له برگشت دا چک مطمئن یاست؟';
 
   @override
   String get chkLeftDepositCheckToBank => 'سپرده چک ته بانک';
@@ -39842,7 +39722,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'هیچ لاسوند ترلاسه یا تادیهی یافت نشد';
 
   @override
-  String get rpLeftErrorLoadingInstallments => 'تېروتنه په بارولو کې installments';
+  String get rpLeftErrorLoadingInstallments =>
+      'تېروتنه په بارولو کې installments';
 
   @override
   String get rpLeftNoInstallmentPlanIsRecordedFor =>
@@ -39954,8 +39835,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get hsLeftPdfIsReady => 'PDF آماده شو';
 
   @override
-  String get hsLeftYouDoNotHaveExcelExport =>
-      'دسترسی خروجی اکسل ندارید';
+  String get hsLeftYouDoNotHaveExcelExport => 'دسترسی خروجی اکسل ندارید';
 
   @override
   String get hsLeftExcelIsReady => 'اکسل چمتو دی';
@@ -40087,8 +39967,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get crmSeqSequenceDeleted => 'لړۍ حذف شوه';
 
   @override
-  String get crmSeqTheStageListCouldNotBe =>
-      'د مرحلو لست بار نشو.';
+  String get crmSeqTheStageListCouldNotBe => 'د مرحلو لست بار نشو.';
 
   @override
   String get crmSeqSampleCustomer => 'نمونه پیرودونکی';
@@ -40124,8 +40003,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'که پیرودونکی په ویب چټ کې ځواب ورکړي، فعاله نوم لیکنه لغوه کېږي.';
 
   @override
-  String get crmSeqStopOnClosingTheOpportunity =>
-      'د فرصت په تړلو بندول';
+  String get crmSeqStopOnClosingTheOpportunity => 'د فرصت په تړلو بندول';
 
   @override
   String get crmSeqClosingASalesOpportunityStopsThat =>
@@ -40164,12 +40042,10 @@ class AppLocalizationsPs extends AppLocalizations {
   String get crmSeqAddStep => 'ګام زیات کړئ';
 
   @override
-  String get crmSeqNoStageIsDefinedInThe =>
-      'په د پلور پایپلاین کې مرحله نشته.';
+  String get crmSeqNoStageIsDefinedInThe => 'په د پلور پایپلاین کې مرحله نشته.';
 
   @override
-  String get crmSeqNoStageIsDefinedInThe2 =>
-      'په د سرچینې فانل کې مرحله نشته.';
+  String get crmSeqNoStageIsDefinedInThe2 => 'په د سرچینې فانل کې مرحله نشته.';
 
   @override
   String get crmSeqReload => 'بیا بارول';
@@ -40269,8 +40145,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get dashLeftTopSellingProducts => 'توکیونه پرپلور';
 
   @override
-  String get dashLeftLatestReceiptsAndPayments =>
-      'آخرین ترلاسه او تادیه‌ها';
+  String get dashLeftLatestReceiptsAndPayments => 'آخرین ترلاسه او تادیه‌ها';
 
   @override
   String get dashLeftDebtorsSummary => 'خلاصه بدهکاران';
@@ -40587,12 +40462,10 @@ class AppLocalizationsPs extends AppLocalizations {
       'در چاپ بعد له ارتفاع واقعی محتوای مقصد قرار نیسي.';
 
   @override
-  String get stV3FixedPointsRelativeToThePage =>
-      'نقاط ثابت نسبت ته صفحه';
+  String get stV3FixedPointsRelativeToThePage => 'نقاط ثابت نسبت ته صفحه';
 
   @override
-  String get stV3BottomConnectionBehaviorInPrint =>
-      'رفتار اتصال پایین په چاپ';
+  String get stV3BottomConnectionBehaviorInPrint => 'رفتار اتصال پایین په چاپ';
 
   @override
   String get stV3BottomOfTheLastPage => 'پایین صفحه آخر';
@@ -41242,8 +41115,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get crmLdRFunnelStage => 'د فانل مرحله';
 
   @override
-  String get crmLdRFunnelStagesAreNotAvailable =>
-      'د فانل مرحلې شتون نلري.';
+  String get crmLdRFunnelStagesAreNotAvailable => 'د فانل مرحلې شتون نلري.';
 
   @override
   String crmLdRSourceP0(String p0) {
@@ -41251,8 +41123,7 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get crmLdRNoDescriptionHasBeenRecorded =>
-      'تشریح ثبت شوې نه ده.';
+  String get crmLdRNoDescriptionHasBeenRecorded => 'تشریح ثبت شوې نه ده.';
 
   @override
   String get crmLdRTask => 'دنده';
@@ -41536,7 +41407,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'د نېټې سلسله (د فرصت د جوړېدو پر بنسټ):';
 
   @override
-  String get crmRepDateRangeByLeadCreated => 'د نېټې سلسله (د سرچینې د جوړېدو پر بنسټ):';
+  String get crmRepDateRangeByLeadCreated =>
+      'د نېټې سلسله (د سرچینې د جوړېدو پر بنسټ):';
 
   @override
   String get crmRepLeadCount => 'د سرچینو شمېر';
@@ -41549,8 +41421,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get crmTkTaskCompleted => 'دنده بشپړه شوه';
 
   @override
-  String get crmTkDueDateMovedToTomorrow10 =>
-      'سررسید سبا ۱۰:۰۰ ته وځنډول شو';
+  String get crmTkDueDateMovedToTomorrow10 => 'سررسید سبا ۱۰:۰۰ ته وځنډول شو';
 
   @override
   String get crmTkHigh => 'لوړ';
@@ -41751,7 +41622,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get crmSetAutomaticLeadAssignment => 'د سرچینو اتوماتیک سپارنه';
 
   @override
-  String get crmSetUsersAllowedForAssignment => 'د سپارنې اجازه لرونکي کاروونکي:';
+  String get crmSetUsersAllowedForAssignment =>
+      'د سپارنې اجازه لرونکي کاروونکي:';
 
   @override
   String get crmSetFollowUpNotifications => 'د پیگیری خبرتیاوې';
@@ -41885,8 +41757,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get rptTplObsolete => 'منسوخ';
 
   @override
-  String get rptTplYouDoNotHavePermissionTo =>
-      'دسترسی تایید/انتشار بڼه ندارید';
+  String get rptTplYouDoNotHavePermissionTo => 'دسترسی تایید/انتشار بڼه ندارید';
 
   @override
   String rptTplThisTemplateHasWarningsP0Publish(String p0) {
@@ -41906,8 +41777,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get rptTplAReasonIsRequired => 'A reason is اړین';
 
   @override
-  String get rptTplYouDoNotHavePermissionTo2 =>
-      'دسترسی تایید بڼه ندارید';
+  String get rptTplYouDoNotHavePermissionTo2 => 'دسترسی تایید بڼه ندارید';
 
   @override
   String get rptTplTemplateStatusHistory => 'نېټهچه حالت قالب';
@@ -42091,10 +41961,12 @@ class AppLocalizationsPs extends AppLocalizations {
       'وروسته له ټاکل دا حساب، تفصیل شخص (سهامدار/شریک) ټاکل کړئ';
 
   @override
-  String get expIncFIncomeDocumentWasSaved => 'لاسوند درآمد سره بریالیتوب ثبت شد';
+  String get expIncFIncomeDocumentWasSaved =>
+      'لاسوند درآمد سره بریالیتوب ثبت شد';
 
   @override
-  String get expIncFExpenseDocumentWasSaved => 'لاسوند هزینه سره بریالیتوب ثبت شد';
+  String get expIncFExpenseDocumentWasSaved =>
+      'لاسوند هزینه سره بریالیتوب ثبت شد';
 
   @override
   String get expIncFExpenseIncomeAccounts => 'حسابونه لګښت/درآمد';
@@ -42315,8 +42187,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get inAppModeDnd => 'مه خفه کوه';
 
   @override
-  String get inAppModeDndHint =>
-      'تر دې چې حالت بدل کړئ بینر یا غږ نشته.';
+  String get inAppModeDndHint => 'تر دې چې حالت بدل کړئ بینر یا غږ نشته.';
 
   @override
   String get inAppSoundToggle => 'د نوو خبرتیاوو لپاره غږ وغږوه';
@@ -42328,8 +42199,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get inAppPreview => 'مخکې کتل';
 
   @override
-  String get inAppWebSoundHint =>
-      'ځینې براوزرونه تر لومړي کلیک غږ بندوي.';
+  String get inAppWebSoundHint => 'ځینې براوزرونه تر لومړي کلیک غږ بندوي.';
 
   @override
   String get inAppSoundDefault => 'تلواله (زنگ ۱)';
@@ -42496,8 +42366,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get atwScale8 => 'کوانتیلیون';
 
   @override
-  String get stCntSystemStockPostedWarehouse =>
-      'موجودی سیستم (ګدام posted)';
+  String get stCntSystemStockPostedWarehouse => 'موجودی سیستم (ګدام posted)';
 
   @override
   String get stCntYouCanContinueTheSameCount =>
@@ -42530,7 +42399,12 @@ class AppLocalizationsPs extends AppLocalizations {
   String get invDraftStartNew => 'Start new';
 
   @override
-  String get stCntPleaseSelectTheCountDate => 'مهرباني وکړئ نېټه شمارش ټاکل کړئ';
+  String get rptExcludeYearEndClosingDocuments =>
+      'Exclude year-end closing entries';
+
+  @override
+  String get stCntPleaseSelectTheCountDate =>
+      'مهرباني وکړئ نېټه شمارش ټاکل کړئ';
 
   @override
   String get stCntLoadTheProductListFirst => 'ابتدا لیست محصولات بارول کړئ';
@@ -42545,8 +42419,7 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get stCntCalculateTheDifferencesFirst =>
-      'ابتدا تفاوت‌ها محاسبه کړئ';
+  String get stCntCalculateTheDifferencesFirst => 'ابتدا تفاوت‌ها محاسبه کړئ';
 
   @override
   String get stCntThereIsNoDifferenceToCreate =>
@@ -42566,8 +42439,7 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get stCntStockCountVariancePostingType =>
-      'ډول ثبت اختلاف ګدامگردانی';
+  String get stCntStockCountVariancePostingType => 'ډول ثبت اختلاف ګدامگردانی';
 
   @override
   String get stCntPostVariancesAsExpenseIncomeGoods =>
@@ -42624,8 +42496,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get stCnt2EnterPhysicalStock => '2) فزیکي موجودي دننه کړئ';
 
   @override
-  String get stCnt3CalculateAndCreateTransfer =>
-      '3) د انتقال محاسبه او جوړول';
+  String get stCnt3CalculateAndCreateTransfer => '3) د انتقال محاسبه او جوړول';
 
   @override
   String get stCntCountDate => 'نېټه شمارش';
@@ -42695,8 +42566,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get stCntWithDifference => 'سره تفاوت';
 
   @override
-  String get prnSetGeneralSettingsAllInvoices =>
-      'تنظیمات عمومی (ټول فاکتورها)';
+  String get prnSetGeneralSettingsAllInvoices => 'تنظیمات عمومی (ټول فاکتورها)';
 
   @override
   String get prnSetWhenOffGeneralSettingsAllInvoices =>
@@ -42707,8 +42577,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'د رسید په سر کې د سوداګرۍ لوګو وښایاست';
 
   @override
-  String get prnSetShowCompanyStampSignature =>
-      'د شرکت مهر / لاسلیک ښکاره کړئ';
+  String get prnSetShowCompanyStampSignature => 'د شرکت مهر / لاسلیک ښکاره کړئ';
 
   @override
   String get prnSetInsertTheSavedStampAndSignature =>
@@ -42735,7 +42604,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'کل بخش امضای پلورنده په انتونه پاڼه PDF؛ تاسو کولی شئ پرته له خاموش کول بقیهٔ فاکتور مخفی کړئ';
 
   @override
-  String get prnSetShowBuyerSignatureBlock => 'د پیرودونکي د لاسلیک برخه وښایاست';
+  String get prnSetShowBuyerSignatureBlock =>
+      'د پیرودونکي د لاسلیک برخه وښایاست';
 
   @override
   String get prnSetEmptyBuyerSignatureFrameAtThe =>
@@ -42750,8 +42620,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'لپاره مخکینی فاکتور: تراز فعلی او تراز احتمالی؛ لپاره فاکتور قطعی: تراز حساب شخص (در یک کادر جدا له تادیه‌ها)';
 
   @override
-  String get prnSetShowTheCurrencySymbolNextTo =>
-      'ښودل نماد ارز کنار مبالغ';
+  String get prnSetShowTheCurrencySymbolNextTo => 'ښودل نماد ارز کنار مبالغ';
 
   @override
   String get prnSetShowTheInvoiceCurrencySymbolNext =>
@@ -42777,8 +42646,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'د آنلاین لید لپاره په چاپ شوي رسید کې د QR کوډ ته اجازه ورکړئ (د هرې ستونزې/چاپ لپاره بندیدلی شي)';
 
   @override
-  String get prnSetShowPrintTimeInThePdf =>
-      'ښودل زمان چاپ په پاورقی صفحهٔ PDF';
+  String get prnSetShowPrintTimeInThePdf => 'ښودل زمان چاپ په پاورقی صفحهٔ PDF';
 
   @override
   String get prnSetThePrintTimeTextInThe =>
@@ -42814,8 +42682,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'ستون مجموعه پرته له مالیه (جدول اقلام)';
 
   @override
-  String get prnSetDiscountRowFinancialSummary =>
-      'ردیف تخفیف (خلاصه مالی)';
+  String get prnSetDiscountRowFinancialSummary => 'ردیف تخفیف (خلاصه مالی)';
 
   @override
   String get prnSetAmountBeforeTaxRowFinancialSummary =>
@@ -42825,8 +42692,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get prnSetTaxRowFinancialSummary => 'د مالیې قطار (مالي لنډیز)';
 
   @override
-  String get prnSetFixedTextAtTheEndOf =>
-      'متن ثابت انتونه فاکتور (پاورقی)';
+  String get prnSetFixedTextAtTheEndOf => 'متن ثابت انتونه فاکتور (پاورقی)';
 
   @override
   String get prnSetExampleThisInvoiceIsIssuedUnder =>
@@ -42882,8 +42748,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aiSubCancelSubscription => 'پرېښودل subscription';
 
   @override
-  String get aiSubAreYouSureYouWantTo =>
-      'آیا له پرېښودل اشتراک اطمینان دارید؟';
+  String get aiSubAreYouSureYouWantTo => 'آیا له پرېښودل اشتراک اطمینان دارید؟';
 
   @override
   String get aiSubYesDeactivate => 'بله، غیرفعال شود';
@@ -42895,15 +42760,13 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aiSubAiSubscription => 'اشتراک هوش مصډولی';
 
   @override
-  String get aiSubTheInformationCouldNotBeLoaded =>
-      'بارول اطلاعات انجام نشو.';
+  String get aiSubTheInformationCouldNotBeLoaded => 'بارول اطلاعات انجام نشو.';
 
   @override
   String get aiSubAvailablePlans => 'پلنونه موجود';
 
   @override
-  String get aiSubYouDoNotHaveAnActive =>
-      'اشتراک فعال ندارید';
+  String get aiSubYouDoNotHaveAnActive => 'اشتراک فعال ندارید';
 
   @override
   String get aiSubActivateOneOfThePlansBelow =>
@@ -42988,6 +42851,13 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aiSubUpgrade => 'ارتقا';
 
   @override
+  String get aiSubUpgradeForHigherUsage => 'د ډېر استعمال لپاره پلان لوړ کړئ';
+
+  @override
+  String get aiSubUpgradeForHigherUsageBody =>
+      'اوس پر وړیا پلان یاست. په لوړولو سره ورځنی، اوونیز او میاشتنی حد زیاتېږي.';
+
+  @override
   String aiSubP0P1FeeMonth(String p0, String p1) {
     return '$p0$p1 کارمزد / ماه';
   }
@@ -43069,8 +42939,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get qsDockSettleable => 'قابل تسویه';
 
   @override
-  String get qsDockNoPaymentHasBeenRecordedYet =>
-      'هنوز تادیهی ثبت نشده دی';
+  String get qsDockNoPaymentHasBeenRecordedYet => 'هنوز تادیهی ثبت نشده دی';
 
   @override
   String qsDockAllocateP0P1(String p0, String p1) {
@@ -43188,7 +43057,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get qsDockForExampleF12OrAltR => 'مثلاً F12 یا Alt+R';
 
   @override
-  String get qsDockClickHereAndPressTheKeys => 'اینجا کلیک کړئ او کلیدونه فشار دهید';
+  String get qsDockClickHereAndPressTheKeys =>
+      'اینجا کلیک کړئ او کلیدونه فشار دهید';
 
   @override
   String get qsDockManualEntryIsOn => 'ورود دستی فعال دی.';
@@ -43232,8 +43102,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get prInvSelectDefaultWarehouse => 'ټاکل ګدام تلواله';
 
   @override
-  String get prInvOpeningQuantityOpeningBalance =>
-      'شمېر اولیه (تراز افتتاحیه)';
+  String get prInvOpeningQuantityOpeningBalance => 'شمېر اولیه (تراز افتتاحیه)';
 
   @override
   String get prInvTheQuantityIsPostedOnThe =>
@@ -43249,8 +43118,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get prInvUnitCost => 'د واحد قیمت';
 
   @override
-  String get prInvToDebitTheInventoryAccount =>
-      'لپاره ثبت بدهکار حساب موجودی';
+  String get prInvToDebitTheInventoryAccount => 'لپاره ثبت بدهکار حساب موجودی';
 
   @override
   String get prInvFxPriceMultiCurrency => 'بیه ارزی (چندارزی)';
@@ -43273,8 +43141,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'پس له ثبت نرخ جدید، base = قیمت ارزی × نرخ';
 
   @override
-  String get prInvSyncWithTheDefaultPriceList =>
-      'همگام سره لیست قیمت پیش‌فرض';
+  String get prInvSyncWithTheDefaultPriceList => 'همگام سره لیست قیمت پیش‌فرض';
 
   @override
   String get prInvAfterSyncUpdateTheBaseSales =>
@@ -43284,8 +43151,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get prInvUpdating => 'اوسمهالیزوي';
 
   @override
-  String get prInvUpdateBasePriceFromTheRate =>
-      'بروزرسانی قیمت پایه له نرخ';
+  String get prInvUpdateBasePriceFromTheRate => 'بروزرسانی قیمت پایه له نرخ';
 
   @override
   String prInvLevelP0(String p0) {
@@ -43303,8 +43169,7 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get prInvSelectTheFxPriceCurrencyFirst =>
-      'لومړی د FX نرخ اسعار وټاکئ';
+  String get prInvSelectTheFxPriceCurrencyFirst => 'لومړی د FX نرخ اسعار وټاکئ';
 
   @override
   String get prInvBasePriceWasUpdatedFromThe =>
@@ -43354,7 +43219,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'توکی سره بریالیتوب ته حالت یونیک تبدیل شد';
 
   @override
-  String get prInvErrorConvertingTheItem => 'په توکي کې د بدلون په وخت کې تېروتنه';
+  String get prInvErrorConvertingTheItem =>
+      'په توکي کې د بدلون په وخت کې تېروتنه';
 
   @override
   String get prInvConvertAndCreateInstances => 'نمونې بدل کړئ او جوړې کړئ';
@@ -43474,15 +43340,15 @@ class AppLocalizationsPs extends AppLocalizations {
   String get invImpTaxRateTaxRatePercent => '• tax_rate: نرخ مالیه (درصد)';
 
   @override
-  String get invImpLineDescriptionLineNotes => '• line_description: توضیحات ردیف';
+  String get invImpLineDescriptionLineNotes =>
+      '• line_description: توضیحات ردیف';
 
   @override
   String get invImpMovementDirectionInOutProductionInvoices =>
       '• movement: جهت حرکت (in/out - یوازې لپاره فاکتور تولید)';
 
   @override
-  String get invImpWarehouseCodeWarehouseCode =>
-      '• warehouse_code: کوډ ګدام';
+  String get invImpWarehouseCodeWarehouseCode => '• warehouse_code: کوډ ګدام';
 
   @override
   String get invImpWorkedExample => 'عملي بېلګه';
@@ -43616,8 +43482,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get xferDestinationAmount => 'د منزل مقدار *';
 
   @override
-  String get xferDestinationAmountIsRequired =>
-      'د منزل مقدار اړین دی';
+  String get xferDestinationAmountIsRequired => 'د منزل مقدار اړین دی';
 
   @override
   String get xferDestinationAmountIsInvalid => 'مبلغ مقصد نامعتبر دی';
@@ -43652,8 +43517,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get xferTransferDate => 'نېټه انتقال';
 
   @override
-  String get xferTransferBetweenDifferentAccounts =>
-      'انتقال بین حسابونه مختلف';
+  String get xferTransferBetweenDifferentAccounts => 'انتقال بین حسابونه مختلف';
 
   @override
   String get xferFromOrigin => 'له (مبدا)';
@@ -43674,8 +43538,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get xferPleaseEnterAValidAmount => 'مهرباني وکړئ مبلغ معتبر وارد کړئ';
 
   @override
-  String get xferTheAmountMustBeGreaterThan =>
-      'مبلغ باید بزرگتر له صفر باشد';
+  String get xferTheAmountMustBeGreaterThan => 'مبلغ باید بزرگتر له صفر باشد';
 
   @override
   String get xferTheFeeCannotBeNegative => 'کارمزد نشي کولی منفی وي';
@@ -43770,7 +43633,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get chkRecSessionNameIsRequired => 'نوم جلسه اړین دی';
 
   @override
-  String get chkRecAveragingSessionSaved => 'جلسه راس‌گیری سره بریالیتوب ساتل شد';
+  String get chkRecAveragingSessionSaved =>
+      'جلسه راس‌گیری سره بریالیتوب ساتل شد';
 
   @override
   String get chkRecAveragingHistory => 'نېټهچه راس‌گیری';
@@ -43818,8 +43682,7 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get whLocAllPlacementsInThisWarehouse =>
-      'ټولٔ قرارگیری‌ها په دا ګدام';
+  String get whLocAllPlacementsInThisWarehouse => 'ټولٔ قرارگیری‌ها په دا ګدام';
 
   @override
   String get whLocNewLocation => 'محل نوی';
@@ -44078,7 +43941,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'یوازې بیهونه پایه پیرود/پلور';
 
   @override
-  String get prodPgBasePricesPlusPriceLists => 'بنسټیز قیمتونه او د قیمتونو لیستونه';
+  String get prodPgBasePricesPlusPriceLists =>
+      'بنسټیز قیمتونه او د قیمتونو لیستونه';
 
   @override
   String get prodPgNoPriceListIsRecorded => 'لیست قیمتی ثبت نشده دی.';
@@ -44096,8 +43960,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'ټول هغه لیکې چې د اوسني فلټر سره سمون لري (تر پورته کولو حد پورې)';
 
   @override
-  String get prodPgOnlyTheRowsSelectedInThe =>
-      'یوازې کرښې ټاکل‌شوی په جدول';
+  String get prodPgOnlyTheRowsSelectedInThe => 'یوازې کرښې ټاکل‌شوی په جدول';
 
   @override
   String get prodPgMaximumRowsInTheReportOptional =>
@@ -44202,8 +44065,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'درېمه اختیار ورته خوندي «اړونده لیږدونه حذف» قوانین اجرا کوي، بیا نوی پیش‌نویس جوړوي او قطعي کوي.';
 
   @override
-  String get invLstSkipTheInvoiceIfItHas =>
-      'فاکتور پریږدئ که قطعي لیږد ولري';
+  String get invLstSkipTheInvoiceIfItHas => 'فاکتور پریږدئ که قطعي لیږد ولري';
 
   @override
   String get invLstThatInvoiceIsIgnoredInThe =>
@@ -44228,8 +44090,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get invLstBulkIssueTransfers => 'ډله‌ییزه د لیږد صادرول';
 
   @override
-  String get invLstWarehouseResultPerInvoice =>
-      'د ګدام پایله (هر فاکتور)';
+  String get invLstWarehouseResultPerInvoice => 'د ګدام پایله (هر فاکتور)';
 
   @override
   String invLstSucceededP0FailedSkippedP1(String p0, String p1) {
@@ -44362,8 +44223,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get qsSetDefaultCashBox => 'صندوق تلواله';
 
   @override
-  String get qsSetSelectTheCashBoxForCash =>
-      'ټاکل صندوق لپاره تادیه نقدی';
+  String get qsSetSelectTheCashBoxForCash => 'ټاکل صندوق لپاره تادیه نقدی';
 
   @override
   String get qsSetSelectTheCurrencyForQuickSales =>
@@ -44373,12 +44233,10 @@ class AppLocalizationsPs extends AppLocalizations {
   String get qsSetDefaultPriceList => 'لیست بیه تلواله';
 
   @override
-  String get qsSetSelectThePriceListForQuick =>
-      'ټاکل لیست بیه لپاره پلور سریع';
+  String get qsSetSelectThePriceListForQuick => 'ټاکل لیست بیه لپاره پلور سریع';
 
   @override
-  String get qsSetPrintAutomaticallyAfterSave =>
-      'چاپ خودکار پس له ثبت';
+  String get qsSetPrintAutomaticallyAfterSave => 'چاپ خودکار پس له ثبت';
 
   @override
   String get qsSetPrintTheInvoiceAutomatically =>
@@ -44399,8 +44257,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'صدور لاسوند حواله ګدام هنگام پلور';
 
   @override
-  String get qsSetWarehouseTransferDocumentType =>
-      'ډول لاسوند حواله ګدام:';
+  String get qsSetWarehouseTransferDocumentType => 'ډول لاسوند حواله ګدام:';
 
   @override
   String get qsSetTheTransferIsCreatedButDoes =>
@@ -44572,18 +44429,17 @@ class AppLocalizationsPs extends AppLocalizations {
   String get bomFormulaTitle => 'عنوان فرمول';
 
   @override
-  String get bomExampleMainProductionFormula =>
-      'بېلګه: د تولید اصلي فورمول';
+  String get bomExampleMainProductionFormula => 'بېلګه: د تولید اصلي فورمول';
 
   @override
-  String get bomPleaseEnterTheFormulaTitle => 'مهرباني وکړئ د فورمول سرلیک دننه کړئ';
+  String get bomPleaseEnterTheFormulaTitle =>
+      'مهرباني وکړئ د فورمول سرلیک دننه کړئ';
 
   @override
   String get bomExampleV1V202024 => 'مثال: v1, v2.0, 2024';
 
   @override
-  String get bomSetTheProductionFormulaVersion =>
-      'نسخه فرمول تولید مشخص کړئ';
+  String get bomSetTheProductionFormulaVersion => 'نسخه فرمول تولید مشخص کړئ';
 
   @override
   String get bomPleaseEnterTheVersion => 'مهرباني وکړئ نسخه دننه کړئ';
@@ -44607,7 +44463,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get storOpenFolder => 'ورود ته پوشه';
 
   @override
-  String get storClickAFolderToSeeIts => 'لپاره کتل فایلونه یک بخش، روی پوشه مورد نظر کلیک کړئ.';
+  String get storClickAFolderToSeeIts =>
+      'لپاره کتل فایلونه یک بخش، روی پوشه مورد نظر کلیک کړئ.';
 
   @override
   String get storRenameFile => 'تغییر نوم فایل';
@@ -44839,8 +44696,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get qsDiscEmptyItemBaseCost => 'خالی = بونه پایه توکی';
 
   @override
-  String get qsDiscReadFromTheItemSBase =>
-      'از بیه پیرود پایه توکی خوانده کېږي';
+  String get qsDiscReadFromTheItemSBase => 'از بیه پیرود پایه توکی خوانده کېږي';
 
   @override
   String get qsDiscIConfirmThisPhysicalStockIs =>
@@ -44851,12 +44707,10 @@ class AppLocalizationsPs extends AppLocalizations {
       'این اختیار جایگزین ثبت لاسوند پیرود، انتقال یا موجودی اول دوره نه دی.';
 
   @override
-  String get qsDiscPostTheAdjustmentAndCloseThe =>
-      'ثبت اصلاح او تړل پرونده';
+  String get qsDiscPostTheAdjustmentAndCloseThe => 'ثبت اصلاح او تړل پرونده';
 
   @override
-  String get qsDiscThereIsNoOpenDiscrepancyCase =>
-      'خلاص د مغایرت پرونده نشته';
+  String get qsDiscThereIsNoOpenDiscrepancyCase => 'خلاص د مغایرت پرونده نشته';
 
   @override
   String get qsDiscNothingToShow => 'موردی لپاره ښودل پیدا نشد';
@@ -44931,7 +44785,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'ټولې موجودې اسعار مخکې اضافه شوي';
 
   @override
-  String get bizCurTheDefaultCurrencyWasSet => 'تلواله اسعار په بریالیتوب سره ټاکل شوه';
+  String get bizCurTheDefaultCurrencyWasSet =>
+      'تلواله اسعار په بریالیتوب سره ټاکل شوه';
 
   @override
   String get bizCurThisCurrencyWasChosenWhenThe =>
@@ -44953,8 +44808,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get bizCurSetDefaultCurrency => 'تلواله اسعار ټاکل';
 
   @override
-  String get bizCurNoExtraCurrencyHasBeenAdded =>
-      'اضافي اسعار اضافه نه شوي';
+  String get bizCurNoExtraCurrencyHasBeenAdded => 'اضافي اسعار اضافه نه شوي';
 
   @override
   String get bizCurAddCurrency => 'اسعار اضافه کړئ';
@@ -44972,7 +44826,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'په نوم، کوډ یا د اسعارې نښه پلټنه...';
 
   @override
-  String get bizCurTryADifferentSearch => 'مهرباني وکړئ بله پلټنې عبارت وازمویئ';
+  String get bizCurTryADifferentSearch =>
+      'مهرباني وکړئ بله پلټنې عبارت وازمویئ';
 
   @override
   String get whFrmTheWarehouseWasCreated => 'ګدام په بریالیتوب سره جوړول شو';
@@ -45033,8 +44888,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get crmClCloseDeal => 'د پلور فرصت تړل';
 
   @override
-  String get crmClSetTheOutcomeAndTheReason =>
-      'پایله او دلیل ټاکل کړئ.';
+  String get crmClSetTheOutcomeAndTheReason => 'پایله او دلیل ټاکل کړئ.';
 
   @override
   String get crmClRecordWin => 'برد ثبت کړئ';
@@ -45122,7 +44976,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'غیرقابل بازگشت دی (بعد له 30 روز)';
 
   @override
-  String get delBizYouHave30DaysToRestore => 'تاسو 30 ورځ فرصت دارید هغه بازیابی کړئ';
+  String get delBizYouHave30DaysToRestore =>
+      'تاسو 30 ورځ فرصت دارید هغه بازیابی کړئ';
 
   @override
   String get delBizFinalConfirmation => 'تایید نهایی';
@@ -45170,7 +45025,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'نشي کولی سوداګرۍ ړنګول کرد زیرا:';
 
   @override
-  String get delBizErrorLoadingInformation => 'تېروتنه په بارولو کې information';
+  String get delBizErrorLoadingInformation =>
+      'تېروتنه په بارولو کې information';
 
   @override
   String get delBizPermanentlyDeleteBusiness => 'ړنګول دائمی سوداګرۍ';
@@ -45271,7 +45127,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get whWizNoCounterparty => 'پرته له طرف حساب';
 
   @override
-  String get whWizNoInvoiceMatchesTheFilter => 'فاکتوری مطابق فیلتر ونه موندل شو';
+  String get whWizNoInvoiceMatchesTheFilter =>
+      'فاکتوری مطابق فیلتر ونه موندل شو';
 
   @override
   String whWizSelectRelatedInvoiceP0(String p0) {
@@ -45318,12 +45175,10 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get geiFmExpenseIncomeAccountIsRequired =>
-      'حساب لګښت/درآمد اړین دی';
+  String get geiFmExpenseIncomeAccountIsRequired => 'حساب لګښت/درآمد اړین دی';
 
   @override
-  String get geiFmTheDocumentWasCreatedAndPosted =>
-      'لاسوند ایجاد او قطعی شد';
+  String get geiFmTheDocumentWasCreatedAndPosted => 'لاسوند ایجاد او قطعی شد';
 
   @override
   String get geiFmTheDocumentWasSaved => 'سند خوندي شو';
@@ -45503,7 +45358,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get workflowSendTelegramFieldParseMode => 'حالت پارس';
 
   @override
-  String get workflowSendTelegramFieldRetryOnFailure => 'تلاش مجدد په صورت تېروتنه';
+  String get workflowSendTelegramFieldRetryOnFailure =>
+      'تلاش مجدد په صورت تېروتنه';
 
   @override
   String get workflowSendEmailActionName => 'لېږل ایمیل';
@@ -45569,15 +45425,14 @@ class AppLocalizationsPs extends AppLocalizations {
   String get adminAuditLegacyImportRun => 'ایمپورټ دیتابیس قدیمی';
 
   @override
-  String get adminAuditNotificationsOutboxAbandon =>
-      'رها کول صف اعلان';
+  String get adminAuditNotificationsOutboxAbandon => 'رها کول صف اعلان';
 
   @override
-  String get adminAuditNotificationsChannelsUpdate =>
-      'به‌ورځرسانی کانال اعلان';
+  String get adminAuditNotificationsChannelsUpdate => 'به‌ورځرسانی کانال اعلان';
 
   @override
-  String get adminAuditAiCredentialUpdate => 'به‌ورځرسانی اعتبارنامه هوش مصډولی';
+  String get adminAuditAiCredentialUpdate =>
+      'به‌ورځرسانی اعتبارنامه هوش مصډولی';
 
   @override
   String get adminRptRevenue => 'درآمد';
@@ -45675,8 +45530,7 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get xferPgManageFundTransferDocuments =>
-      'مدیریت لاسوندونه انتقال وجه';
+  String get xferPgManageFundTransferDocuments => 'مدیریت لاسوندونه انتقال وجه';
 
   @override
   String get xferPgAddANewTransfer => 'زیاتول انتقال جدید';
@@ -45700,11 +45554,11 @@ class AppLocalizationsPs extends AppLocalizations {
   String get xferPgDestination => 'مقصد';
 
   @override
-  String get xferPgNoTransferDocumentWasFound =>
-      'هیچ لاسوند انتقالی یافت نشد';
+  String get xferPgNoTransferDocumentWasFound => 'هیچ لاسوند انتقالی یافت نشد';
 
   @override
-  String get xferPgLoadingTransferDocuments => 'در حال بارول لاسوندونه انتقال...';
+  String get xferPgLoadingTransferDocuments =>
+      'در حال بارول لاسوندونه انتقال...';
 
   @override
   String get xferPgErrorLoadingTransferDocuments =>
@@ -45832,7 +45686,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'پېژندنه کوډ گارانتی معتبر نه دی';
 
   @override
-  String get warrTheWarrantyCodeWasDeleted => 'کد گارانتی سره بریالیتوب ړنګول شد';
+  String get warrTheWarrantyCodeWasDeleted =>
+      'کد گارانتی سره بریالیتوب ړنګول شد';
 
   @override
   String warrErrorDeletingTheWarrantyCodeP0(String p0) {
@@ -45889,8 +45744,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get pplTxRunningBalance => 'جاري بیلانس';
 
   @override
-  String get pplTxAllCurrenciesBaseEquivalent =>
-      'ټول ارزها (معادل پایه)';
+  String get pplTxAllCurrenciesBaseEquivalent => 'ټول ارزها (معادل پایه)';
 
   @override
   String get pplTxBalanceTransfer => 'د بیلانس لیږد';
@@ -46133,8 +45987,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get pnlCumTotalOperatingIncome => 'مجموعه درآمد عملیاتی';
 
   @override
-  String get pnlCumCostOfGoodsSoldCumulative =>
-      'بونه تمام‌شوی (تمجموعهی)';
+  String get pnlCumCostOfGoodsSoldCumulative => 'بونه تمام‌شوی (تمجموعهی)';
 
   @override
   String get pnlCumNetExpense => 'لګښت خالص';
@@ -46143,8 +45996,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get pnlCumTotalCostOfGoodsSold => 'د پلورل شویو توکو ټول لګښت';
 
   @override
-  String get pnlCumOperatingExpensesCumulative =>
-      'لګښتونه عملیاتی (تمجموعهی)';
+  String get pnlCumOperatingExpensesCumulative => 'لګښتونه عملیاتی (تمجموعهی)';
 
   @override
   String get pnlCumTotalOperatingExpenses => 'مجموعه لګښت عملیاتی';
@@ -46174,8 +46026,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'مبلغ ردیف آخر اشخاص وروسته له تعدیل منفی کېږي. اختلاف په چند ردیف تقسیم کړئ.';
 
   @override
-  String get recPayEditReceiptPaymentDocument =>
-      'سمول لاسوند ترلاسه/تادیه';
+  String get recPayEditReceiptPaymentDocument => 'سمول لاسوند ترلاسه/تادیه';
 
   @override
   String get recPayCreateReceiptPaymentDocument =>
@@ -46252,16 +46103,20 @@ class AppLocalizationsPs extends AppLocalizations {
   String get tbRepClosingBalanceCredit => 'پاتې انتونه دوره (بستانکار)';
 
   @override
-  String get tbRepOpeningBalanceTotalDebit => 'مجموعه پاتې ابتدای دوره (بدهکار)';
+  String get tbRepOpeningBalanceTotalDebit =>
+      'مجموعه پاتې ابتدای دوره (بدهکار)';
 
   @override
-  String get tbRepOpeningBalanceTotalCredit => 'مجموعه پاتې ابتدای دوره (بستانکار)';
+  String get tbRepOpeningBalanceTotalCredit =>
+      'مجموعه پاتې ابتدای دوره (بستانکار)';
 
   @override
-  String get tbRepClosingBalanceTotalDebit => 'مجموعه پاتې انتونه دوره (بدهکار)';
+  String get tbRepClosingBalanceTotalDebit =>
+      'مجموعه پاتې انتونه دوره (بدهکار)';
 
   @override
-  String get tbRepClosingBalanceTotalCredit => 'مجموعه پاتې انتونه دوره (بستانکار)';
+  String get tbRepClosingBalanceTotalCredit =>
+      'مجموعه پاتې انتونه دوره (بستانکار)';
 
   @override
   String tbRepP0BaseP1(String p0, String p1) {
@@ -46296,12 +46151,10 @@ class AppLocalizationsPs extends AppLocalizations {
   String get tbRepZeroBalance => 'پاتې صفر';
 
   @override
-  String get tbRepClickARowToOpenThe =>
-      'لپاره کتل دفتر کل روی هر سطر کلیک کړئ';
+  String get tbRepClickARowToOpenThe => 'لپاره کتل دفتر کل روی هر سطر کلیک کړئ';
 
   @override
-  String get glRepNoSubsidiaryAccountWasFound =>
-      'هیڅ فرعي حساب ونه موندل شو.';
+  String get glRepNoSubsidiaryAccountWasFound => 'هیڅ فرعي حساب ونه موندل شو.';
 
   @override
   String get glRepEmptyServerResponse => 'د سرور خالي ځواب';
@@ -46324,8 +46177,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get glRepElectronicLedger => 'بریښنایي حساب کتاب';
 
   @override
-  String get glRepSelectAllSubsidiaryAccounts =>
-      'ټول فرعي حسابونه غوره کړئ';
+  String get glRepSelectAllSubsidiaryAccounts => 'ټول فرعي حسابونه غوره کړئ';
 
   @override
   String glRepAllSubsidiaryAccountsP0Accounts(String p0) {
@@ -46539,11 +46391,11 @@ class AppLocalizationsPs extends AppLocalizations {
   String get zohalFldIbanIr24Digits => 'IBAN (IR + 24 عددونه)';
 
   @override
-  String get zohalFldBankAccountNumber5To19 =>
-      'شمېره حساب بانکی (5 تا 19 رقم)';
+  String get zohalFldBankAccountNumber5To19 => 'شمېره حساب بانکی (5 تا 19 رقم)';
 
   @override
-  String get zohalFld2Or3DigitBankCode => 'د بانک 2 یا 3 عددي کوډ (د بیلګې په توګه 062)';
+  String get zohalFld2Or3DigitBankCode =>
+      'د بانک 2 یا 3 عددي کوډ (د بیلګې په توګه 062)';
 
   @override
   String get zohalFldFirstAndLastNameInPersian =>
@@ -46570,8 +46422,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get zohalFld1ForIranian2ForNon => '1 لپاره ایرانی، 2 لپاره غیرایرانی';
 
   @override
-  String get zohalFldCompanyNationalId11Digits =>
-      'پېژندنه ملی شرکت (11 رقم)';
+  String get zohalFldCompanyNationalId11Digits => 'پېژندنه ملی شرکت (11 رقم)';
 
   @override
   String get zohalFldPlateRegionCode => 'کوډ منطقه پلاک';
@@ -46610,8 +46461,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get fxChipDailyExtraCurrencyRates => 'نرخ ورځ ارزونه فرعی';
 
   @override
-  String get fxChipYouDoNotHavePermissionTo =>
-      'مجوز ثبت نرخ ندارید';
+  String get fxChipYouDoNotHavePermissionTo => 'مجوز ثبت نرخ ندارید';
 
   @override
   String fxChipRateP0IsInvalid(String p0) {
@@ -46622,8 +46472,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get fxChipEnterAtLeastOneRate => 'حداقل یک نرخ وارد کړئ';
 
   @override
-  String get fxChipSavedFromTheDailyRateToolbar =>
-      'ثبت له نوار ابزار نرخ روز';
+  String get fxChipSavedFromTheDailyRateToolbar => 'ثبت له نوار ابزار نرخ روز';
 
   @override
   String fxChipP0RatesSaved(String p0) {
@@ -46680,12 +46529,12 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String fxChipP0H(String p0) {
-    return '${p0}س';
+    return '$p0س';
   }
 
   @override
   String fxChipP0D(String p0) {
-    return '${p0}ورځ';
+    return '$p0ورځ';
   }
 
   @override
@@ -46735,8 +46584,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get psnSpecificationFieldSaved => 'فیلد مشخصات ثبت شو';
 
   @override
-  String get psnARequiredFieldCannotBeDeleted =>
-      'فیلد اجباری قابل ړنګول نه دی';
+  String get psnARequiredFieldCannotBeDeleted => 'فیلد اجباری قابل ړنګول نه دی';
 
   @override
   String get psnAttributeTitle => 'عنوان مشخصه';
@@ -46788,8 +46636,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get psnCustomRow => 'خاص قطار';
 
   @override
-  String get psnManageSpecificationTemplates =>
-      'مدیریت بڼهونه مشخصات';
+  String get psnManageSpecificationTemplates => 'مدیریت بڼهونه مشخصات';
 
   @override
   String psnP0FieldsDefined(String p0) {
@@ -46908,17 +46755,18 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aiChatDeleteConversation => 'خبرې اترې حذف';
 
   @override
-  String get aiChatDeleteThisConversation => 'آیا له ړنګول دا گفت‌وگو مطمئن یاست؟';
+  String get aiChatDeleteThisConversation =>
+      'آیا له ړنګول دا گفت‌وگو مطمئن یاست؟';
 
   @override
-  String get aiChatWaitingForYourConfirmation =>
-      'ستاسو د تایید په تمه';
+  String get aiChatWaitingForYourConfirmation => 'ستاسو د تایید په تمه';
 
   @override
   String get aiChatSubscriptionRequired => 'ګډون اړین دی';
 
   @override
-  String get aiChatChooseAPlanBeforeUsingAi => 'لپاره کارول له هوش مصډولی، ابتدا یک پلن ټاکل کړئ.';
+  String get aiChatChooseAPlanBeforeUsingAi =>
+      'لپاره کارول له هوش مصډولی، ابتدا یک پلن ټاکل کړئ.';
 
   @override
   String get aiChatQuotaUsedUp => 'سهمیه تمام شوی';
@@ -46930,6 +46778,17 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get aiChatUpgradePlan => 'ارتقا پلن';
+
+  @override
+  String get aiChatUpgradeForHigherUsage => 'د ډېر استعمال لپاره پلان لوړ کړئ';
+
+  @override
+  String get aiChatUpgradeNearLimit =>
+      'د وړیا پلان حد ته نږدې شوي یاست. د ډېر استعمال لپاره پلان لوړ کړئ.';
+
+  @override
+  String get aiChatUpgradeQuotaReached =>
+      'د وړیا پلان حد ډک شوی. د دوام لپاره پلان لوړ کړئ.';
 
   @override
   String get aiChatInsufficientWalletBalance => 'د بټوې بیلانس ناکافي دی';
@@ -47045,8 +46904,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get qLinkThisPathCannotBeOpened => 'مسیر قابل بله شدن نه دی';
 
   @override
-  String get qLinkYouHaveNotAddedAShortcut =>
-      'تر اوسه لنډلار نه ده زیاته کړې';
+  String get qLinkYouHaveNotAddedAShortcut => 'تر اوسه لنډلار نه ده زیاته کړې';
 
   @override
   String get qLinkInLayoutEditModeAddAnd =>
@@ -47139,7 +46997,8 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get priceListErrorDeletingPriceList => 'د نرخ لیست په حذف کولو کې تېروتنه';
+  String get priceListErrorDeletingPriceList =>
+      'د نرخ لیست په حذف کولو کې تېروتنه';
 
   @override
   String priceListErrorDeletingPriceListP0(String p0) {
@@ -47177,7 +47036,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'حوالهٔ مسوده ړنګول کېږي او لپاره حوالهٔ قطعی، لاسوند معکوس ثبت کېږي. که تېروتنهی همگام‌سازی دیدید، حالت ګدام بررسی کړئ.';
 
   @override
-  String get editInvInvoiceChangesSaved => 'بدلونونه فاکتور په بریالیتوب سره ساتل شو';
+  String get editInvInvoiceChangesSaved =>
+      'بدلونونه فاکتور په بریالیتوب سره ساتل شو';
 
   @override
   String get editInvInvalidInvoiceType => 'ډول فاکتور نامعتبر دی';
@@ -47213,8 +47073,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get expIncNoItemsYet => 'موردی ثبت نشوه';
 
   @override
-  String get expIncSelectExpenseIncomeAccount =>
-      'ټاکل حساب لګښت/درآمد';
+  String get expIncSelectExpenseIncomeAccount => 'ټاکل حساب لګښت/درآمد';
 
   @override
   String get invInfoSelectCounterparty => 'طرف حساب وټاکئ';
@@ -47288,7 +47147,8 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get geiListDocumentSentToAccounting => 'سند د حساب ورکولو څانګې ته ولیږل شو';
+  String get geiListDocumentSentToAccounting =>
+      'سند د حساب ورکولو څانګې ته ولیږل شو';
 
   @override
   String get geiListEffectAccountAssigned => 'حساب اثر تخصیص وموندل شو';
@@ -47332,8 +47192,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'لټون وکړئ (د سند شمېره / توضیحات)';
 
   @override
-  String get geiListYouDoNotHavePermissionTo =>
-      'دسترسی کتل دا بخش ندارید';
+  String get geiListYouDoNotHavePermissionTo => 'دسترسی کتل دا بخش ندارید';
 
   @override
   String get wfPalIfCondition => 'شرط IF';
@@ -47412,7 +47271,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'بعد له سمول لاسوند ترلاسه/تادیه فعال کېږي';
 
   @override
-  String get wfPalRunsAfterANewPersonIs => 'د یو نوي کس د جوړېدو وروسته اجرا کېږي';
+  String get wfPalRunsAfterANewPersonIs =>
+      'د یو نوي کس د جوړېدو وروسته اجرا کېږي';
 
   @override
   String get wfPalRunsWhenStockIsLow => 'هغه وخت پرمخ ځي کله چې موجودي کمه وي';
@@ -47425,7 +47285,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get wfPalRunsOnAScheduleCron => 'بر اساس زمان‌بندی (cron) فعال کېږي';
 
   @override
-  String get wfPalRunsFromAnExternalWebhook => 'له طریق webhook خارجی فعال کېږي';
+  String get wfPalRunsFromAnExternalWebhook =>
+      'له طریق webhook خارجی فعال کېږي';
 
   @override
   String get wfPalAfterANewWebChatConversation =>
@@ -47467,7 +47328,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'شمېره موبایل نامعتبر دی. فرمت صحیح: 09123456789 یا +989123456789';
 
   @override
-  String get verifyPgMobileNumberUpdated => 'شماره موبایل سره بریالیتوب به‌روزرسانی شد';
+  String get verifyPgMobileNumberUpdated =>
+      'شماره موبایل سره بریالیتوب به‌روزرسانی شد';
 
   @override
   String get verifyPgErrorUpdatingMobileNumber =>
@@ -47490,7 +47352,8 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get verifyPgMobileNumberVerified => 'شماره موبایل سره بریالیتوب تایید شد';
+  String get verifyPgMobileNumberVerified =>
+      'شماره موبایل سره بریالیتوب تایید شد';
 
   @override
   String verifyPgVerificationErrorP0(String p0) {
@@ -47563,8 +47426,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'د ترلاسه شوي چک لپاره یو کس ته اړتیا ده';
 
   @override
-  String get chkFormAPayeeIsRequiredForA =>
-      'ټاکل گیرنده چک تادیهنی اړین دی';
+  String get chkFormAPayeeIsRequiredForA => 'ټاکل گیرنده چک تادیهنی اړین دی';
 
   @override
   String get chkFormChequeNumberIsRequired => 'د چک شمېره اړینه ده';
@@ -47661,8 +47523,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'با کلید API له نسخه قدیم حسابیکس، سوداګرۍ نویی په دا حساب کارنی ساخته کېږي.';
 
   @override
-  String get legacyImpEstimatedTime5To15Minutes =>
-      'اټکلي وخت: ۵ تر ۱۵ دقیقې';
+  String get legacyImpEstimatedTime5To15Minutes => 'اټکلي وخت: ۵ تر ۱۵ دقیقې';
 
   @override
   String get legacyImpDependsOnArchiveSizeAndDocument =>
@@ -47764,8 +47625,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'این توکی ویژگی قابل سمول په سطح ردیف ندارد';
 
   @override
-  String get lineItmProductAttributesOptional =>
-      'ویژگیونه توکی (اختیاري)';
+  String get lineItmProductAttributesOptional => 'ویژگیونه توکی (اختیاري)';
 
   @override
   String get lineItmSet => 'تعیین';
@@ -47794,7 +47654,8 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get lineItmClickToSelectUniqueItems => 'لپاره ټاکل توکیونه یونیک کلیک کړئ';
+  String get lineItmClickToSelectUniqueItems =>
+      'لپاره ټاکل توکیونه یونیک کلیک کړئ';
 
   @override
   String qsPageErrorLoadingPriceFromPriceList(String p0) {
@@ -47825,7 +47686,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'پلور ثبت نشو؛ موجودی کافی نه دی. مهرباني وکړئ موجودی توکیها بررسی کړئ.';
 
   @override
-  String get qsPageSaleFailedPleaseTryAgain => 'ثبت پلور ناکام بود. مهرباني وکړئ بیا تلاش کړئ.';
+  String get qsPageSaleFailedPleaseTryAgain =>
+      'ثبت پلور ناکام بود. مهرباني وکړئ بیا تلاش کړئ.';
 
   @override
   String qsPagePrintErrorP0(String p0) {
@@ -47878,12 +47740,10 @@ class AppLocalizationsPs extends AppLocalizations {
       'د اجرا حالت: تاسو یوازې خپاره شوي راپورونه د پارامتر سره چلوئ.';
 
   @override
-  String get hsRptNoReportsHaveBeenCreatedYet =>
-      'هنوز راپوری ساخته نشده دی';
+  String get hsRptNoReportsHaveBeenCreatedYet => 'هنوز راپوری ساخته نشده دی';
 
   @override
-  String get hsRptThereAreNoPublishedReports =>
-      'راپور منتشرشده‌ای نه دی';
+  String get hsRptThereAreNoPublishedReports => 'راپور منتشرشده‌ای نه دی';
 
   @override
   String get hsRptStartFromARecipeOrCreate =>
@@ -47906,8 +47766,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'این روش ترلاسه کوډ روی سرور فعال نه دی؛ روش دیگری ټاکل کړئ.';
 
   @override
-  String get loginPgEnterThe6DigitCodeThat =>
-      'کوډ 6 رقمی لېږل شوی وارد کړئ';
+  String get loginPgEnterThe6DigitCodeThat => 'کوډ 6 رقمی لېږل شوی وارد کړئ';
 
   @override
   String get loginPgSignInError => 'تېروتنه په ورود';
@@ -47954,7 +47813,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get loginPgConfirmPassword => 'پاسورډ تایید کړئ';
 
   @override
-  String get loginPgPasswordsDoNotMatch => 'رمز عبور سره تکرار هغه مطابقت ندارد';
+  String get loginPgPasswordsDoNotMatch =>
+      'رمز عبور سره تکرار هغه مطابقت ندارد';
 
   @override
   String get loginPgCaptchaCodeIsRequired => 'د کیپچا کوډ اړین دی';
@@ -47965,8 +47825,7 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get supportPgSupportSubscriptionRequired =>
-      'نیاز ته اشتراک پشتیبانی';
+  String get supportPgSupportSubscriptionRequired => 'نیاز ته اشتراک پشتیبانی';
 
   @override
   String get supportPgYourFreeMonthlyQuotaIsUsed =>
@@ -48012,8 +47871,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get supportPgStartTheConversation => 'خبرې اترې پیل کړئ';
 
   @override
-  String get supportPgSelectATicketFromTheList =>
-      'یک تیکت له لیست ټاکل کړئ';
+  String get supportPgSelectATicketFromTheList => 'یک تیکت له لیست ټاکل کړئ';
 
   @override
   String get supportPgSubscriptionAndBilling => 'اشتراک او صورتحساب';
@@ -48248,8 +48106,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'مواد رزرو او سفارش آزادسازی شو';
 
   @override
-  String get prodOrdReleaseAndReserveMaterials =>
-      'آزادسازی او رزراو مواد';
+  String get prodOrdReleaseAndReserveMaterials => 'آزادسازی او رزراو مواد';
 
   @override
   String get prodOrdOrderStarted => 'امر started';
@@ -48327,8 +48184,7 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get acctPgSearchAccountCodeAndName =>
-      'لټون په کد او نام حساب...';
+  String get acctPgSearchAccountCodeAndName => 'لټون په کد او نام حساب...';
 
   @override
   String get prodValProductNameMustBeAtLeast =>
@@ -48377,8 +48233,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'د تولید وخت له 365 ورځو څخه ډېر نشي کېدای';
 
   @override
-  String get prodValSalesPriceCannotBeNegative =>
-      'بیه پلور نشي کولی منفی وي';
+  String get prodValSalesPriceCannotBeNegative => 'بیه پلور نشي کولی منفی وي';
 
   @override
   String get prodValPurchasePriceCannotBeNegative =>
@@ -48525,12 +48380,10 @@ class AppLocalizationsPs extends AppLocalizations {
   String get whDocFmSourceWarehouseIsNotSet => 'ګدام مبدا مشخص نشوه';
 
   @override
-  String get whDocFmDestinationWarehouseIsNotSet =>
-      'ګدام مقصد مشخص نشوه';
+  String get whDocFmDestinationWarehouseIsNotSet => 'ګدام مقصد مشخص نشوه';
 
   @override
-  String get aiProvAtLeastOneModelIsRequired =>
-      'لږترلږه یک مدل لازم دی';
+  String get aiProvAtLeastOneModelIsRequired => 'لږترلږه یک مدل لازم دی';
 
   @override
   String get aiProvAiProvider => 'ارائه‌دهنده هوش مصډولی';
@@ -48574,8 +48427,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aiProvModelIdInTheApi => 'شناسه مدل په API';
 
   @override
-  String get aiProvUsuallyTheSameAsTheModel =>
-      'معمولاً همان کد مدل دی';
+  String get aiProvUsuallyTheSameAsTheModel => 'معمولاً همان کد مدل دی';
 
   @override
   String get aiProvToolsSupport => 'پشتیبانی له Tools';
@@ -48636,8 +48488,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'په حال انتقال ته درگاه تادیه…';
 
   @override
-  String get supBillSupportSubscriptionActivated =>
-      'اشتراک پشتیبانی فعال شو';
+  String get supBillSupportSubscriptionActivated => 'اشتراک پشتیبانی فعال شو';
 
   @override
   String get supBillSupportSubscriptionAndBilling =>
@@ -48647,8 +48498,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get supBillCurrentSubscription => 'اشتراک فعلی';
 
   @override
-  String get supBillYouDoNotHaveAnActive =>
-      'اشتراک فعالی ندارید';
+  String get supBillYouDoNotHaveAnActive => 'اشتراک فعالی ندارید';
 
   @override
   String get supBillBuyAPlanToUseDedicated =>
@@ -48661,8 +48511,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get supBillPaidSupport => 'پشتیبانی غیر رایگان';
 
   @override
-  String get supBillMixedFreeQuotaSubscription =>
-      'ګډ (وړیا ونډه + ګډون)';
+  String get supBillMixedFreeQuotaSubscription => 'ګډ (وړیا ونډه + ګډون)';
 
   @override
   String get supBillNoPlanIsAvailableToBuy => 'پلنی لپاره پیرود فعال نه دی';
@@ -48874,8 +48723,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get crmDealNoLinesHaveBeenAdded => 'کرښه نده زیاته شوې.';
 
   @override
-  String get crmDealCloseTheDealAndLinkTo =>
-      'فرصت تړل او فاکتور سره وصلول';
+  String get crmDealCloseTheDealAndLinkTo => 'فرصت تړل او فاکتور سره وصلول';
 
   @override
   String get crmDealSelectDocumentInvoiceOptional =>
@@ -48904,8 +48752,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get crmDealCustomerIsRequired => 'پیرودونکی ټاکل اړین دی';
 
   @override
-  String get crmDealPipelineAndStageAreRequired =>
-      'پایپلاین او مرحله اړین دي';
+  String get crmDealPipelineAndStageAreRequired => 'پایپلاین او مرحله اړین دي';
 
   @override
   String get crmDealDealClosed => 'فرصت تړل شو';
@@ -49010,10 +48857,12 @@ class AppLocalizationsPs extends AppLocalizations {
   String get ntfAdmCustom => 'خپلېخوښه';
 
   @override
-  String get ntfAdmPleaseSelectAnEventKey => 'مهرباني وکړئ یک کلید رویداد ټاکل کړئ';
+  String get ntfAdmPleaseSelectAnEventKey =>
+      'مهرباني وکړئ یک کلید رویداد ټاکل کړئ';
 
   @override
-  String get ntfAdmPleaseEnterTheEventKey => 'مهرباني وکړئ کلید رویداد وارد کړئ';
+  String get ntfAdmPleaseEnterTheEventKey =>
+      'مهرباني وکړئ کلید رویداد وارد کړئ';
 
   @override
   String get ntfAdmExampleInvoicePaymentReceived =>
@@ -49172,8 +49021,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get qsResTransferFee => 'لیږد fee';
 
   @override
-  String get qsResFeeSeparateFromTheCustomerAmount =>
-      'هزینه جدا له مبلغ مشتری';
+  String get qsResFeeSeparateFromTheCustomerAmount => 'هزینه جدا له مبلغ مشتری';
 
   @override
   String get qsResPayingCashRegister => 'صندوق تادیه‌کننده';
@@ -49188,8 +49036,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get zohalValCardNumberIsRequired => 'د کارت شمیره اړینه ده';
 
   @override
-  String get zohalValCardNumberMustBe16Digits =>
-      'شمېره کارت باید 16 رقم وي';
+  String get zohalValCardNumberMustBe16Digits => 'شمېره کارت باید 16 رقم وي';
 
   @override
   String get zohalValInvalidCardNumber => 'د کارت ناسمه شمېره';
@@ -49209,8 +49056,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get zohalValPostalCodeIsRequired => 'کوډ پستی اړین دی';
 
   @override
-  String get zohalValPostalCodeMustBe10Digits =>
-      'کوډ پستی باید 10 رقم وي';
+  String get zohalValPostalCodeMustBe10Digits => 'کوډ پستی باید 10 رقم وي';
 
   @override
   String get zohalValInvalidPostalCode => 'کوډ پستی نامعتبر دی';
@@ -49269,16 +49115,14 @@ class AppLocalizationsPs extends AppLocalizations {
       'پېژندنه ملی شرکت باید 11 رقم وي';
 
   @override
-  String get zohalValVerificationCodeIsRequired =>
-      'کوډ تایید اړین دی';
+  String get zohalValVerificationCodeIsRequired => 'کوډ تایید اړین دی';
 
   @override
   String get zohalValVerificationCodeMustBe4To =>
       'کوډ تایید باید 4 تا 6 رقم وي';
 
   @override
-  String get zohalValNationalityTypeIsRequired =>
-      'د تابعیت ډول اړین دی';
+  String get zohalValNationalityTypeIsRequired => 'د تابعیت ډول اړین دی';
 
   @override
   String get zohalValNationalityTypeMustBe1Iranian =>
@@ -49359,10 +49203,12 @@ class AppLocalizationsPs extends AppLocalizations {
       'د پیل نېټه باید د پای نېټې څخه مخکې وي';
 
   @override
-  String get fySetFiscalYearCreated => 'مالیه کال نوی په بریالیتوب سره جوړول شو';
+  String get fySetFiscalYearCreated =>
+      'مالیه کال نوی په بریالیتوب سره جوړول شو';
 
   @override
-  String get fySetCurrentFiscalYearUpdated => 'مالیه کال جاری په بریالیتوب سره نوي کول شو';
+  String get fySetCurrentFiscalYearUpdated =>
+      'مالیه کال جاری په بریالیتوب سره نوي کول شو';
 
   @override
   String fySetErrorUpdatingTheCurrentFiscalYear(String p0) {
@@ -49394,7 +49240,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get fySetCreateFiscalYear => 'جوړول مالیه کال';
 
   @override
-  String get whDocsThisInvoiceHasNoProducts => 'هیچ توکییی لپاره دا فاکتور ثبت نشوی دی';
+  String get whDocsThisInvoiceHasNoProducts =>
+      'هیچ توکییی لپاره دا فاکتور ثبت نشوی دی';
 
   @override
   String get whDocsAllItemsOnThisInvoiceHave =>
@@ -49599,8 +49446,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get tktDetReopenTicket => 'بازگشایی تیکت';
 
   @override
-  String get tktDetPreviousTicketsFromThisUser =>
-      'تیکتونه پخوانی کارن';
+  String get tktDetPreviousTicketsFromThisUser => 'تیکتونه پخوانی کارن';
 
   @override
   String get tktDetReopen => 'بازگشایی';
@@ -49719,7 +49565,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'برچسب ډول رویداد (مثلاً تیکت)';
 
   @override
-  String get andNotifIncomingNotificationsOnly => 'یوازې لپاره اعلانونه ترلاسهی';
+  String get andNotifIncomingNotificationsOnly =>
+      'یوازې لپاره اعلانونه ترلاسهی';
 
   @override
   String andNotifBrandNameP0InTheTitle(String p0) {
@@ -49730,8 +49577,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get andNotifNotificationLed => 'چراغ LED اعلان';
 
   @override
-  String get andNotifSystemNotificationVibration =>
-      'لرزش اعلان سیستم';
+  String get andNotifSystemNotificationVibration => 'لرزش اعلان سیستم';
 
   @override
   String get andNotifNotificationIconWhiteHesabixSilhouetteIn =>
@@ -49806,8 +49652,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get prodOrdPgEnough => 'کافی';
 
   @override
-  String get prodOrdPgProductionBatchLotTracking =>
-      'ردیابی بچ/لات تولید';
+  String get prodOrdPgProductionBatchLotTracking => 'ردیابی بچ/لات تولید';
 
   @override
   String get prodOrdPgBatchLotCode => 'کوډ بچ/لات';
@@ -49857,7 +49702,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get prodMoveNoProductsAvailable => 'هیچ توکییی موجود نه دی';
 
   @override
-  String get prodMovePleaseAddAProductFirst => 'مهرباني وکړئ ابتدا توکییی ته سیستم اضافه کړئ';
+  String get prodMovePleaseAddAProductFirst =>
+      'مهرباني وکړئ ابتدا توکییی ته سیستم اضافه کړئ';
 
   @override
   String get docMonSufficientBalance => 'موجودی کافی';
@@ -49966,8 +49812,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'IAS 7 · د کاري پانګې او د ارزښت کمولو تعدیلات';
 
   @override
-  String get cashFlOperatingCashFlowIndirect =>
-      'عملیاتي نقد جریان (غیرمستقیم)';
+  String get cashFlOperatingCashFlowIndirect => 'عملیاتي نقد جریان (غیرمستقیم)';
 
   @override
   String get cashFlDifferenceVsDirectMethodBridge =>
@@ -49989,8 +49834,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get acctRevCurrency => 'اسعار';
 
   @override
-  String get acctRevAllCurrenciesBaseEquivalent =>
-      'ټول ارزها (معادل پایه)';
+  String get acctRevAllCurrenciesBaseEquivalent => 'ټول ارزها (معادل پایه)';
 
   @override
   String get acctRevAccountType => 'ډول حساب';
@@ -49999,14 +49843,14 @@ class AppLocalizationsPs extends AppLocalizations {
   String get acctRevAllTypes => 'ټول انواع';
 
   @override
-  String get acctRevIncludeZeroBalanceAccounts =>
-      'شامل حسابونه سره پاتې صفر';
+  String get acctRevIncludeZeroBalanceAccounts => 'شامل حسابونه سره پاتې صفر';
 
   @override
   String get acctRevAccountsAreNotInBalance => 'تراز حساب‌ها برقرار نه دی';
 
   @override
-  String get acctRevOpeningBalanceTotalDebit => 'مجموعه پاتې ابتدای دوره (بدهکار)';
+  String get acctRevOpeningBalanceTotalDebit =>
+      'مجموعه پاتې ابتدای دوره (بدهکار)';
 
   @override
   String get acctRevOpeningBalanceTotalCredit =>
@@ -50019,7 +49863,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get acctRevPeriodCreditTotal => 'مجموعه بستانکار دوره';
 
   @override
-  String get acctRevClosingBalanceTotalDebit => 'مجموعه پاتې انتونه دوره (بدهکار)';
+  String get acctRevClosingBalanceTotalDebit =>
+      'مجموعه پاتې انتونه دوره (بدهکار)';
 
   @override
   String get acctRevClosingBalanceTotalCredit =>
@@ -50226,8 +50071,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get taxCodeSearchProductTaxCode => 'لټونی کوډ مالیهی توکی';
 
   @override
-  String get taxCodeEnterThe13DigitCodeManually =>
-      'ورود دستی کوډ ۱۳ رقمی';
+  String get taxCodeEnterThe13DigitCodeManually => 'ورود دستی کوډ ۱۳ رقمی';
 
   @override
   String get taxCodeEnterACodeOrProductDescription =>
@@ -50444,16 +50288,10 @@ class AppLocalizationsPs extends AppLocalizations {
   String get pnlShThroughDateCumulative => 'تا نېټه (تجمعی)';
 
   @override
-  String get pnlShStartBeginningOfFiscalYear =>
-      'شروع: ابتدای مالیه کال';
+  String get pnlShStartBeginningOfFiscalYear => 'شروع: ابتدای مالیه کال';
 
   @override
-  String get pnlShShowAccountsWithNoActivity =>
-      'ښودل حسابونه پرته له گردش';
-
-  @override
-  String get rptExcludeYearEndClosingDocuments =>
-      'Exclude year-end closing entries';
+  String get pnlShShowAccountsWithNoActivity => 'ښودل حسابونه پرته له گردش';
 
   @override
   String get pnlShPeriodComparison => 'مقایسه دوره‌ای';
@@ -50469,8 +50307,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'د تیر مالي کال سره پرتله کړئ';
 
   @override
-  String get pnlShCompareWithTheSameRangeLast =>
-      'مقایسه سره همان بازه سال قبل';
+  String get pnlShCompareWithTheSameRangeLast => 'مقایسه سره همان بازه سال قبل';
 
   @override
   String pnlShPreviousPeriodP0ChangeP1(String p0, String p1) {
@@ -50573,7 +50410,7 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String prodCmbP0SalesP1NoWarehouseStock(String p0, String p1) {
-    return '${p0}پلور $p1 · no ګدام موجودي';
+    return '$p0پلور $p1 · no ګدام موجودي';
   }
 
   @override
@@ -50586,7 +50423,7 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String prodCmbP0SalesP1P2(String p0, String p1, String p2) {
-    return '${p0}پلور $p1 · $p2';
+    return '$p0پلور $p1 · $p2';
   }
 
   @override
@@ -50609,7 +50446,8 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get storCfgDeleteThisConfiguration => 'آیا له ړنګول دا پیکربندی اطمینان دارید؟';
+  String get storCfgDeleteThisConfiguration =>
+      'آیا له ړنګول دا پیکربندی اطمینان دارید؟';
 
   @override
   String get storCfgErrorDeletingSettings => 'تېروتنه په ړنګول تنظیمات';
@@ -50697,8 +50535,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'مهرباني وکړئ درگاه تادیه ټاکل کړئ.';
 
   @override
-  String get walTopAmountMustBeGreaterThanZero =>
-      'مبلغ باید بزرگتر له صفر وي.';
+  String get walTopAmountMustBeGreaterThanZero => 'مبلغ باید بزرگتر له صفر وي.';
 
   @override
   String get walTopPaymentLink => 'تادیه link';
@@ -50729,8 +50566,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get walTopSelectAPaymentGateway => 'درگاه تادیه ټاکل کړئ';
 
   @override
-  String get walTopSelectingAGatewayIsRequired =>
-      'ټاکل درگاه اړین دی';
+  String get walTopSelectingAGatewayIsRequired => 'ټاکل درگاه اړین دی';
 
   @override
   String get bunFormThisProductIsAlreadyInThe =>
@@ -50767,8 +50603,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get bunFormSearchAndSelectAProduct => 'توکی جست‌وجو او ټاکل کړئ';
 
   @override
-  String get bunFormNoProductsHaveBeenAddedYet =>
-      'هنوز توکییی اضافه نشده دی.';
+  String get bunFormNoProductsHaveBeenAddedYet => 'هنوز توکییی اضافه نشده دی.';
 
   @override
   String bunFormQuantityP0(String p0) {
@@ -50807,8 +50642,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'مقادیر پیش‌فرض (لپاره اشخاص جدید)';
 
   @override
-  String get pgrpFormCreditCheckEnabledDefault =>
-      'اعتبار: بررسی فعال (تلواله)';
+  String get pgrpFormCreditCheckEnabledDefault => 'اعتبار: بررسی فعال (تلواله)';
 
   @override
   String get zohInqInquirySucceeded => 'دیعلام سره بریالیتوب انجام شد';
@@ -50866,8 +50700,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get itemMovClosingBalanceTotal => 'د پای بیلانس مجموعه';
 
   @override
-  String get itemMovShowProductsWithZeroBalance =>
-      'ښودل توکیونه سره پاتې صفر';
+  String get itemMovShowProductsWithZeroBalance => 'ښودل توکیونه سره پاتې صفر';
 
   @override
   String get finPkgBalanced => 'متوازن';
@@ -51191,7 +51024,8 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get opTktDeleteThisTicket => 'آیا ډاډه یاست چې غواړئ دا تیکت ړنګول کړئ؟';
+  String get opTktDeleteThisTicket =>
+      'آیا ډاډه یاست چې غواړئ دا تیکت ړنګول کړئ؟';
 
   @override
   String get opTktMultiSelect => 'ټاکل چندتایی';
@@ -51266,8 +51100,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get zohVehCanBeAppealed => 'قابل رسیدگی';
 
   @override
-  String get zohCoCompanyInformationWasNotFound =>
-      'اطلاعات شرکت ونه موندل شو.';
+  String get zohCoCompanyInformationWasNotFound => 'اطلاعات شرکت ونه موندل شو.';
 
   @override
   String get zohCoRegisteredInformation => 'اطلاعات ثبت شوی';
@@ -51276,8 +51109,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get zohCoActivityEndDate => 'د فعالیت د پای نېټه';
 
   @override
-  String get zohCardCardholderNameWasNotFound =>
-      'نوم صاحب کارت ونه موندل شو.';
+  String get zohCardCardholderNameWasNotFound => 'نوم صاحب کارت ونه موندل شو.';
 
   @override
   String get zohCardCardholderName => 'نوم صاحب کارت';
@@ -51323,8 +51155,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'دا کس هیڅ بېرته راستون شوي چکونه نلري';
 
   @override
-  String get zohC2iIbanInformationWasNotFound =>
-      'اطلاعات شسره یافت نشد.';
+  String get zohC2iIbanInformationWasNotFound => 'اطلاعات شسره یافت نشد.';
 
   @override
   String get zohC2iAccountHolderName => 'د حساب د څښتن نوم';
@@ -51346,8 +51177,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get zohIbanFundsCannotBeTransferred => 'غیرقابل انتقال وجه';
 
   @override
-  String get zohSayChequeInformationWasNotFound =>
-      'اطلاعات چک ونه موندل شو.';
+  String get zohSayChequeInformationWasNotFound => 'اطلاعات چک ونه موندل شو.';
 
   @override
   String get zohSaySayadChequeInformation => 'د سیاد چک معلومات';
@@ -51537,12 +51367,10 @@ class AppLocalizationsPs extends AppLocalizations {
   String get warGenQuantityIsRequired => 'شمېر اړین دی';
 
   @override
-  String get warGenQuantityMustBeGreaterThan0 =>
-      'شمېر باید زیات له 0 وي';
+  String get warGenQuantityMustBeGreaterThan0 => 'شمېر باید زیات له 0 وي';
 
   @override
-  String get warGenWarrantyDurationIsRequired =>
-      'مدت گارانتی اړین دی';
+  String get warGenWarrantyDurationIsRequired => 'مدت گارانتی اړین دی';
 
   @override
   String get warGenWarrantyDurationMustBeGreaterThan =>
@@ -51704,8 +51532,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get chkCmbAddCheque => 'چیک اضافه کړئ';
 
   @override
-  String get chkCmbNoChequeMatchedTheseDetails =>
-      'چکی سره دا مشخصات یافت نشد';
+  String get chkCmbNoChequeMatchedTheseDetails => 'چکی سره دا مشخصات یافت نشد';
 
   @override
   String get chkCmbNoChequesAreRecorded => 'چکی ثبت نشده دی';
@@ -51743,7 +51570,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get slsPrdTotalSalesAmountSum => 'مجموعه مبلغ کل پلور';
 
   @override
-  String get slsPrdShowProductsWithZeroSales => 'هغه محصولات وښایاست چې صفر پلور لري';
+  String get slsPrdShowProductsWithZeroSales =>
+      'هغه محصولات وښایاست چې صفر پلور لري';
 
   @override
   String get bizInfEnterAValidTwoLetterCountry =>
@@ -51796,7 +51624,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get prodSupSelectFromPeopleOptional => 'د خلکو څخه غوره کړئ (اختیاري)';
 
   @override
-  String get prodSupSearchARegisteredSupplier => 'جست‌وجوی تأمین‌کنندهٔ ثبت‌شوی';
+  String get prodSupSearchARegisteredSupplier =>
+      'جست‌وجوی تأمین‌کنندهٔ ثبت‌شوی';
 
   @override
   String get prodSupNameCompany => 'نوم / شرکت *';
@@ -51859,8 +51688,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get perCmbAdvancedSelection => 'پرمختللی انتخاب';
 
   @override
-  String get perCmbNoPersonMatchedTheseDetails =>
-      'شخصی سره دا مشخصات یافت نشد';
+  String get perCmbNoPersonMatchedTheseDetails => 'شخصی سره دا مشخصات یافت نشد';
 
   @override
   String get perCmbNoPeopleAreRecorded => 'هیڅ څوک ثبت شوی نه دی.';
@@ -52364,12 +52192,10 @@ class AppLocalizationsPs extends AppLocalizations {
       'د دې ویجت لیدو لپاره CRM لاسرسی اړین دی.';
 
   @override
-  String get crmCalCompactViewJalaliCalendar =>
-      'فشرده لید · جلالي تقویم';
+  String get crmCalCompactViewJalaliCalendar => 'فشرده لید · جلالي تقویم';
 
   @override
-  String get crmCalCompactViewGregorianCalendar =>
-      'فشرده لید · میلادي تقویم';
+  String get crmCalCompactViewGregorianCalendar => 'فشرده لید · میلادي تقویم';
 
   @override
   String get crmCalJalaliCalendar => 'جلالي تقویم';
@@ -52541,8 +52367,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get barWebSwitchCamera => 'تعویض دوربین';
 
   @override
-  String get barWebHoldTheBarcodeOrQrIn =>
-      'بارکوډ یا QR جلوی دوربین قرار دهید';
+  String get barWebHoldTheBarcodeOrQrIn => 'بارکوډ یا QR جلوی دوربین قرار دهید';
 
   @override
   String get barWebEnterCodeManually => 'ورود دستی کد';
@@ -52579,8 +52404,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'د دې سوداګرۍ فعاله تادیې دروازه نشته.';
 
   @override
-  String get invShareSelectingAGatewayIsRequired =>
-      'د دروازې ټاکل اړین دي.';
+  String get invShareSelectingAGatewayIsRequired => 'د دروازې ټاکل اړین دي.';
 
   @override
   String get invShareTheseValuesAreAppliedAsThe =>
@@ -52791,7 +52615,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get pubShareOpenDownload => 'پرانیزئ / ډاونلوډ کړئ';
 
   @override
-  String get annPageErrorLoadingAnnouncements => 'تېروتنه په بارولو کې announcements';
+  String get annPageErrorLoadingAnnouncements =>
+      'تېروتنه په بارولو کې announcements';
 
   @override
   String get annPageSystemAnnouncements => 'اعلانونه سیستمی';
@@ -52811,8 +52636,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get bakPageErrorCreatingBackup => 'تېروتنه په جوړول پشتیبان';
 
   @override
-  String get bakPageStoragePackageIsNotActive =>
-      'پکیج ساتل‌سازی فعال نه دی';
+  String get bakPageStoragePackageIsNotActive => 'پکیج ساتل‌سازی فعال نه دی';
 
   @override
   String get bakPageThisBusinessHasNoActiveStorage =>
@@ -52891,8 +52715,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'مقدار په تنظیمات سیستم ساتل کېږي؛ نیازی ته درج /public په انتونه آدرس نه دی.';
 
   @override
-  String get storLinkDoNotWriteThePublicSuffix =>
-      'پسوند /public ننویسید';
+  String get storLinkDoNotWriteThePublicSuffix => 'پسوند /public ننویسید';
 
   @override
   String get storLinkFullLinkSettingsPage => 'پاڼه کامل تنظیمات لینک';
@@ -52981,7 +52804,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get evkTktTitle => 'جوړول تیکت نوی';
 
   @override
-  String get evkTktDesc => 'دا رویداد هنگام ایجاد تیکت جدید توسط کارن فعال کېږي.';
+  String get evkTktDesc =>
+      'دا رویداد هنگام ایجاد تیکت جدید توسط کارن فعال کېږي.';
 
   @override
   String get evkTktWhen => 'هنگام جوړول تیکت نوی';
@@ -52993,8 +52817,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get evkUsrTitle => 'پاسخ کارن ته تیکت';
 
   @override
-  String get evkUsrDesc =>
-      'دا رویداد هنگام پاسخ کارن ته تیکت موجود فعال کېږي.';
+  String get evkUsrDesc => 'دا رویداد هنگام پاسخ کارن ته تیکت موجود فعال کېږي.';
 
   @override
   String get evkUsrWhen => 'هنگام پاسخ کارن ته تیکت';
@@ -53006,8 +52829,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get evkOpTitle => 'پاسخ اپراتور ته تیکت';
 
   @override
-  String get evkOpDesc =>
-      'دا رویداد هنگام پاسخ اپراتور ته تیکت فعال کېږي.';
+  String get evkOpDesc => 'دا رویداد هنگام پاسخ اپراتور ته تیکت فعال کېږي.';
 
   @override
   String get evkOpWhen => 'هنگام پاسخ اپراتور ته تیکت';
@@ -53147,12 +52969,10 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get otpDlgTheVerificationCodeMustBe6 =>
-      'کوډ تایید باید ۶ رقم وي';
+  String get otpDlgTheVerificationCodeMustBe6 => 'کوډ تایید باید ۶ رقم وي';
 
   @override
-  String get otpDlgTheVerificationCodeIsIncorrect =>
-      'کد تایید اشتباه دی';
+  String get otpDlgTheVerificationCodeIsIncorrect => 'کد تایید اشتباه دی';
 
   @override
   String get otpDlgDidNotReceiveTheCode => 'کوډ ترلاسه نکردید؟';
@@ -53227,7 +53047,8 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get instPlnInstallmentPlanDeleted => 'طرح اقساط سره بریالیتوب ړنګول شد';
+  String get instPlnInstallmentPlanDeleted =>
+      'طرح اقساط سره بریالیتوب ړنګول شد';
 
   @override
   String get instPlnInstallmentPlanSaved => 'د قسطونو پلان خوندي شو';
@@ -53240,8 +53061,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'نرخ ساتل‌شوی همیشه نسبت ته ارز پایه است؛ دا فقط برچسب ښودل تغییر ورکوي';
 
   @override
-  String get fxSetSameAsTheBusinessBaseCurrency =>
-      'همدغه ارز پایه سوداګرۍ';
+  String get fxSetSameAsTheBusinessBaseCurrency => 'همدغه ارز پایه سوداګرۍ';
 
   @override
   String get fxSetShowAsRial => 'ښودل به‌صورت ریال';
@@ -53353,8 +53173,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'تنخواه‌گردانی سره دا مشخصات یافت نشد';
 
   @override
-  String get pettyCmbNoPettyCashFundsAreRecorded =>
-      'تنخواه‌گردانی ثبت نشده دی';
+  String get pettyCmbNoPettyCashFundsAreRecorded => 'تنخواه‌گردانی ثبت نشده دی';
 
   @override
   String get invNumEnterTheInvoiceNumber => 'د فاکتور شمېره ولیکئ';
@@ -53384,8 +53203,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'صندوقی سره دا مشخصات یافت نشد';
 
   @override
-  String get cashCmbNoCashRegistersAreRecorded =>
-      'صندوقی ثبت نشده دی';
+  String get cashCmbNoCashRegistersAreRecorded => 'صندوقی ثبت نشده دی';
 
   @override
   String bankCmbErrorLoadingBanksP0(String p0) {
@@ -53396,8 +53214,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get bankCmbAddBankAccount => 'زیاتول حساب بانکی جدید';
 
   @override
-  String get bankCmbNoBankMatchedTheseDetails =>
-      'بانکی سره دا مشخصات یافت نشد';
+  String get bankCmbNoBankMatchedTheseDetails => 'بانکی سره دا مشخصات یافت نشد';
 
   @override
   String get bankCmbNoBanksAreRecorded => 'بانکی ثبت نشده دی';
@@ -53409,8 +53226,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get curPickNoCurrenciesFound => 'هیچ ارزی ونه موندل شو';
 
   @override
-  String get balShStatementOfFinancialPosition =>
-      'صورت حالت مالی (ترازنامه)';
+  String get balShStatementOfFinancialPosition => 'صورت حالت مالی (ترازنامه)';
 
   @override
   String get balShLiabilities => 'بدهی‌ها';
@@ -53466,8 +53282,7 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get aiBuyTheAmountWillBeDeductedFrom =>
-      'مبلغ له کیف پول کسر کېږي.';
+  String get aiBuyTheAmountWillBeDeductedFrom => 'مبلغ له کیف پول کسر کېږي.';
 
   @override
   String get aiBuyBuyAndInstall => 'و اخلئ او نصب یې کړئ';
@@ -53480,10 +53295,12 @@ class AppLocalizationsPs extends AppLocalizations {
   String get prodDlgSupplyNetwork => 'شبکهٔ تأمین';
 
   @override
-  String get prodDlgProductServiceUpdated => 'توکی/خدمت په بریالیتوب سره سمول شو';
+  String get prodDlgProductServiceUpdated =>
+      'توکی/خدمت په بریالیتوب سره سمول شو';
 
   @override
-  String get prodDlgProductServiceCreated => 'توکی/خدمت په بریالیتوب سره جوړول شو';
+  String get prodDlgProductServiceCreated =>
+      'توکی/خدمت په بریالیتوب سره جوړول شو';
 
   @override
   String get whCmbWarehouseLoadFailedRetry => 'بارول ګدام ناکام بود؛ تلاش مجدد';
@@ -53591,7 +53408,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get supportBusinessAccessSelect => 'Business';
 
   @override
-  String get supportBusinessAccessRequired => 'Select a business to allow access';
+  String get supportBusinessAccessRequired =>
+      'Select a business to allow access';
 
   @override
   String get supportBusinessAccessNone => 'No business access';
@@ -53619,19 +53437,23 @@ class AppLocalizationsPs extends AppLocalizations {
   String get supportBusinessAccessRequest => 'Request business access';
 
   @override
-  String get supportBusinessAccessRequestHint => 'Ask the customer to let AI read a business for this ticket.';
+  String get supportBusinessAccessRequestHint =>
+      'Ask the customer to let AI read a business for this ticket.';
 
   @override
-  String get supportBusinessAccessNoBusiness => 'This user has no business to share.';
+  String get supportBusinessAccessNoBusiness =>
+      'This user has no business to share.';
 
   @override
-  String get supportBusinessAccessRequested => 'Access requested. Waiting for the customer.';
+  String get supportBusinessAccessRequested =>
+      'Access requested. Waiting for the customer.';
 
   @override
   String get aiToolGetTicketBusinessAccess => 'Ticket business access';
 
   @override
-  String get aiToolRequestTicketBusinessAccess => 'Request ticket business access';
+  String get aiToolRequestTicketBusinessAccess =>
+      'Request ticket business access';
 
   @override
   String get aiToolGetTicketBusinessInfo => 'Ticket business info';
@@ -53669,7 +53491,8 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get commAmtPleaseEnterAValidAmount => 'مهرباني وکړئ مبلغ معتبر وارد کړئ';
+  String get commAmtPleaseEnterAValidAmount =>
+      'مهرباني وکړئ مبلغ معتبر وارد کړئ';
 
   @override
   String get hsRecReadyMadeRecipes => 'دستورپختونه آماده';
@@ -53711,8 +53534,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get hsSpecThereIsNoDataToDisplay => 'د ښودلو لپاره هیڅ معلومات نشته.';
 
   @override
-  String get hsSpecTableColumnsAreNotSpecified =>
-      'ستونونه جدول مشخص نشوی دی.';
+  String get hsSpecTableColumnsAreNotSpecified => 'ستونونه جدول مشخص نشوی دی.';
 
   @override
   String get hsSpecNoRowsFound => 'ردیفی ونه موندل شو.';
@@ -53735,8 +53557,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get krdxDisplayCurrency => 'ارز ښودل';
 
   @override
-  String get krdxAllTransactionsBaseCurrency =>
-      'ټولٔ تراکنش‌ها (ارز پایه)';
+  String get krdxAllTransactionsBaseCurrency => 'ټولٔ تراکنش‌ها (ارز پایه)';
 
   @override
   String get invPageTheInvoicePageIsUnderDevelopment =>
@@ -53746,8 +53567,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get prcCmbSelectPriceList => 'ټاکل لیست بیه';
 
   @override
-  String get codeFldAutomaticCodeGenerationIsOn =>
-      'تولید خودکار کد فعال دی';
+  String get codeFldAutomaticCodeGenerationIsOn => 'تولید خودکار کد فعال دی';
 
   @override
   String get codeFldManualCodeEntryIsOn => 'تولید دستی کد فعال دی';
@@ -53808,8 +53628,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get crmSeqSequence => 'لړۍ';
 
   @override
-  String get crmAiAtLeastLeadidOrDealidIs =>
-      'لږترلږه leadId یا dealId اړین دی';
+  String get crmAiAtLeastLeadidOrDealidIs => 'لږترلږه leadId یا dealId اړین دی';
 
   @override
   String get crmKanDropOnTheDestinationStage => 'په منزل مرحله باندې خوشې کړئ';
@@ -53845,7 +53664,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get bankFrmBankAccountCreated => 'حساب بانکی سره بریالیتوب ایجاد شد';
 
   @override
-  String get bankFrmBankAccountUpdated => 'حساب بانکی سره بریالیتوب به‌روزرسانی شد';
+  String get bankFrmBankAccountUpdated =>
+      'حساب بانکی سره بریالیتوب به‌روزرسانی شد';
 
   @override
   String get bankFrmAccountNameIsRequired => 'نوم حساب اړین دی';
@@ -53932,7 +53752,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'معادل ریالی بر اساس نرخ مرجع ثبت‌شده په لاسوندونه محاسته شده دی.';
 
   @override
-  String get commPctPleaseEnterAValidNumber => 'مهرباني وکړئ عدد معتبر وارد کړئ';
+  String get commPctPleaseEnterAValidNumber =>
+      'مهرباني وکړئ عدد معتبر وارد کړئ';
 
   @override
   String get calcDlgResultCopied => 'نتیجه کپی شو';
@@ -53998,8 +53819,7 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get pdfEmbTheServerResponseIsNotA =>
-      'پاسخ سرور فایل PDF معتبر نه دی';
+  String get pdfEmbTheServerResponseIsNotA => 'پاسخ سرور فایل PDF معتبر نه دی';
 
   @override
   String pGrpDeleteGroupP0(String p0) {
@@ -54134,8 +53954,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'دسترسی غیرمجله ته دا عملیات';
 
   @override
-  String get dashSvcCurrentFiscalYearNotFound =>
-      'مالیه کال جاری ونه موندل شو';
+  String get dashSvcCurrentFiscalYearNotFound => 'مالیه کال جاری ونه موندل شو';
 
   @override
   String get dashSvcErrorUpdatingTheCurrentFiscalYear =>
@@ -54171,8 +53990,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'تېروتنه په ساتل تنظیمات سامانه مودیان';
 
   @override
-  String get taxSvcInvalidResponseFromTheServer =>
-      'پاسخ نامعتبر له سرور';
+  String get taxSvcInvalidResponseFromTheServer => 'پاسخ نامعتبر له سرور';
 
   @override
   String get taxSvcErrorGeneratingTheTaxAuthorityKey =>
@@ -54207,8 +54025,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'ثبت کلید API معتمد آسا ناکام بود';
 
   @override
-  String get persSvcErrorLoadingThePersonList =>
-      'تېروتنه په ترلاسه لیست اشخاص';
+  String get persSvcErrorLoadingThePersonList => 'تېروتنه په ترلاسه لیست اشخاص';
 
   @override
   String persSvcErrorLoadingThePersonListP0(String p0) {
@@ -54292,8 +54109,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get notifAndReceivingNotifications => 'خبرتیاوې نه ترلاسه کوم';
 
   @override
-  String get notifAndBackgroundConnectionIsActive =>
-      'اتصال پس‌زمینه فعال دی';
+  String get notifAndBackgroundConnectionIsActive => 'اتصال پس‌زمینه فعال دی';
 
   @override
   String get notifAndStopFromNotificationSettings =>
@@ -54461,8 +54277,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'د سوداګرۍ د بیک اپ فایل څخه راوړلو تېروتنه';
 
   @override
-  String get bizApiErrorLoadingTheCurrencyList =>
-      'د اسعارو لست بارولو تېروتنه';
+  String get bizApiErrorLoadingTheCurrencyList => 'د اسعارو لست بارولو تېروتنه';
 
   @override
   String get bizApiErrorLoadingTheBusinessList =>
@@ -54487,7 +54302,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get bizApiErrorDeletingTheBusiness => 'د سوداګرۍ حذفولو تېروتنه';
 
   @override
-  String get bizApiErrorRestoringTheBusiness => 'د سوداګرۍ بیا راګرځولو تېروتنه';
+  String get bizApiErrorRestoringTheBusiness =>
+      'د سوداګرۍ بیا راګرځولو تېروتنه';
 
   @override
   String get bizApiErrorLoadingBusinessStatistics =>
@@ -54504,7 +54320,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get bizApiErrorLoadingPrintSettings => 'د چاپ تنظیماتو بارولو تېروتنه';
 
   @override
-  String get bizApiErrorSavingPrintSettings => 'د چاپ تنظیماتو خوندي کولو تېروتنه';
+  String get bizApiErrorSavingPrintSettings =>
+      'د چاپ تنظیماتو خوندي کولو تېروتنه';
 
   @override
   String get bizApiErrorLoadingInvoiceLinkSettings =>
@@ -54528,8 +54345,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get bioAuthCancel => 'پرېښودل';
 
   @override
-  String get bioAuthPlaceYourFingerOnTheSensor =>
-      'خپله ګوته پر سینسر کېږدئ';
+  String get bioAuthPlaceYourFingerOnTheSensor => 'خپله ګوته پر سینسر کېږدئ';
 
   @override
   String get bioAuthNotRecognizedTryAgain => 'شناسایی نشد. دوباره تلاش کړئ.';
@@ -54559,7 +54375,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'تېروتنه په ترلاسه تنظیمات اعتبار';
 
   @override
-  String get credApiErrorSavingCreditSettings => 'تېروتنه په ساتل تنظیمات اعتبار';
+  String get credApiErrorSavingCreditSettings =>
+      'تېروتنه په ساتل تنظیمات اعتبار';
 
   @override
   String get credApiErrorLoadingInstallmentPlans =>
@@ -54582,12 +54399,10 @@ class AppLocalizationsPs extends AppLocalizations {
       'تېروتنه په ترلاسه اعتبار شخص';
 
   @override
-  String get credApiErrorSavingThePersonSCredit =>
-      'تېروتنه په ساتل اعتبار شخص';
+  String get credApiErrorSavingThePersonSCredit => 'تېروتنه په ساتل اعتبار شخص';
 
   @override
-  String get keepAlReceivingHesabixNotifications =>
-      'ترلاسه اعلانونه حسابیکس';
+  String get keepAlReceivingHesabixNotifications => 'ترلاسه اعلانونه حسابیکس';
 
   @override
   String get keepAlBackgroundServiceForNotificationsWhenThe =>
@@ -54648,8 +54463,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get curSvcErrorDeletingTheCurrency => 'تېروتنه په ړنګول ارز';
 
   @override
-  String get curSvcErrorCheckingCurrencyUsage =>
-      'تېروتنه په بررسی کارول ارز';
+  String get curSvcErrorCheckingCurrencyUsage => 'تېروتنه په بررسی کارول ارز';
 
   @override
   String rpListErrorLoadingTheDocumentListP0(String p0) {
@@ -54869,8 +54683,7 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get bizInvalidMobileExample =>
-      'ناسم موبایل شمېره. مثال: 09123456789';
+  String get bizInvalidMobileExample => 'ناسم موبایل شمېره. مثال: 09123456789';
 
   @override
   String get bizInvalidPhoneExample =>
@@ -54947,8 +54760,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get bizShellRetryLoad => 'بیا د بارولو هڅه';
 
   @override
-  String get bizShellLoadingInfo =>
-      'د سوداګرۍ معلومات او لاسرسي بارېږي...';
+  String get bizShellLoadingInfo => 'د سوداګرۍ معلومات او لاسرسي بارېږي...';
 
   @override
   String get bizShellNoInvoiceItems =>
@@ -55004,8 +54816,7 @@ class AppLocalizationsPs extends AppLocalizations {
       '- په صورت نیاز where/join/pivot او # @param بنویس';
 
   @override
-  String get hsAiRuleFence =>
-      '- وروستی سکریپټ په hscript بلاک کې کېږدئ';
+  String get hsAiRuleFence => '- وروستی سکریپټ په hscript بلاک کې کېږدئ';
 
   @override
   String get hsAiRecoveredDocs => 'مستندات بازیابی‌شوی';
@@ -55029,7 +54840,8 @@ class AppLocalizationsPs extends AppLocalizations {
       'ځایونه: مقدار، لاسلیک شوی_مقدار، لوري، بیلانس، حساب، نېټه، وخت، چینل، هر څه';
 
   @override
-  String get psnGrpErrorLoadingPersonGroups => 'تېروتنه په ترلاسه گروهونه اشخاص';
+  String get psnGrpErrorLoadingPersonGroups =>
+      'تېروتنه په ترلاسه گروهونه اشخاص';
 
   @override
   String get psnGrpErrorLoadingTheGroup => 'تېروتنه په ترلاسه گروه';
@@ -55038,13 +54850,15 @@ class AppLocalizationsPs extends AppLocalizations {
   String get psnGrpErrorCreatingTheGroup => 'تېروتنه په جوړول گروه';
 
   @override
-  String get psnGrpErrorUpdatingTheGroup => 'په ګروپ کې د بدلون په راوستلو کې تېروتنه';
+  String get psnGrpErrorUpdatingTheGroup =>
+      'په ګروپ کې د بدلون په راوستلو کې تېروتنه';
 
   @override
   String get psnGrpErrorDeletingTheGroup => 'تېروتنه په ړنګول گروه';
 
   @override
-  String get pubInvErrorLoadingInformation => 'تېروتنه په بارولو کې information';
+  String get pubInvErrorLoadingInformation =>
+      'تېروتنه په بارولو کې information';
 
   @override
   String get pubInvInvalidResponse => 'ناسم response';
@@ -55056,7 +54870,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get pubInvErrorStartingPayment => 'د تادیې په پیلولو کې تېروتنه';
 
   @override
-  String get payLnkErrorLoadingPayLinkStatus => 'تېروتنه په ترلاسه حالت لینک واریز';
+  String get payLnkErrorLoadingPayLinkStatus =>
+      'تېروتنه په ترلاسه حالت لینک واریز';
 
   @override
   String get payLnkErrorLoadingPayLinkSettings =>
@@ -55076,7 +54891,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get pingPongSvcErrorSavingTheScore => 'تېروتنه په ساتل امتیاز';
 
   @override
-  String get pingPongSvcErrorLoadingStatistics => 'تېروتنه په بارولو کې statistics';
+  String get pingPongSvcErrorLoadingStatistics =>
+      'تېروتنه په بارولو کې statistics';
 
   @override
   String get pingPongSvcErrorConnectingToTheServer =>
@@ -55093,8 +54909,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get voiceWebTheApiKeyIsMissing => 'کلید API موجود نه دی.';
 
   @override
-  String get voiceWebTheVoiceConnectionWasDropped =>
-      'نښلېدنه صوت قطع شو.';
+  String get voiceWebTheVoiceConnectionWasDropped => 'نښلېدنه صوت قطع شو.';
 
   @override
   String get voiceWebAudiocontextIsNotReady => 'AudioContext آماده نه دی.';
@@ -55125,14 +54940,14 @@ class AppLocalizationsPs extends AppLocalizations {
   }
 
   @override
-  String get pubPayErrorLoadingThePaymentPage =>
-      'تېروتنه په ترلاسه پاڼه تادیه';
+  String get pubPayErrorLoadingThePaymentPage => 'تېروتنه په ترلاسه پاڼه تادیه';
 
   @override
   String get pubPayErrorStartingPayment => 'تېروتنه په شروع تادیه';
 
   @override
-  String get pubPsnErrorLoadingInformation => 'تېروتنه په بارولو کې information';
+  String get pubPsnErrorLoadingInformation =>
+      'تېروتنه په بارولو کې information';
 
   @override
   String get pubPsnAnInvalidResponseWasReceivedFrom =>
@@ -55146,8 +54961,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get custNoCounterpartyFound => 'طرف حسابی ونه موندل شو';
 
   @override
-  String get custNoCounterpartiesRegistered =>
-      'هیچ طرف حسابی ثبت نشده دی';
+  String get custNoCounterpartiesRegistered => 'هیچ طرف حسابی ثبت نشده دی';
 
   @override
   String get custSearchFailedRetry => 'جست‌وجوی مشتری انجام نشو؛ بیا تلاش کړئ.';
@@ -55249,8 +55063,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'مکالمه صوتی روی دا پلتفرم پشتیبانی نکېږي.';
 
   @override
-  String get voiceDictationNotSupported =>
-      'دیکته روی دا پلتفرم پشتیبانی نکېږي';
+  String get voiceDictationNotSupported => 'دیکته روی دا پلتفرم پشتیبانی نکېږي';
 
   @override
   String get voicePlaybackNotSupported =>
@@ -55422,8 +55235,7 @@ class AppLocalizationsPs extends AppLocalizations {
       'شمارش تایید کوم او گردش ثبت‌نشوه‌ای شتون نلري.';
 
   @override
-  String get qsCountConfirmAndPostTheCorrection =>
-      'تایید او ثبت اصلاح';
+  String get qsCountConfirmAndPostTheCorrection => 'تایید او ثبت اصلاح';
 
   @override
   String qsSeveralResultsForP0(String p0) {
@@ -55468,8 +55280,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get apiPdfResponseEmpty => 'پاسخ PDF خالی دی';
 
   @override
-  String get apiPdfErrorInsteadOfPdf =>
-      'سرور به‌جای PDF پاسخ تېروتنه برگرداند';
+  String get apiPdfErrorInsteadOfPdf => 'سرور به‌جای PDF پاسخ تېروتنه برگرداند';
 
   @override
   String get apiPdfFileInvalid => 'فایل ترلاسهی PDF معتبر نه دی';
@@ -55727,8 +55538,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aiPetTaskBlocked => 'ستونزه رامنځته شوه';
 
   @override
-  String get aiPetApproveFailed =>
-      'دا عملیات تایید نشو. خبرې پرانیزئ.';
+  String get aiPetApproveFailed => 'دا عملیات تایید نشو. خبرې پرانیزئ.';
 
   @override
   String get aiPetSendFailed => 'پیغام ونه لېږل شو.';
@@ -56640,4 +56450,82 @@ class AppLocalizationsPs extends AppLocalizations {
   @override
   String get docStudioEmptyHtml =>
       'Enter code in the HTML code tab to see the design.';
+
+  @override
+  String get aiExecSovereign => 'خپلواک';
+
+  @override
+  String get aiExecSovereignDescription =>
+      'ټول اجازه شوي بدلونونه مستقیم پلي کوي او تایید نه غواړي';
+
+  @override
+  String get aiChatEnableSovereignMode => 'خپلواک حالت فعالول';
+
+  @override
+  String get aiChatSovereignModeWarning =>
+      'په دې حالت کې مرستیال ټول اجازه شوي بدلونونه، له حذف او لېږلو سره، ستاسو له تایید پرته ترسره کوي.\n\nدوام ورکوئ؟';
+
+  @override
+  String get aiThrdSovereignModeIsOn =>
+      'خپلواک حالت فعال دی — ټول اجازه شوي بدلونونه له تایید پرته پلي کېږي.';
+
+  @override
+  String get aiChatWebSearchOn => 'د انټرنېټ لټون فعال دی';
+
+  @override
+  String get aiChatWebSearchOff => 'د انټرنېټ لټون بند دی';
+
+  @override
+  String get aiChatBusySendLabel => 'د مرستیال د کار پر مهال لېږل';
+
+  @override
+  String get aiChatBusySendQueue => 'لړ';
+
+  @override
+  String get aiChatBusySendSteer => 'د روان کار دننه لېږل';
+
+  @override
+  String get aiChatMessageQueued =>
+      'پیغام په لړ کې پاتې شو تر څو روان کار پای ته ورسېږي.';
+
+  @override
+  String get messengerLinkPromptTitle => 'له ټیلیګرام یا بله سره نښلول';
+
+  @override
+  String get messengerLinkPromptMessage =>
+      'ستاسو حساب لا تر اوسه له بوټ سره نه دی نښلول شوی. ټیلیګرام یا بله ونښلوئ ترڅو خبرتیاوې او مرستیال هلته وکاروئ.';
+
+  @override
+  String get messengerLinkPromptLater => 'وروسته';
+
+  @override
+  String get messengerLinkPromptDontShowAgain => 'بیا مه ښکاره کوه';
+
+  @override
+  String get messengerLinkPromptOpenBot => 'بوټ پرانیستل';
+
+  @override
+  String get messengerLinkPromptWaiting => 'د نښلېدنې بشپړېدو ته انتظار…';
+
+  @override
+  String get messengerLinkPromptNewLink => 'نوې لینک جوړول';
+
+  @override
+  String get messengerLinkPromptBack => 'شاته';
+
+  @override
+  String get messengerLinkPromptSettingTitle =>
+      'د ټیلیګرام یا بله نښلولو یادونه';
+
+  @override
+  String get messengerLinkPromptSettingHint =>
+      'که فعال وي او حساب نه ټیلیګرام او نه بله سره نښلول شوی وي، د اپ په هر پرانیستلو کې د نښلولو کړکۍ ښودل کېږي.';
+
+  @override
+  String get aSystemConfigurationPageShowMessengerLinkPrompt =>
+      'د پیغام رسونکي نښلولو کړکۍ ښودل';
+
+  @override
+  String get aSystemConfigurationPageShowMessengerLinkPromptHint =>
+      'که فعال وي، هغه کاروونکي چې ټیلیګرام او بله سره نه دي نښلول شوي د اپ په هر پرانیستلو کې کړکۍ ویني. هر کاروونکی کولی شي دا یادونه د ځان لپاره بنده کړي.';
 }

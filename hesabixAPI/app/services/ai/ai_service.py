@@ -239,6 +239,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         from app.services.ai.ai_tool_rollout import RediscoveryState
 
         self._rediscovery = RediscoveryState()
+        self._credit_reservation_id: Optional[int] = None
     
     def _get_active_subscription(self) -> Optional[UserAISubscription]:
         """دریافت اشتراک فعال کاربر"""
@@ -250,12 +251,14 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                     f"AIService initialized without business_id for regular user {self.ctx.get_user_id()}. "
                     f"This may cause issues with wallet charging."
                 )
-            return None
-        
-        repo = AISubscriptionRepository(self.db)
-        return repo.get_active_subscription(
+
+        from app.services.ai.ai_entitlement import resolve_ai_subscription
+
+        return resolve_ai_subscription(
+            self.db,
             user_id=self.ctx.get_user_id(),
-            business_id=self.business_id
+            business_id=self.business_id,
+            create_free=True,
         )
 
     
@@ -462,7 +465,10 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
 
         # دسترسی سیستمی فقط وقتی کسب‌وکار انتخاب نشده، یا همان کسب‌وکار اشتراک فعال دارد.
         # انتخاب یک کسب‌وکار بدون پکیج، حتی برای سوپرادمین، استفاده را باز نمی‌کند.
-        system_access = self.ctx.can_access_support_operator() or self.ctx.is_superadmin()
+        # معافیت سقف فقط با تنظیم مدیر سیستم فعال می‌شود؛ پیش‌فرض مثل بقیه کاربران سهمیه دارد.
+        from app.services.ai.ai_entitlement import has_ai_system_unlimited_access
+
+        system_access = has_ai_system_unlimited_access(self.ctx, self.db)
         if system_access and (not self.business_id or self.subscription):
             fce = bool(getattr(self.config, "function_calling_enabled", True)) if self.config else True
             return {
@@ -592,16 +598,37 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
             quota_allows_tokens,
             subscription_quota_info,
         )
+        from app.services.ai.ai_credit_meter import (
+            credit_progress,
+            estimate_reserve_credits,
+            reserve_credits,
+        )
 
         quota = subscription_quota_info(self.subscription)
+        credits = None if plan.plan_type == "byok" else credit_progress(
+            self.db, self.ctx.get_user_id(), plan
+        )
+        source = "free"
+        if plan.plan_type == "byok":
+            source = "byok"
+        elif not getattr(plan, "is_system_free", False) and plan.plan_type != "free":
+            source = "paid"
+        credit_percent = 0.0
+        if credits and isinstance(credits.get("windows"), dict):
+            for window in credits["windows"].values():
+                if isinstance(window, dict) and window.get("capped"):
+                    credit_percent = max(credit_percent, float(window.get("percent") or 0))
         subscription_info = {
             "plan_name": plan.name,
             "plan_type": plan.plan_type,
+            "source": source,
             "tokens_used": quota["tokens_used"],
             "tokens_limit": quota["tokens_limit"],
             "tokens_remaining": quota["tokens_remaining"],
             "usage_percentage": quota["usage_percentage"],
+            "credit_percent": credit_percent,
             "is_unlimited": not quota["has_token_cap"],
+            "credits": credits,
         }
         
         suggestions = []
@@ -612,54 +639,62 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
             # هزینه LLM با مالک کسب‌وکار؛ بدون سهمیه/کیف پول پلتفرم
             suggestions.append("هزینه مصرف مدل توسط ارائه‌دهنده شما محاسبه می‌شود")
         
-        elif plan.plan_type == "free":
-            if quota["has_token_cap"] and not quota_allows_tokens(
-                quota["tokens_used"], self.subscription.tokens_limit, estimated_tokens
+        elif plan.plan_type in ("free", "subscription"):
+            try:
+                provider_type = self.get_effective_provider_type()
+            except Exception:
+                provider_type = None
+            needed = estimate_reserve_credits(
+                self.db,
+                estimated_tokens=estimated_tokens,
+                model_code=effective_model,
+                provider_type=provider_type,
+            )
+            blocked = credits.get("blocked_window") if credits else None
+            windows = (credits or {}).get("windows") or {}
+            if blocked or any(
+                window.get("capped") and (window.get("remaining") or 0) < float(needed)
+                for window in windows.values()
             ):
-                remaining = quota["tokens_remaining"] or 0
-                cap = quota["tokens_limit"] or 0
+                window_name = blocked or next(
+                    (
+                        name
+                        for name, window in windows.items()
+                        if window.get("capped") and (window.get("remaining") or 0) < float(needed)
+                    ),
+                    "daily",
+                )
+                window = windows.get(window_name) or {}
                 return {
                     "can_use": False,
                     "reason": "QUOTA_EXCEEDED",
                     "details": {
-                        "message": f"سهمیه رایگان تمام شده است. باقیمانده: {remaining} توکن",
+                        "message": "سقف کردیت این پلن پر شده است",
                         "subscription": subscription_info,
+                        "window": window_name,
+                        "credits_used": window.get("used"),
+                        "credits_limit": window.get("limit"),
+                        "credits_remaining": window.get("remaining"),
+                        "detail": window.get("remaining"),
+                        "reset_at": window.get("reset_at"),
+                        "timezone": "Asia/Tehran",
                         "suggestions": [
-                            f"شما {quota['tokens_used']:,} از {cap:,} توکن رایگان خود را استفاده کرده‌اید",
-                            "برای استفاده بیشتر، به پلن پولی ارتقا دهید"
-                        ]
-                    }
+                            "باید تا رفع لیمیت همین پلن منتظر بمانید",
+                        ],
+                    },
                 }
-            
-            if quota["has_token_cap"] and quota["tokens_remaining"] is not None:
-                cap = quota["tokens_limit"] or 0
-                if cap > 0 and quota["tokens_remaining"] < cap * 0.2:
-                    suggestions.append(f"⚠️ تنها {quota['tokens_remaining']:,} توکن رایگان باقی مانده است")
-                    suggestions.append("پیشنهاد می‌کنیم به پلن بالاتر ارتقا دهید")
-        
-        elif plan.plan_type == "subscription":
-            if quota["has_token_cap"] and not quota_allows_tokens(
-                quota["tokens_used"], self.subscription.tokens_limit, estimated_tokens
-            ):
-                remaining = quota["tokens_remaining"] or 0
-                cap = quota["tokens_limit"] or 0
-                return {
-                    "can_use": False,
-                    "reason": "QUOTA_EXCEEDED",
-                    "details": {
-                        "message": f"سهمیه اشتراک تمام شده است. باقیمانده: {remaining:,} توکن",
-                        "subscription": subscription_info,
-                        "suggestions": [
-                            f"شما {quota['tokens_used']:,} از {cap:,} توکن ماهانه خود را استفاده کرده‌اید",
-                            "منتظر تمدید ماهانه بمانید یا به پلن بالاتر ارتقا دهید"
-                        ]
-                    }
-                }
-            
-            if quota["has_token_cap"] and quota["tokens_remaining"] is not None:
-                cap = quota["tokens_limit"] or 0
-                if cap > 0 and quota["tokens_remaining"] < cap * 0.2:
-                    suggestions.append(f"⚠️ {quota['tokens_remaining']:,} توکن از سهمیه ماهانه شما باقی مانده")
+            if not getattr(self, "_credit_reservation_id", None):
+                reservation = reserve_credits(
+                    self.db,
+                    user_id=self.ctx.get_user_id(),
+                    business_id=self.business_id,
+                    plan=plan,
+                    credits=needed,
+                )
+                self._credit_reservation_id = reservation.id
+            daily = windows.get("daily") or {}
+            if daily.get("capped") and daily.get("limit") and (daily.get("remaining") or 0) < (daily.get("limit") or 0) * 0.2:
+                suggestions.append("کمتر از ۲۰٪ کردیت روزانه باقی مانده است")
         
         elif plan.plan_type in ["pay_as_go", "hybrid"]:
             # بررسی الزامی بودن business_id چون کیف پول‌ها business-specific هستند
@@ -2007,6 +2042,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         iteration_cap: Optional[int] = None,
         channel: str = "chat",
         tool_user_context: Optional[AuthContext] = None,
+        web_search_enabled: bool = True,
     ) -> Dict[str, Any]:
         """پاسخ غیر استریم — همان حلقهٔ chat_completion_stream، فقط تجمیع‌شده.
 
@@ -2033,6 +2069,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                 iteration_cap=iteration_cap,
                 channel=channel,
                 tool_user_context=tool_user_context,
+                web_search_enabled=web_search_enabled,
             )
         )
 
@@ -2097,6 +2134,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         iteration_cap: Optional[int] = None,
         channel: str = "chat",
         tool_user_context: Optional[AuthContext] = None,
+        web_search_enabled: bool = True,
     ) -> AsyncGenerator[Dict[str, Any], None]:
         """ارسال streaming با چند نوبت tool calling (مثل chat_completion).
 
@@ -2262,15 +2300,24 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                     agent_run=agent_run,
                     effective_user_query=effective_user_query,
                     chat_language=chat_language,
+                    web_search_enabled=web_search_enabled,
                 ):
                     yield grok_chunk
                 return
 
             accumulated_content = ""
             final_usage = None
-            from app.services.ai.ai_usage_accumulate import empty_usage, merge_usage
+            from app.services.ai.ai_cache_billing import cached_included_in_input
+            from app.services.ai.ai_usage_accumulate import LoopUsageAccumulator, empty_usage
 
-            billed_usage = empty_usage()
+            try:
+                _loop_provider = self.get_effective_provider_type()
+            except Exception:
+                _loop_provider = None
+            loop_usage = LoopUsageAccumulator(
+                cache_included_in_input=cached_included_in_input(_loop_provider)
+            )
+            billed_usage = loop_usage.usage
             self._turn_usage = empty_usage()
             self._turn_activated_skills = []
             iteration = 0
@@ -2434,9 +2481,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                         if piece:
                             collected += piece
                         if syn_chunk.get("usage"):
-                            billed_usage = merge_usage(
-                                billed_usage, syn_chunk.get("usage")
-                            )
+                            billed_usage = loop_usage.add(syn_chunk.get("usage"))
                             budget.add_tokens(
                                 (syn_chunk.get("usage") or {}).get("total_tokens")
                             )
@@ -2893,9 +2938,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                             )
                             await asyncio.sleep(0)
                             if round_usage_this_iter:
-                                billed_usage = merge_usage(
-                                    billed_usage, round_usage_this_iter
-                                )
+                                billed_usage = loop_usage.add(round_usage_this_iter)
                                 budget.add_tokens(
                                     round_usage_this_iter.get("total_tokens")
                                 )
@@ -2924,9 +2967,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                             )
                             await asyncio.sleep(0.5 * llm_stream_retry_count)
                             if round_usage_this_iter:
-                                billed_usage = merge_usage(
-                                    billed_usage, round_usage_this_iter
-                                )
+                                billed_usage = loop_usage.add(round_usage_this_iter)
                                 budget.add_tokens(
                                     round_usage_this_iter.get("total_tokens")
                                 )
@@ -3019,7 +3060,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
 
                 # ثبت توکن مصرف‌شدهٔ این نوبت در بودجه و صورتحساب
                 if round_usage_this_iter:
-                    billed_usage = merge_usage(billed_usage, round_usage_this_iter)
+                    billed_usage = loop_usage.add(round_usage_this_iter)
                     budget.add_tokens(round_usage_this_iter.get("total_tokens"))
                     yield _emit_agent_budget()
 
@@ -3923,7 +3964,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                     safe_db_rollback(self.db)
             # usage خلاصهٔ تاریخچه (در صورت وجود) را به صورتحساب اضافه کن
             if getattr(self, "_turn_usage", None):
-                billed_usage = merge_usage(billed_usage, self._turn_usage)
+                billed_usage = loop_usage.add(self._turn_usage)
             usage_out = (
                 billed_usage
                 if (

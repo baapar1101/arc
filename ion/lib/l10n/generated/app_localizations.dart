@@ -542,8 +542,140 @@ abstract class AppLocalizations {
   /// No description provided for @composerHint.
   ///
   /// In fa, this message translates to:
-  /// **'بنویسید'**
+  /// **'بنویسید یا ‎/goal هدف را بنویسید'**
   String get composerHint;
+
+  /// No description provided for @todosTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'برنامه کار'**
+  String get todosTitle;
+
+  /// No description provided for @questionTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'پرسش دستیار'**
+  String get questionTitle;
+
+  /// No description provided for @questionAnswerHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'پاسخ را بنویسید'**
+  String get questionAnswerHint;
+
+  /// No description provided for @skillsTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'مهارت‌ها'**
+  String get skillsTitle;
+
+  /// No description provided for @skillsHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'مهارت‌های روشن در پاسخ دستیار استفاده می‌شوند.'**
+  String get skillsHint;
+
+  /// No description provided for @skillsInstalled.
+  ///
+  /// In fa, this message translates to:
+  /// **'نصب‌شده'**
+  String get skillsInstalled;
+
+  /// No description provided for @skillsMarketplace.
+  ///
+  /// In fa, this message translates to:
+  /// **'بازار مهارت'**
+  String get skillsMarketplace;
+
+  /// No description provided for @skillsEmpty.
+  ///
+  /// In fa, this message translates to:
+  /// **'هنوز مهارتی نصب نشده است.'**
+  String get skillsEmpty;
+
+  /// No description provided for @skillsInstall.
+  ///
+  /// In fa, this message translates to:
+  /// **'نصب'**
+  String get skillsInstall;
+
+  /// No description provided for @skillsInstalledBadge.
+  ///
+  /// In fa, this message translates to:
+  /// **'نصب شده'**
+  String get skillsInstalledBadge;
+
+  /// No description provided for @skillsLoadFailed.
+  ///
+  /// In fa, this message translates to:
+  /// **'مهارت‌ها بارگذاری نشد.'**
+  String get skillsLoadFailed;
+
+  /// No description provided for @skillsOpen.
+  ///
+  /// In fa, this message translates to:
+  /// **'مدیریت مهارت‌ها'**
+  String get skillsOpen;
+
+  /// No description provided for @memoryTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'حافظه دستیار'**
+  String get memoryTitle;
+
+  /// No description provided for @memoryHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'دستورهای همیشگی و چیزهایی که دستیار یاد گرفته است.'**
+  String get memoryHint;
+
+  /// No description provided for @memoryInstructionsHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'مثلاً همیشه مبالغ را به تومان بگو.'**
+  String get memoryInstructionsHint;
+
+  /// No description provided for @memorySave.
+  ///
+  /// In fa, this message translates to:
+  /// **'ذخیره'**
+  String get memorySave;
+
+  /// No description provided for @memoryClear.
+  ///
+  /// In fa, this message translates to:
+  /// **'پاک کردن حافظه'**
+  String get memoryClear;
+
+  /// No description provided for @memoryLearned.
+  ///
+  /// In fa, this message translates to:
+  /// **'یادگرفته‌ها'**
+  String get memoryLearned;
+
+  /// No description provided for @memoryEmpty.
+  ///
+  /// In fa, this message translates to:
+  /// **'مورد یادگرفته‌ای نیست.'**
+  String get memoryEmpty;
+
+  /// No description provided for @memoryDeleteItem.
+  ///
+  /// In fa, this message translates to:
+  /// **'حذف'**
+  String get memoryDeleteItem;
+
+  /// No description provided for @memoryLoadFailed.
+  ///
+  /// In fa, this message translates to:
+  /// **'حافظه بارگذاری نشد.'**
+  String get memoryLoadFailed;
+
+  /// No description provided for @memoryOpen.
+  ///
+  /// In fa, this message translates to:
+  /// **'مشاهده حافظه'**
+  String get memoryOpen;
 
   /// No description provided for @sendLabel.
   ///
@@ -574,6 +706,12 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'میکروفون باز نشد.'**
   String get voiceUnavailable;
+
+  /// No description provided for @voiceMicDenied.
+  ///
+  /// In fa, this message translates to:
+  /// **'برای گفتگوی صوتی باید دسترسی میکروفون را بدهید.'**
+  String get voiceMicDenied;
 
   /// No description provided for @voiceConnecting.
   ///
@@ -674,8 +812,20 @@ abstract class AppLocalizations {
   /// No description provided for @modeAutomaticHint.
   ///
   /// In fa, this message translates to:
-  /// **'تغییرها مستقیم انجام می‌شوند و تأییدی نمی‌خواهند'**
+  /// **'تغییرهای معمولی مستقیم انجام می‌شوند؛ عملیات پرریسک تأیید می‌خواهند'**
   String get modeAutomaticHint;
+
+  /// No description provided for @modeSovereign.
+  ///
+  /// In fa, this message translates to:
+  /// **'خودمختار'**
+  String get modeSovereign;
+
+  /// No description provided for @modeSovereignHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'همهٔ تغییرهای مجاز مستقیم انجام می‌شوند و تأییدی نمی‌خواهند'**
+  String get modeSovereignHint;
 
   /// No description provided for @voiceClose.
   ///
@@ -749,6 +899,60 @@ abstract class AppLocalizations {
   /// **'اگر خاموش باشد، Enter خط تازه می‌سازد.'**
   String get enterToSendHint;
 
+  /// No description provided for @webSearchEnabled.
+  ///
+  /// In fa, this message translates to:
+  /// **'جستجوی اینترنت'**
+  String get webSearchEnabled;
+
+  /// No description provided for @webSearchEnabledHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'دستیار می‌تواند برای اطلاعات تازه در وب جستجو کند. پیش‌فرض روشن است.'**
+  String get webSearchEnabledHint;
+
+  /// No description provided for @busySendLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'ارسال هنگام کار دستیار'**
+  String get busySendLabel;
+
+  /// No description provided for @busySendHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'وقتی پاسخ هنوز تمام نشده، پیام تازه چه شود.'**
+  String get busySendHint;
+
+  /// No description provided for @busySendQueue.
+  ///
+  /// In fa, this message translates to:
+  /// **'صف'**
+  String get busySendQueue;
+
+  /// No description provided for @busySendQueueHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'بعد از پایان کار فعلی، پیام تازه فرستاده شود.'**
+  String get busySendQueueHint;
+
+  /// No description provided for @busySendSteer.
+  ///
+  /// In fa, this message translates to:
+  /// **'ارسال وسط کار'**
+  String get busySendSteer;
+
+  /// No description provided for @busySendSteerHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'متن همین حالا به کار جاری برسد. پیوست در صف می‌ماند.'**
+  String get busySendSteerHint;
+
+  /// No description provided for @queuedLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'در صف'**
+  String get queuedLabel;
+
   /// No description provided for @suggestToday.
   ///
   /// In fa, this message translates to:
@@ -800,13 +1004,13 @@ abstract class AppLocalizations {
   /// No description provided for @packageTitle.
   ///
   /// In fa, this message translates to:
-  /// **'این کسب‌وکار پکیج ندارد'**
+  /// **'ارتقا پلن هوش مصنوعی'**
   String get packageTitle;
 
   /// No description provided for @packageBody.
   ///
   /// In fa, this message translates to:
-  /// **'گفتگو با هوش مصنوعی برای این کسب‌وکار بسته است. با خرید، اگر کیف پول کم باشد فقط همان مبلغ کم از درگاه گرفته می‌شود و پکیج همان لحظه فعال می‌شود.'**
+  /// **'پلن رایگان بدون فعال‌سازی در دسترس است. خرید پلن برای حساب کاربری شماست و روی همه کسب‌وکارها اعمال می‌شود. پرداخت مستقل از کیف پول کسب‌وکار است.'**
   String get packageBody;
 
   /// No description provided for @packageWallet.
@@ -838,6 +1042,12 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'در سال'**
   String get packagePerYear;
+
+  /// No description provided for @packageToman.
+  ///
+  /// In fa, this message translates to:
+  /// **'تومان'**
+  String get packageToman;
 
   /// No description provided for @packageFree.
   ///
@@ -875,17 +1085,695 @@ abstract class AppLocalizations {
   /// **'پرداخت را انجام دادم'**
   String get packagePaid;
 
+  /// No description provided for @packagePaymentNotConfirmed.
+  ///
+  /// In fa, this message translates to:
+  /// **'هنوز پرداخت تأیید نشده است. اگر مبلغ کم شده، کمی بعد دوباره بررسی کنید.'**
+  String get packagePaymentNotConfirmed;
+
   /// No description provided for @packageNoGateway.
   ///
   /// In fa, this message translates to:
-  /// **'برای این کسب‌وکار درگاه پرداختی فعال نیست.'**
+  /// **'درگاه پرداخت فعالی برای خرید پلن نیست.'**
   String get packageNoGateway;
+
+  /// No description provided for @planUsageTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'پلن و مصرف'**
+  String get planUsageTitle;
+
+  /// No description provided for @planUsageDaily.
+  ///
+  /// In fa, this message translates to:
+  /// **'روزانه'**
+  String get planUsageDaily;
+
+  /// No description provided for @planUsageWeekly.
+  ///
+  /// In fa, this message translates to:
+  /// **'هفتگی'**
+  String get planUsageWeekly;
+
+  /// No description provided for @planUsageMonthly.
+  ///
+  /// In fa, this message translates to:
+  /// **'ماهانه'**
+  String get planUsageMonthly;
+
+  /// No description provided for @planUsageCredits.
+  ///
+  /// In fa, this message translates to:
+  /// **'کردیت'**
+  String get planUsageCredits;
+
+  /// No description provided for @planUsageReset.
+  ///
+  /// In fa, this message translates to:
+  /// **'بازنشانی'**
+  String get planUsageReset;
+
+  /// No description provided for @planUsageUpgrade.
+  ///
+  /// In fa, this message translates to:
+  /// **'خرید یا ارتقا پلن'**
+  String get planUsageUpgrade;
+
+  /// No description provided for @upgradeForHigherUsage.
+  ///
+  /// In fa, this message translates to:
+  /// **'برای مصرف بیشتر، پلن را ارتقا دهید'**
+  String get upgradeForHigherUsage;
+
+  /// No description provided for @upgradeForHigherUsageBody.
+  ///
+  /// In fa, this message translates to:
+  /// **'الان روی پلن پایه هستید. با ارتقا، سقف روزانه، هفتگی و ماهانه بیشتر می‌شود.'**
+  String get upgradeForHigherUsageBody;
+
+  /// No description provided for @upgradeNow.
+  ///
+  /// In fa, this message translates to:
+  /// **'ارتقا پلن'**
+  String get upgradeNow;
+
+  /// No description provided for @upgradeNearLimit.
+  ///
+  /// In fa, this message translates to:
+  /// **'به سقف مصرف پلن پایه نزدیک شده‌اید. برای مصرف بیشتر ارتقا دهید.'**
+  String get upgradeNearLimit;
+
+  /// No description provided for @upgradeQuotaReached.
+  ///
+  /// In fa, this message translates to:
+  /// **'سقف مصرف پلن پایه پر شده است. برای ادامه، پلن را ارتقا دهید.'**
+  String get upgradeQuotaReached;
 
   /// No description provided for @packageEmpty.
   ///
   /// In fa, this message translates to:
   /// **'الان پلنی برای خرید نیست.'**
   String get packageEmpty;
+
+  /// No description provided for @attachFile.
+  ///
+  /// In fa, this message translates to:
+  /// **'پیوست فایل'**
+  String get attachFile;
+
+  /// No description provided for @uploadingFile.
+  ///
+  /// In fa, this message translates to:
+  /// **'در حال آپلود {name}'**
+  String uploadingFile(String name);
+
+  /// No description provided for @removeAttachment.
+  ///
+  /// In fa, this message translates to:
+  /// **'حذف پیوست'**
+  String get removeAttachment;
+
+  /// No description provided for @attachmentFailed.
+  ///
+  /// In fa, this message translates to:
+  /// **'آپلود فایل انجام نشد.'**
+  String get attachmentFailed;
+
+  /// No description provided for @downloadFile.
+  ///
+  /// In fa, this message translates to:
+  /// **'دانلود فایل'**
+  String get downloadFile;
+
+  /// No description provided for @emptyFile.
+  ///
+  /// In fa, this message translates to:
+  /// **'فایل خالی است یا قابل خواندن نیست.'**
+  String get emptyFile;
+
+  /// No description provided for @reviewAttachments.
+  ///
+  /// In fa, this message translates to:
+  /// **'پیوست‌های این پیام را بررسی کن.'**
+  String get reviewAttachments;
+
+  /// No description provided for @subagentLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'کار فرعی'**
+  String get subagentLabel;
+
+  /// No description provided for @subagentActive.
+  ///
+  /// In fa, this message translates to:
+  /// **'در حال انجام'**
+  String get subagentActive;
+
+  /// No description provided for @subagentDone.
+  ///
+  /// In fa, this message translates to:
+  /// **'تمام شد'**
+  String get subagentDone;
+
+  /// No description provided for @subagentError.
+  ///
+  /// In fa, this message translates to:
+  /// **'ناموفق'**
+  String get subagentError;
+
+  /// No description provided for @messengerLinkPromptTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'اتصال به تلگرام یا بله'**
+  String get messengerLinkPromptTitle;
+
+  /// No description provided for @messengerLinkPromptMessage.
+  ///
+  /// In fa, this message translates to:
+  /// **'حساب شما هنوز به ربات وصل نشده است. تلگرام یا بله را وصل کنید تا اعلان‌ها و دستیار آنجا در دسترس باشد.'**
+  String get messengerLinkPromptMessage;
+
+  /// No description provided for @messengerLinkPromptLater.
+  ///
+  /// In fa, this message translates to:
+  /// **'بعداً'**
+  String get messengerLinkPromptLater;
+
+  /// No description provided for @messengerLinkPromptDontShowAgain.
+  ///
+  /// In fa, this message translates to:
+  /// **'دیگر نشان نده'**
+  String get messengerLinkPromptDontShowAgain;
+
+  /// No description provided for @messengerConnectTelegram.
+  ///
+  /// In fa, this message translates to:
+  /// **'اتصال به تلگرام'**
+  String get messengerConnectTelegram;
+
+  /// No description provided for @messengerConnectBale.
+  ///
+  /// In fa, this message translates to:
+  /// **'اتصال به بله'**
+  String get messengerConnectBale;
+
+  /// No description provided for @messengerTelegramLinkInstructions.
+  ///
+  /// In fa, this message translates to:
+  /// **'ربات تلگرام را باز کنید یا این کد را اسکن کنید و دستور /start {token} را بفرستید.'**
+  String messengerTelegramLinkInstructions(String token);
+
+  /// No description provided for @messengerBaleLinkInstructions.
+  ///
+  /// In fa, this message translates to:
+  /// **'ربات بله را باز کنید یا این کد را اسکن کنید و دستور /start {token} را بفرستید.'**
+  String messengerBaleLinkInstructions(String token);
+
+  /// No description provided for @messengerCopyLink.
+  ///
+  /// In fa, this message translates to:
+  /// **'کپی لینک'**
+  String get messengerCopyLink;
+
+  /// No description provided for @messengerOpenBot.
+  ///
+  /// In fa, this message translates to:
+  /// **'باز کردن ربات'**
+  String get messengerOpenBot;
+
+  /// No description provided for @messengerLinkWaiting.
+  ///
+  /// In fa, this message translates to:
+  /// **'منتظر تکمیل اتصال…'**
+  String get messengerLinkWaiting;
+
+  /// No description provided for @messengerLinkExpired.
+  ///
+  /// In fa, this message translates to:
+  /// **'لینک اتصال منقضی شد. لینک تازه بسازید.'**
+  String get messengerLinkExpired;
+
+  /// No description provided for @messengerLinkNewLink.
+  ///
+  /// In fa, this message translates to:
+  /// **'ساخت لینک تازه'**
+  String get messengerLinkNewLink;
+
+  /// No description provided for @messengerLinkBack.
+  ///
+  /// In fa, this message translates to:
+  /// **'بازگشت'**
+  String get messengerLinkBack;
+
+  /// No description provided for @messengerPromptSettingTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'یادآوری اتصال تلگرام یا بله'**
+  String get messengerPromptSettingTitle;
+
+  /// No description provided for @messengerPromptSettingHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'اگر روشن باشد و حساب به هیچ پیام‌رسانی وصل نباشد، با هر بار باز شدن برنامه دیالوگ اتصال نشان داده می‌شود.'**
+  String get messengerPromptSettingHint;
+
+  /// No description provided for @messengerConnectionsTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'اتصال به تلگرام و بله'**
+  String get messengerConnectionsTitle;
+
+  /// No description provided for @messengerTelegram.
+  ///
+  /// In fa, this message translates to:
+  /// **'تلگرام'**
+  String get messengerTelegram;
+
+  /// No description provided for @messengerBale.
+  ///
+  /// In fa, this message translates to:
+  /// **'بله'**
+  String get messengerBale;
+
+  /// No description provided for @messengerLinked.
+  ///
+  /// In fa, this message translates to:
+  /// **'متصل'**
+  String get messengerLinked;
+
+  /// No description provided for @messengerNotLinked.
+  ///
+  /// In fa, this message translates to:
+  /// **'وصل نشده'**
+  String get messengerNotLinked;
+
+  /// No description provided for @messengerDisconnect.
+  ///
+  /// In fa, this message translates to:
+  /// **'قطع اتصال'**
+  String get messengerDisconnect;
+
+  /// No description provided for @messengerNotConfigured.
+  ///
+  /// In fa, this message translates to:
+  /// **'ربات تلگرام یا بله روی سرور پیکربندی نشده است.'**
+  String get messengerNotConfigured;
+
+  /// No description provided for @messengerConnectFailed.
+  ///
+  /// In fa, this message translates to:
+  /// **'اتصال انجام نشد.'**
+  String get messengerConnectFailed;
+
+  /// No description provided for @messengerDisconnectFailed.
+  ///
+  /// In fa, this message translates to:
+  /// **'قطع اتصال انجام نشد.'**
+  String get messengerDisconnectFailed;
+
+  /// No description provided for @completionNotifyTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'اطلاع پایان کار'**
+  String get completionNotifyTitle;
+
+  /// No description provided for @completionNotifyHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'اگر هنگام تمام شدن پاسخ روی آیون نباشید، از کانال‌های روشن خبر می‌دهیم.'**
+  String get completionNotifyHint;
+
+  /// No description provided for @completionNotifyTelegram.
+  ///
+  /// In fa, this message translates to:
+  /// **'اطلاع در تلگرام'**
+  String get completionNotifyTelegram;
+
+  /// No description provided for @completionNotifyBale.
+  ///
+  /// In fa, this message translates to:
+  /// **'اطلاع در بله'**
+  String get completionNotifyBale;
+
+  /// No description provided for @completionNotifyEmail.
+  ///
+  /// In fa, this message translates to:
+  /// **'اطلاع در ایمیل'**
+  String get completionNotifyEmail;
+
+  /// No description provided for @completionNotifyNeedLink.
+  ///
+  /// In fa, this message translates to:
+  /// **'اول این پیام‌رسان را وصل کنید.'**
+  String get completionNotifyNeedLink;
+
+  /// No description provided for @completionNotifyNeedEmail.
+  ///
+  /// In fa, this message translates to:
+  /// **'برای ایمیل باید نشانی تأییدشده داشته باشید.'**
+  String get completionNotifyNeedEmail;
+
+  /// No description provided for @archiveLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'آرشیو'**
+  String get archiveLabel;
+
+  /// No description provided for @archiveChat.
+  ///
+  /// In fa, this message translates to:
+  /// **'آرشیو گفتگو'**
+  String get archiveChat;
+
+  /// No description provided for @unarchiveChat.
+  ///
+  /// In fa, this message translates to:
+  /// **'خروج از آرشیو'**
+  String get unarchiveChat;
+
+  /// No description provided for @chatActions.
+  ///
+  /// In fa, this message translates to:
+  /// **'کارهای گفتگو'**
+  String get chatActions;
+
+  /// No description provided for @updateTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'به‌روزرسانی برنامه'**
+  String get updateTitle;
+
+  /// No description provided for @updateCurrentVersion.
+  ///
+  /// In fa, this message translates to:
+  /// **'نسخهٔ فعلی: {version}'**
+  String updateCurrentVersion(String version);
+
+  /// No description provided for @updateCheck.
+  ///
+  /// In fa, this message translates to:
+  /// **'بررسی به‌روزرسانی'**
+  String get updateCheck;
+
+  /// No description provided for @updateChecking.
+  ///
+  /// In fa, this message translates to:
+  /// **'در حال بررسی'**
+  String get updateChecking;
+
+  /// No description provided for @updateAvailableTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'نسخهٔ تازه آماده است'**
+  String get updateAvailableTitle;
+
+  /// No description provided for @updateAvailableMessage.
+  ///
+  /// In fa, this message translates to:
+  /// **'نسخهٔ {remote} آماده است. نسخهٔ نصب‌شده {installed} است.'**
+  String updateAvailableMessage(String remote, String installed);
+
+  /// No description provided for @updateUpToDate.
+  ///
+  /// In fa, this message translates to:
+  /// **'همین نسخه به‌روز است.'**
+  String get updateUpToDate;
+
+  /// No description provided for @updateCheckFailed.
+  ///
+  /// In fa, this message translates to:
+  /// **'بررسی به‌روزرسانی انجام نشد.'**
+  String get updateCheckFailed;
+
+  /// No description provided for @updateDownloadAndInstall.
+  ///
+  /// In fa, this message translates to:
+  /// **'دانلود و نصب'**
+  String get updateDownloadAndInstall;
+
+  /// No description provided for @updateLater.
+  ///
+  /// In fa, this message translates to:
+  /// **'بعداً'**
+  String get updateLater;
+
+  /// No description provided for @updateDownloading.
+  ///
+  /// In fa, this message translates to:
+  /// **'در حال دانلود به‌روزرسانی'**
+  String get updateDownloading;
+
+  /// No description provided for @updateDownloadCancelled.
+  ///
+  /// In fa, this message translates to:
+  /// **'دانلود به‌روزرسانی لغو شد.'**
+  String get updateDownloadCancelled;
+
+  /// No description provided for @updateDownloadFailed.
+  ///
+  /// In fa, this message translates to:
+  /// **'دانلود به‌روزرسانی انجام نشد: {error}'**
+  String updateDownloadFailed(String error);
+
+  /// No description provided for @updateInstallStarted.
+  ///
+  /// In fa, this message translates to:
+  /// **'نصب‌کننده باز شد.'**
+  String get updateInstallStarted;
+
+  /// No description provided for @updateInstallFailed.
+  ///
+  /// In fa, this message translates to:
+  /// **'نصب به‌روزرسانی انجام نشد: {error}'**
+  String updateInstallFailed(String error);
+
+  /// No description provided for @updatePermissionTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'اجازهٔ نصب لازم است'**
+  String get updatePermissionTitle;
+
+  /// No description provided for @updatePermissionMessage.
+  ///
+  /// In fa, this message translates to:
+  /// **'برای نصب نسخهٔ تازه، نصب از این منبع را در تنظیمات اندروید روشن کنید.'**
+  String get updatePermissionMessage;
+
+  /// No description provided for @updateOpenPermissionSettings.
+  ///
+  /// In fa, this message translates to:
+  /// **'باز کردن تنظیمات'**
+  String get updateOpenPermissionSettings;
+
+  /// No description provided for @updateChangelogTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'تغییرها'**
+  String get updateChangelogTitle;
+
+  /// No description provided for @updateUnsupported.
+  ///
+  /// In fa, this message translates to:
+  /// **'به‌روزرسانی از داخل برنامه روی این دستگاه پشتیبانی نمی‌شود.'**
+  String get updateUnsupported;
+
+  /// No description provided for @updatePackageSize.
+  ///
+  /// In fa, this message translates to:
+  /// **'حجم فایل: {size}'**
+  String updatePackageSize(String size);
+
+  /// No description provided for @updateAutoCheck.
+  ///
+  /// In fa, this message translates to:
+  /// **'با هر بار باز شدن برنامه، نسخهٔ تازه را بررسی کن.'**
+  String get updateAutoCheck;
+
+  /// No description provided for @quotaReachedTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'سهمیه تمام شده است'**
+  String get quotaReachedTitle;
+
+  /// No description provided for @quotaReachedBody.
+  ///
+  /// In fa, this message translates to:
+  /// **'سهمیه {window} این پلن پر شده و تا ریست محدودیت نمی‌توان پیام فرستاد یا گفتگوی صوتی شروع کرد.'**
+  String quotaReachedBody(String window);
+
+  /// No description provided for @quotaWindowDaily.
+  ///
+  /// In fa, this message translates to:
+  /// **'روزانه'**
+  String get quotaWindowDaily;
+
+  /// No description provided for @quotaWindowWeekly.
+  ///
+  /// In fa, this message translates to:
+  /// **'هفتگی'**
+  String get quotaWindowWeekly;
+
+  /// No description provided for @quotaWindowMonthly.
+  ///
+  /// In fa, this message translates to:
+  /// **'ماهانه'**
+  String get quotaWindowMonthly;
+
+  /// No description provided for @quotaResetSoon.
+  ///
+  /// In fa, this message translates to:
+  /// **'محدودیت به‌زودی ریست می‌شود.'**
+  String get quotaResetSoon;
+
+  /// No description provided for @quotaResetIn.
+  ///
+  /// In fa, this message translates to:
+  /// **'ریست محدودیت {when} دیگر'**
+  String quotaResetIn(String when);
+
+  /// No description provided for @quotaResetDaysHoursMinutes.
+  ///
+  /// In fa, this message translates to:
+  /// **'{days} روز و {hours} ساعت و {minutes} دقیقه'**
+  String quotaResetDaysHoursMinutes(int days, int hours, int minutes);
+
+  /// No description provided for @quotaResetHoursMinutes.
+  ///
+  /// In fa, this message translates to:
+  /// **'{hours} ساعت و {minutes} دقیقه'**
+  String quotaResetHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @quotaResetMinutes.
+  ///
+  /// In fa, this message translates to:
+  /// **'{minutes} دقیقه'**
+  String quotaResetMinutes(int minutes);
+
+  /// No description provided for @createBusinessTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'ایجاد کسب‌وکار'**
+  String get createBusinessTitle;
+
+  /// No description provided for @createBusinessBody.
+  ///
+  /// In fa, this message translates to:
+  /// **'آیون روی یک کسب‌وکار آرک کار می‌کند. یکی بسازید تا گفتگو شروع شود.'**
+  String get createBusinessBody;
+
+  /// No description provided for @createBusinessManual.
+  ///
+  /// In fa, this message translates to:
+  /// **'ایجاد دستی'**
+  String get createBusinessManual;
+
+  /// No description provided for @createBusinessAi.
+  ///
+  /// In fa, this message translates to:
+  /// **'ساخت با هوش مصنوعی'**
+  String get createBusinessAi;
+
+  /// No description provided for @createBusinessAiHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'مثلاً بگویید فروشگاه پوشاک گل‌پوش در تهران.'**
+  String get createBusinessAiHint;
+
+  /// No description provided for @createBusinessName.
+  ///
+  /// In fa, this message translates to:
+  /// **'نام کسب‌وکار'**
+  String get createBusinessName;
+
+  /// No description provided for @createBusinessType.
+  ///
+  /// In fa, this message translates to:
+  /// **'نوع'**
+  String get createBusinessType;
+
+  /// No description provided for @createBusinessField.
+  ///
+  /// In fa, this message translates to:
+  /// **'زمینه'**
+  String get createBusinessField;
+
+  /// No description provided for @createBusinessSubmit.
+  ///
+  /// In fa, this message translates to:
+  /// **'ایجاد'**
+  String get createBusinessSubmit;
+
+  /// No description provided for @createBusinessAiSubmit.
+  ///
+  /// In fa, this message translates to:
+  /// **'بساز'**
+  String get createBusinessAiSubmit;
+
+  /// No description provided for @businessTypeStore.
+  ///
+  /// In fa, this message translates to:
+  /// **'فروشگاه'**
+  String get businessTypeStore;
+
+  /// No description provided for @businessTypeShop.
+  ///
+  /// In fa, this message translates to:
+  /// **'مغازه'**
+  String get businessTypeShop;
+
+  /// No description provided for @businessTypeCompany.
+  ///
+  /// In fa, this message translates to:
+  /// **'شرکت'**
+  String get businessTypeCompany;
+
+  /// No description provided for @businessTypeInstitute.
+  ///
+  /// In fa, this message translates to:
+  /// **'موسسه'**
+  String get businessTypeInstitute;
+
+  /// No description provided for @businessTypeClub.
+  ///
+  /// In fa, this message translates to:
+  /// **'باشگاه'**
+  String get businessTypeClub;
+
+  /// No description provided for @businessTypeUnion.
+  ///
+  /// In fa, this message translates to:
+  /// **'اتحادیه'**
+  String get businessTypeUnion;
+
+  /// No description provided for @businessTypeIndividual.
+  ///
+  /// In fa, this message translates to:
+  /// **'شخصی'**
+  String get businessTypeIndividual;
+
+  /// No description provided for @businessFieldCommercial.
+  ///
+  /// In fa, this message translates to:
+  /// **'بازرگانی'**
+  String get businessFieldCommercial;
+
+  /// No description provided for @businessFieldManufacturing.
+  ///
+  /// In fa, this message translates to:
+  /// **'تولیدی'**
+  String get businessFieldManufacturing;
+
+  /// No description provided for @businessFieldService.
+  ///
+  /// In fa, this message translates to:
+  /// **'خدماتی'**
+  String get businessFieldService;
+
+  /// No description provided for @businessFieldOther.
+  ///
+  /// In fa, this message translates to:
+  /// **'سایر'**
+  String get businessFieldOther;
 }
 
 class _AppLocalizationsDelegate

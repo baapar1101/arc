@@ -17,6 +17,7 @@ import 'ai_workflow_chat_actions.dart';
 import 'ai_tool_envelope.dart';
 import 'ai_citation_chips.dart';
 import 'ai_activated_skill_chips.dart';
+import 'ai_chat_file_chips.dart';
 
 class AIChatMessageBody extends StatelessWidget {
   final String content;
@@ -28,6 +29,7 @@ class AIChatMessageBody extends StatelessWidget {
   final void Function(AISessionTodoItem item, String status)? onTodoStatus;
   final void Function(String subagentId)? onCancelSubagent;
   final bool showCitations;
+  final ChatFileDownload? onDownloadChatFile;
 
   const AIChatMessageBody({
     super.key,
@@ -40,6 +42,7 @@ class AIChatMessageBody extends StatelessWidget {
     this.onTodoStatus,
     this.onCancelSubagent,
     this.showCitations = true,
+    this.onDownloadChatFile,
   });
 
   @override
@@ -121,6 +124,11 @@ class AIChatMessageBody extends StatelessWidget {
                         functionResults: functionResults,
                         assistantContent: displayContent,
                       ),
+                    if (!isUser && onDownloadChatFile != null)
+                      AIChatFileChips(
+                        files: chatFilesFromResults(functionResults),
+                        onDownload: onDownloadChatFile!,
+                      ),
                   ],
                 ),
         ] else if (extraTables.isNotEmpty) ...[
@@ -132,6 +140,13 @@ class AIChatMessageBody extends StatelessWidget {
               assistantContent: displayContent,
             ),
         ],
+        if (!isUser &&
+            displayContent.trim().isEmpty &&
+            onDownloadChatFile != null)
+          AIChatFileChips(
+            files: chatFilesFromResults(functionResults),
+            onDownload: onDownloadChatFile!,
+          ),
       ],
     );
   }

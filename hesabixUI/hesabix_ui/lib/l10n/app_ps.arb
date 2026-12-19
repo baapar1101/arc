@@ -171,6 +171,8 @@
   "aiPetSendFailed": "پیغام ونه لېږل شو.",
   "aAiSettingsPagePetEnabled": "په سوداګرۍ پینل کې هوښیار ملګری وښایئ",
   "aAiSettingsPagePetEnabledHint": "که چالان وي، کاروونکي کولی شي پیشو له خبرو ترتیباتو ښکاره کړي. په تلواله پټه وي.",
+  "aAiSettingsPageAdminUnlimitedAccess": "د سیسټم مدیر لپاره نامحدود کریډیټ",
+  "aAiSettingsPageAdminUnlimitedAccessHint": "که بند وي، د سیسټم مدیر او د ملاتړ چلوونکی د نورو کاروونکو په څیر ورځنی، اوونیز او میاشتنی سقف لري. که چالان وي، کارونه یې نامحدود وي او کریډیټ نه کمیږي.",
   "aiPetTeaserBubble": "د مصنوعي ذهانت پلان فعال کړئ چې په حسابونو کې درسره مرسته وکړم.",
   "aiPetTeaserCta": "و ازموئ",
   "aiPetTeaserTooltip": "هوښیار ملګری ستاسو په تمه دی",
@@ -13004,6 +13006,14 @@
   "aiChatAssistantTools": "ابزارونه دستیار",
   "aiChatAttachFile": "فایل ضمیمه کړئ",
   "aiChatAttachmentAdded": "ضمیمه اضافه شوه",
+  "aiChatDownloadFile": "فایل ډاونلوډ کړئ",
+  "aiChatDownloadFileFailed": "د فایل ډاونلوډ ونه شو",
+  "aiChatUploadingAttachment": "د {name} اپلوډ روان دی",
+  "@aiChatUploadingAttachment": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
   "aiChatAttachmentUploadFailed": "آپلود پیوست ناکام: {error}",
   "@aiChatAttachmentUploadFailed": {
     "placeholders": {
@@ -13191,6 +13201,9 @@
   "aiChatToConfirmOpenTheConversationFrom": "لپاره تایید، همدغه گفت‌وگویی له نېټهچه باز کړئ که دستیار په هغه درخواست تایید کرده دی.",
   "aiChatUnknownError": "ناپېژندلې تېروتنه",
   "aiChatUpgradePlan": "ارتقا پلن",
+  "aiChatUpgradeForHigherUsage": "د ډېر استعمال لپاره پلان لوړ کړئ",
+  "aiChatUpgradeNearLimit": "د وړیا پلان حد ته نږدې شوي یاست. د ډېر استعمال لپاره پلان لوړ کړئ.",
+  "aiChatUpgradeQuotaReached": "د وړیا پلان حد ډک شوی. د دوام لپاره پلان لوړ کړئ.",
   "aiChatVoiceEmptyTranscript": "متن قابل تشخیص نه دی. مهرباني وکړئ بیا تلاش کړئ.",
   "aiChatVoiceError": "تېروتنه: {error}",
   "@aiChatVoiceError": {
@@ -20553,6 +20566,8 @@
     }
   },
   "aiSubUpgrade": "ارتقا",
+  "aiSubUpgradeForHigherUsage": "د ډېر استعمال لپاره پلان لوړ کړئ",
+  "aiSubUpgradeForHigherUsageBody": "اوس پر وړیا پلان یاست. په لوړولو سره ورځنی، اوونیز او میاشتنی حد زیاتېږي.",
   "aiSubUpgradeTo": "ارتقا به",
   "aiSubUsageStatus": "حالت دیفاده",
   "aiSubUsedQuota": "مصرف شوی (سهمیه)",
@@ -20626,6 +20641,8 @@
   "aiToolAwaitSubagent": "انتظار زیر-ایجنت",
   "aiToolBatchQueryBusinessData": "پرس‌وجوی دسته‌ای",
   "aiToolCancelSubagent": "پرېښودل subagent",
+  "aiToolWebSearch": "د وېب لټون",
+  "aiToolWebFetch": "د وېب پاڼه لوستل",
   "aiToolCompleteOaReferral": "اقدام روی ارجاع",
   "aiToolCreateCheck": "ثبت چک",
   "aiToolCreateExpenseIncome": "ثبت لګښت/درآمد",
@@ -20784,6 +20801,8 @@
   "aiToolSetDefaultReportTemplate": "بڼه تلواله",
   "aiToolSetOaFollowUp": "تعیین پیگیری نامه",
   "aiToolSpawnSubagent": "ساخت زیر-ایجنت",
+  "aiToolListChatAttachments": "د خبرو ضمیمې",
+  "aiToolSendChatFile": "د خبرو فایل لېږل",
   "aiToolTestWorkflow": "تست اتوماسیون",
   "aiToolUpdateCustomerClubSettings": "تنظیمات باشگاه مشتری",
   "aiToolUpdateInvoice": "Update فاکتور",
@@ -27357,5 +27376,28 @@
   "docStudioSaveFailed": "The design could not be saved. Your edits are still on the canvas. Check your connection or permissions and try again.",
   "docStudioOpenFailed": "Saved designs could not be opened. The current design remains on the canvas.",
   "docStudioUnsupportedDesign": "This design version is unsupported. The saved design has been preserved.",
-  "docStudioInvalidDesign": "The design has an invalid structure. The saved design has been preserved."
+  "docStudioInvalidDesign": "The design has an invalid structure. The saved design has been preserved.",
+  "aiExecSovereign": "خپلواک",
+  "aiExecSovereignDescription": "ټول اجازه شوي بدلونونه مستقیم پلي کوي او تایید نه غواړي",
+  "aiChatEnableSovereignMode": "خپلواک حالت فعالول",
+  "aiChatSovereignModeWarning": "په دې حالت کې مرستیال ټول اجازه شوي بدلونونه، له حذف او لېږلو سره، ستاسو له تایید پرته ترسره کوي.\n\nدوام ورکوئ؟",
+  "aiThrdSovereignModeIsOn": "خپلواک حالت فعال دی — ټول اجازه شوي بدلونونه له تایید پرته پلي کېږي.",
+  "aiChatWebSearchOn": "د انټرنېټ لټون فعال دی",
+  "aiChatWebSearchOff": "د انټرنېټ لټون بند دی",
+  "aiChatBusySendLabel": "د مرستیال د کار پر مهال لېږل",
+  "aiChatBusySendQueue": "لړ",
+  "aiChatBusySendSteer": "د روان کار دننه لېږل",
+  "aiChatMessageQueued": "پیغام په لړ کې پاتې شو تر څو روان کار پای ته ورسېږي.",
+  "messengerLinkPromptTitle": "له ټیلیګرام یا بله سره نښلول",
+  "messengerLinkPromptMessage": "ستاسو حساب لا تر اوسه له بوټ سره نه دی نښلول شوی. ټیلیګرام یا بله ونښلوئ ترڅو خبرتیاوې او مرستیال هلته وکاروئ.",
+  "messengerLinkPromptLater": "وروسته",
+  "messengerLinkPromptDontShowAgain": "بیا مه ښکاره کوه",
+  "messengerLinkPromptOpenBot": "بوټ پرانیستل",
+  "messengerLinkPromptWaiting": "د نښلېدنې بشپړېدو ته انتظار…",
+  "messengerLinkPromptNewLink": "نوې لینک جوړول",
+  "messengerLinkPromptBack": "شاته",
+  "messengerLinkPromptSettingTitle": "د ټیلیګرام یا بله نښلولو یادونه",
+  "messengerLinkPromptSettingHint": "که فعال وي او حساب نه ټیلیګرام او نه بله سره نښلول شوی وي، د اپ په هر پرانیستلو کې د نښلولو کړکۍ ښودل کېږي.",
+  "aSystemConfigurationPageShowMessengerLinkPrompt": "د پیغام رسونکي نښلولو کړکۍ ښودل",
+  "aSystemConfigurationPageShowMessengerLinkPromptHint": "که فعال وي، هغه کاروونکي چې ټیلیګرام او بله سره نه دي نښلول شوي د اپ په هر پرانیستلو کې کړکۍ ویني. هر کاروونکی کولی شي دا یادونه د ځان لپاره بنده کړي."
 }

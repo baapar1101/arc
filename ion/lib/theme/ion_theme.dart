@@ -25,22 +25,44 @@ TextStyle ionText({
 
 ThemeData ionTheme(Brightness brightness) {
   final dark = brightness == Brightness.dark;
-  final scheme = ColorScheme.fromSeed(
-    seedColor: const Color(0xFF2F6BFF),
-    brightness: brightness,
-  ).copyWith(
-    primary: dark ? const Color(0xFFF4F4F4) : const Color(0xFF111111),
-    onPrimary: dark ? const Color(0xFF111111) : const Color(0xFFFFFFFF),
-    surface: dark ? const Color(0xFF121212) : const Color(0xFFFFFFFF),
-    onSurface: dark ? const Color(0xFFF4F4F4) : const Color(0xFF111111),
-    onSurfaceVariant: dark ? const Color(0xFFB7B7C3) : const Color(0xFF6E6E80),
-    outline: dark ? const Color(0xFF3A3A3A) : const Color(0xFFE4E4E4),
-    surfaceContainerHighest: dark ? const Color(0xFF1E1E1E) : const Color(0xFFF3F3F4),
-    error: const Color(0xFFD92D20),
-    onError: const Color(0xFFFFFFFF),
-    errorContainer: dark ? const Color(0xFF3F1D1D) : const Color(0xFFFFF1F1),
-    onErrorContainer: dark ? const Color(0xFFFFB4AB) : const Color(0xFFB42318),
-  );
+  final scheme =
+      ColorScheme.fromSeed(
+        seedColor: const Color(0xFF2F6BFF),
+        brightness: brightness,
+      ).copyWith(
+        primary: dark ? const Color(0xFFF4F4F4) : const Color(0xFF111111),
+        onPrimary: dark ? const Color(0xFF111111) : const Color(0xFFFFFFFF),
+        surface: dark ? const Color(0xFF1A1A1A) : const Color(0xFFFCFCFC),
+        onSurface: dark ? const Color(0xFFF4F4F4) : const Color(0xFF111111),
+        onSurfaceVariant: dark
+            ? const Color(0xFFB7B7C3)
+            : const Color(0xFF6E6E80),
+        outline: dark ? const Color(0xFF3A3A3A) : const Color(0xFFE4E4E4),
+        surfaceBright: dark ? const Color(0xFF2C2C2C) : const Color(0xFFFFFFFF),
+        surfaceContainerLowest: dark
+            ? const Color(0xFF101010)
+            : const Color(0xFFFFFFFF),
+        surfaceContainerLow: dark
+            ? const Color(0xFF141414)
+            : const Color(0xFFF5F5F5),
+        surfaceContainer: dark
+            ? const Color(0xFF1E1E1E)
+            : const Color(0xFFF7F7F7),
+        surfaceContainerHigh: dark
+            ? const Color(0xFF242424)
+            : const Color(0xFFF3F3F4),
+        surfaceContainerHighest: dark
+            ? const Color(0xFF242424)
+            : const Color(0xFFF3F3F4),
+        error: const Color(0xFFD92D20),
+        onError: const Color(0xFFFFFFFF),
+        errorContainer: dark
+            ? const Color(0xFF3F1D1D)
+            : const Color(0xFFFFF1F1),
+        onErrorContainer: dark
+            ? const Color(0xFFFFB4AB)
+            : const Color(0xFFB42318),
+      );
   final label = ionText(size: 15, weight: FontWeight.w600, height: 1.8);
   final buttonShape = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(16),
@@ -66,6 +88,8 @@ ThemeData ionTheme(Brightness brightness) {
     fontFamily: appFontFamily,
     colorScheme: scheme,
     scaffoldBackgroundColor: scheme.surface,
+    dialogTheme: DialogThemeData(backgroundColor: scheme.surfaceBright),
+    drawerTheme: DrawerThemeData(backgroundColor: scheme.surfaceContainerLow),
     textTheme: TextTheme(
       headlineMedium: ionText(size: 32, weight: FontWeight.w600, height: 1.45),
       titleMedium: ionText(size: 16, weight: FontWeight.w600, height: 1.6),
@@ -92,7 +116,7 @@ ThemeData ionTheme(Brightness brightness) {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: scheme.surface,
+      fillColor: scheme.surfaceBright,
       contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
       hintStyle: ionText(size: 15, color: scheme.onSurfaceVariant, height: 1.7),
       border: _fieldBorder(scheme.outline),
@@ -101,6 +125,9 @@ ThemeData ionTheme(Brightness brightness) {
     ),
   );
 }
+
+/// کارت، جعبهٔ گفتگو و گزینهٔ انتخاب‌شده: روشن‌تر از زمینه در هر دو تم.
+Color ionRaised(ColorScheme scheme) => scheme.surfaceBright;
 
 /// فیلد داخل جعبهٔ گفتگو و جستجو؛ حاشیه و پس‌زمینهٔ فرم را برنمی‌دارد.
 InputDecoration ionBareField({String? hint, TextStyle? hintStyle}) {

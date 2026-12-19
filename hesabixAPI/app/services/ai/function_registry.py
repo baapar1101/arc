@@ -404,6 +404,11 @@ class AIFunctionRegistry:
         )
 
         register_subagent_functions(self)
+        from app.services.ai.ai_function_extensions_chat_files import (
+            register_chat_file_functions,
+        )
+
+        register_chat_file_functions(self)
         from app.services.ai.ai_function_extensions_workflow import (
             register_workflow_ai_functions,
         )

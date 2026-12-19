@@ -1,13 +1,18 @@
 import 'dart:async';
+import 'dart:typed_data';
 
+import 'package:file_picker/file_picker.dart';
+import 'package:ion/settings/chat_preferences.dart';
 import 'package:ion/shell/package_url.dart';
 import 'package:ion/voice/voice_host.dart';
+import 'package:ion/workspace/quota_reset.dart';
 import 'package:ion/workspace/workspace_api.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String _businessPreferenceKey = 'ion_business_id';
 const String _executionModeKey = 'ion_execution_mode';
+const String _archivePreferencePrefix = 'ion_archived_';
 const String _genericServerTitle = 'گفتگوی جدید';
 
 enum VoiceMode { dictate, live }
@@ -17,30 +22,41 @@ String normalizeExecutionMode(String? value) {
     case 'analyzer':
     case 'supervised':
     case 'autonomous':
+    case 'sovereign':
       return value!;
     default:
-      return 'autonomous';
+      return 'sovereign';
   }
 }
 
-class WorkspaceController extends ChangeNotifier {
+class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
   WorkspaceController({
     required this.api,
     required this.apiKey,
     VoiceHost? voiceHost,
+    this.chat,
   }) : voiceHost = voiceHost ?? DeviceVoiceHost();
 
   final WorkspaceApi api;
   final VoiceHost voiceHost;
+  final ChatPreferences? chat;
+
+  bool get webSearchEnabled => chat?.webSearchEnabled ?? true;
   String apiKey;
   String languageCode = 'fa';
-  String executionMode = 'autonomous';
+  String executionMode = 'sovereign';
 
   List<IonBusiness> businesses = const [];
   IonBusiness? business;
   List<IonConversation> conversations = const [];
+  Set<int> archivedIds = {};
   IonConversation? conversation;
   List<IonMessage> messages = const [];
+  List<IonAttachment> attachments = const [];
+  List<IonAttachment> generatedFiles = const [];
+  bool uploadingAttachment = false;
+  double uploadProgress = 0;
+  String uploadName = '';
   List<IonSuggestion> suggestions = const [];
   String search = '';
   String? status;
@@ -50,9 +66,55 @@ class WorkspaceController extends ChangeNotifier {
   bool loadingMessages = false;
   bool sending = false;
   bool needsApproval = false;
+  IonTodoSnapshot todos = const IonTodoSnapshot();
+  IonQuestion? pendingQuestion;
+  List<String> activatedSkills = const [];
   bool packageResolved = false;
   bool packageActive = false;
   String packageName = '';
+  String packageSource = '';
+  IonCredits? credits;
+  Timer? _creditsTimer;
+
+  bool get onBasePlan =>
+      packageResolved &&
+      packageActive &&
+      packageSource != 'paid' &&
+      packageSource != 'byok';
+
+  bool creatingBusiness = false;
+
+  bool get quotaBlocked {
+    if ((credits?.blockedWindow ?? '').trim().isNotEmpty) return true;
+    return errorCode == 'QUOTA_EXCEEDED' || errorCode == 'CREDIT';
+  }
+
+  IonCreditWindow? get blockedCreditWindow {
+    switch ((credits?.blockedWindow ?? '').trim()) {
+      case 'weekly':
+        return credits?.weekly;
+      case 'monthly':
+        return credits?.monthly;
+      case 'daily':
+        return credits?.daily;
+      default:
+        return credits?.daily ?? credits?.weekly ?? credits?.monthly;
+    }
+  }
+
+  QuotaResetParts? get quotaReset {
+    final raw = blockedCreditWindow?.resetAt ?? '';
+    return quotaResetParts(raw);
+  }
+
+  double get creditPressure {
+    var max = 0.0;
+    for (final window in [credits?.daily, credits?.weekly, credits?.monthly]) {
+      if (window == null || !window.capped || (window.limit ?? 0) <= 0) continue;
+      if (window.percent > max) max = window.percent;
+    }
+    return max;
+  }
   List<IonPlan> plans = const [];
   double walletBalance = 0;
   String walletCurrency = '';
@@ -73,8 +135,72 @@ class WorkspaceController extends ChangeNotifier {
   int _voiceTicket = 0;
   StreamSubscription<IonChatEvent>? _subscription;
   Timer? _searchTimer;
+  Timer? _presenceTimer;
+  bool _pageVisible = true;
+  bool _observingLifecycle = false;
+
+  bool get pageVisible => _pageVisible;
 
   bool get hasBusiness => business != null;
+
+  List<IonConversation> get activeConversations => [
+    for (final item in conversations)
+      if (!archivedIds.contains(item.id)) item,
+  ];
+
+  List<IonConversation> get archivedConversations => [
+    for (final item in conversations)
+      if (archivedIds.contains(item.id)) item,
+  ];
+
+  void attachLifecycle() {
+    if (_observingLifecycle) return;
+    WidgetsBinding.instance.addObserver(this);
+    _observingLifecycle = true;
+    _pageVisible = _lifecycleVisible(WidgetsBinding.instance.lifecycleState);
+  }
+
+  bool _lifecycleVisible(AppLifecycleState? state) {
+    return state == null || state == AppLifecycleState.resumed;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final visible = _lifecycleVisible(state);
+    if (_pageVisible == visible) return;
+    _pageVisible = visible;
+    if (sending) unawaited(_reportPresence());
+  }
+
+  void _startPresenceWatch() {
+    _presenceTimer?.cancel();
+    unawaited(_reportPresence());
+    _presenceTimer = Timer.periodic(const Duration(seconds: 4), (_) {
+      unawaited(_reportPresence());
+    });
+  }
+
+  void _stopPresenceWatch() {
+    _presenceTimer?.cancel();
+    _presenceTimer = null;
+  }
+
+  Future<void> _reportPresence() async {
+    final current = business;
+    final active = conversation;
+    if (current == null || active == null || apiKey.isEmpty) return;
+    try {
+      await api.reportPresence(
+        apiKey: apiKey,
+        languageCode: languageCode,
+        businessId: current.id,
+        conversationId: active.id,
+        visible: _pageVisible,
+      );
+    } catch (_) {
+      // Presence is best-effort; the run itself continues.
+    }
+  }
 
   String heading() {
     final title = conversation?.title.trim() ?? '';
@@ -108,9 +234,11 @@ class WorkspaceController extends ChangeNotifier {
       business = chosen;
       if (chosen != null) {
         await preferences.setInt(_businessPreferenceKey, chosen.id);
+        await _loadArchive(chosen.id);
         await _loadBusiness(chosen.id);
       } else {
         conversations = const [];
+        archivedIds = {};
         suggestions = const [];
         conversation = null;
         messages = const [];
@@ -135,23 +263,85 @@ class WorkspaceController extends ChangeNotifier {
     packageResolved = false;
     packageActive = false;
     packageName = '';
+    packageSource = '';
+    credits = null;
     plans = const [];
     paymentUrl = '';
     final preferences = await SharedPreferences.getInstance();
     await preferences.setInt(_businessPreferenceKey, next.id);
+    await _loadArchive(next.id);
     _notify();
     await _loadBusiness(next.id);
     _notify();
+  }
+
+  Future<void> createBusiness({
+    required String name,
+    required String businessType,
+    required String businessField,
+  }) async {
+    if (creatingBusiness) return;
+    creatingBusiness = true;
+    errorCode = null;
+    errorMessage = null;
+    _notify();
+    try {
+      final created = await api.createBusiness(
+        apiKey: apiKey,
+        languageCode: languageCode,
+        name: name,
+        businessType: businessType,
+        businessField: businessField,
+      );
+      if (_disposed) return;
+      businesses = [created, ...businesses.where((item) => item.id != created.id)];
+      await selectBusiness(created);
+    } catch (error) {
+      _capture(error);
+    } finally {
+      creatingBusiness = false;
+      _notify();
+    }
+  }
+
+  Future<void> createBusinessFromDescription(String description) async {
+    if (creatingBusiness) return;
+    creatingBusiness = true;
+    errorCode = null;
+    errorMessage = null;
+    _notify();
+    try {
+      final created = await api.createBusinessFromDescription(
+        apiKey: apiKey,
+        languageCode: languageCode,
+        description: description,
+      );
+      if (_disposed) return;
+      businesses = [created, ...businesses.where((item) => item.id != created.id)];
+      await selectBusiness(created);
+    } catch (error) {
+      _capture(error);
+    } finally {
+      creatingBusiness = false;
+      _notify();
+    }
   }
 
   Future<void> selectConversation(IonConversation next) async {
     if (sending) stop();
     conversation = next;
     messages = const [];
+    attachments = const [];
+    generatedFiles = const [];
     needsApproval = false;
+    todos = const IonTodoSnapshot();
+    pendingQuestion = null;
+    activatedSkills = const [];
     voice = null;
     loadingMessages = true;
-    errorCode = null;
+    if (errorCode != 'QUOTA_EXCEEDED' && errorCode != 'CREDIT') {
+      errorCode = null;
+    }
     _notify();
     final current = business;
     if (current == null) {
@@ -168,6 +358,8 @@ class WorkspaceController extends ChangeNotifier {
       );
       if (_disposed || conversation?.id != next.id) return;
       messages = loaded;
+      await _loadAttachments(current.id, next.id);
+      await _loadTodos(current.id, next.id);
     } catch (error) {
       _capture(error);
     } finally {
@@ -180,9 +372,16 @@ class WorkspaceController extends ChangeNotifier {
     stop();
     conversation = null;
     messages = const [];
+    attachments = const [];
+    generatedFiles = const [];
     needsApproval = false;
+    todos = const IonTodoSnapshot();
+    pendingQuestion = null;
+    activatedSkills = const [];
     voice = null;
-    errorCode = null;
+    if (errorCode != 'QUOTA_EXCEEDED' && errorCode != 'CREDIT') {
+      errorCode = null;
+    }
     _notify();
   }
 
@@ -197,7 +396,7 @@ class WorkspaceController extends ChangeNotifier {
   }
 
   Future<void> showVoice(VoiceMode mode) async {
-    if (!hasBusiness || sending || !packageActive) return;
+    if (!hasBusiness || sending || !packageActive || quotaBlocked) return;
     final ticket = ++_voiceTicket;
     voice = mode;
     voiceStatus = mode == VoiceMode.live ? 'connecting' : 'idle';
@@ -226,6 +425,7 @@ class WorkspaceController extends ChangeNotifier {
         sessionId: active.id,
         languageCode: languageCode,
         executionMode: executionMode,
+        webSearchEnabled: webSearchEnabled,
         onEvent: (event) => _onVoiceEvent(ticket, event),
         onError: (message) => _onVoiceFailure(ticket, message),
       );
@@ -268,11 +468,12 @@ class WorkspaceController extends ChangeNotifier {
     try {
       await voiceHost.startCapture();
       voiceBusy = false;
-    } catch (_) {
+    } catch (error) {
       voiceBusy = false;
       voiceStatus = 'idle';
-      voiceError = 'میکروفون باز نشد.';
-      _notify();
+      voiceError = error is VoiceFailure ? error.message : 'میکروفون باز نشد.';
+    } finally {
+      if (!_disposed) _notify();
     }
   }
 
@@ -334,25 +535,36 @@ class WorkspaceController extends ChangeNotifier {
   }
 
   void dismissError() {
+    if (errorCode == 'QUOTA_EXCEEDED' || errorCode == 'CREDIT') return;
     errorCode = null;
     errorMessage = null;
     voiceError = null;
     _notify();
   }
 
-  Future<void> send(String content, {bool approveWrites = false}) async {
-    final text = content.trim();
+  void reportAttachmentError(String code) {
+    errorCode = code;
+    errorMessage = '';
+    _notify();
+  }
+
+  Future<void> attachFile({
+    required String filename,
+    required List<int> bytes,
+  }) async {
     final current = business;
-    if (current == null || sending || !packageActive) return;
-    if (text.isEmpty && !approveWrites) return;
-    final ticket = Object();
-    _ticket = ticket;
+    if (current == null || uploadingAttachment || !packageActive) return;
+    if (bytes.isEmpty) {
+      errorCode = 'EMPTY_FILE';
+      errorMessage = '';
+      _notify();
+      return;
+    }
+    uploadingAttachment = true;
+    uploadProgress = 0;
+    uploadName = filename;
     errorCode = null;
     errorMessage = null;
-    needsApproval = false;
-    voice = null;
-    sending = true;
-    status = '';
     _notify();
     try {
       var active = conversation;
@@ -362,6 +574,111 @@ class WorkspaceController extends ChangeNotifier {
           languageCode: languageCode,
           businessId: current.id,
         );
+        if (_disposed) return;
+        conversation = active;
+        conversations = [active, ...conversations.where((item) => item.id != active!.id)];
+      }
+      final uploaded = await api.uploadAttachment(
+        apiKey: apiKey,
+        languageCode: languageCode,
+        businessId: current.id,
+        conversationId: active.id,
+        filename: filename,
+        bytes: bytes,
+        onProgress: (value) {
+          uploadProgress = value;
+          _notify();
+        },
+      );
+      if (_disposed) return;
+      attachments = [
+        ...attachments.where((item) => item.id != uploaded.id),
+        uploaded.isImage ? uploaded.copyWith(previewBytes: bytes) : uploaded,
+      ];
+    } catch (error) {
+      _capture(error);
+    } finally {
+      uploadingAttachment = false;
+      uploadProgress = 0;
+      uploadName = '';
+      _notify();
+    }
+  }
+
+  Future<void> removeAttachment(IonAttachment attachment) async {
+    final current = business;
+    final active = conversation;
+    if (current == null || active == null) return;
+    attachments = attachments.where((item) => item.id != attachment.id).toList();
+    _notify();
+    try {
+      await api.deleteAttachment(
+        apiKey: apiKey,
+        languageCode: languageCode,
+        businessId: current.id,
+        conversationId: active.id,
+        attachmentId: attachment.id,
+      );
+    } catch (error) {
+      _capture(error);
+      await _loadAttachments(current.id, active.id);
+      _notify();
+    }
+  }
+
+  String busySendMode = 'queue';
+  bool _drainingQueue = false;
+
+  Future<void> send(
+    String content, {
+    bool approveWrites = false,
+    String? busySendMode,
+    bool appendBubble = true,
+  }) async {
+    final text = content.trim();
+    final current = business;
+    if (current == null || !packageActive || quotaBlocked) return;
+    if (sending) {
+      await _sendWhileBusy(text, busySendMode ?? this.busySendMode);
+      return;
+    }
+    if (!_drainingQueue && messages.any((message) => message.queued)) {
+      if (text.isEmpty && attachments.isEmpty && !approveWrites) return;
+      messages = [
+        ...messages,
+        IonMessage(
+          role: 'user',
+          content: text.isEmpty
+              ? attachments.map((item) => item.filename).join('، ')
+              : text,
+          queued: true,
+        ),
+      ];
+      _notify();
+      await _drainQueuedSend();
+      return;
+    }
+    if (text.isEmpty && !approveWrites && attachments.isEmpty) return;
+    final ticket = Object();
+    _ticket = ticket;
+    errorCode = null;
+    errorMessage = null;
+    needsApproval = false;
+    pendingQuestion = null;
+    voice = null;
+    sending = true;
+    status = '';
+    _notify();
+    var createdThisSend = false;
+    try {
+      var active = conversation;
+      if (active == null) {
+        active = await api.createConversation(
+          apiKey: apiKey,
+          languageCode: languageCode,
+          businessId: current.id,
+        );
+        createdThisSend = true;
         if (_disposed || !identical(ticket, _ticket)) return;
         final line = plainChatTitle(text.split('\n').first);
         final titled = line.isEmpty
@@ -370,35 +687,54 @@ class WorkspaceController extends ChangeNotifier {
         conversation = titled;
         conversations = [titled, ...conversations.where((item) => item.id != titled.id)];
       }
-      messages = [
-        ...messages,
-        IonMessage(role: 'user', content: text.isEmpty ? content : text),
-      ];
+      if (appendBubble) {
+        messages = [
+          ...messages,
+          IonMessage(
+            role: 'user',
+            content: text.isEmpty
+                ? attachments.map((item) => item.filename).join('، ')
+                : text,
+          ),
+        ];
+      }
       _notify();
       final stream = api.send(
         apiKey: apiKey,
         languageCode: languageCode,
         businessId: current.id,
         conversationId: active.id,
-        content: text,
+        content: text.isEmpty ? 'پیوست‌های این پیام را بررسی کن.' : text,
         approveWrites: approveWrites,
         executionMode: executionMode,
+        webSearchEnabled: webSearchEnabled,
+        pageVisible: _pageVisible,
       );
+      _startPresenceWatch();
       _subscription = stream.listen(
         (event) => _onEvent(ticket, event),
         onError: (Object error) {
           if (!identical(ticket, _ticket) || _disposed) return;
           sending = false;
           status = null;
+          _stopPresenceWatch();
           _capture(error);
+          if (createdThisSend &&
+              (errorCode == 'QUOTA_EXCEEDED' || errorCode == 'CREDIT')) {
+            unawaited(_dropEmptyQuotaConversation(current.id));
+          }
           _notify();
         },
         onDone: () {
           if (!identical(ticket, _ticket) || _disposed) return;
+          _stopPresenceWatch();
           if (sending) {
             sending = false;
             status = null;
             _notify();
+          }
+          if (messages.any((message) => message.queued)) {
+            unawaited(_drainQueuedSend());
           }
           unawaited(_loadConversations(current.id));
         },
@@ -406,7 +742,12 @@ class WorkspaceController extends ChangeNotifier {
     } catch (error) {
       sending = false;
       status = null;
+      _stopPresenceWatch();
       _capture(error);
+      if (createdThisSend &&
+          (errorCode == 'QUOTA_EXCEEDED' || errorCode == 'CREDIT')) {
+        unawaited(_dropEmptyQuotaConversation(current.id));
+      }
       _notify();
     }
   }
@@ -415,10 +756,107 @@ class WorkspaceController extends ChangeNotifier {
     _ticket = Object();
     _subscription?.cancel();
     _subscription = null;
+    _stopPresenceWatch();
+    final current = business;
+    final active = conversation;
+    if (current != null && active != null) {
+      unawaited(
+        api.cancelActiveRun(
+          apiKey: apiKey,
+          languageCode: languageCode,
+          businessId: current.id,
+          conversationId: active.id,
+        ),
+      );
+    }
     if (!sending && status == null) return;
     sending = false;
     status = null;
     _notify();
+  }
+
+  Future<void> _sendWhileBusy(String text, String mode) async {
+    final current = business;
+    final active = conversation;
+    if (current == null || active == null) return;
+    if (text.isEmpty && attachments.isEmpty) return;
+    final wantsSteer = mode == 'steer' && text.isNotEmpty && attachments.isEmpty;
+    if (wantsSteer) {
+      try {
+        final delivered = await api.steer(
+          apiKey: apiKey,
+          languageCode: languageCode,
+          businessId: current.id,
+          conversationId: active.id,
+          content: text,
+        );
+        if (delivered) {
+          final already = messages.any(
+            (message) => message.fromUser && message.content == text && !message.queued,
+          );
+          if (!already) {
+            messages = [...messages, IonMessage(role: 'user', content: text)];
+          }
+          _notify();
+          return;
+        }
+      } catch (_) {
+        // اگر ارسال وسط کار نرسید، پیام در صف می‌ماند.
+      }
+    }
+    messages = [
+      ...messages,
+      IonMessage(
+        role: 'user',
+        content: text.isEmpty
+            ? attachments.map((item) => item.filename).join('، ')
+            : text,
+        queued: true,
+      ),
+    ];
+    _notify();
+  }
+
+  Future<void> _drainQueuedSend() async {
+    if (_drainingQueue || sending) return;
+    final index = messages.indexWhere((message) => message.queued);
+    if (index < 0) return;
+    final next = messages[index];
+    _drainingQueue = true;
+    messages = [
+      for (var i = 0; i < messages.length; i++)
+        if (i == index) next.copyWith(queued: false) else messages[i],
+    ];
+    _notify();
+    try {
+      await send(next.content, busySendMode: 'queue', appendBubble: false);
+    } finally {
+      _drainingQueue = false;
+    }
+  }
+
+  Future<void> archiveConversation(IonConversation target) async {
+    archivedIds = {...archivedIds, target.id};
+    if (conversation?.id == target.id) startNewChat();
+    await _saveArchive();
+    _notify();
+  }
+
+  Future<void> unarchiveConversation(IonConversation target) async {
+    archivedIds = {...archivedIds}..remove(target.id);
+    await _saveArchive();
+    _notify();
+  }
+
+  Future<void> _dropEmptyQuotaConversation(int businessId) async {
+    if (_disposed || business?.id != businessId) return;
+    final active = conversation;
+    if (active == null) return;
+    final hasAssistant = messages.any(
+      (message) => !message.fromUser && message.content.trim().isNotEmpty,
+    );
+    if (hasAssistant) return;
+    await deleteConversation(active);
   }
 
   Future<void> deleteConversation(IonConversation target) async {
@@ -426,6 +864,8 @@ class WorkspaceController extends ChangeNotifier {
     if (current == null) return;
     if (conversation?.id == target.id) startNewChat();
     conversations = conversations.where((item) => item.id != target.id).toList();
+    archivedIds = {...archivedIds}..remove(target.id);
+    unawaited(_saveArchive());
     _notify();
     try {
       await api.deleteConversation(
@@ -438,13 +878,28 @@ class WorkspaceController extends ChangeNotifier {
       _capture(error);
       _notify();
       await _loadConversations(current.id);
+    } finally {
+      conversations =
+          conversations.where((item) => item.id != target.id).toList();
+      if (conversation?.id == target.id) startNewChat();
+      _notify();
     }
   }
 
   @override
   void dispose() {
     _disposed = true;
+    if (sending) {
+      _pageVisible = false;
+      unawaited(_reportPresence());
+    }
+    _stopPresenceWatch();
+    if (_observingLifecycle) {
+      WidgetsBinding.instance.removeObserver(this);
+      _observingLifecycle = false;
+    }
     _searchTimer?.cancel();
+    _creditsTimer?.cancel();
     _subscription?.cancel();
     super.dispose();
   }
@@ -487,16 +942,135 @@ class WorkspaceController extends ChangeNotifier {
       );
       if (_disposed || business?.id != businessId || conversation?.id != conversationId) return;
       messages = loaded;
+      await _loadAttachments(businessId, conversationId);
+      await _loadTodos(businessId, conversationId);
       _notify();
     } catch (_) {}
   }
 
+  Future<void> _loadTodos(int businessId, int conversationId) async {
+    try {
+      final loaded = await api.sessionTodos(
+        apiKey: apiKey,
+        languageCode: languageCode,
+        businessId: businessId,
+        conversationId: conversationId,
+      );
+      if (_disposed || business?.id != businessId || conversation?.id != conversationId) {
+        return;
+      }
+      todos = loaded;
+    } catch (_) {}
+  }
+
+  Future<void> _loadAttachments(int businessId, int conversationId) async {
+    try {
+      final loaded = await api.attachments(
+        apiKey: apiKey,
+        languageCode: languageCode,
+        businessId: businessId,
+        conversationId: conversationId,
+      );
+      final withPreview = <IonAttachment>[];
+      for (final item in loaded) {
+        if (!item.isImage) {
+          withPreview.add(item);
+          continue;
+        }
+        try {
+          final bytes = await api.downloadAttachment(
+            apiKey: apiKey,
+            languageCode: languageCode,
+            businessId: businessId,
+            conversationId: conversationId,
+            attachmentId: item.id,
+          );
+          withPreview.add(item.copyWith(previewBytes: bytes));
+        } catch (_) {
+          withPreview.add(item);
+        }
+      }
+      if (_disposed || business?.id != businessId || conversation?.id != conversationId) {
+        return;
+      }
+      attachments = [
+        for (final item in withPreview)
+          if (!item.isGenerated) item,
+      ];
+      generatedFiles = [
+        for (final item in withPreview)
+          if (item.isGenerated) item,
+      ];
+    } catch (_) {}
+  }
+
+  List<IonAttachment> generatedFilesFor(IonMessage message) {
+    if (message.fromUser) return const [];
+    final matched = [
+      for (final item in generatedFiles)
+        if (message.id != null && item.messageId == message.id) item,
+    ];
+    if (matched.isNotEmpty) return matched;
+    IonMessage? lastAssistant;
+    for (final item in messages) {
+      if (!item.fromUser) lastAssistant = item;
+    }
+    if (lastAssistant == null || lastAssistant != message) return const [];
+    return [
+      for (final item in generatedFiles)
+        if (item.messageId == null || item.messageId == message.id) item,
+    ];
+  }
+
+  Future<void> downloadGeneratedFile(IonAttachment file) async {
+    final current = business;
+    final active = conversation;
+    if (current == null || active == null) return;
+    try {
+      final bytes = await api.downloadAttachment(
+        apiKey: apiKey,
+        languageCode: languageCode,
+        businessId: current.id,
+        conversationId: active.id,
+        attachmentId: file.id,
+      );
+      await FilePicker.platform.saveFile(
+        fileName: file.filename,
+        bytes: Uint8List.fromList(bytes),
+      );
+    } catch (error) {
+      _capture(error);
+      _notify();
+    }
+  }
+
   Future<void> _loadBusiness(int businessId) async {
+    await _loadArchive(businessId);
     await Future.wait([
       _loadConversations(businessId),
       _loadSuggestions(businessId),
       _loadPackage(businessId),
     ]);
+  }
+
+  String _archiveKey(int businessId) => '$_archivePreferencePrefix$businessId';
+
+  Future<void> _loadArchive(int businessId) async {
+    final preferences = await SharedPreferences.getInstance();
+    archivedIds = {
+      for (final value in preferences.getStringList(_archiveKey(businessId)) ?? const <String>[])
+        if (int.tryParse(value) != null) int.parse(value),
+    };
+  }
+
+  Future<void> _saveArchive() async {
+    final current = business;
+    if (current == null) return;
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setStringList(
+      _archiveKey(current.id),
+      [for (final id in archivedIds) '$id'],
+    );
   }
 
   Future<void> _loadPackage(int businessId) async {
@@ -509,18 +1083,22 @@ class WorkspaceController extends ChangeNotifier {
       if (_disposed || business?.id != businessId) return;
       packageActive = access.active;
       packageName = access.planName;
-      if (!access.active) {
-        final offer = await api.offer(
-          apiKey: apiKey,
-          languageCode: languageCode,
-          businessId: businessId,
-        );
-        if (_disposed || business?.id != businessId) return;
-        plans = offer.plans;
-        walletBalance = offer.balance;
-        walletCurrency = offer.currency;
-        gateways = offer.gateways;
-      }
+      packageSource = access.source;
+      credits = access.credits;
+      final offer = await api.offer(
+        apiKey: apiKey,
+        languageCode: languageCode,
+        businessId: businessId,
+      );
+      if (_disposed || business?.id != businessId) return;
+      plans = offer.plans;
+      walletBalance = offer.balance;
+      walletCurrency = offer.currency;
+      gateways = offer.gateways;
+      _creditsTimer?.cancel();
+      _creditsTimer = Timer.periodic(const Duration(seconds: 20), (_) {
+        unawaited(refreshCredits());
+      });
     } catch (error) {
       if (_disposed || business?.id != businessId) return;
       packageActive = false;
@@ -561,6 +1139,53 @@ class WorkspaceController extends ChangeNotifier {
         await _loadPackage(current.id);
       } else {
         paymentUrl = result.paymentUrl;
+      }
+    } catch (error) {
+      _capture(error);
+    } finally {
+      purchasing = false;
+      _notify();
+    }
+  }
+
+  Future<void> refreshCredits() async {
+    final current = business;
+    if (current == null || _disposed) return;
+    try {
+      final next = await api.credits(
+        apiKey: apiKey,
+        languageCode: languageCode,
+        businessId: current.id,
+      );
+      if (_disposed || business?.id != current.id) return;
+      credits = next;
+      if (next.planName.isNotEmpty) packageName = next.planName;
+      if (next.source.isNotEmpty) packageSource = next.source;
+      final stillBlocked = (next.blockedWindow ?? '').trim().isNotEmpty;
+      if (!stillBlocked &&
+          (errorCode == 'QUOTA_EXCEEDED' || errorCode == 'CREDIT')) {
+        errorCode = null;
+        errorMessage = null;
+      }
+      _notify();
+    } catch (_) {}
+  }
+
+  Future<void> confirmPayment() async {
+    final current = business;
+    if (current == null || purchasing) return;
+    purchasing = true;
+    errorCode = null;
+    errorMessage = null;
+    _notify();
+    try {
+      await _loadPackage(current.id);
+      if (_disposed || business?.id != current.id) return;
+      if (packageSource == 'paid' || packageSource == 'byok') {
+        paymentUrl = '';
+      } else {
+        errorCode = 'PAYMENT_PENDING';
+        errorMessage = '';
       }
     } catch (error) {
       _capture(error);
@@ -635,13 +1260,27 @@ class WorkspaceController extends ChangeNotifier {
         }
         messages = current;
         status = null;
+      case IonChatEventKind.subagent:
+        messages = _withSubagent(
+          messages,
+          IonSubagentCard(
+            id: event.subagentId,
+            goal: event.subagentGoal,
+            state: event.subagentState,
+          ),
+        );
       case IonChatEventKind.status:
         if (event.text.isNotEmpty) status = event.text;
       case IonChatEventKind.approval:
         needsApproval = true;
+      case IonChatEventKind.todos:
+        if (event.todos != null) todos = event.todos!;
+      case IonChatEventKind.question:
+        pendingQuestion = event.question;
       case IonChatEventKind.error:
         sending = false;
         status = null;
+        _stopPresenceWatch();
         errorCode = event.code.isEmpty ? 'CHAT_ERROR' : event.code;
         errorMessage = event.text;
         if (errorCode == 'NO_ACTIVE_SUBSCRIPTION') {
@@ -649,10 +1288,32 @@ class WorkspaceController extends ChangeNotifier {
           final current = business;
           if (current != null) unawaited(_loadPackage(current.id));
         }
+        if (errorCode == 'QUOTA_EXCEEDED' || errorCode == 'CREDIT') {
+          final current = business;
+          if (current != null) {
+            unawaited(_dropEmptyQuotaConversation(current.id));
+          }
+          unawaited(refreshCredits());
+        }
+      case IonChatEventKind.steer:
+        final text = event.text.trim();
+        if (text.isEmpty) break;
+        final already = messages.any(
+          (message) => message.fromUser && message.content == text && !message.queued,
+        );
+        if (!already) {
+          messages = [...messages, IonMessage(role: 'user', content: text)];
+        }
       case IonChatEventKind.done:
         sending = false;
         status = null;
         needsApproval = event.needsApproval || needsApproval;
+        if (event.question != null && !event.question!.isEmpty) {
+          pendingQuestion = event.question;
+        }
+        if (event.activatedSkills.isNotEmpty) {
+          activatedSkills = event.activatedSkills;
+        }
         if (event.text.trim().isNotEmpty) {
           errorCode = 'CHAT_NOTICE';
           errorMessage = event.text.trim();
@@ -660,8 +1321,35 @@ class WorkspaceController extends ChangeNotifier {
         messages = [
           for (final message in messages) message.copyWith(pending: false),
         ];
+        final current = business;
+        final active = conversation;
+        if (messages.any((message) => message.queued)) {
+          unawaited(_drainQueuedSend());
+        } else if (current != null && active != null) {
+          unawaited(_reloadMessages(current.id, active.id));
+          unawaited(_loadTodos(current.id, active.id));
+        }
     }
     _notify();
+  }
+
+  List<IonMessage> _withSubagent(List<IonMessage> current, IonSubagentCard card) {
+    if (card.id.isEmpty) return current;
+    final next = [...current];
+    if (next.isNotEmpty && !next.last.fromUser) {
+      final last = next.removeLast();
+      next.add(last.copyWith(subagents: upsertSubagentCard(last.subagents, card)));
+      return next;
+    }
+    next.add(
+      IonMessage(
+        role: 'assistant',
+        content: '',
+        pending: true,
+        subagents: [card],
+      ),
+    );
+    return next;
   }
 
   IonConversation _preferTitle(IonConversation incoming, IonConversation? active) {

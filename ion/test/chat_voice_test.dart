@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ion/auth/auth_session.dart';
 import 'package:ion/locale/locale_controller.dart';
@@ -7,6 +9,7 @@ import 'package:ion/workspace/workspace_controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/fake_messenger_api.dart';
 import 'support/fake_voice_host.dart';
 import 'support/fake_workspace_api.dart';
 
@@ -48,10 +51,10 @@ void main() {
     );
     final first = WorkspaceController(api: api, apiKey: 'session-key', voiceHost: FakeVoiceHost());
     await first.load();
-    expect(first.executionMode, 'autonomous');
+    expect(first.executionMode, 'sovereign');
     await first.send('گفتگوی تازه');
     await Future<void>.delayed(const Duration(milliseconds: 30));
-    expect(api.lastExecutionMode, 'autonomous');
+    expect(api.lastExecutionMode, 'sovereign');
     expect(api.lastApproveWrites, isFalse);
     await first.setExecutionMode('analyzer');
     await first.send('سلام');
@@ -62,6 +65,127 @@ void main() {
     await second.load();
     expect(second.executionMode, 'analyzer');
     second.dispose();
+  });
+
+  test('a message sent while the reply is running waits in the queue', () async {
+    final hold = Completer<void>();
+    final api = FakeWorkspaceApi(
+      packageActive: true,
+      businessesResult: const [IonBusiness(id: 3, name: 'فروشگاه نمونه')],
+      conversationsResult: const [
+        IonConversation(id: 9, title: 'گفتگو', businessId: 3, updatedAt: null),
+      ],
+      events: const [
+        IonChatEvent.delta('در حال بررسی'),
+        IonChatEvent.done(),
+      ],
+    )..holdSend = hold;
+    final workspace = WorkspaceController(
+      api: api,
+      apiKey: 'session-key',
+      voiceHost: FakeVoiceHost(),
+    );
+    await workspace.load();
+    await workspace.selectConversation(workspace.conversations.first);
+    final first = workspace.send('اول');
+    await Future<void>.delayed(Duration.zero);
+    expect(workspace.sending, isTrue);
+    await workspace.send('دوم', busySendMode: 'queue');
+    expect(workspace.messages.any((message) => message.queued && message.content == 'دوم'), isTrue);
+    hold.complete();
+    await first;
+    await Future<void>.delayed(const Duration(milliseconds: 30));
+    expect(api.sent, ['اول', 'دوم']);
+    workspace.dispose();
+  });
+
+  test('steer delivers a busy message without putting it in the queue', () async {
+    final hold = Completer<void>();
+    final api = FakeWorkspaceApi(
+      packageActive: true,
+      businessesResult: const [IonBusiness(id: 3, name: 'فروشگاه نمونه')],
+      conversationsResult: const [
+        IonConversation(id: 9, title: 'گفتگو', businessId: 3, updatedAt: null),
+      ],
+      events: const [
+        IonChatEvent.delta('در حال بررسی'),
+        IonChatEvent.done(),
+      ],
+    )
+      ..holdSend = hold
+      ..steerDelivered = true;
+    final workspace = WorkspaceController(
+      api: api,
+      apiKey: 'session-key',
+      voiceHost: FakeVoiceHost(),
+    );
+    await workspace.load();
+    await workspace.selectConversation(workspace.conversations.first);
+    final first = workspace.send('اول');
+    await Future<void>.delayed(Duration.zero);
+    expect(workspace.sending, isTrue);
+    await workspace.send('دوم', busySendMode: 'steer');
+    expect(api.steered, ['دوم']);
+    expect(workspace.messages.any((message) => message.queued), isFalse);
+    expect(
+      workspace.messages.any((message) => message.fromUser && message.content == 'دوم'),
+      isTrue,
+    );
+    hold.complete();
+    await first;
+    await Future<void>.delayed(const Duration(milliseconds: 30));
+    expect(api.sent, ['اول']);
+    workspace.dispose();
+  });
+
+  test('quota blocks send before a new conversation is created', () async {
+    final api = FakeWorkspaceApi(
+      packageActive: true,
+      businessesResult: const [IonBusiness(id: 3, name: 'فروشگاه نمونه')],
+      creditsResult: IonCredits(
+        blockedWindow: 'daily',
+        daily: IonCreditWindow(
+          used: 40,
+          limit: 40,
+          remaining: 0,
+          percent: 100,
+          resetAt: DateTime.now().toUtc().add(const Duration(hours: 5)).toIso8601String(),
+          capped: true,
+        ),
+      ),
+    );
+    final workspace = WorkspaceController(
+      api: api,
+      apiKey: 'session-key',
+      voiceHost: FakeVoiceHost(),
+    );
+    await workspace.load();
+    expect(workspace.quotaBlocked, isTrue);
+    await workspace.send('سلام');
+    expect(api.sent, isEmpty);
+    expect(api.conversationsResult, isEmpty);
+    workspace.dispose();
+  });
+
+  test('quota stream error drops an empty new conversation', () async {
+    final api = FakeWorkspaceApi(
+      packageActive: true,
+      businessesResult: const [IonBusiness(id: 3, name: 'فروشگاه نمونه')],
+      events: const [
+        IonChatEvent.error('سهمیه روزانه تمام شده', code: 'CREDIT'),
+      ],
+    );
+    final workspace = WorkspaceController(
+      api: api,
+      apiKey: 'session-key',
+      voiceHost: FakeVoiceHost(),
+    );
+    await workspace.load();
+    await workspace.send('سلام');
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+    expect(workspace.conversation, isNull);
+    expect(workspace.conversations, isEmpty);
+    workspace.dispose();
   });
 
   testWidgets('voice opens the microphone session instead of a dead notice', (tester) async {
@@ -81,16 +205,17 @@ void main() {
         workspaceApi: FakeWorkspaceApi(
           businessesResult: const [IonBusiness(id: 3, name: 'فروشگاه نمونه')],
         ),
+        messengerApi: FakeMessengerApi(),
         voiceHost: voice,
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('خودکار'), findsOneWidget);
+    expect(find.text('خودمختار'), findsOneWidget);
     await tester.tap(find.byKey(const Key('voice-live')));
     await tester.pumpAndSettle();
     expect(voice.liveStarts, 1);
     expect(voice.languageCode, 'fa');
-    expect(voice.executionMode, 'autonomous');
+    expect(voice.executionMode, 'sovereign');
     expect(find.text('در حال شنیدن'), findsOneWidget);
     expect(find.text('میکروفون باز نشد.'), findsNothing);
   });

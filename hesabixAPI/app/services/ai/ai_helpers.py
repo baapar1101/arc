@@ -27,10 +27,13 @@ def get_user_ai_quota(
     """
     دریافت سهمیه باقیمانده کاربر
     """
-    repo = AISubscriptionRepository(db)
-    subscription = repo.get_active_subscription(
+    from app.services.ai.ai_entitlement import resolve_ai_subscription
+
+    subscription = resolve_ai_subscription(
+        db,
         user_id=user_id,
-        business_id=business_id
+        business_id=business_id,
+        create_free=True,
     )
     
     if not subscription:

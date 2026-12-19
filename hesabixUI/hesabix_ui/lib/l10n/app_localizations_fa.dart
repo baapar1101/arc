@@ -7799,6 +7799,16 @@ class AppLocalizationsFa extends AppLocalizations {
       'برای ادامه پرداخت، لینک زیر را باز کنید:';
 
   @override
+  String get aiPaymentResultTitle => 'نتیجه پرداخت پلن هوش مصنوعی';
+
+  @override
+  String get aiPaymentReturnToIon =>
+      'می‌توانید به آیون برگردید. پلن خریداری‌شده به حساب کاربری شما تعلق دارد.';
+
+  @override
+  String get aiPaymentBackToDashboard => 'بازگشت به داشبورد';
+
+  @override
   String get walletPaymentResultTitle => 'نتیجه پرداخت کیف‌پول';
 
   @override
@@ -11521,6 +11531,17 @@ class AppLocalizationsFa extends AppLocalizations {
   String get aiChatAttachmentAdded => 'پیوست اضافه شد';
 
   @override
+  String get aiChatDownloadFile => 'دانلود فایل';
+
+  @override
+  String get aiChatDownloadFileFailed => 'دانلود فایل انجام نشد';
+
+  @override
+  String aiChatUploadingAttachment(String name) {
+    return 'در حال آپلود $name';
+  }
+
+  @override
   String aiChatAttachmentUploadFailed(String error) {
     return 'آپلود پیوست ناموفق: $error';
   }
@@ -12052,10 +12073,22 @@ class AppLocalizationsFa extends AppLocalizations {
   String get aiToolSpawnSubagent => 'ساخت زیر-ایجنت';
 
   @override
+  String get aiToolListChatAttachments => 'پیوست‌های گفت‌وگو';
+
+  @override
+  String get aiToolSendChatFile => 'ارسال فایل گفت‌وگو';
+
+  @override
   String get aiToolAwaitSubagent => 'انتظار زیر-ایجنت';
 
   @override
   String get aiToolCancelSubagent => 'قطع زیر-ایجنت';
+
+  @override
+  String get aiToolWebSearch => 'جستجوی وب';
+
+  @override
+  String get aiToolWebFetch => 'خواندن صفحه وب';
 
   @override
   String get aiSubagentLabel => 'زیر-ایجنت';
@@ -29816,7 +29849,6 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get qsOfflineDate => 'تاریخ';
 
-
   @override
   String get qsTheInvoiceWasSavedButThe =>
       'فاکتور ثبت شد اما شناسه فاکتور برای چاپ در دسترس نیست';
@@ -33048,6 +33080,14 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get aAiSettingsPagePetEnabledHint =>
       'اگر روشن باشد، کاربران می‌توانند گربه هوشمند را از تنظیمات گفتگوی هوش مصنوعی نمایش دهند. به‌صورت پیش‌فرض مخفی است.';
+
+  @override
+  String get aAiSettingsPageAdminUnlimitedAccess =>
+      'معافیت سقف کردیت برای مدیر سیستم';
+
+  @override
+  String get aAiSettingsPageAdminUnlimitedAccessHint =>
+      'اگر خاموش باشد، مدیر سیستم و اپراتور پشتیبانی مثل بقیه کاربران از سقف روزانه، هفتگی و ماهانه کم می‌شوند. اگر روشن باشد، مصرف آن‌ها نامحدود و بدون کسر کردیت است.';
 
   @override
   String aAiSkillsAdminPageP0OfficialSkillsAdded(String p0) {
@@ -36610,19 +36650,24 @@ class AppLocalizationsFa extends AppLocalizations {
   String get openingBalRepairWarehouseButton => 'ثبت رسیدهای جامانده انبار';
 
   @override
-  String get openingBalRepairWarehouseTooltip => 'برای کالاهایی که در تراز تعداد دارند ولی رسید انبار افتتاحیه ندارند، رسید ورود قطعی می‌سازد. خود تراز و فاکتورها تغییر نمی‌کنند.';
+  String get openingBalRepairWarehouseTooltip =>
+      'برای کالاهایی که در تراز تعداد دارند ولی رسید انبار افتتاحیه ندارند، رسید ورود قطعی می‌سازد. خود تراز و فاکتورها تغییر نمی‌کنند.';
 
   @override
-  String get openingBalRepairWarehouseTitle => 'ثبت رسیدهای جامانده انبار افتتاحیه';
+  String get openingBalRepairWarehouseTitle =>
+      'ثبت رسیدهای جامانده انبار افتتاحیه';
 
   @override
-  String get openingBalRepairWarehouseIntro => 'تراز افتتاحیه ماندهٔ حسابداری کالا را ثبت می‌کند. موجودی انبار فقط وقتی عوض می‌شود که رسید انبار پست شود. اگر هنگام ذخیره تراز گزینهٔ اسناد انبار انتخاب نشده باشد، یا تراز قبل از این قابلیت نهایی شده باشد، حسابداری عدد دارد و انبار صفر یا منفی می‌ماند.';
+  String get openingBalRepairWarehouseIntro =>
+      'تراز افتتاحیه ماندهٔ حسابداری کالا را ثبت می‌کند. موجودی انبار فقط وقتی عوض می‌شود که رسید انبار پست شود. اگر هنگام ذخیره تراز گزینهٔ اسناد انبار انتخاب نشده باشد، یا تراز قبل از این قابلیت نهایی شده باشد، حسابداری عدد دارد و انبار صفر یا منفی می‌ماند.';
 
   @override
-  String get openingBalRepairWarehouseDoes => 'این اقدام تراز را لغو نهایی نمی‌کند و فاکتور فروش یا حوالهٔ خروج موجود را عوض نمی‌کند. فقط رسید ورود قطعی به همان تعداد و انبار ردیف تراز می‌سازد و به همین سند وصل می‌کند.';
+  String get openingBalRepairWarehouseDoes =>
+      'این اقدام تراز را لغو نهایی نمی‌کند و فاکتور فروش یا حوالهٔ خروج موجود را عوض نمی‌کند. فقط رسید ورود قطعی به همان تعداد و انبار ردیف تراز می‌سازد و به همین سند وصل می‌کند.';
 
   @override
-  String get openingBalRepairWarehouseDoesNot => 'خرید، انبارگردانی یا موجودی واقعی قفسه را ثبت نمی‌کند. یک‌بار اجرا کنید؛ اگر رسید افتتاحیه از قبل باشد، بار دوم چیزی ساخته نمی‌شود.';
+  String get openingBalRepairWarehouseDoesNot =>
+      'خرید، انبارگردانی یا موجودی واقعی قفسه را ثبت نمی‌کند. یک‌بار اجرا کنید؛ اگر رسید افتتاحیه از قبل باشد، بار دوم چیزی ساخته نمی‌شود.';
 
   @override
   String openingBalRepairWarehouseWillCreate(String p0) {
@@ -36650,10 +36695,12 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get openingBalRepairWarehouseHasSales => 'حوالهٔ فروش یا سند انبار دیگری دارد؛ این مانع ثبت رسید افتتاحیه نیست.';
+  String get openingBalRepairWarehouseHasSales =>
+      'حوالهٔ فروش یا سند انبار دیگری دارد؛ این مانع ثبت رسید افتتاحیه نیست.';
 
   @override
-  String get openingBalRepairWarehouseNothing => 'برای همهٔ کالاهای این تراز، رسید انبار افتتاحیه از قبل وجود دارد. کاری لازم نیست.';
+  String get openingBalRepairWarehouseNothing =>
+      'برای همهٔ کالاهای این تراز، رسید انبار افتتاحیه از قبل وجود دارد. کاری لازم نیست.';
 
   @override
   String get openingBalRepairWarehouseConfirm => 'ثبت رسیدهای انتخاب‌شده';
@@ -36662,7 +36709,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get openingBalRepairWarehouseCancel => 'انصراف';
 
   @override
-  String get openingBalRepairWarehouseSelectNone => 'دست‌کم یک کالا را برای ثبت رسید انتخاب کنید.';
+  String get openingBalRepairWarehouseSelectNone =>
+      'دست‌کم یک کالا را برای ثبت رسید انتخاب کنید.';
 
   @override
   String openingBalRepairWarehouseSuccessP0(String p0) {
@@ -36670,7 +36718,8 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get openingBalRepairWarehouseSuccessNone => 'رسیدی ثبت نشد. کالاهای انتخاب‌شده از قبل رسید افتتاحیه داشتند.';
+  String get openingBalRepairWarehouseSuccessNone =>
+      'رسیدی ثبت نشد. کالاهای انتخاب‌شده از قبل رسید افتتاحیه داشتند.';
 
   @override
   String openingBalRepairWarehouseFailedP0(String p0) {
@@ -36678,22 +36727,28 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get openingBalRepairWarehousePostedHint => 'موجودی حسابداری از این تراز می‌آید؛ موجودی انبار فقط از حواله‌های پست‌شده. اگر این دو یکی نیستند، از «ثبت رسیدهای جامانده انبار» استفاده کنید.';
+  String get openingBalRepairWarehousePostedHint =>
+      'موجودی حسابداری از این تراز می‌آید؛ موجودی انبار فقط از حواله‌های پست‌شده. اگر این دو یکی نیستند، از «ثبت رسیدهای جامانده انبار» استفاده کنید.';
 
   @override
-  String get openingBalRepairWarehouseOverlapConfirm => 'کالاهای انتخاب‌شده از قبل رسید دستی یا تعدیل قطعی دارند. ثبت رسید افتتاحیه موجودی انبار را دوباره اضافه می‌کند. فقط اگر آن رسیدها برای جبران همین کمبود ساخته نشده باشند ادامه دهید.';
+  String get openingBalRepairWarehouseOverlapConfirm =>
+      'کالاهای انتخاب‌شده از قبل رسید دستی یا تعدیل قطعی دارند. ثبت رسید افتتاحیه موجودی انبار را دوباره اضافه می‌کند. فقط اگر آن رسیدها برای جبران همین کمبود ساخته نشده باشند ادامه دهید.';
 
   @override
-  String get openingBalRepairWarehouseSkipReasonNoTrack => 'کنترل موجودی برای این کالا خاموش است';
+  String get openingBalRepairWarehouseSkipReasonNoTrack =>
+      'کنترل موجودی برای این کالا خاموش است';
 
   @override
-  String get openingBalRepairWarehouseSkipReasonUnique => 'کالای یونیک با این تعمیر پر نمی‌شود';
+  String get openingBalRepairWarehouseSkipReasonUnique =>
+      'کالای یونیک با این تعمیر پر نمی‌شود';
 
   @override
-  String get openingBalRepairWarehouseSkipReasonExceeds => 'رسید افتتاحیهٔ موجود بیشتر از تعداد تراز است';
+  String get openingBalRepairWarehouseSkipReasonExceeds =>
+      'رسید افتتاحیهٔ موجود بیشتر از تعداد تراز است';
 
   @override
-  String get openingBalRepairWarehouseSkipReasonOther => 'برای این کالا نمی‌توان رسید افتتاحیه ساخت';
+  String get openingBalRepairWarehouseSkipReasonOther =>
+      'برای این کالا نمی‌توان رسید افتتاحیه ساخت';
 
   @override
   String get openingBalSavedWithWarehouseDocs =>
@@ -42304,6 +42359,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get invDraftStartNew => 'شروع جدید';
 
   @override
+  String get rptExcludeYearEndClosingDocuments =>
+      'نادیده گرفتن اسناد بستن حساب';
+
+  @override
   String get stCntPleaseSelectTheCountDate =>
       'لطفاً تاریخ شمارش را انتخاب کنید';
 
@@ -42753,6 +42812,13 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get aiSubUpgrade => 'ارتقا';
+
+  @override
+  String get aiSubUpgradeForHigherUsage => 'برای مصرف بیشتر، پلن را ارتقا دهید';
+
+  @override
+  String get aiSubUpgradeForHigherUsageBody =>
+      'الان روی پلن پایه هستید. با ارتقا، سقف روزانه، هفتگی و ماهانه بیشتر می‌شود.';
 
   @override
   String aiSubP0P1FeeMonth(String p0, String p1) {
@@ -46669,6 +46735,18 @@ class AppLocalizationsFa extends AppLocalizations {
   String get aiChatUpgradePlan => 'ارتقا پلن';
 
   @override
+  String get aiChatUpgradeForHigherUsage =>
+      'برای مصرف بیشتر، پلن را ارتقا دهید';
+
+  @override
+  String get aiChatUpgradeNearLimit =>
+      'به سقف مصرف پلن پایه نزدیک شده‌اید. برای مصرف بیشتر ارتقا دهید.';
+
+  @override
+  String get aiChatUpgradeQuotaReached =>
+      'سقف مصرف پلن پایه پر شده است. برای ادامه، پلن را ارتقا دهید.';
+
+  @override
   String get aiChatInsufficientWalletBalance => 'موجودی کیف پول ناکافی';
 
   @override
@@ -50163,10 +50241,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get pnlShShowAccountsWithNoActivity => 'نمایش حساب‌های بدون گردش';
 
   @override
-  String get rptExcludeYearEndClosingDocuments =>
-      'نادیده گرفتن اسناد بستن حساب';
-
-  @override
   String get pnlShPeriodComparison => 'مقایسه دوره‌ای';
 
   @override
@@ -53265,20 +53339,23 @@ class AppLocalizationsFa extends AppLocalizations {
   String get tktEvBusinessGrantRevoked => 'دسترسی به کسب‌وکار لغو شد';
 
   @override
-  String get supportBusinessAccessTitle => 'داده کسب‌وکار برای هوش مصنوعی پشتیبانی';
+  String get supportBusinessAccessTitle =>
+      'داده کسب‌وکار برای هوش مصنوعی پشتیبانی';
 
   @override
   String get supportBusinessAccessHint =>
       'در صورت موافقت، هوش مصنوعی پشتیبانی می‌تواند فاکتور و اسناد کسب‌وکار انتخاب‌شده را بخواند تا راهنمایی دقیق‌تری بدهد. بعداً می‌توانید لغو کنید.';
 
   @override
-  String get supportBusinessAccessEnable => 'اجازه خواندن این کسب‌وکار توسط هوش مصنوعی';
+  String get supportBusinessAccessEnable =>
+      'اجازه خواندن این کسب‌وکار توسط هوش مصنوعی';
 
   @override
   String get supportBusinessAccessSelect => 'کسب‌وکار';
 
   @override
-  String get supportBusinessAccessRequired => 'برای اجازه دسترسی یک کسب‌وکار انتخاب کنید';
+  String get supportBusinessAccessRequired =>
+      'برای اجازه دسترسی یک کسب‌وکار انتخاب کنید';
 
   @override
   String get supportBusinessAccessNone => 'دسترسی به کسب‌وکار فعال نیست';
@@ -53306,19 +53383,23 @@ class AppLocalizationsFa extends AppLocalizations {
   String get supportBusinessAccessRequest => 'درخواست دسترسی به کسب‌وکار';
 
   @override
-  String get supportBusinessAccessRequestHint => 'از مشتری بخواهید اجازه دهد هوش مصنوعی برای این تیکت کسب‌وکار را بخواند.';
+  String get supportBusinessAccessRequestHint =>
+      'از مشتری بخواهید اجازه دهد هوش مصنوعی برای این تیکت کسب‌وکار را بخواند.';
 
   @override
-  String get supportBusinessAccessNoBusiness => 'این کاربر کسب‌وکاری برای اشتراک ندارد.';
+  String get supportBusinessAccessNoBusiness =>
+      'این کاربر کسب‌وکاری برای اشتراک ندارد.';
 
   @override
-  String get supportBusinessAccessRequested => 'درخواست ارسال شد. در انتظار تأیید مشتری.';
+  String get supportBusinessAccessRequested =>
+      'درخواست ارسال شد. در انتظار تأیید مشتری.';
 
   @override
   String get aiToolGetTicketBusinessAccess => 'وضعیت دسترسی کسب‌وکار تیکت';
 
   @override
-  String get aiToolRequestTicketBusinessAccess => 'درخواست دسترسی کسب‌وکار تیکت';
+  String get aiToolRequestTicketBusinessAccess =>
+      'درخواست دسترسی کسب‌وکار تیکت';
 
   @override
   String get aiToolGetTicketBusinessInfo => 'اطلاعات کسب‌وکار تیکت';
@@ -56299,6 +56380,82 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get docStudioEmptyHtml =>
       'برای دیدن طرح، در تب کد HTML متن وارد کنید.';
+
+  @override
+  String get aiExecSovereign => 'خودمختار';
+
+  @override
+  String get aiExecSovereignDescription =>
+      'اجرای مستقیم همهٔ تغییرات مجاز، بدون درخواست تأیید';
+
+  @override
+  String get aiChatEnableSovereignMode => 'فعال‌سازی حالت خودمختار';
+
+  @override
+  String get aiChatSovereignModeWarning =>
+      'در این حالت دستیار همهٔ تغییرهای مجاز، از جمله حذف و ارسال، را بدون تأیید شما انجام می‌دهد.\n\nادامه می‌دهید؟';
+
+  @override
+  String get aiThrdSovereignModeIsOn =>
+      'حالت خودمختار فعال است — همهٔ تغییرهای مجاز بدون تأیید اجرا می‌شوند.';
+
+  @override
+  String get aiChatWebSearchOn => 'جستجوی اینترنت روشن است';
+
+  @override
+  String get aiChatWebSearchOff => 'جستجوی اینترنت خاموش است';
+
+  @override
+  String get aiChatBusySendLabel => 'ارسال هنگام کار دستیار';
+
+  @override
+  String get aiChatBusySendQueue => 'صف';
+
+  @override
+  String get aiChatBusySendSteer => 'ارسال وسط کار';
+
+  @override
+  String get aiChatMessageQueued => 'پیام در صف ماند تا کار فعلی تمام شود.';
+
+  @override
+  String get messengerLinkPromptTitle => 'اتصال به تلگرام یا بله';
+
+  @override
+  String get messengerLinkPromptMessage =>
+      'حساب شما هنوز به ربات وصل نشده است. تلگرام یا بله را وصل کنید تا اعلان‌ها و دستیار آنجا در دسترس باشد.';
+
+  @override
+  String get messengerLinkPromptLater => 'بعداً';
+
+  @override
+  String get messengerLinkPromptDontShowAgain => 'دیگر نشان نده';
+
+  @override
+  String get messengerLinkPromptOpenBot => 'باز کردن ربات';
+
+  @override
+  String get messengerLinkPromptWaiting => 'منتظر تکمیل اتصال…';
+
+  @override
+  String get messengerLinkPromptNewLink => 'ساخت لینک تازه';
+
+  @override
+  String get messengerLinkPromptBack => 'بازگشت';
+
+  @override
+  String get messengerLinkPromptSettingTitle => 'یادآوری اتصال تلگرام یا بله';
+
+  @override
+  String get messengerLinkPromptSettingHint =>
+      'اگر روشن باشد و حساب به هیچ‌کدام از تلگرام و بله وصل نباشد، با هر بار باز شدن برنامه دیالوگ اتصال نشان داده می‌شود.';
+
+  @override
+  String get aSystemConfigurationPageShowMessengerLinkPrompt =>
+      'نمایش دیالوگ اتصال پیام‌رسان';
+
+  @override
+  String get aSystemConfigurationPageShowMessengerLinkPromptHint =>
+      'اگر فعال باشد، کاربرانی که به تلگرام و بله وصل نیستند با هر بار باز شدن برنامه دیالوگ اتصال می‌بینند. هر کاربر می‌تواند این یادآوری را برای خودش خاموش کند.';
 }
 
 /// The translations for Persian, as used in Afghanistan (`fa_AF`).
@@ -67811,6 +67968,17 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiChatAttachmentAdded => 'پیوست اضافه شد';
 
   @override
+  String get aiChatDownloadFile => 'دانلود فایل';
+
+  @override
+  String get aiChatDownloadFileFailed => 'دانلود فایل انجام نشد';
+
+  @override
+  String aiChatUploadingAttachment(String name) {
+    return 'در حال آپلود $name';
+  }
+
+  @override
   String aiChatAttachmentUploadFailed(String error) {
     return 'آپلود پیوست ناکام: $error';
   }
@@ -68342,10 +68510,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiToolSpawnSubagent => 'ساخت زیر-ایجنت';
 
   @override
+  String get aiToolListChatAttachments => 'پیوست‌های گفت‌وگو';
+
+  @override
+  String get aiToolSendChatFile => 'ارسال فایل گفت‌وگو';
+
+  @override
   String get aiToolAwaitSubagent => 'انتظار زیر-ایجنت';
 
   @override
   String get aiToolCancelSubagent => 'قطع زیر-ایجنت';
+
+  @override
+  String get aiToolWebSearch => 'جستجوی وب';
+
+  @override
+  String get aiToolWebFetch => 'خواندن صفحه وب';
 
   @override
   String get aiSubagentLabel => 'زیر-ایجنت';
@@ -75641,10 +75821,6 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
       'نیاز به پل فعال و تنظیم «پذیرش پوش» در افزونه دارد. منبع حقیقت فروشگاه باید حسابیکس باشد.';
 
   @override
-  String get woocommerceSettingsDefaultProjectHelp =>
-      'فاکتورهای ووکامرس با این پروژه (شعبه فروش سایت) ثبت می‌شوند.';
-
-  @override
   String woocommerceControlQueueProcessDone(String delta) {
     return 'یک مرحله از صف اجرا شد؛ حدود $delta ردیف کمتر در وضعیت «در انتظار».';
   }
@@ -77131,25 +77307,6 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get frequentDescriptionsUseInField => 'درج در فیلد شرح';
-
-  @override
-  String get productWoocommerceSyncTitle => 'همگام‌سازی با فروشگاه ووکامرس';
-
-  @override
-  String get productWoocommerceSyncSubtitle =>
-      'اگر خاموش باشد این کالا در ووکامرس ساخته یا به‌روز نمی‌شود و موجودی‌اش به سایت پوش نمی‌گردد. واردات از حسابیکس هم آن را رد می‌کند.';
-
-  @override
-  String get woocommerceColumnExcludeCatalog => 'همگام کاتالوگ';
-
-  @override
-  String get woocommerceColumnExcludeInvoice => 'همگام فاکتور';
-
-  @override
-  String get woocommerceExcludedYes => 'مستثنی';
-
-  @override
-  String get woocommerceExcludedNo => 'مشمول';
 
   @override
   String get productPublicCatalogTitle => 'شبکهٔ تأمین جنس';
@@ -89229,6 +89386,14 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
       'اگر روشن باشد، کاربران می‌توانند گربه هوشمند را از تنظیمات گفتگوی هوش مصنوعی نمایش دهند. به‌صورت پیش‌فرض مخفی است.';
 
   @override
+  String get aAiSettingsPageAdminUnlimitedAccess =>
+      'معافیت سقف کردیت برای مدیر سیستم';
+
+  @override
+  String get aAiSettingsPageAdminUnlimitedAccessHint =>
+      'اگر خاموش باشد، مدیر سیستم و اپراتور پشتیبانی مثل بقیه کاربران از سقف روزانه، هفتگی و ماهانه کم می‌شوند. اگر روشن باشد، مصرف آن‌ها نامحدود و بدون کسر کردیت است.';
+
+  @override
   String aAiSkillsAdminPageP0OfficialSkillsAdded(String p0) {
     return '$p0 مهارت رسمی اضافه شد';
   }
@@ -92782,6 +92947,110 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get openingBalWarehouseDocsConfirm => 'بله، ثبت شود';
+
+  @override
+  String get openingBalRepairWarehouseButton => 'ثبت رسیدهای جامانده گدام';
+
+  @override
+  String get openingBalRepairWarehouseTooltip =>
+      'برای کالاهایی که در تراز تعداد دارند ولی رسید گدام افتتاحیه ندارند، رسید ورود قطعی می‌سازد. خود تراز و فاکتورها تغییر نمی‌کنند.';
+
+  @override
+  String get openingBalRepairWarehouseTitle =>
+      'ثبت رسیدهای جامانده گدام افتتاحیه';
+
+  @override
+  String get openingBalRepairWarehouseIntro =>
+      'تراز افتتاحیه ماندهٔ حسابداری کالا را ثبت می‌کند. موجودی گدام فقط وقتی عوض می‌شود که رسید گدام پست شود. اگر هنگام ذخیره تراز گزینهٔ اسناد گدام انتخاب نشده باشد، یا تراز قبل از این قابلیت نهایی شده باشد، حسابداری عدد دارد و گدام صفر یا منفی می‌ماند.';
+
+  @override
+  String get openingBalRepairWarehouseDoes =>
+      'این اقدام تراز را لغو نهایی نمی‌کند و فاکتور فروش یا حوالهٔ خروج موجود را عوض نمی‌کند. فقط رسید ورود قطعی به همان تعداد و گدام ردیف تراز می‌سازد و به همین سند وصل می‌کند.';
+
+  @override
+  String get openingBalRepairWarehouseDoesNot =>
+      'خرید، گدامگردانی یا موجودی واقعی قفسه را ثبت نمی‌کند. یک‌بار اجرا کنید؛ اگر رسید افتتاحیه از قبل باشد، بار دوم چیزی ساخته نمی‌شود.';
+
+  @override
+  String openingBalRepairWarehouseWillCreate(String p0) {
+    return 'رسیدهایی که ثبت می‌شوند ($p0)';
+  }
+
+  @override
+  String openingBalRepairWarehouseManualOverlap(String p0) {
+    return 'از قبل رسید دستی یا تعدیل دارند ($p0) — برای جلوگیری از دوبل‌شدن موجودی پیش‌فرض انتخاب نشده‌اند';
+  }
+
+  @override
+  String openingBalRepairWarehouseAlreadySynced(String p0) {
+    return 'رسید افتتاحیه از قبل دارند ($p0)';
+  }
+
+  @override
+  String openingBalRepairWarehouseSkipped(String p0) {
+    return 'کنار گذاشته‌شده ($p0)';
+  }
+
+  @override
+  String openingBalRepairWarehouseQtyP0P1(String p0, String p1) {
+    return 'تراز $p0 · کمبود رسید گدام $p1';
+  }
+
+  @override
+  String get openingBalRepairWarehouseHasSales =>
+      'حوالهٔ فروش یا سند گدام دیگری دارد؛ این مانع ثبت رسید افتتاحیه نیست.';
+
+  @override
+  String get openingBalRepairWarehouseNothing =>
+      'برای همهٔ کالاهای این تراز، رسید گدام افتتاحیه از قبل وجود دارد. کاری لازم نیست.';
+
+  @override
+  String get openingBalRepairWarehouseConfirm => 'ثبت رسیدهای انتخاب‌شده';
+
+  @override
+  String get openingBalRepairWarehouseCancel => 'انصراف';
+
+  @override
+  String get openingBalRepairWarehouseSelectNone =>
+      'دست‌کم یک کالا را برای ثبت رسید انتخاب کنید.';
+
+  @override
+  String openingBalRepairWarehouseSuccessP0(String p0) {
+    return 'رسید افتتاحیه گدام برای $p0 کالا ثبت و قطعی شد. موجودی گدامداری این کالاها به‌روز شد؛ موجودی حسابداری تغییر نکرد.';
+  }
+
+  @override
+  String get openingBalRepairWarehouseSuccessNone =>
+      'رسیدی ثبت نشد. کالاهای انتخاب‌شده از قبل رسید افتتاحیه داشتند.';
+
+  @override
+  String openingBalRepairWarehouseFailedP0(String p0) {
+    return 'ثبت رسیدهای جامانده گدام انجام نشد: $p0';
+  }
+
+  @override
+  String get openingBalRepairWarehousePostedHint =>
+      'موجودی حسابداری از این تراز می‌آید؛ موجودی گدام فقط از حواله‌های پست‌شده. اگر این دو یکی نیستند، از «ثبت رسیدهای جامانده گدام» استفاده کنید.';
+
+  @override
+  String get openingBalRepairWarehouseOverlapConfirm =>
+      'کالاهای انتخاب‌شده از قبل رسید دستی یا تعدیل قطعی دارند. ثبت رسید افتتاحیه موجودی گدام را دوباره اضافه می‌کند. فقط اگر آن رسیدها برای جبران همین کمبود ساخته نشده باشند ادامه دهید.';
+
+  @override
+  String get openingBalRepairWarehouseSkipReasonNoTrack =>
+      'کنترل موجودی برای این کالا خاموش است';
+
+  @override
+  String get openingBalRepairWarehouseSkipReasonUnique =>
+      'کالای یونیک با این تعمیر پر نمی‌شود';
+
+  @override
+  String get openingBalRepairWarehouseSkipReasonExceeds =>
+      'رسید افتتاحیهٔ موجود بیشتر از تعداد تراز است';
+
+  @override
+  String get openingBalRepairWarehouseSkipReasonOther =>
+      'برای این کالا نمی‌توان رسید افتتاحیه ساخت';
 
   @override
   String get openingBalSavedWithWarehouseDocs =>
@@ -98391,6 +98660,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invDraftStartNew => 'شروع جدید';
 
   @override
+  String get rptExcludeYearEndClosingDocuments =>
+      'نادیده گرفتن اسناد بستن حساب';
+
+  @override
   String get stCntPleaseSelectTheCountDate =>
       'لطفاً تاریخ شمارش را انتخاب کنید';
 
@@ -98839,6 +99112,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get aiSubUpgrade => 'ارتقا';
+
+  @override
+  String get aiSubUpgradeForHigherUsage => 'برای مصرف بیشتر، پلن را ارتقا دهید';
+
+  @override
+  String get aiSubUpgradeForHigherUsageBody =>
+      'الان روی پلن پایه هستید. با ارتقا، سقف روزانه، هفتگی و ماهانه بیشتر می‌شود.';
 
   @override
   String aiSubP0P1FeeMonth(String p0, String p1) {
@@ -100196,10 +100476,6 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   @override
   String get qsSetSelectTheWarehouseForQuickSales =>
       'انتخاب گدام برای فروش سریع';
-
-  @override
-  String get qsSetSelectTheProjectForQuickSales =>
-      'فاکتورهای این فروش سریع با این پروژه (شعبه فروش) ثبت می‌شوند.';
 
   @override
   String get qsSetDefaultCashBox => 'صندوق پیش‌فرض';
@@ -102748,6 +103024,18 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get aiChatUpgradePlan => 'ارتقا پلن';
+
+  @override
+  String get aiChatUpgradeForHigherUsage =>
+      'برای مصرف بیشتر، پلن را ارتقا دهید';
+
+  @override
+  String get aiChatUpgradeNearLimit =>
+      'به سقف مصرف پلن پایه نزدیک شده‌اید. برای مصرف بیشتر ارتقا دهید.';
+
+  @override
+  String get aiChatUpgradeQuotaReached =>
+      'سقف مصرف پلن پایه پر شده است. برای ادامه، پلن را ارتقا دهید.';
 
   @override
   String get aiChatInsufficientWalletBalance => 'موجودی کیف پول ناکافی';
@@ -106234,9 +106522,6 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get pnlShShowAccountsWithNoActivity => 'نمایش حساب‌های بدون گردش';
-  @override
-  String get rptExcludeYearEndClosingDocuments =>
-      'نادیده گرفتن اسناد بستن حساب';
 
   @override
   String get pnlShPeriodComparison => 'مقایسه دوره‌ای';
@@ -109335,20 +109620,23 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get tktEvBusinessGrantRevoked => 'دسترسی به کسب‌وکار لغو شد';
 
   @override
-  String get supportBusinessAccessTitle => 'داده کسب‌وکار برای هوش مصنوعی پشتیبانی';
+  String get supportBusinessAccessTitle =>
+      'داده کسب‌وکار برای هوش مصنوعی پشتیبانی';
 
   @override
   String get supportBusinessAccessHint =>
       'در صورت موافقت، هوش مصنوعی پشتیبانی می‌تواند فاکتور و اسناد کسب‌وکار انتخاب‌شده را بخواند تا راهنمایی دقیق‌تری بدهد. بعداً می‌توانید لغو کنید.';
 
   @override
-  String get supportBusinessAccessEnable => 'اجازه خواندن این کسب‌وکار توسط هوش مصنوعی';
+  String get supportBusinessAccessEnable =>
+      'اجازه خواندن این کسب‌وکار توسط هوش مصنوعی';
 
   @override
   String get supportBusinessAccessSelect => 'کسب‌وکار';
 
   @override
-  String get supportBusinessAccessRequired => 'برای اجازه دسترسی یک کسب‌وکار انتخاب کنید';
+  String get supportBusinessAccessRequired =>
+      'برای اجازه دسترسی یک کسب‌وکار انتخاب کنید';
 
   @override
   String get supportBusinessAccessNone => 'دسترسی به کسب‌وکار فعال نیست';
@@ -109376,19 +109664,23 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get supportBusinessAccessRequest => 'درخواست دسترسی به کسب‌وکار';
 
   @override
-  String get supportBusinessAccessRequestHint => 'از مشتری بخواهید اجازه دهد هوش مصنوعی برای این تیکت کسب‌وکار را بخواند.';
+  String get supportBusinessAccessRequestHint =>
+      'از مشتری بخواهید اجازه دهد هوش مصنوعی برای این تیکت کسب‌وکار را بخواند.';
 
   @override
-  String get supportBusinessAccessNoBusiness => 'این کاربر کسب‌وکاری برای اشتراک ندارد.';
+  String get supportBusinessAccessNoBusiness =>
+      'این کاربر کسب‌وکاری برای اشتراک ندارد.';
 
   @override
-  String get supportBusinessAccessRequested => 'درخواست ارسال شد. در انتظار تأیید مشتری.';
+  String get supportBusinessAccessRequested =>
+      'درخواست ارسال شد. در انتظار تأیید مشتری.';
 
   @override
   String get aiToolGetTicketBusinessAccess => 'وضعیت دسترسی کسب‌وکار تیکت';
 
   @override
-  String get aiToolRequestTicketBusinessAccess => 'درخواست دسترسی کسب‌وکار تیکت';
+  String get aiToolRequestTicketBusinessAccess =>
+      'درخواست دسترسی کسب‌وکار تیکت';
 
   @override
   String get aiToolGetTicketBusinessInfo => 'اطلاعات کسب‌وکار تیکت';
@@ -112325,4 +112617,80 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   @override
   String get docStudioInvalidDesign =>
       'The design has an invalid structure. The saved design has been preserved.';
+
+  @override
+  String get aiExecSovereign => 'خودمختار';
+
+  @override
+  String get aiExecSovereignDescription =>
+      'اجرای مستقیم همهٔ تغییرات مجاز، بدون درخواست تأیید';
+
+  @override
+  String get aiChatEnableSovereignMode => 'فعال‌سازی حالت خودمختار';
+
+  @override
+  String get aiChatSovereignModeWarning =>
+      'در این حالت دستیار همهٔ تغییرهای مجاز، از جمله حذف و ارسال، را بدون تأیید شما انجام می‌دهد.\n\nادامه می‌دهید؟';
+
+  @override
+  String get aiThrdSovereignModeIsOn =>
+      'حالت خودمختار فعال است — همهٔ تغییرهای مجاز بدون تأیید اجرا می‌شوند.';
+
+  @override
+  String get aiChatWebSearchOn => 'جستجوی اینترنت روشن است';
+
+  @override
+  String get aiChatWebSearchOff => 'جستجوی اینترنت خاموش است';
+
+  @override
+  String get aiChatBusySendLabel => 'ارسال هنگام کار دستیار';
+
+  @override
+  String get aiChatBusySendQueue => 'صف';
+
+  @override
+  String get aiChatBusySendSteer => 'ارسال وسط کار';
+
+  @override
+  String get aiChatMessageQueued => 'پیام در صف ماند تا کار فعلی تمام شود.';
+
+  @override
+  String get messengerLinkPromptTitle => 'اتصال به تلگرام یا بله';
+
+  @override
+  String get messengerLinkPromptMessage =>
+      'حساب شما هنوز به ربات وصل نشده است. تلگرام یا بله را وصل کنید تا اعلان‌ها و دستیار آنجا در دسترس باشد.';
+
+  @override
+  String get messengerLinkPromptLater => 'بعداً';
+
+  @override
+  String get messengerLinkPromptDontShowAgain => 'دیگر نشان نده';
+
+  @override
+  String get messengerLinkPromptOpenBot => 'باز کردن ربات';
+
+  @override
+  String get messengerLinkPromptWaiting => 'منتظر تکمیل اتصال…';
+
+  @override
+  String get messengerLinkPromptNewLink => 'ساخت لینک تازه';
+
+  @override
+  String get messengerLinkPromptBack => 'بازگشت';
+
+  @override
+  String get messengerLinkPromptSettingTitle => 'یادآوری اتصال تلگرام یا بله';
+
+  @override
+  String get messengerLinkPromptSettingHint =>
+      'اگر روشن باشد و حساب به هیچ‌کدام از تلگرام و بله وصل نباشد، با هر بار باز شدن برنامه دیالوگ اتصال نشان داده می‌شود.';
+
+  @override
+  String get aSystemConfigurationPageShowMessengerLinkPrompt =>
+      'نمایش دیالوگ اتصال پیام‌رسان';
+
+  @override
+  String get aSystemConfigurationPageShowMessengerLinkPromptHint =>
+      'اگر فعال باشد، کاربرانی که به تلگرام و بله وصل نیستند با هر بار باز شدن برنامه دیالوگ اتصال می‌بینند. هر کاربر می‌تواند این یادآوری را برای خودش خاموش کند.';
 }

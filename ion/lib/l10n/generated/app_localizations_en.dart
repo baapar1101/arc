@@ -238,7 +238,75 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startTitle => 'Where should we begin?';
 
   @override
-  String get composerHint => 'Write';
+  String get composerHint => 'Write, or start with /goal';
+
+  @override
+  String get todosTitle => 'Plan';
+
+  @override
+  String get questionTitle => 'Assistant question';
+
+  @override
+  String get questionAnswerHint => 'Write your answer';
+
+  @override
+  String get skillsTitle => 'Skills';
+
+  @override
+  String get skillsHint => 'Enabled skills are used in the assistant reply.';
+
+  @override
+  String get skillsInstalled => 'Installed';
+
+  @override
+  String get skillsMarketplace => 'Marketplace';
+
+  @override
+  String get skillsEmpty => 'No skills are installed yet.';
+
+  @override
+  String get skillsInstall => 'Install';
+
+  @override
+  String get skillsInstalledBadge => 'Installed';
+
+  @override
+  String get skillsLoadFailed => 'Skills could not be loaded.';
+
+  @override
+  String get skillsOpen => 'Manage skills';
+
+  @override
+  String get memoryTitle => 'Assistant memory';
+
+  @override
+  String get memoryHint =>
+      'Standing instructions and facts the assistant has learned.';
+
+  @override
+  String get memoryInstructionsHint =>
+      'For example, always speak amounts in Toman.';
+
+  @override
+  String get memorySave => 'Save';
+
+  @override
+  String get memoryClear => 'Clear memory';
+
+  @override
+  String get memoryLearned => 'Learned';
+
+  @override
+  String get memoryEmpty => 'Nothing learned yet.';
+
+  @override
+  String get memoryDeleteItem => 'Delete';
+
+  @override
+  String get memoryLoadFailed => 'Memory could not be loaded.';
+
+  @override
+  String get memoryOpen => 'View memory';
 
   @override
   String get sendLabel => 'Send';
@@ -254,6 +322,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voiceUnavailable => 'The microphone could not be opened.';
+
+  @override
+  String get voiceMicDenied => 'Microphone access is required for voice chat.';
 
   @override
   String get voiceConnecting => 'Connecting';
@@ -307,7 +378,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modeAutomaticHint =>
-      'Changes run directly and do not ask for confirmation';
+      'Ordinary changes run directly; high-risk operations still ask for confirmation';
+
+  @override
+  String get modeSovereign => 'Unattended';
+
+  @override
+  String get modeSovereignHint =>
+      'Every allowed change runs directly and does not ask for confirmation';
 
   @override
   String get voiceClose => 'Close';
@@ -347,6 +425,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enterToSendHint => 'When this is off, Enter starts a new line.';
 
   @override
+  String get webSearchEnabled => 'Internet search';
+
+  @override
+  String get webSearchEnabledHint =>
+      'The assistant can search the web for current information. This is on by default.';
+
+  @override
+  String get busySendLabel => 'Sending while the assistant works';
+
+  @override
+  String get busySendHint =>
+      'What to do with a new message before the current reply finishes.';
+
+  @override
+  String get busySendQueue => 'Queue';
+
+  @override
+  String get busySendQueueHint =>
+      'Send the new message after the current work finishes.';
+
+  @override
+  String get busySendSteer => 'Send into the current work';
+
+  @override
+  String get busySendSteerHint =>
+      'Deliver the text now. Attachments stay in the queue.';
+
+  @override
+  String get queuedLabel => 'Queued';
+
+  @override
   String get suggestToday => 'Today';
 
   @override
@@ -372,11 +481,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openMenu => 'Menu';
 
   @override
-  String get packageTitle => 'This business has no package';
+  String get packageTitle => 'Upgrade the AI plan';
 
   @override
   String get packageBody =>
-      'AI chat is closed for this business. If the wallet is short, the purchase charges only the difference and activates the package when payment succeeds.';
+      'The free plan works without activation. A purchased plan belongs to your user account and covers every business. Payment is independent of the business wallet.';
 
   @override
   String get packageWallet => 'Wallet balance';
@@ -392,6 +501,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get packagePerYear => 'per year';
+
+  @override
+  String get packageToman => 'Toman';
 
   @override
   String get packageFree => 'Free';
@@ -413,8 +525,391 @@ class AppLocalizationsEn extends AppLocalizations {
   String get packagePaid => 'I have paid';
 
   @override
-  String get packageNoGateway => 'This business has no active payment gateway.';
+  String get packagePaymentNotConfirmed =>
+      'Payment is not confirmed yet. If the amount was deducted, check again in a moment.';
+
+  @override
+  String get packageNoGateway =>
+      'There is no active payment gateway for plan purchase.';
+
+  @override
+  String get planUsageTitle => 'Plan and usage';
+
+  @override
+  String get planUsageDaily => 'Daily';
+
+  @override
+  String get planUsageWeekly => 'Weekly';
+
+  @override
+  String get planUsageMonthly => 'Monthly';
+
+  @override
+  String get planUsageCredits => 'credits';
+
+  @override
+  String get planUsageReset => 'Resets';
+
+  @override
+  String get planUsageUpgrade => 'Buy or upgrade plan';
+
+  @override
+  String get upgradeForHigherUsage => 'Upgrade for higher usage';
+
+  @override
+  String get upgradeForHigherUsageBody =>
+      'You are on the free plan. Upgrade to raise the daily, weekly, and monthly limits.';
+
+  @override
+  String get upgradeNow => 'Upgrade';
+
+  @override
+  String get upgradeNearLimit =>
+      'You are close to the free plan limit. Upgrade for higher usage.';
+
+  @override
+  String get upgradeQuotaReached =>
+      'The free plan limit is used up. Upgrade to continue.';
 
   @override
   String get packageEmpty => 'There is no plan to buy right now.';
+
+  @override
+  String get attachFile => 'Attach file';
+
+  @override
+  String uploadingFile(String name) {
+    return 'Uploading $name';
+  }
+
+  @override
+  String get removeAttachment => 'Remove attachment';
+
+  @override
+  String get attachmentFailed => 'The file could not be uploaded.';
+
+  @override
+  String get downloadFile => 'Download file';
+
+  @override
+  String get emptyFile => 'The file is empty or could not be read.';
+
+  @override
+  String get reviewAttachments => 'Please review the attached files.';
+
+  @override
+  String get subagentLabel => 'Subagent';
+
+  @override
+  String get subagentActive => 'Working';
+
+  @override
+  String get subagentDone => 'Done';
+
+  @override
+  String get subagentError => 'Failed';
+
+  @override
+  String get messengerLinkPromptTitle => 'Connect Telegram or Bale';
+
+  @override
+  String get messengerLinkPromptMessage =>
+      'Your account is not connected to a bot yet. Connect Telegram or Bale to receive alerts and use the assistant there.';
+
+  @override
+  String get messengerLinkPromptLater => 'Later';
+
+  @override
+  String get messengerLinkPromptDontShowAgain => 'Don\'t show again';
+
+  @override
+  String get messengerConnectTelegram => 'Connect Telegram';
+
+  @override
+  String get messengerConnectBale => 'Connect Bale';
+
+  @override
+  String messengerTelegramLinkInstructions(String token) {
+    return 'Open the Telegram bot or scan this code and send /start $token.';
+  }
+
+  @override
+  String messengerBaleLinkInstructions(String token) {
+    return 'Open the Bale bot or scan this code and send /start $token.';
+  }
+
+  @override
+  String get messengerCopyLink => 'Copy link';
+
+  @override
+  String get messengerOpenBot => 'Open bot';
+
+  @override
+  String get messengerLinkWaiting => 'Waiting for the connection to finish…';
+
+  @override
+  String get messengerLinkExpired =>
+      'The connection link expired. Create a new link.';
+
+  @override
+  String get messengerLinkNewLink => 'Create a new link';
+
+  @override
+  String get messengerLinkBack => 'Back';
+
+  @override
+  String get messengerPromptSettingTitle =>
+      'Remind me to connect Telegram or Bale';
+
+  @override
+  String get messengerPromptSettingHint =>
+      'When on, Ion asks you to connect a bot each time it opens if neither Telegram nor Bale is linked.';
+
+  @override
+  String get messengerConnectionsTitle => 'Connect Telegram and Bale';
+
+  @override
+  String get messengerTelegram => 'Telegram';
+
+  @override
+  String get messengerBale => 'Bale';
+
+  @override
+  String get messengerLinked => 'Connected';
+
+  @override
+  String get messengerNotLinked => 'Not connected';
+
+  @override
+  String get messengerDisconnect => 'Disconnect';
+
+  @override
+  String get messengerNotConfigured =>
+      'The Telegram or Bale bot is not configured on the server.';
+
+  @override
+  String get messengerConnectFailed => 'The connection could not be started.';
+
+  @override
+  String get messengerDisconnectFailed =>
+      'The connection could not be removed.';
+
+  @override
+  String get completionNotifyTitle => 'Notify when work finishes';
+
+  @override
+  String get completionNotifyHint =>
+      'If you are away from Ion when a reply finishes, we can tell you on the channels you leave on.';
+
+  @override
+  String get completionNotifyTelegram => 'Notify on Telegram';
+
+  @override
+  String get completionNotifyBale => 'Notify on Bale';
+
+  @override
+  String get completionNotifyEmail => 'Notify by email';
+
+  @override
+  String get completionNotifyNeedLink => 'Connect this messenger first.';
+
+  @override
+  String get completionNotifyNeedEmail =>
+      'A verified email address is required.';
+
+  @override
+  String get archiveLabel => 'Archive';
+
+  @override
+  String get archiveChat => 'Archive chat';
+
+  @override
+  String get unarchiveChat => 'Unarchive';
+
+  @override
+  String get chatActions => 'Chat actions';
+
+  @override
+  String get updateTitle => 'App update';
+
+  @override
+  String updateCurrentVersion(String version) {
+    return 'Current version: $version';
+  }
+
+  @override
+  String get updateCheck => 'Check for update';
+
+  @override
+  String get updateChecking => 'Checking';
+
+  @override
+  String get updateAvailableTitle => 'A new version is ready';
+
+  @override
+  String updateAvailableMessage(String remote, String installed) {
+    return 'Version $remote is ready. Installed version is $installed.';
+  }
+
+  @override
+  String get updateUpToDate => 'This version is up to date.';
+
+  @override
+  String get updateCheckFailed => 'The update check could not finish.';
+
+  @override
+  String get updateDownloadAndInstall => 'Download and install';
+
+  @override
+  String get updateLater => 'Later';
+
+  @override
+  String get updateDownloading => 'Downloading the update';
+
+  @override
+  String get updateDownloadCancelled => 'The update download was cancelled.';
+
+  @override
+  String updateDownloadFailed(String error) {
+    return 'The update could not be downloaded: $error';
+  }
+
+  @override
+  String get updateInstallStarted => 'The installer opened.';
+
+  @override
+  String updateInstallFailed(String error) {
+    return 'The update could not be installed: $error';
+  }
+
+  @override
+  String get updatePermissionTitle => 'Install permission is needed';
+
+  @override
+  String get updatePermissionMessage =>
+      'To install the new version, allow installs from this source in Android settings.';
+
+  @override
+  String get updateOpenPermissionSettings => 'Open settings';
+
+  @override
+  String get updateChangelogTitle => 'Changes';
+
+  @override
+  String get updateUnsupported =>
+      'In-app updates are not supported on this device.';
+
+  @override
+  String updatePackageSize(String size) {
+    return 'File size: $size';
+  }
+
+  @override
+  String get updateAutoCheck =>
+      'Check for a new version each time the app opens.';
+
+  @override
+  String get quotaReachedTitle => 'The quota is used up';
+
+  @override
+  String quotaReachedBody(String window) {
+    return 'The $window quota for this plan is full. You cannot send a message or start voice chat until it resets.';
+  }
+
+  @override
+  String get quotaWindowDaily => 'daily';
+
+  @override
+  String get quotaWindowWeekly => 'weekly';
+
+  @override
+  String get quotaWindowMonthly => 'monthly';
+
+  @override
+  String get quotaResetSoon => 'The limit resets shortly.';
+
+  @override
+  String quotaResetIn(String when) {
+    return 'The limit resets in $when';
+  }
+
+  @override
+  String quotaResetDaysHoursMinutes(int days, int hours, int minutes) {
+    return '$days days, $hours hours and $minutes minutes';
+  }
+
+  @override
+  String quotaResetHoursMinutes(int hours, int minutes) {
+    return '$hours hours and $minutes minutes';
+  }
+
+  @override
+  String quotaResetMinutes(int minutes) {
+    return '$minutes minutes';
+  }
+
+  @override
+  String get createBusinessTitle => 'Create a business';
+
+  @override
+  String get createBusinessBody =>
+      'Ion works on an Arc business. Create one so the chat can start.';
+
+  @override
+  String get createBusinessManual => 'Create manually';
+
+  @override
+  String get createBusinessAi => 'Create with AI';
+
+  @override
+  String get createBusinessAiHint =>
+      'For example: a clothing store named Golpoosh in Tehran.';
+
+  @override
+  String get createBusinessName => 'Business name';
+
+  @override
+  String get createBusinessType => 'Type';
+
+  @override
+  String get createBusinessField => 'Field';
+
+  @override
+  String get createBusinessSubmit => 'Create';
+
+  @override
+  String get createBusinessAiSubmit => 'Create';
+
+  @override
+  String get businessTypeStore => 'Store';
+
+  @override
+  String get businessTypeShop => 'Shop';
+
+  @override
+  String get businessTypeCompany => 'Company';
+
+  @override
+  String get businessTypeInstitute => 'Institute';
+
+  @override
+  String get businessTypeClub => 'Club';
+
+  @override
+  String get businessTypeUnion => 'Union';
+
+  @override
+  String get businessTypeIndividual => 'Personal';
+
+  @override
+  String get businessFieldCommercial => 'Commerce';
+
+  @override
+  String get businessFieldManufacturing => 'Manufacturing';
+
+  @override
+  String get businessFieldService => 'Services';
+
+  @override
+  String get businessFieldOther => 'Other';
 }

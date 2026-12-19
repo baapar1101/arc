@@ -1,4 +1,13 @@
 pluginManagement {
+    val hesabixGradleMirror: String = run {
+        val p = java.util.Properties()
+        val gradleProps = file("gradle.properties")
+        if (gradleProps.isFile) {
+            gradleProps.inputStream().use { p.load(it) }
+        }
+        p.getProperty("hesabix.gradle.mirror", "https://maven.myket.ir").trimEnd('/')
+    }
+
     val flutterSdkPath =
         run {
             val properties = java.util.Properties()
@@ -11,6 +20,11 @@ pluginManagement {
     includeBuild("$flutterSdkPath/packages/flutter_tools/gradle")
 
     repositories {
+        maven { url = uri("https://maven.myket.ir/") }
+        maven { url = uri("${hesabixGradleMirror}/") }
+        maven { url = uri("${hesabixGradleMirror}/android/maven2/") }
+        maven { url = uri("${hesabixGradleMirror}/maven2/") }
+        maven { url = uri("${hesabixGradleMirror}/gradle-plugins/") }
         google()
         mavenCentral()
         gradlePluginPortal()

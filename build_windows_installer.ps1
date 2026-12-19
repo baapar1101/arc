@@ -17,6 +17,7 @@ param(
     [string]$ProductName = "Hesabix",
     [string]$Manufacturer = "Hesabix",
     [string]$ExeName = "hesabix_ui.exe",
+    [string]$AssetPrefix = "hesabix-windows",
     [string]$ProjectType = "professional",
     [string]$SignPfxPath = "",
     [string]$SignPfxPassword = "",
@@ -43,6 +44,7 @@ Options:
   -AdvInstPath PATH    Path to AdvancedInstaller.com
   -AipPath PATH        Advanced Installer project (.aip)
   -OutDir PATH         Output directory for MSI
+  -AssetPrefix NAME    MSI file prefix (default: hesabix-windows)
   -ProjectType TYPE    Advanced Installer project type (default: professional)
   -Sign                Sign release binaries + MSI (default when cert env is set)
   -SkipSign            Do not sign (unsigned MSI; SmartScreen may block install)
@@ -212,7 +214,8 @@ if (-not $OutDir) {
 
 $AdvInst = Find-AdvancedInstallerCom -Explicit $AdvInstPath
 $VERSION = Get-PubspecVersionName -Path $PubspecPath
-$ASSET_NAME = "hesabix-windows.$VERSION.msi"
+if (-not $AssetPrefix) { $AssetPrefix = "hesabix-windows" }
+$ASSET_NAME = "$AssetPrefix.$VERSION.msi"
 $EXE_PATH = Join-Path $ReleaseDir $ExeName
 
 $resolvedPfx = Resolve-FirstNonEmpty @(

@@ -44,6 +44,7 @@ async def speak_with_agent(
 	execution_mode: str | None,
 	send_event: SendEvent,
 	tr,
+	web_search_enabled: bool = True,
 ) -> dict[str, Any]:
 	from adapters.api.v1.ai.voice_ws import _availability_error_message, _forward_agent_chunk
 
@@ -144,6 +145,7 @@ async def speak_with_agent(
 					session_id=session_id,
 					request_model=request_model,
 					execution_mode=execution_mode,
+					web_search_enabled=web_search_enabled,
 					user_query=text,
 					approve_writes=False,
 					channel="voice",

@@ -9,6 +9,7 @@ from urllib.parse import urlencode
 
 import httpx
 
+from app.core.payment_http import payment_verify_http_client
 from app.core.responses import ApiError
 
 STAGING_BASE = "https://uat.mydigipay.info/digipay/api"
@@ -59,6 +60,7 @@ class DigipayClient:
 		form: dict | None = None,
 		headers: dict | None = None,
 		auth_basic: bool = False,
+		bypass_proxy: bool = False,
 	) -> httpx.Response:
 		url = path if path.startswith("http") else f"{self.base_url.rstrip('/')}/{path.lstrip('/')}"
 		req_headers = dict(headers or {})
@@ -68,6 +70,13 @@ class DigipayClient:
 		if self._http_post is not None:
 			return self._http_post(url, json_body=json_body, form=form, headers=req_headers)
 		timeout = httpx.Timeout(30.0)
+		if bypass_proxy:
+			with payment_verify_http_client(timeout=30.0) as client:
+				if form is not None:
+					files = {str(key): (None, str(value)) for key, value in form.items()}
+					headers = {k: v for k, v in req_headers.items() if str(k).lower() != "content-type"}
+					return client.post(url, files=files, headers=headers, timeout=timeout, follow_redirects=True)
+				return client.post(url, json=json_body, headers=req_headers, timeout=timeout, follow_redirects=True)
 		if form is not None:
 			# UPG login docs require multipart form-data (curl --form / PHP array POSTFIELDS).
 			files = {str(key): (None, str(value)) for key, value in form.items()}
@@ -155,6 +164,7 @@ class DigipayClient:
 			f"purchases/verify?{urlencode({'type': int(ticket_type)})}",
 			json_body={"trackingCode": tracking_code, "providerId": provider_id},
 			headers=self._auth_headers(),
+			bypass_proxy=True,
 		)
 		return self._parse_result(resp)
 

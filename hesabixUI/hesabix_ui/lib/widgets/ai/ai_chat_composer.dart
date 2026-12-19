@@ -100,6 +100,7 @@ class AIChatComposer extends StatefulWidget {
   final VoidCallback? onStopVoice;
   final VoidCallback? onStopGenerating;
   final VoidCallback? onAttach;
+  final bool hasAttachments;
   final List<AIModelCatalogItem> availableModels;
   final String? selectedModelCode;
   final bool modelsLoading;
@@ -107,6 +108,10 @@ class AIChatComposer extends StatefulWidget {
   final String? modelPricingHint;
   final String executionMode;
   final ValueChanged<String>? onExecutionModeChanged;
+  final String busySendMode;
+  final ValueChanged<String>? onBusySendModeChanged;
+  final bool webSearchEnabled;
+  final ValueChanged<bool>? onWebSearchEnabledChanged;
   final List<AIVoiceModelItem> sttModels;
   final List<AIVoiceModelItem> ttsModels;
   final String? selectedSttCode;
@@ -133,6 +138,7 @@ class AIChatComposer extends StatefulWidget {
     this.onStopVoice,
     this.onStopGenerating,
     this.onAttach,
+    this.hasAttachments = false,
     this.availableModels = const [],
     this.selectedModelCode,
     this.modelsLoading = false,
@@ -140,6 +146,10 @@ class AIChatComposer extends StatefulWidget {
     this.modelPricingHint,
     this.executionMode = 'analyzer',
     this.onExecutionModeChanged,
+    this.busySendMode = 'queue',
+    this.onBusySendModeChanged,
+    this.webSearchEnabled = true,
+    this.onWebSearchEnabledChanged,
     this.sttModels = const [],
     this.ttsModels = const [],
     this.selectedSttCode,
@@ -274,9 +284,7 @@ class _AIChatComposerState extends State<AIChatComposer> {
   }
 
   bool get _canSend =>
-      !widget.disabled &&
-      !widget.sending &&
-      _hasText;
+      !widget.disabled && (_hasText || widget.hasAttachments);
 
   @override
   Widget build(BuildContext context) {
@@ -419,8 +427,11 @@ class _AIChatComposerState extends State<AIChatComposer> {
                     ),
                     Padding(
                       padding: const EdgeInsets.only(left: 2, right: 6, bottom: 6),
-                      child: widget.onStopGenerating != null
-                          ? IconButton(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (widget.onStopGenerating != null)
+                            IconButton(
                               tooltip: l10n.aiChatStopGenerating,
                               visualDensity: VisualDensity.compact,
                               onPressed: widget.onStopGenerating,
@@ -428,12 +439,15 @@ class _AIChatComposerState extends State<AIChatComposer> {
                                 Icons.stop_circle_outlined,
                                 color: scheme.error,
                               ),
-                            )
-                          : _SendButton(
-                              sending: widget.sending,
+                            ),
+                          if (widget.onStopGenerating == null || _canSend)
+                            _SendButton(
+                              sending: false,
                               enabled: _canSend,
                               onPressed: _canSend ? widget.onSend : null,
                             ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -450,9 +464,7 @@ class _AIChatComposerState extends State<AIChatComposer> {
                         IconButton(
                           tooltip: l10n.aiChatAttachFile,
                           visualDensity: VisualDensity.compact,
-                          onPressed: widget.disabled || widget.sending
-                              ? null
-                              : widget.onAttach,
+                          onPressed: widget.disabled ? null : widget.onAttach,
                           icon: Icon(
                             Icons.add_rounded,
                             color: scheme.onSurfaceVariant,
@@ -518,6 +530,53 @@ class _AIChatComposerState extends State<AIChatComposer> {
                           icon: Icon(
                             Icons.call_end_rounded,
                             color: scheme.error,
+                          ),
+                        ),
+                      if (widget.onWebSearchEnabledChanged != null)
+                        IconButton(
+                          tooltip: widget.webSearchEnabled
+                              ? l10n.aiChatWebSearchOn
+                              : l10n.aiChatWebSearchOff,
+                          visualDensity: VisualDensity.compact,
+                          onPressed: widget.disabled || widget.sending
+                              ? null
+                              : () => widget.onWebSearchEnabledChanged!(
+                                    !widget.webSearchEnabled,
+                                  ),
+                          icon: Icon(
+                            widget.webSearchEnabled
+                                ? Icons.public
+                                : Icons.public_off,
+                            size: 18,
+                            color: widget.webSearchEnabled
+                                ? scheme.primary
+                                : scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      if (widget.onBusySendModeChanged != null)
+                        PopupMenuButton<String>(
+                          tooltip: l10n.aiChatBusySendLabel,
+                          initialValue: widget.busySendMode,
+                          onSelected: widget.onBusySendModeChanged,
+                          itemBuilder: (context) => [
+                            PopupMenuItem(
+                              value: 'queue',
+                              child: Text(l10n.aiChatBusySendQueue),
+                            ),
+                            PopupMenuItem(
+                              value: 'steer',
+                              child: Text(l10n.aiChatBusySendSteer),
+                            ),
+                          ],
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                            child: Icon(
+                              widget.busySendMode == 'steer'
+                                  ? Icons.bolt_outlined
+                                  : Icons.playlist_add_rounded,
+                              size: 18,
+                              color: scheme.onSurfaceVariant,
+                            ),
                           ),
                         ),
                       if (widget.onExecutionModeChanged != null)

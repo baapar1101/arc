@@ -178,6 +178,7 @@ def test_sale_payment_request_posts_xml_not_json(mock_post: MagicMock) -> None:
 	assert envelope.lstrip().startswith("<?xml")
 	assert "<LoginAccount>SECRET-PIN</LoginAccount>" in envelope
 	assert action == SALE_SOAP_ACTION
+	assert mock_post.call_args.kwargs.get("bypass_proxy", False) is False
 
 
 @patch("app.services.payment_service.sale_payment_request")
@@ -305,3 +306,4 @@ def test_confirm_payment_posts_confirm_service(mock_post: MagicMock) -> None:
 	assert "<Token>9876543210</Token>" in envelope
 	assert "<Amount>" not in envelope
 	assert action.endswith("/ConfirmPayment")
+	assert mock_post.call_args.kwargs.get("bypass_proxy") is True

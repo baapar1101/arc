@@ -39,6 +39,8 @@ class AIModel(Base):
 
     reference_input_cost_per_1k: Mapped[float | None] = mapped_column(Numeric(18, 4), nullable=True)
     reference_output_cost_per_1k: Mapped[float | None] = mapped_column(Numeric(18, 4), nullable=True)
+    input_credit_per_1k: Mapped[float] = mapped_column(Numeric(18, 4), nullable=False, default=1)
+    output_credit_per_1k: Mapped[float] = mapped_column(Numeric(18, 4), nullable=False, default=1)
 
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     sort_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)

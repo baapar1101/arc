@@ -6,6 +6,7 @@ class FakeVoiceHost implements VoiceHost {
 
   String languageCode = '';
   String executionMode = '';
+  bool webSearchEnabled = true;
 
   @override
   Future<void> startLive({
@@ -13,11 +14,13 @@ class FakeVoiceHost implements VoiceHost {
     required int sessionId,
     required String languageCode,
     required String executionMode,
+    bool webSearchEnabled = true,
     required void Function(Map<String, dynamic> event) onEvent,
     required void Function(String message) onError,
   }) async {
     this.languageCode = languageCode;
     this.executionMode = executionMode;
+    this.webSearchEnabled = webSearchEnabled;
     liveStarts++;
     onEvent({'type': 'started'});
   }

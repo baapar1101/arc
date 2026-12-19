@@ -20,3 +20,17 @@ class AIPlanRepository(BaseRepository[AIPlan]):
             self.model_class.is_active == True  # noqa: E712
         ).order_by(self.model_class.created_at.desc()).all()
 
+    def get_purchasable_plans(self) -> List[AIPlan]:
+        """پلن‌های قابل خرید؛ رایگان سیستمی و BYOK در فهرست خرید نیستند."""
+        return (
+            self.db.query(self.model_class)
+            .filter(
+                self.model_class.is_active == True,  # noqa: E712
+                self.model_class.purchasable == True,  # noqa: E712
+                self.model_class.is_system_free == False,  # noqa: E712
+                self.model_class.plan_type.notin_(("free", "byok")),
+            )
+            .order_by(self.model_class.created_at.desc())
+            .all()
+        )
+

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:ion/workspace/workspace_api.dart';
 
 class FakeWorkspaceApi implements WorkspaceApi {
@@ -8,28 +10,45 @@ class FakeWorkspaceApi implements WorkspaceApi {
     this.suggestionsResult = const [],
     this.events = const [],
     this.packageActive = true,
+    this.packageSource = 'free',
     this.plans = const [],
     this.balance = 0,
     this.currency = '',
     this.gateways = const [],
     this.checkoutResult = const IonCheckout(active: true),
+    this.checkoutDelay = Duration.zero,
+    this.creditsResult,
   });
 
   List<IonBusiness> businessesResult;
   List<IonConversation> conversationsResult;
   List<IonMessage> messagesResult;
   List<IonSuggestion> suggestionsResult;
+  List<IonAttachment> attachmentsResult = [];
   List<IonChatEvent> events;
   bool packageActive;
+  String packageSource;
   List<IonPlan> plans;
   double balance;
   String currency;
   List<IonGateway> gateways;
   IonCheckout checkoutResult;
+  Duration checkoutDelay;
+  IonCredits? creditsResult;
   String transcript = 'سلام از صدا';
   final sent = <String>[];
   String lastExecutionMode = '';
   bool lastApproveWrites = false;
+  bool lastWebSearchEnabled = true;
+  bool lastPageVisible = true;
+  final presenceReports = <bool>[];
+  IonCompletionNotify notifySettings = const IonCompletionNotify(
+    telegramLinked: true,
+    baleLinked: true,
+    emailVerified: true,
+    email: 'user@example.com',
+    emailEnabled: true,
+  );
   final purchased = <int>[];
 
   @override
@@ -38,6 +57,30 @@ class FakeWorkspaceApi implements WorkspaceApi {
     required String languageCode,
   }) async {
     return businessesResult;
+  }
+
+  @override
+  Future<IonBusiness> createBusiness({
+    required String apiKey,
+    required String languageCode,
+    required String name,
+    required String businessType,
+    required String businessField,
+  }) async {
+    final created = IonBusiness(id: 101, name: name);
+    businessesResult = [created, ...businessesResult];
+    return created;
+  }
+
+  @override
+  Future<IonBusiness> createBusinessFromDescription({
+    required String apiKey,
+    required String languageCode,
+    required String description,
+  }) async {
+    final created = IonBusiness(id: 102, name: description.trim());
+    businessesResult = [created, ...businessesResult];
+    return created;
   }
 
   @override
@@ -76,7 +119,10 @@ class FakeWorkspaceApi implements WorkspaceApi {
     required String languageCode,
     required int businessId,
     required int conversationId,
-  }) async {}
+  }) async {
+    conversationsResult =
+        conversationsResult.where((item) => item.id != conversationId).toList();
+  }
 
   @override
   Future<List<IonMessage>> messages({
@@ -103,7 +149,23 @@ class FakeWorkspaceApi implements WorkspaceApi {
     required String languageCode,
     required int businessId,
   }) async {
-    return IonAccess(active: packageActive, planName: packageActive ? 'پلن رایگان' : '');
+    final credits = creditsResult ??
+        IonCredits(
+          planName: packageActive
+              ? (packageSource == 'paid' ? 'پلن حرفه‌ای' : 'پلن رایگان')
+              : '',
+          source: packageActive ? packageSource : '',
+        );
+    return IonAccess(
+      active: packageActive,
+      planName: credits.planName.isNotEmpty
+          ? credits.planName
+          : (packageActive
+              ? (packageSource == 'paid' ? 'پلن حرفه‌ای' : 'پلن رایگان')
+              : ''),
+      source: packageActive ? packageSource : '',
+      credits: credits,
+    );
   }
 
   @override
@@ -130,8 +192,24 @@ class FakeWorkspaceApi implements WorkspaceApi {
     int? gatewayId,
   }) async {
     purchased.add(planId);
+    if (checkoutDelay > Duration.zero) {
+      await Future<void>.delayed(checkoutDelay);
+    }
     if (checkoutResult.active) packageActive = true;
     return checkoutResult;
+  }
+
+  @override
+  Future<IonCredits> credits({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+  }) async {
+    return creditsResult ??
+        IonCredits(
+          planName: packageSource == 'paid' ? 'پلن حرفه‌ای' : 'پلن رایگان',
+          source: packageActive ? packageSource : '',
+        );
   }
 
   @override
@@ -145,6 +223,60 @@ class FakeWorkspaceApi implements WorkspaceApi {
   }
 
   @override
+  Future<List<IonAttachment>> attachments({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+  }) async {
+    return attachmentsResult;
+  }
+
+  @override
+  Future<IonAttachment> uploadAttachment({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+    required String filename,
+    required List<int> bytes,
+    void Function(double progress)? onProgress,
+  }) async {
+    onProgress?.call(1);
+    final uploaded = IonAttachment(
+      id: attachmentsResult.length + 1,
+      filename: filename,
+      kind: filename.toLowerCase().endsWith('.png') ? 'image' : 'text',
+      previewBytes: bytes,
+    );
+    attachmentsResult = [...attachmentsResult, uploaded];
+    return uploaded;
+  }
+
+  @override
+  Future<List<int>> downloadAttachment({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+    required int attachmentId,
+  }) async {
+    return const [];
+  }
+
+  @override
+  Future<void> deleteAttachment({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+    required int attachmentId,
+  }) async {
+    attachmentsResult =
+        attachmentsResult.where((item) => item.id != attachmentId).toList();
+  }
+
+  @override
   Stream<IonChatEvent> send({
     required String apiKey,
     required String languageCode,
@@ -152,13 +284,216 @@ class FakeWorkspaceApi implements WorkspaceApi {
     required int conversationId,
     required String content,
     bool approveWrites = false,
-    String executionMode = 'autonomous',
+    String executionMode = 'sovereign',
+    bool webSearchEnabled = true,
+    bool pageVisible = true,
   }) async* {
     lastExecutionMode = executionMode;
     lastApproveWrites = approveWrites;
+    lastWebSearchEnabled = webSearchEnabled;
+    lastPageVisible = pageVisible;
+    final hold = holdSend;
+    if (hold != null) await hold.future;
     sent.add(content);
+    messagesResult = [
+      ...messagesResult,
+      IonMessage(role: 'user', content: content),
+    ];
+    var assistant = '';
+    var subagents = <IonSubagentCard>[];
     for (final event in events) {
+      if (event.kind == IonChatEventKind.delta) {
+        assistant += event.text;
+      }
+      if (event.kind == IonChatEventKind.subagent) {
+        subagents = upsertSubagentCard(
+          subagents,
+          IonSubagentCard(
+            id: event.subagentId,
+            goal: event.subagentGoal,
+            state: event.subagentState,
+          ),
+        );
+      }
+      if (event.kind == IonChatEventKind.done &&
+          (assistant.isNotEmpty || subagents.isNotEmpty)) {
+        messagesResult = [
+          ...messagesResult,
+          IonMessage(
+            id: 100 + sent.length,
+            role: 'assistant',
+            content: assistant,
+            subagents: subagents,
+          ),
+        ];
+        assistant = '';
+        subagents = <IonSubagentCard>[];
+      }
       yield event;
     }
+  }
+
+  Completer<void>? holdSend;
+  bool steerDelivered = false;
+  final steered = <String>[];
+  int cancelCount = 0;
+
+  @override
+  Future<bool> steer({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+    required String content,
+  }) async {
+    steered.add(content);
+    return steerDelivered;
+  }
+
+  IonTodoSnapshot todosResult = const IonTodoSnapshot();
+  List<IonSkill> installedSkillsResult = const [];
+  List<IonSkill> marketplaceSkillsResult = const [];
+  IonMemory memoryResult = const IonMemory();
+  final enabledSkills = <int, bool>{};
+  final installedPackages = <int>[];
+
+  @override
+  Future<IonTodoSnapshot> sessionTodos({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+  }) async {
+    return todosResult;
+  }
+
+  @override
+  Future<List<IonSkill>> installedSkills({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+  }) async {
+    return installedSkillsResult;
+  }
+
+  @override
+  Future<List<IonSkill>> marketplaceSkills({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+  }) async {
+    return marketplaceSkillsResult;
+  }
+
+  @override
+  Future<void> setSkillEnabled({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int installId,
+    required bool enabled,
+  }) async {
+    enabledSkills[installId] = enabled;
+  }
+
+  @override
+  Future<void> installSkill({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int packageId,
+  }) async {
+    installedPackages.add(packageId);
+  }
+
+  @override
+  Future<IonMemory> memory({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+  }) async {
+    return memoryResult;
+  }
+
+  @override
+  Future<IonMemory> saveMemory({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required String instructions,
+  }) async {
+    memoryResult = IonMemory(instructions: instructions, items: memoryResult.items);
+    return memoryResult;
+  }
+
+  @override
+  Future<void> clearMemory({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+  }) async {
+    memoryResult = const IonMemory();
+  }
+
+  @override
+  Future<void> deleteMemoryItem({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int itemId,
+  }) async {
+    memoryResult = IonMemory(
+      instructions: memoryResult.instructions,
+      items: memoryResult.items.where((item) => item.id != itemId).toList(),
+    );
+  }
+
+  @override
+  Future<void> cancelActiveRun({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+  }) async {
+    cancelCount += 1;
+  }
+
+  @override
+  Future<void> reportPresence({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+    required bool visible,
+  }) async {
+    presenceReports.add(visible);
+  }
+
+  @override
+  Future<IonCompletionNotify> completionNotify({
+    required String apiKey,
+    required String languageCode,
+  }) async {
+    return notifySettings;
+  }
+
+  @override
+  Future<IonCompletionNotify> updateCompletionNotify({
+    required String apiKey,
+    required String languageCode,
+    bool? telegramEnabled,
+    bool? baleEnabled,
+    bool? emailEnabled,
+  }) async {
+    notifySettings = IonCompletionNotify(
+      telegramEnabled: telegramEnabled ?? notifySettings.telegramEnabled,
+      baleEnabled: baleEnabled ?? notifySettings.baleEnabled,
+      emailEnabled: emailEnabled ?? notifySettings.emailEnabled,
+      telegramLinked: notifySettings.telegramLinked,
+      baleLinked: notifySettings.baleLinked,
+      emailVerified: notifySettings.emailVerified,
+      email: notifySettings.email,
+    );
+    return notifySettings;
   }
 }

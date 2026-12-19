@@ -52,6 +52,8 @@ USER_CONTEXT_PERMISSION_TOOLS = frozenset({
     "search_business_knowledge",
     "search_ui_locations",
     "guide_user",
+    "list_chat_attachments",
+    "send_chat_file",
 })
 
 

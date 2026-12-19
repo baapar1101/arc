@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from adapters.db.models.payment_gateway import PaymentGateway
 from adapters.db.models.support.billing import SupportPaymentSession
+from app.core.payment_http import payment_verify_http_client
 from app.core.responses import ApiError
 from app.core.settings import get_settings
 from app.services.parsian_gateway import (
@@ -343,7 +344,7 @@ def _verify_zarinpal(
 		v4_domain = "https://sandbox.zarinpal.com" if gw.is_sandbox else "https://payment.zarinpal.com"
 		verify_url = f"{v4_domain}/pg/v4/payment/verify.json"
 		try:
-			with httpx.Client(timeout=15.0) as client:
+			with payment_verify_http_client(timeout=15.0) as client:
 				resp = client.post(
 					verify_url,
 					json={
@@ -520,7 +521,7 @@ def _verify_bitpay(
 		base_url = "https://bitpay.ir/payment-test" if gw.is_sandbox else "https://bitpay.ir/payment"
 		verify_url = f"{base_url}/gateway-result-second"
 		try:
-			with httpx.Client(timeout=15.0) as client:
+			with payment_verify_http_client(timeout=15.0) as client:
 				resp = client.post(
 					verify_url,
 					data={
@@ -530,11 +531,14 @@ def _verify_bitpay(
 						"json": 1,
 					},
 				)
-				data = resp.json() if resp.content else {}
+				try:
+					data = resp.json() if resp.content else {}
+				except Exception:
+					data = {}
 				payload["verify"] = data
-				# status 1 = success typical for bitpay
+				# 1 = paid, 11 = already verified
 				st = data.get("status") if isinstance(data, dict) else None
-				success = str(st) in ("1", "OK", "ok")
+				success = str(st) in ("1", "11", "OK", "ok")
 		except Exception as ex:
 			logger.warning("support_bitpay_verify_failed session=%s err=%s", session.id, ex)
 			success = False

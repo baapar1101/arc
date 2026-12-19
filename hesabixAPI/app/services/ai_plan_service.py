@@ -80,6 +80,14 @@ def create_plan(
     monthly_tokens_limit: Optional[int] = None,
     auto_renew: bool = False,
     is_active: bool = True,
+    daily_credits: Optional[int] = None,
+    weekly_credits: Optional[int] = None,
+    monthly_credits: Optional[int] = None,
+    price: Optional[float] = None,
+    purchasable: Optional[bool] = None,
+    is_system_free: Optional[bool] = None,
+    scope: Optional[str] = None,
+    period_months: Optional[int] = None,
 ) -> AIPlan:
     """ایجاد پلن جدید"""
     repo = AIPlanRepository(db)
@@ -100,6 +108,14 @@ def create_plan(
         features=json.dumps(features or {}, ensure_ascii=False),
         tokens_limit=tokens_limit,
         monthly_tokens_limit=monthly_tokens_limit,
+        daily_credits=daily_credits,
+        weekly_credits=weekly_credits,
+        monthly_credits=monthly_credits,
+        price=price,
+        purchasable=False if plan_type in ("free", "byok") else (True if purchasable is None else bool(purchasable)),
+        is_system_free=bool(is_system_free) if is_system_free is not None else plan_type == "free",
+        scope=scope or ("business" if plan_type == "byok" else "user"),
+        period_months=int(period_months or 1),
         is_active=is_active,
         auto_renew=auto_renew,
     )
@@ -147,6 +163,27 @@ def update_plan(db: Session, plan_id: int, **kwargs: Any) -> AIPlan:
 
     if "auto_renew" in kwargs:
         plan.auto_renew = bool(kwargs["auto_renew"])
+
+    for field in (
+        "daily_credits",
+        "weekly_credits",
+        "monthly_credits",
+        "price",
+        "period_months",
+        "scope",
+    ):
+        if field in kwargs:
+            setattr(plan, field, kwargs[field])
+    if "purchasable" in kwargs:
+        plan.purchasable = bool(kwargs["purchasable"])
+    if "is_system_free" in kwargs:
+        plan.is_system_free = bool(kwargs["is_system_free"])
+    if plan.plan_type in ("free", "byok"):
+        plan.purchasable = False
+    if plan.plan_type == "byok":
+        plan.scope = "business"
+    elif not plan.scope:
+        plan.scope = "user"
 
     if any(k in kwargs for k in ("tokens_limit", "monthly_tokens_limit")):
         _sync_usage_limits_monthly_tokens_from_columns(plan)

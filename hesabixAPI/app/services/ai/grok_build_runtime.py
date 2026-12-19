@@ -20,14 +20,17 @@ from app.services.ai.ai_agent_run import (
     status_for_stop,
 )
 from app.services.ai.ai_content_sanitize import sanitize_assistant_content
-from app.services.ai.ai_execution_policy import resolve_execution_mode
+from app.services.ai.ai_execution_policy import (
+    EXECUTION_MODE_SOVEREIGN,
+    resolve_execution_mode,
+)
 from app.services.ai.ai_system_prompt import (
     StructuredSystemPrompt,
     coerce_structured_system_prompt,
 )
 from app.services.ai.ai_tool_keys import status_event
 from app.services.ai.ai_trace import finalize_trace_steps_for_persist
-from app.services.ai.ai_usage_accumulate import empty_usage, merge_usage
+from app.services.ai.ai_usage_accumulate import LoopUsageAccumulator, empty_usage
 from app.services.ai.ai_write_approval_turn import SILENT_WRITE_APPROVAL_LLM_TURN
 from app.services.ai.ai_write_guard import (
     build_approval_pause_content,
@@ -35,6 +38,7 @@ from app.services.ai.ai_write_guard import (
 )
 from app.services.ai.grok_build_catalog import (
     authorized_catalog_items,
+    catalog_items_for_execution_mode,
     write_catalog_workspace,
 )
 from app.services.ai.grok_build_events import (
@@ -53,8 +57,22 @@ logger = logging.getLogger(__name__)
 
 GROK_PROVIDER = "grok_build"
 GROK_AGENT_ID_KEY = "_grok_build_agent_id"
-GROK_ALLOWED_TOOLS: tuple[str, ...] = ("mcp", "read", "grep", "glob", "ls")
-GROK_DISALLOWED_TOOLS: tuple[str, ...] = ("shell", "edit", "task")
+GROK_ALLOWED_TOOLS: tuple[str, ...] = (
+    "mcp",
+    "read",
+    "grep",
+    "glob",
+    "ls",
+    "edit",
+    "delete",
+    "updateTodos",
+    "readTodos",
+    "webSearch",
+    "webFetch",
+    "task",
+)
+GROK_DISALLOWED_TOOLS: tuple[str, ...] = ("shell",)
+GROK_WEB_TOOLS: tuple[str, ...] = ("webSearch", "webFetch")
 _SAFE_FILENAME = re.compile(r"[^A-Za-z0-9._-]+")
 _DATA_URL_RE = re.compile(r"^data:([^;]+);base64,(.+)$", re.DOTALL | re.IGNORECASE)
 
@@ -67,10 +85,59 @@ _CATALOG_INSTRUCTIONS = (
     "1. Call search_hesabix_tools (or read INDEX.md / domains/) to find a tool.\n"
     "2. Call get_hesabix_tool_schema before the first run of that tool.\n"
     "3. Call run_hesabix_tool with the exact name and arguments.\n"
-    "Do not use shell. Do not edit or write files. Read catalog files if useful.\n"
-    "If a write returns APPROVAL_REQUIRED, stop and wait for the user to confirm "
-    "in the Hesabix UI.\n"
+    "Do not use shell. Read catalog files if useful.\n"
+    "For multi-part work, call updateTodos to show the plan, then keep those todos current.\n"
+    "You can also call create_session_plan, update_session_todo, and start_background_goal "
+    "through run_hesabix_tool.\n"
+    "If a decision or missing fact would change the work, call ask_user and stop.\n"
+    "For multi-part work, call task to give a child one self-contained piece, "
+    "then combine the child results yourself.\n"
+    "Children keep your tools, workspace, and write-approval rules. "
+    "They must use run_hesabix_tool for Hesabix data and must not use shell.\n"
+    "You may create and edit text files only inside out/.\n"
+    "Allowed text output types: .csv .xml .md .txt .json .html.\n"
+    "When the user asks for Excel, Word, or PDF, call create_chat_file with that format.\n"
+    "Do not write .xml as a substitute for .xlsx, and do not change the format of a file the user asked for.\n"
+    "Read tool results from data/ before you write a file. Do not invent rows.\n"
+    "Do not modify catalog files, data/, or uploads/.\n"
+    "After writing a file, tell the user it is ready to download in this chat.\n"
 )
+
+_WEB_ENABLED_INSTRUCTIONS = (
+    "You can use webSearch and webFetch for public information that may be current, "
+    "such as news, prices, laws, rates, or product facts.\n"
+    "Business invoices, balances, inventory, and people still come only from Hesabix tools. "
+    "Do not search the web for data that Hesabix tools can answer.\n"
+    "When you use a web result, say that it came from the web.\n"
+    "Children cannot search or fetch the web. Do that work yourself, then give a child "
+    "only the Hesabix piece.\n"
+)
+
+_WEB_DISABLED_INSTRUCTIONS = (
+    "Web search and web fetch are turned off for this conversation. "
+    "Do not try to browse the internet. Use Hesabix tools and this conversation.\n"
+)
+
+
+def _catalog_instructions(
+    execution_mode: Optional[str],
+    web_search_enabled: bool = True,
+) -> str:
+    web_block = (
+        _WEB_ENABLED_INSTRUCTIONS if web_search_enabled else _WEB_DISABLED_INSTRUCTIONS
+    )
+    if resolve_execution_mode(execution_mode) == EXECUTION_MODE_SOVEREIGN:
+        return (
+            _CATALOG_INSTRUCTIONS
+            + web_block
+            + "Execute every allowed write directly. Do not ask the user to confirm a write.\n"
+        )
+    return (
+        _CATALOG_INSTRUCTIONS
+        + web_block
+        + "If a write returns APPROVAL_REQUIRED, stop and wait for the user to confirm "
+        "in the Hesabix UI.\n"
+    )
 
 
 def _message_text(content: Any) -> str:
@@ -198,6 +265,9 @@ class GrokDriverRequest:
     resume_agent_id: Optional[str] = None
     custom_tools: Optional[Dict[str, Any]] = None
     images: List[Dict[str, Any]] = field(default_factory=list)
+    session_id: Optional[int] = None
+    hesabix_run_id: Optional[str] = None
+    web_search_enabled: bool = True
 
 
 class CursorSdkDriver:
@@ -207,6 +277,11 @@ class CursorSdkDriver:
         from app.services.ai.grok_build_login import apply_grok_runtime_env
 
         apply_grok_runtime_env()
+        from app.services.ai.grok_build_inherit import grok_chat_tool_policy
+
+        allowed_tools, disallowed_tools = grok_chat_tool_policy(
+            web_enabled=bool(request.web_search_enabled)
+        )
         try:
             from cursor_sdk import Agent, AgentOptions, LocalAgentOptions
         except ImportError as exc:
@@ -218,8 +293,8 @@ class CursorSdkDriver:
         options = AgentOptions(
             api_key=request.api_key,
             model=request.model or "composer-2.5",
-            tools=list(GROK_ALLOWED_TOOLS),
-            disallowed_tools=list(GROK_DISALLOWED_TOOLS),
+            tools=list(allowed_tools),
+            disallowed_tools=list(disallowed_tools),
             local=LocalAgentOptions(
                 cwd=str(request.workspace),
                 setting_sources=[],
@@ -232,18 +307,24 @@ class CursorSdkDriver:
         def stream_agent(agent: Any):
             agent_id = getattr(agent, "agent_id", None) or getattr(agent, "agentId", None)
             run = agent.send(message, send_options)
+            from app.services.ai.ai_grok_steer import bind_live_grok_run, unbind_live_grok_run
+
+            bind_live_grok_run(request.session_id, run, request.hesabix_run_id)
             stream = run.stream() if hasattr(run, "stream") else run.messages()
-            for item in stream:
-                yield item
-                if request.session.stop_for_approval:
-                    try:
-                        if hasattr(run, "supports") and run.supports("cancel"):
-                            run.cancel()
-                        elif hasattr(run, "cancel"):
-                            run.cancel()
-                    except Exception:
-                        logger.debug("Grok run cancel after approval failed", exc_info=True)
-                    break
+            try:
+                for item in stream:
+                    yield item
+                    if request.session.stop_for_approval or request.session.stop_for_question:
+                        try:
+                            if hasattr(run, "supports") and run.supports("cancel"):
+                                run.cancel()
+                            elif hasattr(run, "cancel"):
+                                run.cancel()
+                        except Exception:
+                            logger.debug("Grok run cancel after approval failed", exc_info=True)
+                        break
+            finally:
+                unbind_live_grok_run(request.session_id, run)
             waited = None
             try:
                 waited = run.wait()
@@ -298,6 +379,119 @@ class CursorSdkDriver:
 
         with _QuietAgentClose(Agent.create(options)) as agent:
             yield from stream_agent(agent)
+
+
+def _activate_turn_skills(service: Any, business_id: Optional[int], user_query: str) -> None:
+    if not business_id or getattr(service, "db", None) is None:
+        return
+    try:
+        from app.services.ai.ai_skill_runtime import get_runtime_skill_context
+
+        skill_ctx = get_runtime_skill_context(service.db, int(business_id), user_query or "")
+        activated = skill_ctx.get("activated") or []
+        service._turn_activated_skills = [
+            {
+                "slug": getattr(item, "skill_slug", None),
+                "description": (getattr(item, "description", None) or "")[:180],
+            }
+            for item in activated
+            if getattr(item, "skill_slug", None)
+        ]
+    except Exception:
+        logger.debug("Grok skill activation failed", exc_info=True)
+
+
+def _todo_snapshot(service: Any, session_id: Optional[int]) -> Optional[Dict[str, Any]]:
+    if not session_id or getattr(service, "db", None) is None:
+        return None
+    try:
+        from app.services.ai.ai_grok_todos import snapshot_session_todos
+
+        expire = getattr(service.db, "expire_all", None)
+        if callable(expire):
+            expire()
+        return snapshot_session_todos(service.db, int(session_id))
+    except Exception:
+        logger.debug("Could not snapshot session todos", exc_info=True)
+        return None
+
+
+def _drain_or_refresh_todos(service: Any, session_id: Optional[int], item: Any) -> List[Dict[str, Any]]:
+    events: List[Dict[str, Any]] = []
+    try:
+        from app.services.ai.ai_session_todo_events import drain_session_todo_sse
+
+        events.extend(drain_session_todo_sse())
+    except Exception:
+        pass
+    if not session_id or getattr(service, "db", None) is None:
+        return events
+    name = ""
+    args: Any = {}
+    status = ""
+    try:
+        from app.services.ai.grok_build_events import tool_call_fields
+
+        fields = tool_call_fields(item)
+        name = str(fields.get("name") or "")
+        args = fields.get("args") or {}
+        status = str(fields.get("status") or "")
+    except Exception:
+        return events
+    from app.services.ai.grok_build_tools import display_tool_name
+    from app.services.ai.ai_grok_todos import (
+        is_cursor_todo_tool,
+        is_session_todo_tool,
+        sync_cursor_todos_to_session,
+    )
+
+    shown = display_tool_name(name, args)
+    done = status in ("completed", "complete", "success", "ok") or (
+        not status and fields.get("result") is not None
+    )
+    if is_cursor_todo_tool(shown) and done:
+        try:
+            from adapters.db.session import get_db_session
+
+            with get_db_session() as db:
+                sync_cursor_todos_to_session(db, int(session_id), args)
+        except Exception:
+            logger.debug("Could not sync Grok todos", exc_info=True)
+    if is_cursor_todo_tool(shown) or is_session_todo_tool(shown):
+        snapshot = _todo_snapshot(service, session_id)
+        if snapshot:
+            events.append(snapshot)
+    return events
+
+
+def _schedule_grok_goal_notice(
+    service: Any,
+    session_id: Optional[int],
+    content: str,
+    awaiting_approval: bool,
+) -> None:
+    if not session_id or getattr(service, "db", None) is None:
+        return
+    try:
+        from app.services.ai.ai_background_goal import (
+            open_background_goal_title,
+            schedule_goal_notice,
+        )
+
+        title = getattr(service, "_background_goal_title", None) or open_background_goal_title(
+            service.db, int(session_id)
+        )
+        if not title:
+            return
+        schedule_goal_notice(
+            user_id=int(service.ctx.get_user_id()),
+            title=str(title),
+            body=content or "",
+            awaiting_approval=bool(awaiting_approval),
+            stop_reason=None,
+        )
+    except Exception:
+        logger.debug("Grok goal notice skipped", exc_info=True)
 
 
 def should_run_grok_build_chat(service: Any, *, use_function_calling: bool) -> bool:
@@ -455,8 +649,10 @@ def build_grok_prompt(
     resume: bool,
     approve_writes: bool,
     approved_write_calls: Optional[Sequence[Dict[str, Any]]] = None,
+    execution_mode: Optional[str] = None,
+    web_search_enabled: bool = True,
 ) -> str:
-    parts = [_CATALOG_INSTRUCTIONS.strip()]
+    parts = [_catalog_instructions(execution_mode, web_search_enabled).strip()]
     system_text = (system_text or "").strip()
     if system_text:
         parts.append(system_text)
@@ -527,6 +723,7 @@ async def stream_grok_build_chat(
     effective_user_query: Optional[str] = None,
     chat_language: str = "fa",
     driver: Any = None,
+    web_search_enabled: bool = True,
 ) -> AsyncGenerator[Dict[str, Any], None]:
     if not getattr(service, "config", None) or not service.config.is_active:
         raise ApiError("AI_NOT_CONFIGURED", "AI_NOT_CONFIGURED", http_status=400)
@@ -536,6 +733,9 @@ async def stream_grok_build_chat(
     run.set_phase(AGENT_RUN_PHASE_AGENT_LOOP)
     yield {"event": "agent_run", **run.snapshot()}
     yield status_event("thinking")
+    initial_todos = _todo_snapshot(service, session_id)
+    if initial_todos:
+        yield initial_todos
 
     mapper = GrokEventMapper(chat_language=chat_language)
     yield mapper.emit_trace(
@@ -586,17 +786,39 @@ async def stream_grok_build_chat(
         title_key="aiStatusThinking",
     )
 
+    _activate_turn_skills(service, session_business_id, effective_user_query or user_query or "")
     context = {
         "user_context": service.ctx,
         "business_id": session_business_id or getattr(service, "business_id", None),
         "session_business_id": session_business_id,
         "session_id": session_id,
         "calendar_type": service.ctx.get_calendar_type() if getattr(service, "ctx", None) else None,
+        "ai_service": service,
+        "agent_budget": getattr(service, "_agent_budget", None),
     }
-    items = authorized_catalog_items(context)
+    items = catalog_items_for_execution_mode(
+        authorized_catalog_items(context),
+        execution_mode,
+    )
     workspace = catalog_workspace_root(session_id)
+    from app.services.ai.ai_chat_workspace_files import (
+        lock_workspace_except_out,
+        prepare_workspace_dirs,
+        restore_generated_files,
+        unlock_workspace,
+    )
+
+    unlock_workspace(workspace)
     write_catalog_workspace(workspace, items)
+    prepare_workspace_dirs(workspace)
+    restored_outputs: List[str] = []
+    if session_id and getattr(service, "db", None) is not None:
+        try:
+            restored_outputs = restore_generated_files(service.db, int(session_id), workspace)
+        except Exception:
+            logger.debug("Could not restore generated chat files", exc_info=True)
     attached_files = write_message_files(workspace, messages)
+    lock_workspace_except_out(workspace)
     attached_images = extract_message_images(messages)
     tool_session = GrokToolSession(
         items=items,
@@ -604,6 +826,7 @@ async def stream_grok_build_chat(
         execution_mode=resolve_execution_mode(execution_mode),
         approve_writes=bool(approve_writes),
         approved_write_calls=approved_write_calls,
+        workspace=workspace,
     )
 
     resume_id = load_stored_grok_agent_id(service, session_id, messages)
@@ -614,6 +837,8 @@ async def stream_grok_build_chat(
         resume=bool(resume_id),
         approve_writes=bool(approve_writes),
         approved_write_calls=approved_write_calls,
+        execution_mode=execution_mode,
+        web_search_enabled=bool(web_search_enabled),
     )
     if attached_files:
         prompt += (
@@ -621,6 +846,16 @@ async def stream_grok_build_chat(
             + "\n".join(f"- {path}" for path in attached_files)
             + "\nUse the read tool to inspect them."
         )
+    if restored_outputs:
+        prompt += (
+            "\n\nFiles already created in this conversation:\n"
+            + "\n".join(f"- {path}" for path in restored_outputs)
+            + "\nEdit those files in out/ when the user asks for a change."
+        )
+    prompt += (
+        "\n\nWrite text files under out/. For Excel, Word, or PDF call create_chat_file. "
+        "The chat will offer those files to the user after this turn."
+    )
     if attached_images:
         prompt += (
             "\n\nThe user attached image(s) with this message. "
@@ -649,9 +884,13 @@ async def stream_grok_build_chat(
         session=tool_session,
         resume_agent_id=resume_id,
         images=attached_images,
+        session_id=session_id,
+        hesabix_run_id=getattr(agent_run, "run_id", None),
+        web_search_enabled=bool(web_search_enabled),
     )
 
-    billed_usage = empty_usage()
+    loop_usage = LoopUsageAccumulator(cache_included_in_input=False)
+    billed_usage = loop_usage.usage
     driver_result = GrokDriverResult()
     try:
         async for item in _iter_driver_messages(live_driver, request):
@@ -661,15 +900,25 @@ async def stream_grok_build_chat(
             for mapped in mapper.map(item):
                 usage = mapped.get("usage")
                 if usage:
-                    billed_usage = merge_usage(billed_usage, usage)
+                    billed_usage = loop_usage.add(usage)
                 yield mapped
                 await asyncio.sleep(0)
-            if tool_session.stop_for_approval:
+            for todo_event in _drain_or_refresh_todos(service, session_id, item):
+                yield todo_event
+                await asyncio.sleep(0)
+            if tool_session.stop_for_question and tool_session.pending_question:
+                yield {
+                    "event": "ask_user",
+                    "question": tool_session.pending_question,
+                }
+            if tool_session.stop_for_approval or tool_session.stop_for_question:
                 break
     except ApiError:
+        unlock_workspace(workspace)
         run.set_phase(AGENT_RUN_PHASE_ERROR)
         raise
     except Exception as exc:
+        unlock_workspace(workspace)
         run.set_phase(AGENT_RUN_PHASE_ERROR)
         logger.error("Grok Build chat failed: %s", exc, exc_info=True)
         raise ApiError("AI_SERVICE_ERROR", "AI_SERVICE_ERROR", http_status=500) from exc
@@ -680,9 +929,26 @@ async def stream_grok_build_chat(
     content = sanitize_assistant_content(
         mapper.assistant_text or coerce_stream_text(driver_result.text) or ""
     )
+    unlock_workspace(workspace)
+    write_catalog_workspace(workspace, items)
     function_results = attach_grok_agent_id(
         tool_session.function_results, driver_result.agent_id or resume_id
     )
+    if session_id and getattr(service, "db", None) is not None:
+        try:
+            from app.services.ai.ai_chat_workspace_files import harvest_output_files
+
+            user_id = int(service.ctx.get_user_id())
+            published = harvest_output_files(
+                service.db,
+                session_id=int(session_id),
+                user_id=user_id,
+                workspace=workspace,
+            )
+            if published:
+                function_results["_chat_files"] = published
+        except Exception:
+            logger.exception("Could not publish generated chat files")
     citation_sources: List[Dict[str, Any]] = []
     citations_context = None
     try:
@@ -703,10 +969,21 @@ async def stream_grok_build_chat(
         logger.debug("Grok citation extract failed", exc_info=True)
         citation_sources = []
         citations_context = None
-    awaiting_approval = tool_session.stop_for_approval or any(
-        is_write_guard_stop_result(_approval_result_value(value))
-        for value in function_results.values()
+    awaiting_question = bool(tool_session.stop_for_question and tool_session.pending_question)
+    awaiting_approval = (not awaiting_question) and (
+        tool_session.stop_for_approval
+        or any(
+            is_write_guard_stop_result(_approval_result_value(value))
+            for value in function_results.values()
+        )
     )
+    if awaiting_question and not content.strip():
+        question = tool_session.pending_question or {}
+        pause = str(question.get("title") or "").strip() or "برای ادامه به پاسخ شما نیاز دارم."
+        content = pause
+        yield {"delta": {"content": pause}, "usage": None, "done": False}
+        yield {"event": "ask_user", "question": question}
+
     if awaiting_approval and not content.strip():
         pause = build_approval_pause_content(
             tool_session.function_calls,
@@ -725,13 +1002,15 @@ async def stream_grok_build_chat(
             layer="answer",
         )
 
-    if driver_result.usage:
-        billed_usage = merge_usage(billed_usage, driver_result.usage)
+    # usage نهایی run تجمعی است؛ اگر استریم نوبت‌ها را داده باشد دوباره جمع نکن.
+    if driver_result.usage and loop_usage.rounds == 0:
+        billed_usage = loop_usage.add(driver_result.usage)
 
     status = str(driver_result.status or "finished").lower()
     failed = (
         status in ("error", "failed")
         and not awaiting_approval
+        and not awaiting_question
         and not content.strip()
     )
     if failed:
@@ -746,8 +1025,8 @@ async def stream_grok_build_chat(
     run.set_phase(AGENT_RUN_PHASE_DONE)
     run.stop_reason = None
     run.status = status_for_stop(
-        awaiting_approval=awaiting_approval,
-        completed=not awaiting_approval,
+        awaiting_approval=awaiting_approval or awaiting_question,
+        completed=not awaiting_approval and not awaiting_question,
     )
     run.iteration = max(len(tool_session.function_calls), 1)
 
@@ -770,12 +1049,39 @@ async def stream_grok_build_chat(
         usage_out.setdefault("billed_input_tokens", int(usage_out.get("input_tokens") or 0))
         usage_out.setdefault("cache_hit_ratio", 0.0)
 
+    if session_id and getattr(service, "db", None) is not None:
+        try:
+            from app.services.ai.ai_session_todo_service import (
+                list_session_todos,
+                merge_todos_into_function_results,
+                todos_dicts_from_rows,
+                todos_summary,
+            )
+
+            todo_rows = list_session_todos(service.db, int(session_id))
+            if todo_rows:
+                function_results = merge_todos_into_function_results(
+                    function_results,
+                    todos_dicts_from_rows(todo_rows),
+                    summary=todos_summary(todo_rows),
+                )
+                snapshot = _todo_snapshot(service, session_id)
+                if snapshot:
+                    yield snapshot
+        except Exception:
+            logger.debug("Could not merge Grok session todos", exc_info=True)
+
+    if not awaiting_question:
+        _schedule_grok_goal_notice(service, session_id, content, awaiting_approval)
+
     yield {
         "delta": {"content": ""},
         "usage": usage_out,
         "done": True,
         "final_content": content,
         "awaiting_approval": awaiting_approval,
+        "awaiting_question": awaiting_question,
+        "question": tool_session.pending_question if awaiting_question else None,
         "function_calls": tool_session.function_calls or None,
         "function_results": json_safe_value(function_results) if function_results else None,
         "agent_trace": finalize_trace_steps_for_persist(mapper.trace_steps) or None,

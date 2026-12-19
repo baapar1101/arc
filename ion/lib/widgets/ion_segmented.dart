@@ -49,7 +49,7 @@ class _SegmentButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Material(
-      color: segment.selected ? scheme.surface : const Color(0x00000000),
+      color: segment.selected ? ionRaised(scheme) : const Color(0x00000000),
       borderRadius: BorderRadius.circular(14),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -67,7 +67,9 @@ class _SegmentButton extends StatelessWidget {
             style: ionText(
               size: 15,
               weight: segment.selected ? FontWeight.w700 : FontWeight.w500,
-              color: segment.selected ? scheme.onSurface : scheme.onSurfaceVariant,
+              color: segment.selected
+                  ? scheme.onSurface
+                  : scheme.onSurfaceVariant,
               height: 1.8,
             ),
           ),

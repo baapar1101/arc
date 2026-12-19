@@ -4720,6 +4720,14 @@
   },
   "aiChatEmptyFile": "الملف فارغ أو تعذّرت قراءته",
   "aiChatAttachmentAdded": "تمت إضافة المرفق",
+  "aiChatDownloadFile": "تنزيل الملف",
+  "aiChatDownloadFileFailed": "تعذر تنزيل الملف",
+  "aiChatUploadingAttachment": "جارٍ رفع {name}",
+  "@aiChatUploadingAttachment": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
   "aiChatAttachmentUploadFailed": "تعذّر رفع المرفق: {error}",
   "@aiChatAttachmentUploadFailed": {
     "placeholders": {
@@ -5050,8 +5058,12 @@
   },
   "aiToolGeneric": "تشغيل أداة",
   "aiToolSpawnSubagent": "إنشاء وكيل فرعي",
+  "aiToolListChatAttachments": "مرفقات المحادثة",
+  "aiToolSendChatFile": "إرسال ملف المحادثة",
   "aiToolAwaitSubagent": "انتظار الوكيل الفرعي",
   "aiToolCancelSubagent": "إلغاء الوكيل الفرعي",
+  "aiToolWebSearch": "بحث الويب",
+  "aiToolWebFetch": "قراءة صفحة ويب",
   "aiSubagentLabel": "وكيل فرعي",
   "aiSubagentStatusRunning": "قيد التشغيل",
   "aiSubagentStatusCompleted": "اكتمل",
@@ -14213,6 +14225,8 @@
   "aAiSettingsPageLeaveOnForOpenaiOrVllm": "اتركه مفعّلًا لـ OpenAI أو vLLM مع محلّل أدوات. عطّله إذا رفضت البوابة اختيار الأداة.",
   "aAiSettingsPagePetEnabled": "الرفيق الذكي في لوحة العمل",
   "aAiSettingsPagePetEnabledHint": "عند التفعيل يمكن للمستخدمين إظهار القطة من إعدادات المحادثة. تبقى مخفية حتى يفعّلوها.",
+  "aAiSettingsPageAdminUnlimitedAccess": "رصيد غير محدود لمسؤولي النظام",
+  "aAiSettingsPageAdminUnlimitedAccessHint": "عند الإيقاف يُخصم من مسؤولي النظام ومشغّلي الدعم نفس سقف الرصيد اليومي والأسبوعي والشهري مثل بقية المستخدمين. عند التفعيل يكون استخدامهم غير محدود ودون خصم رصيد.",
   "aAiSkillsAdminPageP0OfficialSkillsAdded": "تمت إضافة {p0} مهارة رسمية",
   "@aAiSkillsAdminPageP0OfficialSkillsAdded": {
     "placeholders": {
@@ -19473,6 +19487,8 @@
   },
   "aiSubThisPlanIsActiveForYou": "هذه الخطة نشطة لك؛ اختر خطة أخرى لتغييرها.",
   "aiSubUpgrade": "ترقية",
+  "aiSubUpgradeForHigherUsage": "رقِّ الخطة لاستخدام أعلى",
+  "aiSubUpgradeForHigherUsageBody": "أنت على الخطة المجانية. الترقية ترفع الحدود اليومية والأسبوعية والشهرية.",
   "aiSubP0P1FeeMonth": "{p0}{p1} رسوم / شهر",
   "@aiSubP0P1FeeMonth": {
     "placeholders": {
@@ -21867,6 +21883,9 @@
     }
   },
   "aiChatUpgradePlan": "ترقية الخطة",
+  "aiChatUpgradeForHigherUsage": "رقِّ الخطة لاستخدام أعلى",
+  "aiChatUpgradeNearLimit": "اقتربت من حد الخطة المجانية. رقِّ الخطة لاستخدام أعلى.",
+  "aiChatUpgradeQuotaReached": "انتهى حد الخطة المجانية. رقِّ الخطة للمتابعة.",
   "aiChatInsufficientWalletBalance": "رصيد المحفظة غير كافٍ",
   "aiChatBalanceP0Rial": "الرصيد: {p0} ريال\n",
   "@aiChatBalanceP0Rial": {
@@ -27408,5 +27427,28 @@
   "docStudioSaveFailed": "The design could not be saved. Your edits are still on the canvas. Check your connection or permissions and try again.",
   "docStudioOpenFailed": "Saved designs could not be opened. The current design remains on the canvas.",
   "docStudioUnsupportedDesign": "This design version is unsupported. The saved design has been preserved.",
-  "docStudioInvalidDesign": "The design has an invalid structure. The saved design has been preserved."
+  "docStudioInvalidDesign": "The design has an invalid structure. The saved design has been preserved.",
+  "aiExecSovereign": "مستقل",
+  "aiExecSovereignDescription": "ينفّذ كل التغييرات المسموحة مباشرة دون طلب موافقة",
+  "aiChatEnableSovereignMode": "تفعيل الوضع المستقل",
+  "aiChatSovereignModeWarning": "في هذا الوضع ينفّذ المساعد كل التغييرات المسموحة، بما فيها الحذف والإرسال، دون سؤالك.\n\nهل تريد المتابعة؟",
+  "aiThrdSovereignModeIsOn": "الوضع المستقل مفعّل — كل التغييرات المسموحة تُنفَّذ دون موافقة.",
+  "aiChatWebSearchOn": "بحث الإنترنت مفعّل",
+  "aiChatWebSearchOff": "بحث الإنترنت متوقف",
+  "aiChatBusySendLabel": "الإرسال أثناء عمل المساعد",
+  "aiChatBusySendQueue": "طابور",
+  "aiChatBusySendSteer": "إرسال داخل العمل الحالي",
+  "aiChatMessageQueued": "بقيت الرسالة في الطابور حتى ينتهي العمل الحالي.",
+  "messengerLinkPromptTitle": "الاتصال بتيليغرام أو بله",
+  "messengerLinkPromptMessage": "حسابك غير متصل ببوت بعد. صِل تيليغرام أو بله لتلقي التنبيهات واستخدام المساعد هناك.",
+  "messengerLinkPromptLater": "لاحقاً",
+  "messengerLinkPromptDontShowAgain": "لا تظهر مرة أخرى",
+  "messengerLinkPromptOpenBot": "فتح البوت",
+  "messengerLinkPromptWaiting": "بانتظار اكتمال الاتصال…",
+  "messengerLinkPromptNewLink": "إنشاء رابط جديد",
+  "messengerLinkPromptBack": "رجوع",
+  "messengerLinkPromptSettingTitle": "تذكيري بالاتصال بتيليغرام أو بله",
+  "messengerLinkPromptSettingHint": "عند التفعيل، إذا لم يكن الحساب متصلاً بتيليغرام ولا ببله يظهر مربع الاتصال في كل مرة يُفتح فيها التطبيق.",
+  "aSystemConfigurationPageShowMessengerLinkPrompt": "إظهار مطالبة الاتصال بالمراسل",
+  "aSystemConfigurationPageShowMessengerLinkPromptHint": "عند التفعيل، يرى المستخدمون غير المتصلين بتيليغرام وبله مربع حوار في كل مرة يفتحون فيها التطبيق. يمكن لكل مستخدم إيقاف هذا التذكير لنفسه."
 }

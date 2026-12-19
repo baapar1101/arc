@@ -4720,6 +4720,14 @@
   },
   "aiChatEmptyFile": "فایل خالی است یا قابل خواندن نیست",
   "aiChatAttachmentAdded": "پیوست اضافه شد",
+  "aiChatDownloadFile": "دانلود فایل",
+  "aiChatDownloadFileFailed": "دانلود فایل انجام نشد",
+  "aiChatUploadingAttachment": "در حال آپلود {name}",
+  "@aiChatUploadingAttachment": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
   "aiChatAttachmentUploadFailed": "آپلود پیوست ناکام: {error}",
   "@aiChatAttachmentUploadFailed": {
     "placeholders": {
@@ -5050,8 +5058,12 @@
   },
   "aiToolGeneric": "اجرای ابزار",
   "aiToolSpawnSubagent": "ساخت زیر-ایجنت",
+  "aiToolListChatAttachments": "پیوست‌های گفت‌وگو",
+  "aiToolSendChatFile": "ارسال فایل گفت‌وگو",
   "aiToolAwaitSubagent": "انتظار زیر-ایجنت",
   "aiToolCancelSubagent": "قطع زیر-ایجنت",
+  "aiToolWebSearch": "جستجوی وب",
+  "aiToolWebFetch": "خواندن صفحه وب",
   "aiSubagentLabel": "زیر-ایجنت",
   "aiSubagentStatusRunning": "در حال اجرا",
   "aiSubagentStatusCompleted": "انجام شد",
@@ -14213,6 +14225,8 @@
   "aAiSettingsPageLeaveOnForOpenaiOrVllm": "برای OpenAI یا vLLM با tool parser روشن بماند. اگر درگاه خطای tool choice می‌دهد، خاموش کنید.",
   "aAiSettingsPagePetEnabled": "نمایش همراه هوشمند در پنل کسب‌وکار",
   "aAiSettingsPagePetEnabledHint": "اگر روشن باشد، کاربران می‌توانند گربه هوشمند را از تنظیمات گفتگوی هوش مصنوعی نمایش دهند. به‌صورت پیش‌فرض مخفی است.",
+  "aAiSettingsPageAdminUnlimitedAccess": "معافیت سقف کردیت برای مدیر سیستم",
+  "aAiSettingsPageAdminUnlimitedAccessHint": "اگر خاموش باشد، مدیر سیستم و اپراتور پشتیبانی مثل بقیه کاربران از سقف روزانه، هفتگی و ماهانه کم می‌شوند. اگر روشن باشد، مصرف آن‌ها نامحدود و بدون کسر کردیت است.",
   "aAiSkillsAdminPageP0OfficialSkillsAdded": "{p0} مهارت رسمی اضافه شد",
   "@aAiSkillsAdminPageP0OfficialSkillsAdded": {
     "placeholders": {
@@ -19506,6 +19520,8 @@
   },
   "aiSubThisPlanIsActiveForYou": "این پلن برای شما فعال است؛ برای تغییر، پلن دیگری را انتخاب کنید.",
   "aiSubUpgrade": "ارتقا",
+  "aiSubUpgradeForHigherUsage": "برای مصرف بیشتر، پلن را ارتقا دهید",
+  "aiSubUpgradeForHigherUsageBody": "الان روی پلن پایه هستید. با ارتقا، سقف روزانه، هفتگی و ماهانه بیشتر می‌شود.",
   "aiSubP0P1FeeMonth": "{p0}{p1} کارمزد / ماه",
   "@aiSubP0P1FeeMonth": {
     "placeholders": {
@@ -21900,6 +21916,9 @@
     }
   },
   "aiChatUpgradePlan": "ارتقا پلن",
+  "aiChatUpgradeForHigherUsage": "برای مصرف بیشتر، پلن را ارتقا دهید",
+  "aiChatUpgradeNearLimit": "به سقف مصرف پلن پایه نزدیک شده‌اید. برای مصرف بیشتر ارتقا دهید.",
+  "aiChatUpgradeQuotaReached": "سقف مصرف پلن پایه پر شده است. برای ادامه، پلن را ارتقا دهید.",
   "aiChatInsufficientWalletBalance": "موجودی کیف پول ناکافی",
   "aiChatBalanceP0Rial": "موجودی: {p0} افغانی\n",
   "@aiChatBalanceP0Rial": {
@@ -27478,5 +27497,28 @@
   "docStudioSaveFailed": "The design could not be saved. Your edits are still on the canvas. Check your connection or permissions and try again.",
   "docStudioOpenFailed": "Saved designs could not be opened. The current design remains on the canvas.",
   "docStudioUnsupportedDesign": "This design version is unsupported. The saved design has been preserved.",
-  "docStudioInvalidDesign": "The design has an invalid structure. The saved design has been preserved."
+  "docStudioInvalidDesign": "The design has an invalid structure. The saved design has been preserved.",
+  "aiExecSovereign": "خودمختار",
+  "aiExecSovereignDescription": "اجرای مستقیم همهٔ تغییرات مجاز، بدون درخواست تأیید",
+  "aiChatEnableSovereignMode": "فعال‌سازی حالت خودمختار",
+  "aiChatSovereignModeWarning": "در این حالت دستیار همهٔ تغییرهای مجاز، از جمله حذف و ارسال، را بدون تأیید شما انجام می‌دهد.\n\nادامه می‌دهید؟",
+  "aiThrdSovereignModeIsOn": "حالت خودمختار فعال است — همهٔ تغییرهای مجاز بدون تأیید اجرا می‌شوند.",
+  "aiChatWebSearchOn": "جستجوی اینترنت روشن است",
+  "aiChatWebSearchOff": "جستجوی اینترنت خاموش است",
+  "aiChatBusySendLabel": "ارسال هنگام کار دستیار",
+  "aiChatBusySendQueue": "صف",
+  "aiChatBusySendSteer": "ارسال وسط کار",
+  "aiChatMessageQueued": "پیام در صف ماند تا کار فعلی تمام شود.",
+  "messengerLinkPromptTitle": "اتصال به تلگرام یا بله",
+  "messengerLinkPromptMessage": "حساب شما هنوز به ربات وصل نشده است. تلگرام یا بله را وصل کنید تا اعلان‌ها و دستیار آنجا در دسترس باشد.",
+  "messengerLinkPromptLater": "بعداً",
+  "messengerLinkPromptDontShowAgain": "دیگر نشان نده",
+  "messengerLinkPromptOpenBot": "باز کردن ربات",
+  "messengerLinkPromptWaiting": "منتظر تکمیل اتصال…",
+  "messengerLinkPromptNewLink": "ساخت لینک تازه",
+  "messengerLinkPromptBack": "بازگشت",
+  "messengerLinkPromptSettingTitle": "یادآوری اتصال تلگرام یا بله",
+  "messengerLinkPromptSettingHint": "اگر روشن باشد و حساب به هیچ‌کدام از تلگرام و بله وصل نباشد، با هر بار باز شدن برنامه دیالوگ اتصال نشان داده می‌شود.",
+  "aSystemConfigurationPageShowMessengerLinkPrompt": "نمایش دیالوگ اتصال پیام‌رسان",
+  "aSystemConfigurationPageShowMessengerLinkPromptHint": "اگر فعال باشد، کاربرانی که به تلگرام و بله وصل نیستند با هر بار باز شدن برنامه دیالوگ اتصال می‌بینند. هر کاربر می‌تواند این یادآوری را برای خودش خاموش کند."
 }

@@ -11,6 +11,7 @@ import 'ai_chat_design.dart';
 import 'ai_reasoning_panel.dart';
 import 'ai_chat_l10n.dart';
 import 'ai_chat_message_body.dart';
+import 'ai_chat_file_chips.dart';
 import 'ai_chat_message_actions.dart';
 import 'ai_chat_context_bar.dart';
 import 'ai_error_recovery_banner.dart';
@@ -56,6 +57,7 @@ class AIChatThreadView extends StatelessWidget {
   final VoidCallback? onStopVoice;
   final VoidCallback? onStopGenerating;
   final VoidCallback? onAttach;
+  final bool hasAttachments;
   final VoidCallback onScrollToBottom;
   final MessageActionCallback onMessageLongPress;
   final Map<int, int> messageFeedbackRatings;
@@ -70,6 +72,7 @@ class AIChatThreadView extends StatelessWidget {
   final double? cacheHitRatio;
   final List<GlobalKey>? messageKeys;
   final int? businessId;
+  final ChatFileDownload? onDownloadChatFile;
   final bool suppressApprovalToolChips;
   final List<AIModelCatalogItem> availableModels;
   final String? selectedModelCode;
@@ -95,6 +98,10 @@ class AIChatThreadView extends StatelessWidget {
   final VoidCallback? onCreditUpgrade;
   final String executionMode;
   final ValueChanged<String>? onExecutionModeChanged;
+  final String busySendMode;
+  final ValueChanged<String>? onBusySendModeChanged;
+  final bool webSearchEnabled;
+  final ValueChanged<bool>? onWebSearchEnabledChanged;
   final void Function(AISessionTodoItem item, String status)? onTodoStatus;
   final void Function(String subagentId)? onCancelSubagent;
   final void Function(AIChatMessage message)? onSpeakMessage;
@@ -109,6 +116,7 @@ class AIChatThreadView extends StatelessWidget {
   const AIChatThreadView({
     super.key,
     this.businessId,
+    this.onDownloadChatFile,
     this.suppressApprovalToolChips = false,
     required this.messages,
     required this.streamingContent,
@@ -143,6 +151,7 @@ class AIChatThreadView extends StatelessWidget {
     this.onStopVoice,
     this.onStopGenerating,
     this.onAttach,
+    this.hasAttachments = false,
     required this.onScrollToBottom,
     required this.onMessageLongPress,
     this.messageFeedbackRatings = const {},
@@ -180,6 +189,10 @@ class AIChatThreadView extends StatelessWidget {
     this.onCreditUpgrade,
     this.executionMode = AIExecutionMode.analyzer,
     this.onExecutionModeChanged,
+    this.busySendMode = 'queue',
+    this.onBusySendModeChanged,
+    this.webSearchEnabled = true,
+    this.onWebSearchEnabledChanged,
     this.onTodoStatus,
     this.onCancelSubagent,
     this.onSpeakMessage,
@@ -229,6 +242,7 @@ class AIChatThreadView extends StatelessWidget {
                 key: rowKey,
                 child: _MessageRow(
                   businessId: businessId,
+                  onDownloadChatFile: onDownloadChatFile,
                   suppressApprovalToolChips: suppressApprovalToolChips,
                   message: message,
                   showAvatar: showAvatar,
@@ -365,7 +379,7 @@ class AIChatThreadView extends StatelessWidget {
             message: creditWarningMessage!,
             onUpgrade: onCreditUpgrade,
           ),
-        if (AIExecutionMode.normalize(executionMode) == AIExecutionMode.autonomous)
+        if (AIExecutionMode.runsWithoutApproval(executionMode))
           _AutonomousModeBanner(mode: executionMode),
         AIChatComposer(
           controller: messageController,
@@ -385,6 +399,7 @@ class AIChatThreadView extends StatelessWidget {
           onStopVoice: onStopVoice,
           onStopGenerating: isGenerating ? onStopGenerating : null,
           onAttach: onAttach,
+          hasAttachments: hasAttachments,
           availableModels: availableModels,
           selectedModelCode: selectedModelCode,
           modelsLoading: modelsLoading,
@@ -392,6 +407,10 @@ class AIChatThreadView extends StatelessWidget {
           modelPricingHint: modelPricingHint,
           executionMode: executionMode,
           onExecutionModeChanged: onExecutionModeChanged,
+          busySendMode: busySendMode,
+          onBusySendModeChanged: onBusySendModeChanged,
+          webSearchEnabled: webSearchEnabled,
+          onWebSearchEnabledChanged: onWebSearchEnabledChanged,
           sttModels: sttModels,
           ttsModels: ttsModels,
           selectedSttCode: selectedSttCode,
@@ -425,11 +444,13 @@ class _AutonomousModeBanner extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Row(
                 children: [
-                  Icon(Icons.bolt_outlined, size: 18, color: accent),
+                  Icon(AIExecutionMode.icon(mode), size: 18, color: accent),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      appL10n().aiThrdAutonomousModeIsOnOrdinaryChanges,
+                      AIExecutionMode.normalize(mode) == AIExecutionMode.sovereign
+                          ? appL10n().aiThrdSovereignModeIsOn
+                          : appL10n().aiThrdAutonomousModeIsOnOrdinaryChanges,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -447,6 +468,7 @@ class _AutonomousModeBanner extends StatelessWidget {
 
 class _MessageRow extends StatelessWidget {
   final int? businessId;
+  final ChatFileDownload? onDownloadChatFile;
   final bool suppressApprovalToolChips;
   final AIChatMessage message;
   final bool showAvatar;
@@ -463,6 +485,7 @@ class _MessageRow extends StatelessWidget {
 
   const _MessageRow({
     this.businessId,
+    this.onDownloadChatFile,
     this.suppressApprovalToolChips = false,
     required this.message,
     this.showAvatar = true,
@@ -559,6 +582,7 @@ class _MessageRow extends StatelessWidget {
                     suppressApprovalToolChips: suppressApprovalToolChips,
                     onTodoStatus: onTodoStatus,
                     onCancelSubagent: onCancelSubagent,
+                    onDownloadChatFile: onDownloadChatFile,
                   ),
                   Row(
                     children: [

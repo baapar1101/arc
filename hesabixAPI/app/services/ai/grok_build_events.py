@@ -239,6 +239,9 @@ class GrokEventMapper:
         self._reasoning_open = False
         self._tool_steps: Dict[str, str] = {}
         self._tool_seq = 0
+        self._subagent_steps: Dict[str, str] = {}
+        self._subagent_goals: Dict[str, str] = {}
+        self._active_subagent_id: str = ""
 
     def ingest_trace(self, event: Dict[str, Any]) -> Dict[str, Any]:
         record = trace_record_from_event(event)
@@ -266,6 +269,8 @@ class GrokEventMapper:
             return self._map_assistant(event)
         if kind in ("tool_call", "tool", "tool_use"):
             return self._map_tool(event)
+        if kind == "task":
+            return self._map_task_message(event)
         if kind == "usage":
             usage = usage_payload(_get(event, "usage", default=event))
             if not any(usage.values()):
@@ -333,6 +338,8 @@ class GrokEventMapper:
         fields = tool_call_fields(event)
         sdk_name = fields["name"]
         args = fields["args"]
+        if _is_task_tool(sdk_name):
+            return self._map_task_tool(fields)
         shown = display_tool_name(sdk_name, args)
         status = fields["status"]
         call_id = fields["call_id"] or f"tool_{self._tool_seq}"
@@ -421,6 +428,127 @@ class GrokEventMapper:
                 )
             )
         return out
+
+    def _map_task_tool(self, fields: Dict[str, Any]) -> List[Dict[str, Any]]:
+        args = fields["args"] if isinstance(fields.get("args"), dict) else {}
+        status = str(fields.get("status") or "")
+        call_id = str(fields.get("call_id") or f"task_{self._tool_seq}")
+        result = _task_result_payload(fields.get("result"))
+        subagent_id = call_id
+        if call_id not in self._subagent_steps:
+            self._tool_seq += 1
+            self._subagent_steps[call_id] = f"subagent_{call_id}"
+        goal = _task_goal(args)
+        if goal:
+            self._subagent_goals[subagent_id] = goal
+            self._subagent_goals[call_id] = goal
+        running = status in ("", "running", "started", "in_progress", "pending")
+        failed = status in ("error", "failed") or (
+            isinstance(fields.get("result"), dict)
+            and str(fields["result"].get("status") or "").lower() == "error"
+        )
+        if running and not failed and status not in ("completed", "complete", "success", "ok"):
+            self._active_subagent_id = subagent_id
+            return [
+                self._emit_subagent_card(
+                    subagent_id,
+                    goal or self._subagent_goals.get(subagent_id, ""),
+                    "active",
+                )
+            ]
+        self._active_subagent_id = ""
+        body = _task_result_text(result) or goal
+        elapsed = result.get("durationMs") or result.get("duration_ms")
+        try:
+            elapsed_ms = int(elapsed) if elapsed is not None else None
+        except (TypeError, ValueError):
+            elapsed_ms = None
+        return [
+            self._emit_subagent_card(
+                subagent_id,
+                goal or self._subagent_goals.get(subagent_id, ""),
+                "error" if failed else "done",
+                body=body,
+                elapsed_ms=elapsed_ms,
+            )
+        ]
+
+    def _map_task_message(self, event: Any) -> List[Dict[str, Any]]:
+        status = str(_get(event, "status", default="") or "").strip().lower()
+        text = str(_get(event, "text", default="") or "").strip()
+        subagent_id = self._active_subagent_id or str(
+            _get(event, "agent_id", "agentId", default="") or ""
+        ).strip()
+        if not subagent_id:
+            return []
+        if status in ("error", "failed"):
+            state = "error"
+        elif status in ("completed", "complete", "success", "done", "finished"):
+            state = "done"
+        else:
+            state = "active"
+            self._active_subagent_id = subagent_id
+        if state != "active":
+            self._active_subagent_id = ""
+        goal = self._subagent_goals.get(subagent_id, "") or text
+        return [self._emit_subagent_card(subagent_id, goal, state, body=text or goal)]
+
+    def _emit_subagent_card(
+        self,
+        subagent_id: str,
+        goal: str,
+        state: str,
+        *,
+        body: str = "",
+        elapsed_ms: Any = None,
+    ) -> Dict[str, Any]:
+        from app.services.ai.ai_subagent_sse import subagent_card_event
+
+        event = subagent_card_event(
+            subagent_id=subagent_id,
+            goal=goal,
+            state=state,
+            body=body,
+            elapsed_ms=elapsed_ms if isinstance(elapsed_ms, int) else None,
+        )
+        step_id = self._subagent_steps.get(subagent_id)
+        if step_id:
+            event["step_id"] = step_id
+        event["tool"] = "task"
+        return self.ingest_trace(event)
+
+
+def _is_task_tool(name: str) -> bool:
+    raw = (name or "").strip().lower()
+    return raw == "task" or raw.endswith(".task") or raw.endswith("/task")
+
+
+def _task_goal(args: Dict[str, Any]) -> str:
+    for key in ("description", "prompt", "goal"):
+        value = str(args.get(key) or "").strip()
+        if value:
+            return value[:120]
+    return ""
+
+
+def _task_result_payload(result: Any) -> Dict[str, Any]:
+    if not isinstance(result, dict):
+        return {}
+    value = result.get("value")
+    if isinstance(value, dict):
+        return value
+    success = result.get("success")
+    if isinstance(success, dict):
+        return success
+    return result
+
+
+def _task_result_text(result: Dict[str, Any]) -> str:
+    for key in ("resultSuffix", "result_suffix", "text", "message"):
+        value = str(result.get(key) or "").strip()
+        if value:
+            return value[:800]
+    return ""
 
 
 def lookup_tool_result(function_results: Dict[str, Any], call: Dict[str, Any]) -> Any:

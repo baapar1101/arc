@@ -523,6 +523,10 @@ class SystemConfigurationPayload(BaseModel):
 		default=None,
 		description="اگر True باشد کاربر تأییدنشده ایمیل یا موبایل در حساب کاربری و پنل کسب‌وکار پیام یادآوری می‌بیند",
 	)
+	show_messenger_link_prompt: bool | None = Field(
+		default=None,
+		description="اگر True باشد کاربری که به تلگرام و بله وصل نیست هنگام باز شدن برنامه دیالوگ اتصال می‌بیند",
+	)
 	enable_maintenance_mode: bool | None = None
 	support_tickets_enabled: bool | None = Field(
 		default=None,
@@ -639,6 +643,7 @@ def set_system_configuration_endpoint(
 		enable_registration=payload.enable_registration,
 		enable_email_verification=payload.enable_email_verification,
 		show_unverified_contact_reminder=payload.show_unverified_contact_reminder,
+		show_messenger_link_prompt=payload.show_messenger_link_prompt,
 		enable_maintenance_mode=payload.enable_maintenance_mode,
 		support_tickets_enabled=payload.support_tickets_enabled,
 		support_ticket_auto_reply_enabled=payload.support_ticket_auto_reply_enabled,

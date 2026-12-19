@@ -14,6 +14,7 @@ import '../../services/in_app_notification_preferences_controller.dart';
 import '../../services/notifications_service.dart';
 import '../../services/telegram_integration_service.dart';
 import '../../services/bale_integration_service.dart';
+import '../../services/messenger_link_prompt_service.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
 import '../../widgets/in_app_notification_behavior_section.dart';
@@ -54,6 +55,9 @@ class _UserNotificationsPageState extends State<UserNotificationsPage> {
   final _svc = NotificationsService(ApiClient());
   final _telegramSvc = TelegramIntegrationService(ApiClient());
   final _baleSvc = BaleIntegrationService(ApiClient());
+  final _messengerPromptSvc = MessengerLinkPromptService(ApiClient());
+  bool _messengerPromptEnabled = true;
+  bool _messengerPromptSaving = false;
   bool _loading = true;
   String? _error;
   bool _telegram = true;
@@ -105,6 +109,30 @@ class _UserNotificationsPageState extends State<UserNotificationsPage> {
     super.dispose();
   }
 
+  Future<void> _setMessengerPromptEnabled(bool enabled) async {
+    setState(() {
+      _messengerPromptEnabled = enabled;
+      _messengerPromptSaving = true;
+    });
+    try {
+      final status = await _messengerPromptSvc.setDismissed(!enabled);
+      if (!mounted) return;
+      setState(() {
+        _messengerPromptEnabled = !status.dismissed;
+        _messengerPromptSaving = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _messengerPromptEnabled = !enabled;
+        _messengerPromptSaving = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(ErrorExtractor.forContext(e, context))),
+      );
+    }
+  }
+
   Future<void> _load() async {
     try {
       setState(() {
@@ -114,6 +142,10 @@ class _UserNotificationsPageState extends State<UserNotificationsPage> {
       final s = await _svc.getSettings();
       await _loadTelegramStatus();
       await _loadBaleStatus();
+      MessengerLinkPromptStatus promptStatus = const MessengerLinkPromptStatus();
+      try {
+        promptStatus = await _messengerPromptSvc.getStatus();
+      } catch (_) {}
       if (!mounted) return;
       setState(() {
         _emailVerified = (s['email_verified'] ?? false) == true;
@@ -126,6 +158,7 @@ class _UserNotificationsPageState extends State<UserNotificationsPage> {
         _inappAlertMode = inAppAlertModeFromApi(s['inapp_alert_mode']?.toString());
         _inappSoundEnabled = (s['inapp_sound_enabled'] ?? true) == true;
         _inappSoundAssetId = '${s['inapp_sound_asset_id'] ?? 'default'}';
+        _messengerPromptEnabled = !promptStatus.dismissed;
         _loading = false;
       });
       InAppNotificationPreferencesController.instance.applyFromSettingsMap(s);
@@ -646,6 +679,16 @@ class _UserNotificationsPageState extends State<UserNotificationsPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildHeader(t, theme, colorScheme),
+          const SizedBox(height: 16),
+          Card(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            child: SwitchListTile(
+              title: Text(t.messengerLinkPromptSettingTitle),
+              subtitle: Text(t.messengerLinkPromptSettingHint),
+              value: _messengerPromptEnabled,
+              onChanged: _messengerPromptSaving ? null : _setMessengerPromptEnabled,
+            ),
+          ),
           const SizedBox(height: 16),
           _buildChannelsCard(t, theme, colorScheme, channelOptions),
           const SizedBox(height: 24),

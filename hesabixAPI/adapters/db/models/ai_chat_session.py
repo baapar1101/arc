@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from sqlalchemy import String, Integer, DateTime, ForeignKey
+from sqlalchemy import String, Integer, DateTime, ForeignKey, Boolean
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from adapters.db.session import Base
 
@@ -22,6 +22,12 @@ class AIChatSession(Base):
         nullable=False,
         default="analyzer",
         server_default="analyzer",
+    )
+    web_search_enabled: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default="true",
     )
     
     # زمان‌بندی

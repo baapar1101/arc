@@ -14,6 +14,7 @@ import '../../../utils/error_extractor.dart';
 import '../../../utils/snackbar_helper.dart';
 import '../../ai/ai_chat_execution_mode_store.dart';
 import '../../ai/ai_chat_last_session_store.dart';
+import '../../ai/ai_chat_web_search_store.dart';
 import '../../ai/desktop/ai_chat_host.dart';
 import '../../ai/desktop/ai_desktop_session.dart';
 import 'ai_pet_layout.dart';
@@ -375,9 +376,11 @@ class AiPetController extends ChangeNotifier with WidgetsBindingObserver {
     _notifyChatSession(sessionId);
     _liveSessionId = sessionId;
     _liveRunId = null;
+    final webSearchEnabled = await AIChatWebSearchStore.load();
     await for (final chunk in _ai.sendMessageStream(
       sessionId: sessionId,
       content: text,
+      webSearchEnabled: webSearchEnabled,
       cancelToken: _streamCancel,
     )) {
       if (!_alive) return;

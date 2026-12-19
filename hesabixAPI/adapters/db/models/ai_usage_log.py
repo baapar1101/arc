@@ -33,6 +33,9 @@ class AIUsageLog(Base):
     input_tokens: Mapped[int] = mapped_column(Integer, nullable=False)
     output_tokens: Mapped[int] = mapped_column(Integer, nullable=False)
     cost: Mapped[float] = mapped_column(Numeric(18, 2), nullable=False, default=0)
+    credits: Mapped[float | None] = mapped_column(Numeric(18, 4), nullable=True)
+    input_credit_per_1k: Mapped[float | None] = mapped_column(Numeric(18, 4), nullable=True)
+    output_credit_per_1k: Mapped[float | None] = mapped_column(Numeric(18, 4), nullable=True)
     
     # روش پرداخت
     payment_method: Mapped[str] = mapped_column(

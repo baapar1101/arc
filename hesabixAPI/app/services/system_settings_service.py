@@ -77,6 +77,7 @@ SYSTEM_CONFIG_DEFAULT_TIMEZONE = "system_config_default_timezone"
 SYSTEM_CONFIG_ENABLE_REGISTRATION = "system_config_enable_registration"
 SYSTEM_CONFIG_ENABLE_EMAIL_VERIFICATION = "system_config_enable_email_verification"
 SYSTEM_CONFIG_SHOW_UNVERIFIED_CONTACT_REMINDER = "system_config_show_unverified_contact_reminder"
+SYSTEM_CONFIG_SHOW_MESSENGER_LINK_PROMPT = "system_config_show_messenger_link_prompt"
 SYSTEM_CONFIG_ENABLE_MAINTENANCE_MODE = "system_config_enable_maintenance_mode"
 SYSTEM_CONFIG_SUPPORT_TICKETS_ENABLED = "system_config_support_tickets_enabled"
 SYSTEM_CONFIG_SUPPORT_TICKET_AUTO_REPLY = "system_config_support_ticket_auto_reply_enabled"
@@ -194,6 +195,7 @@ def support_tickets_public_config_dict(db: Session) -> Dict[str, Any]:
 
 
 AI_PET_ENABLED_FOR_ALL_KEY = "ai_pet_enabled_for_all_businesses"
+AI_ADMIN_UNLIMITED_ACCESS_KEY = "ai_admin_unlimited_access"
 
 
 def is_ai_pet_enabled_for_all(db: Session) -> bool:
@@ -204,6 +206,17 @@ def is_ai_pet_enabled_for_all(db: Session) -> bool:
 
 def set_ai_pet_enabled_for_all(db: Session, enabled: bool) -> bool:
 	_upsert_setting_bool(db, AI_PET_ENABLED_FOR_ALL_KEY, bool(enabled))
+	return bool(enabled)
+
+
+def is_ai_admin_unlimited_access(db: Session) -> bool:
+	"""معافیت سقف کردیت برای مدیر سیستم و اپراتور پشتیبانی؛ پیش‌فرض خاموش است."""
+	raw = _get_setting_bool(db, AI_ADMIN_UNLIMITED_ACCESS_KEY)
+	return bool(raw)
+
+
+def set_ai_admin_unlimited_access(db: Session, enabled: bool) -> bool:
+	_upsert_setting_bool(db, AI_ADMIN_UNLIMITED_ACCESS_KEY, bool(enabled))
 	return bool(enabled)
 
 
@@ -951,6 +964,12 @@ def is_unverified_contact_reminder_enabled(db: Session) -> bool:
 	return True if raw is None else raw
 
 
+def is_messenger_link_prompt_enabled(db: Session) -> bool:
+	"""نمایش دیالوگ اتصال تلگرام/بله هنگام باز شدن برنامه؛ پیش‌فرض روشن."""
+	raw = _get_setting_bool(db, SYSTEM_CONFIG_SHOW_MESSENGER_LINK_PROMPT)
+	return True if raw is None else raw
+
+
 def get_business_creation_verification_requirement(db: Session) -> str:
 	"""
 	دریافت تنظیمات کنترل دسترسی ایجاد کسب و کار
@@ -1224,6 +1243,7 @@ def get_system_configuration(db: Session) -> Dict[str, Any]:
 		"enable_registration": (enable_registration if enable_registration is not None else True),
 		"enable_email_verification": (enable_email_verification if enable_email_verification is not None else True),
 		"show_unverified_contact_reminder": is_unverified_contact_reminder_enabled(db),
+		"show_messenger_link_prompt": is_messenger_link_prompt_enabled(db),
 		"enable_maintenance_mode": (enable_maintenance_mode if enable_maintenance_mode is not None else False),
 		"session_timeout": (session_timeout if session_timeout is not None else 30),
 		"mcp_oauth_session_days": get_mcp_oauth_session_days(db),
@@ -1284,6 +1304,7 @@ def set_system_configuration(
 	enable_registration: bool | None = None,
 	enable_email_verification: bool | None = None,
 	show_unverified_contact_reminder: bool | None = None,
+	show_messenger_link_prompt: bool | None = None,
 	enable_maintenance_mode: bool | None = None,
 	support_tickets_enabled: bool | None = None,
 	support_tickets_disabled_message: str | None = None,
@@ -1404,6 +1425,11 @@ def set_system_configuration(
 	if show_unverified_contact_reminder is not None:
 		_upsert_setting_bool(
 			db, SYSTEM_CONFIG_SHOW_UNVERIFIED_CONTACT_REMINDER, show_unverified_contact_reminder
+		)
+
+	if show_messenger_link_prompt is not None:
+		_upsert_setting_bool(
+			db, SYSTEM_CONFIG_SHOW_MESSENGER_LINK_PROMPT, show_messenger_link_prompt
 		)
 	
 	if enable_maintenance_mode is not None:

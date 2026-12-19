@@ -1,8 +1,15 @@
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:ion/chat/rich_content.dart';
 import 'package:ion/l10n/generated/app_localizations.dart';
 import 'package:ion/settings/chat_preferences.dart';
+import 'package:ion/shell/assistant_sheets.dart';
 import 'package:ion/shell/mode_picker.dart';
+import 'package:ion/shell/create_business_dialog.dart';
 import 'package:ion/shell/package_offer.dart';
+import 'package:ion/shell/quota_banner.dart';
+import 'package:ion/shell/upgrade_banner.dart';
 import 'package:ion/theme/ion_theme.dart';
 import 'package:ion/workspace/workspace_api.dart';
 import 'package:ion/workspace/workspace_controller.dart';
@@ -47,14 +54,17 @@ class _ChatColumnState extends State<ChatColumn> {
     final tail = messages.isEmpty ? '' : messages.last.content;
     final dictated = widget.workspace.dictatedText;
     if (dictated.isNotEmpty) {
-      final next = _input.text.trim().isEmpty ? dictated : '${_input.text.trim()} $dictated';
+      final next = _input.text.trim().isEmpty
+          ? dictated
+          : '${_input.text.trim()} $dictated';
       _input.value = TextEditingValue(
         text: next,
         selection: TextSelection.collapsed(offset: next.length),
       );
       widget.workspace.consumeDictation();
     }
-    if (tail != _tail || oldWidget.workspace.status != widget.workspace.status) {
+    if (tail != _tail ||
+        oldWidget.workspace.status != widget.workspace.status) {
       _tail = tail;
       _stickToBottom();
     }
@@ -73,9 +83,44 @@ class _ChatColumnState extends State<ChatColumn> {
 
   void _submit(String text) {
     final value = text.trim();
-    if (value.isEmpty || widget.workspace.sending) return;
+    if (value.isEmpty && widget.workspace.attachments.isEmpty) return;
     _input.clear();
-    widget.workspace.send(value);
+    widget.workspace.send(value, busySendMode: widget.chat.busySendMode);
+  }
+
+  Future<void> _attach() async {
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const [
+        'txt',
+        'md',
+        'csv',
+        'json',
+        'pdf',
+        'log',
+        'xml',
+        'html',
+        'htm',
+        'jpg',
+        'jpeg',
+        'png',
+        'webp',
+        'gif',
+        'bmp',
+        'docx',
+        'xlsx',
+        'xlsm',
+      ],
+      withData: true,
+    );
+    if (result == null || result.files.isEmpty) return;
+    final file = result.files.first;
+    final bytes = file.bytes;
+    if (bytes == null || bytes.isEmpty) {
+      widget.workspace.reportAttachmentError('EMPTY_FILE');
+      return;
+    }
+    await widget.workspace.attachFile(filename: file.name, bytes: bytes);
   }
 
   @override
@@ -87,52 +132,92 @@ class _ChatColumnState extends State<ChatColumn> {
 
     return ColoredBox(
       color: scheme.surface,
-      child: Column(
-        children: [
-          if (widget.showMenu || heading.isNotEmpty)
-            _TopBar(
-              showMenu: widget.showMenu,
-              title: heading,
-              onMenu: widget.onMenu,
-            ),
-          Expanded(child: _body(l10n, workspace)),
-          if (workspace.needsApproval) _ApprovalBar(workspace: workspace, l10n: l10n),
-          if (workspace.hasBusiness && _notice(l10n, workspace) != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 12, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      _notice(l10n, workspace)!,
-                      textAlign: TextAlign.center,
-                      style: ionText(size: 13, height: 1.6, color: scheme.error),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: l10n.dismissError,
-                    onPressed: workspace.dismissError,
-                    icon: Icon(Icons.close_rounded, size: 18, color: scheme.error),
-                  ),
-                ],
+      child: SafeArea(
+        child: Column(
+          children: [
+            if (widget.showMenu || heading.isNotEmpty || workspace.onBasePlan)
+              _TopBar(
+                showMenu: widget.showMenu,
+                title: heading,
+                onMenu: widget.onMenu,
+                showUpgrade: workspace.onBasePlan,
+                onUpgrade: () => openPackageOffer(context, workspace),
+                onSkills: workspace.hasBusiness
+                    ? () => showSkillsSheet(context, workspace)
+                    : null,
+                onMemory: workspace.hasBusiness
+                    ? () => showMemorySheet(context, workspace)
+                    : null,
               ),
-            ),
-          if (workspace.hasBusiness &&
-              workspace.packageActive &&
-              workspace.messages.isNotEmpty &&
-              workspace.voice == null)
-            _Composer(
-              workspace: workspace,
-              controller: _input,
-              focusNode: _focus,
-              chat: widget.chat,
-              sending: workspace.sending,
-              onSubmit: _submit,
-              onStop: workspace.stop,
-              onDictate: () => workspace.showVoice(VoiceMode.dictate),
-              onLive: () => workspace.showVoice(VoiceMode.live),
-            ),
-        ],
+            if (!workspace.todos.isEmpty)
+              _TodoStrip(todos: workspace.todos, l10n: l10n),
+            if (workspace.activatedSkills.isNotEmpty)
+              _SkillChips(skills: workspace.activatedSkills),
+            Expanded(child: _body(l10n, workspace)),
+            if (workspace.pendingQuestion != null &&
+                !workspace.pendingQuestion!.isEmpty)
+              _QuestionBar(workspace: workspace, l10n: l10n),
+            if (workspace.needsApproval)
+              _ApprovalBar(workspace: workspace, l10n: l10n),
+            if (workspace.hasBusiness && _notice(l10n, workspace) != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 12, 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _notice(l10n, workspace)!,
+                        textAlign: TextAlign.center,
+                        style: ionText(
+                          size: 13,
+                          height: 1.6,
+                          color: scheme.error,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: l10n.dismissError,
+                      onPressed: workspace.dismissError,
+                      icon: Icon(
+                        Icons.close_rounded,
+                        size: 18,
+                        color: scheme.error,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            if (workspace.hasBusiness &&
+                workspace.packageActive &&
+                workspace.messages.isNotEmpty &&
+                workspace.quotaBlocked &&
+                workspace.voice == null)
+              QuotaBanner(workspace: workspace),
+            if (workspace.hasBusiness &&
+                workspace.packageActive &&
+                workspace.messages.isNotEmpty &&
+                workspace.voice == null &&
+                !workspace.quotaBlocked)
+              UpgradeBanner(workspace: workspace),
+            if (workspace.hasBusiness &&
+                workspace.packageActive &&
+                workspace.messages.isNotEmpty &&
+                workspace.voice == null &&
+                !workspace.quotaBlocked)
+              _Composer(
+                workspace: workspace,
+                controller: _input,
+                focusNode: _focus,
+                chat: widget.chat,
+                sending: workspace.sending,
+                onSubmit: _submit,
+                onStop: workspace.stop,
+                onDictate: () => workspace.showVoice(VoiceMode.dictate),
+                onLive: () => workspace.showVoice(VoiceMode.live),
+                onAttach: _attach,
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -141,19 +226,28 @@ class _ChatColumnState extends State<ChatColumn> {
     if (workspace.loading && workspace.businesses.isEmpty) {
       return const Center(child: CircularProgressIndicator(strokeWidth: 2));
     }
-    if (workspace.hasBusiness && workspace.packageResolved && !workspace.packageActive) {
+    if (workspace.hasBusiness &&
+        workspace.packageResolved &&
+        !workspace.packageActive) {
       return PackageOffer(workspace: workspace);
     }
-    if (workspace.hasBusiness && !workspace.packageResolved && !workspace.loading) {
+    if (workspace.hasBusiness &&
+        !workspace.packageResolved &&
+        !workspace.loading) {
       return const Center(child: CircularProgressIndicator(strokeWidth: 2));
     }
     if (!workspace.hasBusiness) {
-      final failed = workspace.errorCode != null;
+      final failed = workspace.errorCode != null &&
+          workspace.errorCode != 'CHAT_NOTICE';
       return _EmptyMessage(
         title: failed ? l10n.errorGeneric : l10n.noBusinessTitle,
-        body: failed ? (_notice(l10n, workspace) ?? l10n.errorGeneric) : l10n.noBusinessBody,
-        actionLabel: failed ? l10n.retryLabel : null,
-        onAction: failed ? workspace.load : null,
+        body: failed
+            ? (_notice(l10n, workspace) ?? l10n.errorGeneric)
+            : l10n.noBusinessBody,
+        actionLabel: failed ? l10n.retryLabel : l10n.createBusinessTitle,
+        onAction: failed
+            ? workspace.load
+            : () => showCreateBusinessDialog(context, workspace),
       );
     }
     if (workspace.voice != null) {
@@ -170,6 +264,7 @@ class _ChatColumnState extends State<ChatColumn> {
         focusNode: _focus,
         chat: widget.chat,
         onSubmit: _submit,
+        onAttach: _attach,
       );
     }
     return ListView.builder(
@@ -181,7 +276,12 @@ class _ChatColumnState extends State<ChatColumn> {
         if (index >= workspace.messages.length) {
           return _StatusLine(label: _statusText(l10n, workspace.status));
         }
-        return _Bubble(message: workspace.messages[index]);
+        return _Bubble(
+          message: workspace.messages[index],
+          files: workspace.generatedFilesFor(workspace.messages[index]),
+          onDownload: workspace.downloadGeneratedFile,
+          onCancelSubagent: workspace.sending ? workspace.stop : null,
+        );
       },
     );
   }
@@ -192,15 +292,24 @@ class _TopBar extends StatelessWidget {
     required this.showMenu,
     required this.title,
     required this.onMenu,
+    this.showUpgrade = false,
+    this.onUpgrade,
+    this.onSkills,
+    this.onMemory,
   });
 
   final bool showMenu;
   final String title;
   final VoidCallback onMenu;
+  final bool showUpgrade;
+  final VoidCallback? onUpgrade;
+  final VoidCallback? onSkills;
+  final VoidCallback? onMemory;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
     return SizedBox(
       height: 56,
       child: Padding(
@@ -210,7 +319,7 @@ class _TopBar extends StatelessWidget {
             if (showMenu)
               IconButton(
                 key: const Key('open-sidebar'),
-                tooltip: AppLocalizations.of(context).openMenu,
+                tooltip: l10n.openMenu,
                 onPressed: onMenu,
                 icon: Icon(Icons.menu_rounded, color: scheme.onSurface),
               )
@@ -225,7 +334,31 @@ class _TopBar extends StatelessWidget {
                 style: ionText(size: 15, weight: FontWeight.w600),
               ),
             ),
-            const SizedBox(width: 48),
+            if (onSkills != null)
+              IconButton(
+                key: const Key('open-skills'),
+                tooltip: l10n.skillsTitle,
+                onPressed: onSkills,
+                icon: Icon(
+                  Icons.auto_awesome_outlined,
+                  color: scheme.onSurface,
+                ),
+              ),
+            if (onMemory != null)
+              IconButton(
+                key: const Key('open-memory'),
+                tooltip: l10n.memoryTitle,
+                onPressed: onMemory,
+                icon: Icon(Icons.psychology_outlined, color: scheme.onSurface),
+              ),
+            if (showUpgrade)
+              TextButton(
+                key: const Key('upgrade-topbar'),
+                onPressed: onUpgrade,
+                child: Text(l10n.upgradeNow),
+              )
+            else if (onSkills == null && onMemory == null)
+              const SizedBox(width: 48),
           ],
         ),
       ),
@@ -241,6 +374,7 @@ class _Home extends StatelessWidget {
     required this.focusNode,
     required this.chat,
     required this.onSubmit,
+    required this.onAttach,
   });
 
   final AppLocalizations l10n;
@@ -249,14 +383,24 @@ class _Home extends StatelessWidget {
   final FocusNode focusNode;
   final ChatPreferences chat;
   final ValueChanged<String> onSubmit;
+  final VoidCallback onAttach;
 
   @override
   Widget build(BuildContext context) {
     final suggestions = workspace.suggestions.isEmpty
         ? [
-            IonSuggestion(label: l10n.suggestToday, prompt: l10n.suggestTodayPrompt),
-            IonSuggestion(label: l10n.suggestBalances, prompt: l10n.suggestBalancesPrompt),
-            IonSuggestion(label: l10n.suggestNext, prompt: l10n.suggestNextPrompt),
+            IonSuggestion(
+              label: l10n.suggestToday,
+              prompt: l10n.suggestTodayPrompt,
+            ),
+            IonSuggestion(
+              label: l10n.suggestBalances,
+              prompt: l10n.suggestBalancesPrompt,
+            ),
+            IonSuggestion(
+              label: l10n.suggestNext,
+              prompt: l10n.suggestNextPrompt,
+            ),
           ]
         : workspace.suggestions;
     return LayoutBuilder(
@@ -268,29 +412,40 @@ class _Home extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                    Text(
-                      l10n.startTitle,
-                      textAlign: TextAlign.center,
-                      style: ionText(size: 28, weight: FontWeight.w600, height: 1.45),
+                Text(
+                  l10n.startTitle,
+                  textAlign: TextAlign.center,
+                  style: ionText(
+                    size: 28,
+                    weight: FontWeight.w600,
+                    height: 1.45,
+                  ),
+                ),
+                const SizedBox(height: 28),
+                if (!workspace.quotaBlocked)
+                  for (final suggestion in suggestions)
+                    _SuggestionRow(
+                      suggestion: suggestion,
+                      onTap: () => workspace.send(suggestion.prompt),
                     ),
-                    const SizedBox(height: 28),
-                    for (final suggestion in suggestions)
-                      _SuggestionRow(
-                        suggestion: suggestion,
-                        onTap: () => workspace.send(suggestion.prompt),
-                      ),
-                    const SizedBox(height: 20),
-                    _Composer(
-                      workspace: workspace,
-                      controller: input,
-                      focusNode: focusNode,
-                      chat: chat,
-                      sending: workspace.sending,
-                      onSubmit: onSubmit,
-                      onStop: workspace.stop,
-                      onDictate: () => workspace.showVoice(VoiceMode.dictate),
-                      onLive: () => workspace.showVoice(VoiceMode.live),
-                    ),
+                const SizedBox(height: 20),
+                if (workspace.quotaBlocked)
+                  QuotaBanner(workspace: workspace)
+                else
+                  UpgradeBanner(workspace: workspace),
+                if (!workspace.quotaBlocked)
+                  _Composer(
+                    workspace: workspace,
+                    controller: input,
+                    focusNode: focusNode,
+                    chat: chat,
+                    sending: workspace.sending,
+                    onSubmit: onSubmit,
+                    onStop: workspace.stop,
+                    onDictate: () => workspace.showVoice(VoiceMode.dictate),
+                    onLive: () => workspace.showVoice(VoiceMode.live),
+                    onAttach: onAttach,
+                  ),
               ],
             ),
           ),
@@ -365,7 +520,11 @@ class _SuggestionRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
           child: Row(
             children: [
-              Icon(_suggestionIcon(suggestion.icon), size: 20, color: scheme.onSurfaceVariant),
+              Icon(
+                _suggestionIcon(suggestion.icon),
+                size: 20,
+                color: scheme.onSurfaceVariant,
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -382,13 +541,22 @@ class _SuggestionRow extends StatelessWidget {
 }
 
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.message});
+  const _Bubble({
+    required this.message,
+    required this.files,
+    required this.onDownload,
+    this.onCancelSubagent,
+  });
 
   final IonMessage message;
+  final List<IonAttachment> files;
+  final Future<void> Function(IonAttachment file) onDownload;
+  final VoidCallback? onCancelSubagent;
 
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context);
     final body = message.fromUser
         ? SelectionArea(
             child: Text(
@@ -405,7 +573,9 @@ class _Bubble extends StatelessWidget {
         child: DecoratedBox(
           decoration: message.fromUser
               ? BoxDecoration(
-                  color: dark ? const Color(0xFF243044) : const Color(0xFFE7F0FE),
+                  color: dark
+                      ? const Color(0xFF243044)
+                      : const Color(0xFFE7F0FE),
                   borderRadius: BorderRadius.circular(18),
                 )
               : const BoxDecoration(),
@@ -414,7 +584,105 @@ class _Bubble extends StatelessWidget {
               horizontal: message.fromUser ? 16 : 4,
               vertical: message.fromUser ? 12 : 4,
             ),
-            child: body,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                body,
+                if (message.subagents.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  for (final card in message.subagents)
+                    _SubagentCard(
+                      card: card,
+                      onCancel: card.isActive ? onCancelSubagent : null,
+                    ),
+                ],
+                if (message.queued)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      l10n.queuedLabel,
+                      style: ionText(
+                        size: 12,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                if (files.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  for (final file in files)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: OutlinedButton.icon(
+                        onPressed: () => onDownload(file),
+                        icon: const Icon(Icons.download_outlined, size: 18),
+                        label: Text('${l10n.downloadFile}: ${file.filename}'),
+                      ),
+                    ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SubagentCard extends StatelessWidget {
+  const _SubagentCard({required this.card, this.onCancel});
+
+  final IonSubagentCard card;
+  final VoidCallback? onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final status = card.isError
+        ? l10n.subagentError
+        : card.isActive
+        ? l10n.subagentActive
+        : l10n.subagentDone;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHighest.withValues(alpha: 0.7),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.subagentLabel,
+                      style: ionText(size: 12, color: scheme.onSurfaceVariant),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      card.goal.isEmpty ? l10n.subagentLabel : card.goal,
+                      style: ionText(size: 14, weight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      status,
+                      style: ionText(size: 12, color: scheme.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+              if (onCancel != null)
+                IconButton(
+                  key: Key('subagent-cancel-${card.id}'),
+                  tooltip: l10n.stopLabel,
+                  onPressed: onCancel,
+                  icon: Icon(Icons.stop_circle_outlined, color: scheme.error),
+                ),
+            ],
           ),
         ),
       ),
@@ -455,6 +723,135 @@ class _StatusLine extends StatelessWidget {
   }
 }
 
+class _TodoStrip extends StatelessWidget {
+  const _TodoStrip({required this.todos, required this.l10n});
+
+  final IonTodoSnapshot todos;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final title = todos.planTitle.isEmpty ? l10n.todosTitle : todos.planTitle;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                '$title  ${todos.completed}/${todos.total}',
+                key: const Key('todo-strip'),
+                style: ionText(size: 13, weight: FontWeight.w600),
+              ),
+              const SizedBox(height: 6),
+              for (final item in todos.items.take(6))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text(
+                    '${item.done
+                        ? '✓'
+                        : item.status == 'in_progress'
+                        ? '◉'
+                        : '○'}  ${item.title}',
+                    style: ionText(size: 13, color: scheme.onSurfaceVariant),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SkillChips extends StatelessWidget {
+  const _SkillChips({required this.skills});
+
+  final List<String> skills;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: [
+          for (final skill in skills)
+            Chip(
+              key: Key('activated-skill-$skill'),
+              label: Text(skill, style: ionText(size: 12)),
+              visualDensity: VisualDensity.compact,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuestionBar extends StatelessWidget {
+  const _QuestionBar({required this.workspace, required this.l10n});
+
+  final WorkspaceController workspace;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final question = workspace.pendingQuestion!;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                question.title.isEmpty ? l10n.questionTitle : question.title,
+                key: const Key('question-bar'),
+                style: ionText(size: 14, weight: FontWeight.w600),
+              ),
+              for (final item in question.questions) ...[
+                const SizedBox(height: 8),
+                Text(item.prompt, style: ionText(size: 13)),
+                if (item.options.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final option in item.options)
+                        ActionChip(
+                          key: Key('question-option-${option.id}'),
+                          label: Text(option.label),
+                          onPressed: workspace.sending
+                              ? null
+                              : () => workspace.send(option.label),
+                        ),
+                    ],
+                  ),
+                ],
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ApprovalBar extends StatelessWidget {
   const _ApprovalBar({required this.workspace, required this.l10n});
 
@@ -467,28 +864,31 @@ class _ApprovalBar extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(l10n.approvalTitle, style: ionText(size: 14)),
-                  ),
-                  const SizedBox(width: 8),
-                  FilledButton(
-                    onPressed: workspace.sending
-                        ? null
-                        : () => workspace.send(l10n.approvalConfirm, approveWrites: true),
-                    child: Text(l10n.approvalConfirm),
-                  ),
-                ],
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(l10n.approvalTitle, style: ionText(size: 14)),
               ),
-            ),
+              const SizedBox(width: 8),
+              FilledButton(
+                onPressed: workspace.sending
+                    ? null
+                    : () => workspace.send(
+                        l10n.approvalConfirm,
+                        approveWrites: true,
+                      ),
+                child: Text(l10n.approvalConfirm),
+              ),
+            ],
           ),
+        ),
+      ),
     );
   }
 }
@@ -504,6 +904,7 @@ class _Composer extends StatelessWidget {
     required this.onStop,
     required this.onDictate,
     required this.onLive,
+    required this.onAttach,
   });
 
   final WorkspaceController workspace;
@@ -515,35 +916,42 @@ class _Composer extends StatelessWidget {
   final VoidCallback onStop;
   final VoidCallback onDictate;
   final VoidCallback onLive;
+  final VoidCallback onAttach;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return ListenableBuilder(
       listenable: Listenable.merge([controller, chat]),
       builder: (context, _) {
         final hasText = controller.text.trim().isNotEmpty;
+        final canSend = hasText || workspace.attachments.isNotEmpty;
         return Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: dark ? scheme.surfaceContainerHighest : scheme.surface,
-                  borderRadius: BorderRadius.circular(26),
-                  border: Border.all(color: scheme.outline),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 4, 8, 6),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (workspace.businesses.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(start: 4, top: 2),
-                          child: ChatContextBar(workspace: workspace),
-                        ),
-                      Row(
+            decoration: BoxDecoration(
+              color: ionRaised(scheme),
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(color: scheme.outline),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 4, 8, 6),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (workspace.businesses.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        start: 4,
+                        top: 2,
+                      ),
+                      child: ChatContextBar(workspace: workspace),
+                    ),
+                  if (workspace.uploadingAttachment ||
+                      workspace.attachments.isNotEmpty)
+                    _AttachmentStrip(workspace: workspace),
+                  Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Expanded(
@@ -557,12 +965,26 @@ class _Composer extends StatelessWidget {
                               ? TextInputAction.send
                               : TextInputAction.newline,
                           style: ionText(size: 16),
-                          onSubmitted: chat.enterToSend ? onSubmit : null,
+                          enabled: !workspace.quotaBlocked,
+                          onSubmitted: chat.enterToSend && !workspace.quotaBlocked
+                              ? onSubmit
+                              : null,
                           decoration: ionBareField(
-                            hint: l10n.composerHint,
-                            hintStyle: ionText(size: 16, color: scheme.onSurfaceVariant),
+                            hint: workspace.pendingQuestion == null
+                                ? l10n.composerHint
+                                : l10n.questionAnswerHint,
+                            hintStyle: ionText(
+                              size: 16,
+                              color: scheme.onSurfaceVariant,
+                            ),
                           ),
                         ),
+                      ),
+                      _RoundButton(
+                        key: const Key('chat-attach'),
+                        tooltip: l10n.attachFile,
+                        icon: Icons.attach_file_rounded,
+                        onTap: onAttach,
                       ),
                       if (sending)
                         _RoundButton(
@@ -571,8 +993,8 @@ class _Composer extends StatelessWidget {
                           icon: Icons.stop_rounded,
                           filled: true,
                           onTap: onStop,
-                        )
-                      else if (hasText)
+                        ),
+                      if (canSend)
                         _RoundButton(
                           key: const Key('chat-send'),
                           tooltip: l10n.sendLabel,
@@ -596,13 +1018,80 @@ class _Composer extends StatelessWidget {
                         ),
                       ],
                     ],
-                      ),
-                    ],
                   ),
-                ),
+                ],
               ),
+            ),
+          ),
         );
       },
+    );
+  }
+}
+
+class _AttachmentStrip extends StatelessWidget {
+  const _AttachmentStrip({required this.workspace});
+
+  final WorkspaceController workspace;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 6, 4, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (workspace.uploadingAttachment) ...[
+            Text(
+              l10n.uploadingFile(workspace.uploadName),
+              style: ionText(size: 12, color: scheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: 6),
+            LinearProgressIndicator(
+              value: workspace.uploadProgress > 0
+                  ? workspace.uploadProgress
+                  : null,
+            ),
+            if (workspace.attachments.isNotEmpty) const SizedBox(height: 8),
+          ],
+          if (workspace.attachments.isNotEmpty)
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final item in workspace.attachments)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 6),
+                      child: InputChip(
+                        avatar:
+                            item.isImage &&
+                                item.previewBytes != null &&
+                                item.previewBytes!.isNotEmpty
+                            ? ClipRRect(
+                                borderRadius: BorderRadius.circular(6),
+                                child: Image.memory(
+                                  Uint8List.fromList(item.previewBytes!),
+                                  width: 28,
+                                  height: 28,
+                                  fit: BoxFit.cover,
+                                ),
+                              )
+                            : const Icon(
+                                Icons.insert_drive_file_outlined,
+                                size: 18,
+                              ),
+                        label: Text(item.filename, style: ionText(size: 12)),
+                        onDeleted: () => workspace.removeAttachment(item),
+                        deleteButtonTooltipMessage: l10n.removeAttachment,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -633,7 +1122,7 @@ class _RoundButton extends StatelessWidget {
         child: Material(
           color: background,
           shape: const CircleBorder(),
-            child: InkWell(
+          child: InkWell(
             customBorder: const CircleBorder(),
             onTap: onTap,
             child: SizedBox(
@@ -666,7 +1155,10 @@ class _VoiceStage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(title, style: ionText(size: 22, weight: FontWeight.w600, height: 1.45)),
+            Text(
+              title,
+              style: ionText(size: 22, weight: FontWeight.w600, height: 1.45),
+            ),
             const SizedBox(height: 28),
             DecoratedBox(
               decoration: BoxDecoration(
@@ -685,7 +1177,7 @@ class _VoiceStage extends StatelessWidget {
             ),
             const SizedBox(height: 22),
             Text(
-              _voiceLine(workspace, status),
+              _voiceLine(l10n, workspace, status),
               textAlign: TextAlign.center,
               style: ionText(
                 size: 15,
@@ -693,14 +1185,20 @@ class _VoiceStage extends StatelessWidget {
                 color: _voiceFailed(workspace) ? scheme.error : null,
               ),
             ),
-            if (!live && workspace.voiceStatus != 'listening' && workspace.voiceStatus != 'transcribing') ...[
+            if (!live &&
+                workspace.voiceStatus != 'listening' &&
+                workspace.voiceStatus != 'transcribing') ...[
               const SizedBox(height: 8),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 360),
                 child: Text(
                   l10n.voiceDictateHint,
                   textAlign: TextAlign.center,
-                  style: ionText(size: 13, height: 1.6, color: scheme.onSurfaceVariant),
+                  style: ionText(
+                    size: 13,
+                    height: 1.6,
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             ],
@@ -722,7 +1220,11 @@ class _VoiceStage extends StatelessWidget {
                 child: Text(
                   workspace.voiceReply,
                   textAlign: TextAlign.center,
-                  style: ionText(size: 16, height: 1.7, color: scheme.onSurfaceVariant),
+                  style: ionText(
+                    size: 16,
+                    height: 1.7,
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             ],
@@ -730,8 +1232,14 @@ class _VoiceStage extends StatelessWidget {
             if (!live && workspace.voiceStatus != 'listening')
               FilledButton(
                 key: const Key('voice-capture'),
-                onPressed: workspace.voiceBusy ? null : workspace.startDictation,
-                child: Text(workspace.voiceBusy ? l10n.voiceTranscribing : l10n.voiceCapture),
+                onPressed: workspace.voiceBusy
+                    ? null
+                    : workspace.startDictation,
+                child: Text(
+                  workspace.voiceBusy
+                      ? l10n.voiceTranscribing
+                      : l10n.voiceCapture,
+                ),
               )
             else if (!live)
               FilledButton(
@@ -739,7 +1247,10 @@ class _VoiceStage extends StatelessWidget {
                 onPressed: workspace.finishDictation,
                 child: Text(l10n.voiceFinish),
               ),
-            TextButton(onPressed: workspace.hideVoice, child: Text(l10n.voiceClose)),
+            TextButton(
+              onPressed: workspace.hideVoice,
+              child: Text(l10n.voiceClose),
+            ),
           ],
         ),
       ),
@@ -752,8 +1263,14 @@ bool _voiceFailed(WorkspaceController workspace) {
   return error.isNotEmpty;
 }
 
-String _voiceLine(WorkspaceController workspace, String status) {
+String _voiceLine(
+  AppLocalizations l10n,
+  WorkspaceController workspace,
+  String status,
+) {
   final error = workspace.voiceError?.trim() ?? '';
+  if (error == 'MIC_DENIED') return l10n.voiceMicDenied;
+  if (error == 'MIC_OPEN_FAILED') return l10n.voiceUnavailable;
   if (error.isNotEmpty) return error;
   return status;
 }
@@ -776,14 +1293,25 @@ String _voiceStatus(AppLocalizations l10n, WorkspaceController workspace) {
     case 'failed':
       return '';
     default:
-      return workspace.voice == VoiceMode.live ? l10n.voiceConnecting : l10n.voiceCapture;
+      return workspace.voice == VoiceMode.live
+          ? l10n.voiceConnecting
+          : l10n.voiceCapture;
   }
 }
 
 String? _notice(AppLocalizations l10n, WorkspaceController workspace) {
   final code = workspace.errorCode;
   if (code == null || code.isEmpty) return null;
+  if (code == 'QUOTA_EXCEEDED' || code == 'CREDIT') return null;
   if (code == 'NETWORK') return l10n.errorNetwork;
+  if (code == 'EMPTY_FILE') return l10n.emptyFile;
+  if (code == 'UNSUPPORTED_FILE_TYPE' ||
+      code == 'FILE_TOO_LARGE' ||
+      code == 'TOO_MANY_ATTACHMENTS') {
+    final message = workspace.errorMessage?.trim() ?? '';
+    if (message.isNotEmpty && message != code) return message;
+    return l10n.attachmentFailed;
+  }
   if (code == 'MODEL_NOT_ALLOWED') {
     final message = workspace.errorMessage?.trim() ?? '';
     if (message.isNotEmpty && message != code) return message;
@@ -797,7 +1325,9 @@ String? _notice(AppLocalizations l10n, WorkspaceController workspace) {
 String _statusText(AppLocalizations l10n, String? raw) {
   final value = raw?.trim() ?? '';
   if (value.isEmpty) return l10n.workingLabel;
-  if (RegExp(r'[\u0600-\u06FF]').hasMatch(value) || value.contains(' ')) return value;
+  if (RegExp(r'[\u0600-\u06FF]').hasMatch(value) || value.contains(' ')) {
+    return value;
+  }
   return l10n.workingLabel;
 }
 

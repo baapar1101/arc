@@ -232,6 +232,7 @@ async def ai_voice_ws(websocket: WebSocket):
 	ACTIVITY_TIMEOUT_SECONDS = 300  # 5 minutes inactivity timeout
 	request_model: Optional[str] = None
 	execution_mode: Optional[str] = None
+	web_search_enabled: bool = True
 	realtime_lane = None
 	not_started_sent = False
 	stt = None
@@ -480,6 +481,7 @@ async def ai_voice_ws(websocket: WebSocket):
 					session_id=session_id,
 					request_model=request_model,
 					execution_mode=execution_mode,
+					web_search_enabled=web_search_enabled,
 					user_query=text,
 					approve_writes=False,
 					channel="voice",
@@ -886,6 +888,13 @@ async def ai_voice_ws(websocket: WebSocket):
 							if payload.get("execution_mode")
 							else None
 						)
+						if "web_search_enabled" in payload:
+							web_search_enabled = bool(payload.get("web_search_enabled"))
+							ai_session.web_search_enabled = web_search_enabled
+							db2.commit()
+						else:
+							stored = getattr(ai_session, "web_search_enabled", None)
+							web_search_enabled = True if stored is None else bool(stored)
 						requested_language = str(payload.get("language") or "").strip()
 						if requested_language:
 							locale = negotiate_locale(requested_language)
@@ -960,6 +969,7 @@ async def ai_voice_ws(websocket: WebSocket):
 									request_text=request_text,
 									request_model=request_model,
 									execution_mode=execution_mode,
+									web_search_enabled=web_search_enabled,
 									send_event=send_event,
 									tr=tr,
 								)

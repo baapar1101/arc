@@ -39,6 +39,7 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
   bool _enableRegistration = true;
   bool _enableEmailVerification = true;
   bool _showUnverifiedContactReminder = true;
+  bool _showMessengerLinkPrompt = true;
   bool _enableMaintenanceMode = false;
   bool _supportTicketsEnabled = true;
   bool _supportTicketAutoReply = false;
@@ -192,6 +193,8 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
           _enableEmailVerification = data['enable_email_verification'] as bool? ?? true;
           _showUnverifiedContactReminder =
               _asConfigBool(data['show_unverified_contact_reminder'], true);
+          _showMessengerLinkPrompt =
+              _asConfigBool(data['show_messenger_link_prompt'], true);
           _enableMaintenanceMode = data['enable_maintenance_mode'] as bool? ?? false;
           _supportTicketsEnabled = data['support_tickets_enabled'] as bool? ?? true;
           _supportTicketAutoReply = data['support_ticket_auto_reply_enabled'] as bool? ?? false;
@@ -474,6 +477,13 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                       onChanged: (value) =>
                           setState(() => _showUnverifiedContactReminder = value),
                       subtitle: t.aSystemConfigurationPageShowUnverifiedContactReminderHint,
+                    ),
+                    _buildSwitchField(
+                      label: t.aSystemConfigurationPageShowMessengerLinkPrompt,
+                      value: _showMessengerLinkPrompt,
+                      onChanged: (value) =>
+                          setState(() => _showMessengerLinkPrompt = value),
+                      subtitle: t.aSystemConfigurationPageShowMessengerLinkPromptHint,
                     ),
                     _buildNumberField(
                       label: t.sessionTimeoutMinutes,
@@ -1344,6 +1354,7 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
         'enable_registration': _enableRegistration,
         'enable_email_verification': _enableEmailVerification,
         'show_unverified_contact_reminder': _showUnverifiedContactReminder,
+        'show_messenger_link_prompt': _showMessengerLinkPrompt,
         'session_timeout': _sessionTimeout,
         'mcp_oauth_session_days': _mcpOauthSessionDays,
         'business_creation_verification_requirement': _businessCreationRequirement,
@@ -1406,6 +1417,7 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
           'enable_registration',
           'enable_email_verification',
           'show_unverified_contact_reminder',
+          'show_messenger_link_prompt',
           'session_timeout',
           'mcp_oauth_session_days',
           'business_creation_verification_requirement',

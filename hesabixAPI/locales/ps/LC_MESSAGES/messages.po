@@ -3340,7 +3340,7 @@ msgid "GATEWAY_DISABLED"
 msgstr "درگاه تادیه غیرفعال دی"
 
 msgid "GATEWAY_INIT_FAILED"
-msgstr "امکان جوړول تراکنش په زرین‌پال نه دی"
+msgstr "امکان جوړول تراکنش په درگاه تادیه نه دی"
 
 msgid "GATEWAY_NOT_CONFIGURED"
 msgstr "لپاره فعال‌سازی، ټاکل درگاه اړین دی"
@@ -6227,7 +6227,7 @@ msgid "QUICK_SALE_CHANGE_ALLOCATION_INVALID"
 msgstr "ردیف برگشت {detail} نامعتبر دی"
 
 msgid "QUOTA_EXCEEDED"
-msgstr "سهمیه رایگان تمام شوی دی. باقیپاتې: {detail} توکن"
+msgstr "د دې پلان سهمیه خلاصه شوې. پاتې: {credits_remaining} کردیت. د ریست انتظار وکړئ یا پلان لوړ کړئ."
 
 msgid "RUN_NOT_EDITABLE"
 msgstr "اجرای حقوق په حالت {detail} قابل سمول نه دی."

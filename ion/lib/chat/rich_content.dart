@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:ion/theme/app_fonts.dart';
 import 'package:ion/theme/ion_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -47,11 +48,17 @@ class IonChart {
 }
 
 class IonTable {
-  const IonTable({required this.headers, required this.rows, this.title});
+  const IonTable({
+    required this.headers,
+    required this.rows,
+    this.title,
+    this.aligns = const [],
+  });
 
   final String? title;
   final List<String> headers;
   final List<List<String>> rows;
+  final List<String> aligns;
 }
 
 class RichBlock {
@@ -159,13 +166,15 @@ IonTable? _tableFromPipes(List<String> lines) {
   if (rows.length >= 2 && rows[1].every(_isSeparatorCell)) start = 2;
   if (start >= rows.length) return null;
   final width = rows.first.length;
+  final body = [
+    for (final row in rows.skip(start))
+      if (!row.every(_isSeparatorCell))
+        [for (var column = 0; column < width; column++) column < row.length ? row[column] : ''],
+  ];
   return IonTable(
     headers: rows.first,
-    rows: [
-      for (final row in rows.skip(start))
-        if (!row.every(_isSeparatorCell))
-          [for (var column = 0; column < width; column++) column < row.length ? row[column] : ''],
-    ],
+    rows: body,
+    aligns: _inferAligns(rows.first, body),
   );
 }
 
@@ -204,12 +213,24 @@ IonChart? _chartFromJson(String raw) {
   if (series.every((item) => item.values.isEmpty)) return null;
   final labels = decoded['labels'];
   return IonChart(
-    type: decoded['type']?.toString() ?? 'bar',
+    type: _chartType(decoded['type']?.toString() ?? 'bar'),
     title: decoded['title']?.toString() ?? '',
     labels: labels is List ? labels.map((item) => item.toString()).toList() : const [],
     series: series,
     unit: decoded['unit']?.toString(),
   );
+}
+
+String _chartType(String raw) {
+  switch (raw.toLowerCase().trim()) {
+    case 'line':
+      return 'line';
+    case 'pie':
+    case 'donut':
+      return 'pie';
+    default:
+      return 'bar';
+  }
 }
 
 IonTable? _tableFromJson(String raw) {
@@ -243,7 +264,7 @@ IonTable? _tableFromJson(String raw) {
       if (row is List) {
         body.add([
           for (var index = 0; index < math.max(headers.length, row.length); index++)
-            index < row.length ? row[index].toString() : '',
+            index < row.length ? _cellText(row[index]) : '',
         ]);
       } else if (row is Map) {
         if (keys.isEmpty) {
@@ -251,16 +272,30 @@ IonTable? _tableFromJson(String raw) {
           headers.addAll(keys);
         }
         body.add([
-          for (final key in keys) row[key]?.toString() ?? '',
+          for (final key in keys) _cellText(row[key]),
         ]);
       }
     }
   }
   if (headers.isEmpty || body.isEmpty) return null;
   final width = headers.length;
+  final aligns = <String>[];
+  if (columns is List && columns.isNotEmpty) {
+    for (var index = 0; index < width; index++) {
+      final item = index < columns.length ? columns[index] : null;
+      if (item is Map) {
+        aligns.add(item['align']?.toString() ?? 'right');
+      } else {
+        aligns.add('right');
+      }
+    }
+  } else {
+    aligns.addAll(_inferAligns(headers, body));
+  }
   return IonTable(
     title: decoded['title']?.toString(),
     headers: headers,
+    aligns: aligns,
     rows: [
       for (final row in body)
         [for (var index = 0; index < width; index++) index < row.length ? row[index] : ''],
@@ -269,10 +304,23 @@ IonTable? _tableFromJson(String raw) {
 }
 
 Map<String, dynamic>? _jsonMap(String raw) {
-  try {
-    final decoded = jsonDecode(raw.trim());
+  final trimmed = raw.trim();
+  Map<String, dynamic>? asMap(Object? decoded) {
     if (decoded is Map) return Map<String, dynamic>.from(decoded);
+    return null;
+  }
+
+  try {
+    final mapped = asMap(jsonDecode(trimmed));
+    if (mapped != null) return mapped;
   } catch (_) {}
+  final start = trimmed.indexOf('{');
+  final end = trimmed.lastIndexOf('}');
+  if (start >= 0 && end > start) {
+    try {
+      return asMap(jsonDecode(trimmed.substring(start, end + 1)));
+    } catch (_) {}
+  }
   return null;
 }
 
@@ -282,6 +330,90 @@ List<double> _numbers(Object? raw) {
     for (final item in raw)
       if (item is num) item.toDouble() else double.tryParse(item.toString()) ?? 0,
   ];
+}
+
+String _cellText(Object? value) {
+  if (value == null) return '—';
+  if (value is bool) return value ? 'بله' : 'خیر';
+  if (value is int) return value.toString();
+  if (value is double) {
+    if (value == value.roundToDouble()) return value.round().toString();
+    return value.toStringAsFixed(2);
+  }
+  final text = value.toString();
+  final asNumber = num.tryParse(text);
+  if (asNumber is int) return asNumber.toString();
+  if (asNumber is double && asNumber == asNumber.roundToDouble()) {
+    return asNumber.round().toString();
+  }
+  return text;
+}
+
+List<String> _inferAligns(List<String> headers, List<List<String>> rows) {
+  return [
+    for (var column = 0; column < headers.length; column++)
+      rows.isNotEmpty &&
+              rows.every(
+                (row) =>
+                    column >= row.length ||
+                    row[column].trim().isEmpty ||
+                    num.tryParse(row[column].replaceAll(',', '')) != null,
+              )
+          ? 'right'
+          : 'right',
+  ];
+}
+
+String _compactNumber(double value) {
+  final sign = value < 0 ? '-' : '';
+  final amount = value.abs();
+  if (amount >= 1e9) return '$sign${(amount / 1e9).toStringAsFixed(1)}B';
+  if (amount >= 1e6) return '$sign${(amount / 1e6).toStringAsFixed(1)}M';
+  if (amount >= 1e3) return '$sign${(amount / 1e3).toStringAsFixed(0)}K';
+  return '$sign${amount == amount.roundToDouble() ? amount.round() : amount.toStringAsFixed(1)}';
+}
+
+(double, double) _yAxisBounds(IonChart chart) {
+  var minValue = 0.0;
+  var maxValue = 0.0;
+  var seen = false;
+  for (final series in chart.series) {
+    for (final value in series.values) {
+      if (!value.isFinite) continue;
+      if (!seen) {
+        minValue = maxValue = value;
+        seen = true;
+      } else {
+        minValue = math.min(minValue, value);
+        maxValue = math.max(maxValue, value);
+      }
+    }
+  }
+  if (!seen) return (0, 1);
+  final minY = minValue < 0 ? minValue * 1.15 : 0.0;
+  final maxY = maxValue > 0 ? maxValue * 1.15 : 0.0;
+  if (maxY <= minY) return (minY, minY + 1);
+  return (minY, maxY);
+}
+
+List<double> _yTicks(IonChart chart) {
+  final (minY, maxY) = _yAxisBounds(chart);
+  const steps = 4;
+  return [
+    for (var index = steps; index >= 0; index--)
+      minY + (maxY - minY) * index / steps,
+  ];
+}
+
+Alignment _tableAlign(String align) {
+  switch (align.toLowerCase()) {
+    case 'left':
+      return Alignment.centerLeft;
+    case 'center':
+      return Alignment.center;
+    default:
+      return Alignment.centerRight;
+  }
 }
 
 class RichMessageView extends StatelessWidget {
@@ -478,16 +610,28 @@ class _TableView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final headerStyle = ionText(size: 13, weight: FontWeight.w700, height: 1.6);
+    final headerStyle = ionText(
+      size: 13,
+      weight: FontWeight.w700,
+      height: 1.6,
+      color: scheme.primary,
+    );
     final cellStyle = ionText(size: 14, height: 1.6);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+    return Container(
+      key: const Key('ion-table'),
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: scheme.outline),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (table.title != null && table.title!.trim().isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
               child: Text.rich(
                 _inline(table.title!.trim(), ionText(size: 15, weight: FontWeight.w700)),
               ),
@@ -496,18 +640,23 @@ class _TableView extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             child: Table(
               defaultColumnWidth: const IntrinsicColumnWidth(),
-              border: TableBorder.all(color: scheme.outline, borderRadius: BorderRadius.circular(12)),
               children: [
                 TableRow(
-                  decoration: BoxDecoration(color: scheme.surfaceContainerHighest),
+                  decoration: BoxDecoration(color: scheme.surfaceContainerHigh),
                   children: [
-                    for (final header in table.headers) _cell(header, headerStyle),
+                    for (var index = 0; index < table.headers.length; index++)
+                      _cell(table.headers[index], headerStyle, _alignAt(index)),
                   ],
                 ),
                 for (final row in table.rows)
                   TableRow(
                     children: [
-                      for (final cell in row) _cell(cell, cellStyle),
+                      for (var index = 0; index < table.headers.length; index++)
+                        _cell(
+                          index < row.length ? row[index] : '',
+                          cellStyle,
+                          _alignAt(index),
+                        ),
                     ],
                   ),
               ],
@@ -518,10 +667,18 @@ class _TableView extends StatelessWidget {
     );
   }
 
-  Widget _cell(String value, TextStyle style) {
+  String _alignAt(int index) {
+    if (index < table.aligns.length) return table.aligns[index];
+    return 'right';
+  }
+
+  Widget _cell(String value, TextStyle style, String align) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      child: Text.rich(_inline(value, style)),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: Align(
+        alignment: _tableAlign(align),
+        child: Text.rich(_inline(value, style)),
+      ),
     );
   }
 }
@@ -534,7 +691,13 @@ class _ChartView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final pie = chart.kind == 'pie';
+    final namedSeries = [
+      for (var index = 0; index < chart.series.length; index++)
+        if (chart.series[index].name.trim().isNotEmpty) index,
+    ];
     return Container(
+      key: const Key('ion-chart'),
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
       decoration: BoxDecoration(
@@ -548,41 +711,33 @@ class _ChartView extends StatelessWidget {
           if (chart.title.trim().isNotEmpty)
             Text(chart.title, style: ionText(size: 15, weight: FontWeight.w700, height: 1.5)),
           if (chart.unit != null && chart.unit!.trim().isNotEmpty)
-            Text(chart.unit!, style: ionText(size: 12, color: scheme.onSurfaceVariant)),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: chart.kind == 'pie' ? 180 : 200,
-            child: CustomPaint(
-              painter: _ChartPainter(chart: chart),
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                chart.unit!,
+                style: ionText(size: 12, color: scheme.onSurfaceVariant),
+              ),
             ),
-          ),
-          if (chart.series.length > 1) ...[
+          if (!pie && namedSeries.length > 1) ...[
             const SizedBox(height: 8),
-            Wrap(
-              spacing: 12,
-              runSpacing: 4,
-              children: [
-                for (var index = 0; index < chart.series.length; index++)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: _chartColors[index % _chartColors.length],
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        chart.series[index].name,
-                        style: ionText(size: 12, color: scheme.onSurfaceVariant),
-                      ),
-                    ],
-                  ),
+            _ChartLegend(
+              items: [
+                for (final index in namedSeries)
+                  (chart.series[index].name, _chartColors[index % _chartColors.length]),
               ],
             ),
+          ],
+          const SizedBox(height: 16),
+          if (pie)
+            SizedBox(
+              height: 200,
+              child: CustomPaint(painter: _ChartPainter(chart: chart, scheme: scheme)),
+            )
+          else
+            SizedBox(height: 236, child: _AxisChart(chart: chart, scheme: scheme)),
+          if (pie) ...[
+            const SizedBox(height: 12),
+            _PieLegend(chart: chart),
           ],
         ],
       ),
@@ -590,37 +745,217 @@ class _ChartView extends StatelessWidget {
   }
 }
 
-class _ChartPainter extends CustomPainter {
-  _ChartPainter({required this.chart});
+class _ChartLegend extends StatelessWidget {
+  const _ChartLegend({required this.items});
+
+  final List<(String, Color)> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Wrap(
+      spacing: 12,
+      runSpacing: 6,
+      children: [
+        for (final item in items)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: item.$2,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                item.$1,
+                style: ionText(size: 12, color: scheme.onSurfaceVariant),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+class _PieLegend extends StatelessWidget {
+  const _PieLegend({required this.chart});
 
   final IonChart chart;
+
+  @override
+  Widget build(BuildContext context) {
+    final values = chart.series.isEmpty ? const <double>[] : chart.series.first.values;
+    return Wrap(
+      spacing: 12,
+      runSpacing: 6,
+      children: [
+        for (var index = 0; index < values.length; index++)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: _chartColors[index % _chartColors.length],
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                '${index < chart.labels.length ? chart.labels[index] : index + 1} (${_compactNumber(values[index])})',
+                style: ionText(size: 12),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+class _AxisChart extends StatelessWidget {
+  const _AxisChart({required this.chart, required this.scheme});
+
+  final IonChart chart;
+  final ColorScheme scheme;
+
+  @override
+  Widget build(BuildContext context) {
+    final ticks = _yTicks(chart);
+    final slotCount = _slotCount(chart);
+    final labelStyle = ionText(size: 10, color: scheme.onSurfaceVariant, height: 1.2);
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Column(
+        children: [
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  width: 44,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      for (var index = 0; index < ticks.length; index++) ...[
+                        if (index > 0) const Spacer(),
+                        Text(
+                          _compactNumber(ticks[index]),
+                          style: labelStyle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: CustomPaint(
+                    painter: _ChartPainter(chart: chart, scheme: scheme),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 52),
+            child: Row(
+              children: [
+                for (var index = 0; index < slotCount; index++)
+                  Expanded(
+                    child: Text(
+                      index < chart.labels.length ? chart.labels[index] : '',
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: labelStyle,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+int _slotCount(IonChart chart) {
+  var count = chart.labels.length;
+  for (final series in chart.series) {
+    if (series.values.length > count) count = series.values.length;
+  }
+  return count;
+}
+
+class _ChartPainter extends CustomPainter {
+  _ChartPainter({required this.chart, required this.scheme});
+
+  final IonChart chart;
+  final ColorScheme scheme;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (chart.kind == 'pie') {
       _pie(canvas, size);
     } else if (chart.kind == 'line') {
+      _grid(canvas, size);
       _line(canvas, size);
     } else {
+      _grid(canvas, size);
       _bars(canvas, size);
     }
   }
 
+  void _grid(Canvas canvas, Size size) {
+    final (minY, maxY) = _yAxisBounds(chart);
+    final span = math.max(maxY - minY, 1);
+    final paint = Paint()
+      ..color = scheme.outline.withValues(alpha: 0.45)
+      ..strokeWidth = 1;
+    for (final tick in _yTicks(chart)) {
+      final y = size.height * (1 - (tick - minY) / span);
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+    }
+    if (minY < 0 && maxY > 0) {
+      final zeroY = size.height * (1 - (0 - minY) / span);
+      canvas.drawLine(
+        Offset(0, zeroY),
+        Offset(size.width, zeroY),
+        Paint()
+          ..color = scheme.onSurfaceVariant.withValues(alpha: 0.55)
+          ..strokeWidth = 1.2,
+      );
+    }
+  }
+
   void _bars(Canvas canvas, Size size) {
-    final count = _slotCount;
+    final count = _slotCount(chart);
     if (count == 0) return;
-    final bounds = _bounds;
-    final span = math.max(bounds.$2 - bounds.$1, 1);
+    final (minY, maxY) = _yAxisBounds(chart);
+    final span = math.max(maxY - minY, 1);
     final slot = size.width / count;
     final seriesCount = chart.series.length;
+    final zeroY = size.height * (1 - (0 - minY) / span);
     for (var slotIndex = 0; slotIndex < count; slotIndex++) {
       for (var seriesIndex = 0; seriesIndex < seriesCount; seriesIndex++) {
         final values = chart.series[seriesIndex].values;
         final value = slotIndex < values.length ? values[slotIndex] : 0.0;
         final barWidth = slot * 0.7 / seriesCount;
         final left = slot * slotIndex + slot * 0.15 + barWidth * seriesIndex;
-        final top = size.height * (1 - (value - bounds.$1) / span);
-        final rect = Rect.fromLTWH(left, top, barWidth * 0.85, size.height - top);
+        final valueY = size.height * (1 - (value - minY) / span);
+        final rect = Rect.fromLTRB(
+          left,
+          math.min(zeroY, valueY),
+          left + barWidth * 0.85,
+          math.max(zeroY, valueY),
+        );
         canvas.drawRRect(
           RRect.fromRectAndRadius(rect, const Radius.circular(4)),
           Paint()..color = _chartColors[seriesIndex % _chartColors.length],
@@ -630,10 +965,10 @@ class _ChartPainter extends CustomPainter {
   }
 
   void _line(Canvas canvas, Size size) {
-    final count = _slotCount;
+    final count = _slotCount(chart);
     if (count == 0) return;
-    final bounds = _bounds;
-    final span = math.max(bounds.$2 - bounds.$1, 1);
+    final (minY, maxY) = _yAxisBounds(chart);
+    final span = math.max(maxY - minY, 1);
     for (var seriesIndex = 0; seriesIndex < chart.series.length; seriesIndex++) {
       final values = chart.series[seriesIndex].values;
       final paint = Paint()
@@ -644,7 +979,7 @@ class _ChartPainter extends CustomPainter {
       final path = Path();
       for (var index = 0; index < values.length; index++) {
         final x = count == 1 ? size.width / 2 : size.width * index / (count - 1);
-        final y = size.height * (1 - (values[index] - bounds.$1) / span);
+        final y = size.height * (1 - (values[index] - minY) / span);
         if (index == 0) {
           path.moveTo(x, y);
         } else {
@@ -661,50 +996,57 @@ class _ChartPainter extends CustomPainter {
     final total = values.fold<double>(0, (sum, value) => sum + value.abs());
     if (total == 0) return;
     final side = math.min(size.width, size.height);
-    final rect = Rect.fromLTWH((size.width - side) / 2, 0, side, side);
+    final rect = Rect.fromCircle(
+      center: Offset(size.width / 2, size.height / 2),
+      radius: side / 2 - 8,
+    );
     var start = -math.pi / 2;
     for (var index = 0; index < values.length; index++) {
       final sweep = values[index].abs() / total * math.pi * 2;
       canvas.drawArc(
-        rect.deflate(8),
+        rect,
         start,
         sweep,
         true,
         Paint()..color = _chartColors[index % _chartColors.length],
       );
+      final percent = values[index].abs() / total * 100;
+      if (percent >= 8) {
+        final angle = start + sweep / 2;
+        final label = Offset(
+          rect.center.dx + math.cos(angle) * rect.width * 0.28,
+          rect.center.dy + math.sin(angle) * rect.height * 0.28,
+        );
+        _paintCentered(
+          canvas,
+          '${percent.toStringAsFixed(0)}%',
+          label,
+          const TextStyle(
+            color: Color(0xFFFFFFFF),
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            fontFamily: appFontFamily,
+          ),
+        );
+      }
       start += sweep;
     }
+    canvas.drawCircle(
+      rect.center,
+      36,
+      Paint()..color = scheme.surfaceContainerHighest.withValues(alpha: 0.95),
+    );
   }
 
-  int get _slotCount {
-    var count = chart.labels.length;
-    for (final series in chart.series) {
-      if (series.values.length > count) count = series.values.length;
-    }
-    return count;
-  }
-
-  (double, double) get _bounds {
-    var minValue = 0.0;
-    var maxValue = 0.0;
-    var seen = false;
-    for (final series in chart.series) {
-      for (final value in series.values) {
-        if (!value.isFinite) continue;
-        if (!seen) {
-          minValue = math.min(0, value);
-          maxValue = math.max(0, value);
-          seen = true;
-        } else {
-          minValue = math.min(minValue, value);
-          maxValue = math.max(maxValue, value);
-        }
-      }
-    }
-    if (minValue == maxValue) maxValue = minValue + 1;
-    return (minValue, maxValue);
+  void _paintCentered(Canvas canvas, String text, Offset center, TextStyle style) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    painter.paint(canvas, center - Offset(painter.width / 2, painter.height / 2));
   }
 
   @override
-  bool shouldRepaint(covariant _ChartPainter oldDelegate) => oldDelegate.chart != chart;
+  bool shouldRepaint(covariant _ChartPainter oldDelegate) =>
+      oldDelegate.chart != chart || oldDelegate.scheme != scheme;
 }

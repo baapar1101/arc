@@ -625,6 +625,8 @@ def serialize_model(model: AIModel, *, default: bool = False) -> Dict[str, Any]:
         "reference_output_cost_per_1k": float(model.reference_output_cost_per_1k)
         if model.reference_output_cost_per_1k is not None
         else None,
+        "input_credit_per_1k": float(getattr(model, "input_credit_per_1k", 1) or 1),
+        "output_credit_per_1k": float(getattr(model, "output_credit_per_1k", 1) or 1),
         "is_active": model.is_active,
         "sort_order": model.sort_order,
         "is_default": default,
@@ -695,6 +697,14 @@ def serialize_plan_for_user(plan: AIPlan) -> Dict[str, Any]:
         "features": features,
         "tokens_limit": plan.tokens_limit,
         "monthly_tokens_limit": plan.monthly_tokens_limit,
+        "daily_credits": getattr(plan, "daily_credits", None),
+        "weekly_credits": getattr(plan, "weekly_credits", None),
+        "monthly_credits": getattr(plan, "monthly_credits", None),
+        "scope": getattr(plan, "scope", "user"),
+        "is_system_free": bool(getattr(plan, "is_system_free", False)),
+        "purchasable": bool(getattr(plan, "purchasable", True)),
+        "price": float(plan.price) if getattr(plan, "price", None) is not None else None,
+        "period_months": getattr(plan, "period_months", 1),
         "default_model": pricing.get("default_model"),
         "allowed_models": pricing.get("allowed_models"),
         "is_active": plan.is_active,

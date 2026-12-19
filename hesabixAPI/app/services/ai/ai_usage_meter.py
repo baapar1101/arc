@@ -70,6 +70,7 @@ class AIUsageMeterMixin:
         output_tokens: int,
         model_code: Optional[str] = None,
         usage: Optional[Dict[str, Any]] = None,
+        allow_overage: bool = False,
     ) -> Dict[str, Any]:
         """
         بررسی سهمیه و شارژ:
@@ -102,7 +103,10 @@ class AIUsageMeterMixin:
         )
         
         # بدون اشتراکِ همین کسب‌وکار، نقش سیستمی هم مصرف را رایگان نمی‌کند.
-        system_access = self.ctx.can_access_support_operator() or self.ctx.is_superadmin()
+        # معافیت سقف ادمین فقط وقتی تنظیم مدیر سیستم روشن باشد اعمال می‌شود.
+        from app.services.ai.ai_entitlement import has_ai_system_unlimited_access
+
+        system_access = has_ai_system_unlimited_access(self.ctx, self.db)
         if system_access and (not getattr(self, "business_id", None) or self.subscription):
             return {
                 "payment_method": "free",
@@ -146,17 +150,24 @@ class AIUsageMeterMixin:
         if not plan:
             raise ApiError("PLAN_NOT_FOUND", "PLAN_NOT_FOUND", http_status=404)
         
+        from app.services.ai.ai_credit_meter import (
+            assert_credit_available,
+            model_credit_rates,
+            release_reservation,
+            settle_reservation,
+            tokens_to_credits,
+        )
         from app.services.ai.ai_quota_helpers import (
             compute_tokens_remaining,
             effective_tokens_limit,
             has_token_cap,
-            quota_allows_tokens,
-            renewal_date_iso,
         )
 
         total_tokens = input_tokens + output_tokens
         
         if total_tokens == 0:
+            release_reservation(self.db, getattr(self, "_credit_reservation_id", None))
+            self._credit_reservation_id = None
             return {"payment_method": "free", "cost": 0, "wallet_transaction_id": None, "document_id": None}
 
         if plan.plan_type == "byok":
@@ -169,57 +180,34 @@ class AIUsageMeterMixin:
                 "wallet_transaction_id": None,
                 "document_id": None,
             }
-        
-        if plan.plan_type == "free":
-            tokens_used = self.subscription.tokens_used or 0
-            if has_token_cap(self.subscription.tokens_limit) and not quota_allows_tokens(
-                tokens_used, self.subscription.tokens_limit, total_tokens
-            ):
-                remaining = compute_tokens_remaining(tokens_used, self.subscription.tokens_limit) or 0
-                cap = effective_tokens_limit(self.subscription.tokens_limit) or 0
-                raise ApiError("QUOTA_EXCEEDED", "QUOTA_EXCEEDED",
-                    http_status=400,
-                    details={
-                        "tokens_used": tokens_used,
-                        "tokens_limit": cap,
-                        "tokens_remaining": remaining,
-                        "tokens_required": total_tokens,
-                        "suggestion": "برای استفاده بیشتر، به پلن پولی ارتقا دهید"
-                    }
-                )
-            
-            self.subscription.tokens_used += total_tokens
-            self.db.commit()
-            return {"payment_method": "free", "cost": 0, "wallet_transaction_id": None, "document_id": None}
-        
-        elif plan.plan_type == "subscription":
-            tokens_used = self.subscription.tokens_used or 0
-            needed = total_tokens
 
-            if not has_token_cap(self.subscription.tokens_limit):
-                self.subscription.tokens_used += needed
-                self.db.commit()
-                return {"payment_method": "subscription", "cost": 0, "wallet_transaction_id": None, "document_id": None}
+        in_rate, out_rate = model_credit_rates(self.db, model_code or self.get_effective_model_code())
+        credits = tokens_to_credits(input_tokens, output_tokens, in_rate, out_rate)
+        reservation_id = getattr(self, "_credit_reservation_id", None)
+        if not reservation_id and not allow_overage:
+            assert_credit_available(
+                self.db,
+                user_id=self.ctx.get_user_id(),
+                plan=plan,
+                needed=credits,
+            )
 
-            remaining = compute_tokens_remaining(tokens_used, self.subscription.tokens_limit) or 0
-            cap = effective_tokens_limit(self.subscription.tokens_limit) or 0
-            
-            if needed <= remaining:
-                self.subscription.tokens_used += needed
-                self.db.commit()
-                return {"payment_method": "subscription", "cost": 0, "wallet_transaction_id": None, "document_id": None}
-            else:
-                raise ApiError("QUOTA_EXCEEDED", "QUOTA_EXCEEDED",
-                    http_status=400,
-                    details={
-                        "tokens_used": tokens_used,
-                        "tokens_limit": cap,
-                        "tokens_remaining": remaining,
-                        "tokens_required": needed,
-                        "suggestion": "منتظر تمدید ماهانه بمانید یا به پلن بالاتر ارتقا دهید",
-                        "renewal_date": renewal_date_iso(self.subscription),
-                    }
-                )
+        self.subscription.tokens_used = (self.subscription.tokens_used or 0) + total_tokens
+        self._pending_usage_credits = {
+            "credits": float(credits),
+            "input_credit_per_1k": float(in_rate),
+            "output_credit_per_1k": float(out_rate),
+        }
+        self.db.commit()
+        payment_method = "free" if plan.plan_type == "free" or plan.is_system_free else "subscription"
+        if plan.plan_type in ("free", "subscription"):
+            return {
+                "payment_method": payment_method,
+                "cost": 0,
+                "wallet_transaction_id": None,
+                "document_id": None,
+                "credits": float(credits),
+            }
         
         elif plan.plan_type == "pay_as_go":
             # بررسی الزامی بودن business_id چون کیف پول‌ها business-specific هستند
@@ -346,6 +334,7 @@ class AIUsageMeterMixin:
         context: Optional[Dict[str, Any]] = None
     ):
         """ثبت لاگ استفاده"""
+        pending = getattr(self, "_pending_usage_credits", None) or {}
         usage_log = AIUsageLog(
             user_id=self.ctx.get_user_id(),
             business_id=self.business_id,
@@ -355,11 +344,22 @@ class AIUsageMeterMixin:
             input_tokens=input_tokens,
             output_tokens=output_tokens,
             cost=float(cost),
+            credits=pending.get("credits"),
+            input_credit_per_1k=pending.get("input_credit_per_1k"),
+            output_credit_per_1k=pending.get("output_credit_per_1k"),
             payment_method=PaymentMethod(payment_method),
             wallet_transaction_id=wallet_transaction_id,
             document_id=document_id,
             context=json.dumps(context) if context else None
         )
+        self._pending_usage_credits = None
+        reservation_id = getattr(self, "_credit_reservation_id", None)
+        if reservation_id:
+            from app.services.ai.ai_credit_meter import settle_reservation
+
+            settle_reservation(self.db, reservation_id)
+            self._credit_reservation_id = None
+            self.db.commit()
         self.db.add(usage_log)
         self.db.commit()
         cached = 0

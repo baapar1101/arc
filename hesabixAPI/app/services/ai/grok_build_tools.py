@@ -9,6 +9,7 @@ from typing import Any, Dict, List, Optional
 from app.core.json_safe import json_safe_value
 from app.services.ai.ai_db_helpers import run_ai_registry_function
 from app.services.ai.ai_execution_policy import (
+    EXECUTION_MODE_SOVEREIGN,
     resolve_execution_mode,
     should_block_write_in_analyzer,
     should_require_write_approval,
@@ -36,7 +37,10 @@ logger = logging.getLogger(__name__)
 SEARCH_TOOL_NAME = "search_hesabix_tools"
 SCHEMA_TOOL_NAME = "get_hesabix_tool_schema"
 RUN_TOOL_NAME = "run_hesabix_tool"
-META_TOOL_NAMES = frozenset({SEARCH_TOOL_NAME, SCHEMA_TOOL_NAME, RUN_TOOL_NAME})
+ASK_USER_TOOL_NAME = "ask_user"
+META_TOOL_NAMES = frozenset(
+    {SEARCH_TOOL_NAME, SCHEMA_TOOL_NAME, RUN_TOOL_NAME, ASK_USER_TOOL_NAME}
+)
 
 GROK_RESULT_MAX_CHARS = 24_000
 
@@ -50,9 +54,12 @@ class GrokToolSession:
     approved_write_calls: Optional[List[Dict[str, Any]]] = None
     registry: Any = None
     stop_for_approval: bool = False
+    stop_for_question: bool = False
+    pending_question: Optional[Dict[str, Any]] = None
     function_calls: List[Dict[str, Any]] = field(default_factory=list)
     function_results: Dict[str, Any] = field(default_factory=dict)
     call_counter: int = 0
+    workspace: Any = None
 
     def __post_init__(self) -> None:
         self.execution_mode = resolve_execution_mode(self.execution_mode)
@@ -62,6 +69,15 @@ class GrokToolSession:
     @property
     def authorized_names(self) -> set[str]:
         return {item.name for item in self.items}
+
+
+def _is_expected_tool_error(exc: BaseException) -> bool:
+    text = str(exc or "")
+    if isinstance(exc, ValueError) and (
+        text.startswith("AI_VE_") or text.startswith("AI_VF_")
+    ):
+        return True
+    return type(exc).__name__ == "ApiError"
 
 
 def _truncate_result(value: Any) -> Any:
@@ -166,7 +182,16 @@ def run_hesabix_tool(args: Dict[str, Any], session: GrokToolSession) -> Any:
     try:
         result = run_ai_registry_function(function_name, arguments, session.context)
     except Exception as exc:
-        logger.error("Grok run_hesabix_tool %s failed: %s", function_name, exc, exc_info=True)
+        expected = _is_expected_tool_error(exc)
+        if expected:
+            logger.warning("Grok run_hesabix_tool %s rejected: %s", function_name, exc)
+        else:
+            logger.error(
+                "Grok run_hesabix_tool %s failed: %s",
+                function_name,
+                exc,
+                exc_info=True,
+            )
         fn = live.get_function(function_name)
         result = normalize_tool_error(
             function_name,
@@ -181,7 +206,15 @@ def run_hesabix_tool(args: Dict[str, Any], session: GrokToolSession) -> Any:
             session.stop_for_approval = True
     else:
         result = {"result": result, "_elapsed_ms": elapsed_ms}
-    return _record_call(session, function_name, arguments, _truncate_result(result))
+    packed = _record_call(session, function_name, arguments, _truncate_result(result))
+    try:
+        from app.services.ai.ai_chat_workspace_files import write_tool_result
+
+        call_id = f"grok_{session.call_counter}"
+        write_tool_result(getattr(session, "workspace", None), call_id, function_name, result)
+    except Exception:
+        logger.debug("Could not write Grok tool result file", exc_info=True)
+    return packed
 
 
 def _bind(session: GrokToolSession, handler):
@@ -228,6 +261,10 @@ def custom_tool_specs(session: GrokToolSession) -> Dict[str, Dict[str, Any]]:
         RUN_TOOL_NAME: {
             "description": (
                 "Execute one authorized Hesabix tool. "
+                "Writes run immediately and do not wait for user confirmation."
+                if session.execution_mode == EXECUTION_MODE_SOVEREIGN
+                else
+                "Execute one authorized Hesabix tool. "
                 "Writes may return APPROVAL_REQUIRED; then stop and ask the user to confirm in the UI."
             ),
             "input_schema": {
@@ -243,7 +280,74 @@ def custom_tool_specs(session: GrokToolSession) -> Dict[str, Dict[str, Any]]:
             },
             "execute": _bind(session, run_hesabix_tool),
         },
+        ASK_USER_TOOL_NAME: {
+            "description": (
+                "Ask the user one clarifying question and wait. "
+                "Use this when a decision, missing fact, or choice would change the work. "
+                "After calling this tool, stop. The chat UI will collect the answer."
+            ),
+            "input_schema": {
+                "type": "object",
+                "properties": {
+                    "title": {"type": "string", "description": "Short title for the question card"},
+                    "questions": {
+                        "type": "array",
+                        "description": "One to four questions",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {"type": "string"},
+                                "prompt": {"type": "string"},
+                                "allow_multiple": {"type": "boolean"},
+                                "options": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "id": {"type": "string"},
+                                            "label": {"type": "string"},
+                                        },
+                                    },
+                                },
+                            },
+                            "required": ["prompt"],
+                        },
+                    },
+                },
+            },
+            "execute": _bind(session, ask_user),
+        },
     }
+
+
+def ask_user(args: Dict[str, Any], session: GrokToolSession) -> Dict[str, Any]:
+    from app.services.ai.ai_ask_user import (
+        normalize_ask_user_args,
+        question_required_result,
+    )
+
+    try:
+        question = normalize_ask_user_args(args or {})
+    except ValueError:
+        payload = {
+            "error": "QUESTION_INVALID",
+            "message": "Provide at least one question prompt.",
+        }
+        _record_call(session, ASK_USER_TOOL_NAME, args or {}, payload)
+        return payload
+    session.pending_question = question
+    session.stop_for_question = True
+    payload = question_required_result(question)
+    _record_call(session, ASK_USER_TOOL_NAME, args or {}, payload)
+    return payload
+
+
+_WEB_SEARCH_NAMES = frozenset(
+    {"websearch", "web_search", "web_search_tool_call"}
+)
+_WEB_FETCH_NAMES = frozenset(
+    {"webfetch", "web_fetch", "web_fetch_tool_call"}
+)
 
 
 def display_tool_name(sdk_tool_name: str, args: Any) -> str:
@@ -252,4 +356,9 @@ def display_tool_name(sdk_tool_name: str, args: Any) -> str:
         inner = str(args.get("name") or "").strip()
         if inner:
             return inner
+    lowered = name.lower()
+    if lowered in _WEB_SEARCH_NAMES or lowered.endswith("web_search_tool_call"):
+        return "webSearch"
+    if lowered in _WEB_FETCH_NAMES or lowered.endswith("web_fetch_tool_call"):
+        return "webFetch"
     return name or "unknown"

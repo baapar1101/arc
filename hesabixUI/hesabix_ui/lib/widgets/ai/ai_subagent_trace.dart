@@ -4,6 +4,7 @@ const kSubagentLifecycleTools = {
   'spawn_subagent',
   'await_subagent',
   'cancel_subagent',
+  'task',
 };
 
 bool isSubagentLifecycleTool(String? tool) =>

@@ -1,8 +1,11 @@
 import 'package:ion/auth/auth_session.dart';
 import 'package:ion/locale/locale_controller.dart';
+import 'package:ion/messenger/messenger_api.dart';
+import 'package:ion/messenger/messenger_link_dialog.dart';
 import 'package:ion/settings/chat_preferences.dart';
 import 'package:ion/settings/settings_page.dart';
 import 'package:ion/shell/chat_column.dart';
+import 'package:ion/shell/create_business_dialog.dart';
 import 'package:ion/shell/ion_sidebar.dart';
 import 'package:ion/theme/theme_controller.dart';
 import 'package:ion/voice/voice_host.dart';
@@ -19,6 +22,7 @@ class IonShell extends StatefulWidget {
     required this.chat,
     required this.session,
     required this.api,
+    required this.messengerApi,
     this.voiceHost,
     super.key,
   });
@@ -28,6 +32,7 @@ class IonShell extends StatefulWidget {
   final ChatPreferences chat;
   final AuthSession session;
   final WorkspaceApi api;
+  final MessengerApi messengerApi;
   final VoiceHost? voiceHost;
 
   @override
@@ -40,13 +45,49 @@ class _IonShellState extends State<IonShell> {
     api: widget.api,
     apiKey: widget.session.apiKey ?? '',
     voiceHost: widget.voiceHost,
+    chat: widget.chat,
   );
+
+  bool _promptShown = false;
+  bool _businessPromptShown = false;
 
   @override
   void initState() {
     super.initState();
     _workspace.languageCode = widget.locales.locale.languageCode;
+    _workspace.attachLifecycle();
     _workspace.load();
+    _workspace.addListener(_maybeShowBusinessPrompt);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _maybeShowMessengerPrompt();
+      _maybeShowBusinessPrompt();
+    });
+  }
+
+  Future<void> _maybeShowMessengerPrompt() async {
+    if (!mounted || _promptShown) return;
+    final apiKey = widget.session.apiKey ?? '';
+    if (apiKey.isEmpty) return;
+    try {
+      final status = await widget.messengerApi.linkPrompt(
+        apiKey: apiKey,
+        languageCode: widget.locales.locale.languageCode,
+      );
+      if (!mounted || !status.shouldPrompt) {
+        _promptShown = true;
+        return;
+      }
+      _promptShown = true;
+      await showMessengerLinkDialog(
+        context,
+        api: widget.messengerApi,
+        apiKey: apiKey,
+        languageCode: widget.locales.locale.languageCode,
+        status: status,
+      );
+    } catch (_) {
+      // Keep Ion usable if messenger status cannot be loaded.
+    }
   }
 
   @override
@@ -56,8 +97,20 @@ class _IonShellState extends State<IonShell> {
     _workspace.languageCode = widget.locales.locale.languageCode;
   }
 
+  void _maybeShowBusinessPrompt() {
+    if (!mounted || _businessPromptShown) return;
+    if (_workspace.loading || _workspace.hasBusiness) return;
+    if (_workspace.errorCode != null) return;
+    _businessPromptShown = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _workspace.hasBusiness) return;
+      showCreateBusinessDialog(context, _workspace);
+    });
+  }
+
   @override
   void dispose() {
+    _workspace.removeListener(_maybeShowBusinessPrompt);
     _workspace.dispose();
     super.dispose();
   }
@@ -71,6 +124,8 @@ class _IonShellState extends State<IonShell> {
           themes: widget.themes,
           chat: widget.chat,
           session: widget.session,
+          messengerApi: widget.messengerApi,
+          workspace: _workspace,
           showAccount: true,
         ),
       ),
@@ -96,6 +151,9 @@ class _IonShellState extends State<IonShell> {
                   ? null
                   : Drawer(
                       width: 300,
+                      backgroundColor: Theme.of(context)
+                          .colorScheme
+                          .surfaceContainerLow,
                       child: sidebar,
                     ),
               body: Row(
@@ -106,7 +164,9 @@ class _IonShellState extends State<IonShell> {
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           border: BorderDirectional(
-                            end: BorderSide(color: Theme.of(context).colorScheme.outline),
+                            end: BorderSide(
+                              color: Theme.of(context).colorScheme.outline,
+                            ),
                           ),
                         ),
                         child: sidebar,

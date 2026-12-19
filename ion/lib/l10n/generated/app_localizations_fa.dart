@@ -238,7 +238,73 @@ class AppLocalizationsFa extends AppLocalizations {
   String get startTitle => 'از کجا شروع کنیم؟';
 
   @override
-  String get composerHint => 'بنویسید';
+  String get composerHint => 'بنویسید یا ‎/goal هدف را بنویسید';
+
+  @override
+  String get todosTitle => 'برنامه کار';
+
+  @override
+  String get questionTitle => 'پرسش دستیار';
+
+  @override
+  String get questionAnswerHint => 'پاسخ را بنویسید';
+
+  @override
+  String get skillsTitle => 'مهارت‌ها';
+
+  @override
+  String get skillsHint => 'مهارت‌های روشن در پاسخ دستیار استفاده می‌شوند.';
+
+  @override
+  String get skillsInstalled => 'نصب‌شده';
+
+  @override
+  String get skillsMarketplace => 'بازار مهارت';
+
+  @override
+  String get skillsEmpty => 'هنوز مهارتی نصب نشده است.';
+
+  @override
+  String get skillsInstall => 'نصب';
+
+  @override
+  String get skillsInstalledBadge => 'نصب شده';
+
+  @override
+  String get skillsLoadFailed => 'مهارت‌ها بارگذاری نشد.';
+
+  @override
+  String get skillsOpen => 'مدیریت مهارت‌ها';
+
+  @override
+  String get memoryTitle => 'حافظه دستیار';
+
+  @override
+  String get memoryHint => 'دستورهای همیشگی و چیزهایی که دستیار یاد گرفته است.';
+
+  @override
+  String get memoryInstructionsHint => 'مثلاً همیشه مبالغ را به تومان بگو.';
+
+  @override
+  String get memorySave => 'ذخیره';
+
+  @override
+  String get memoryClear => 'پاک کردن حافظه';
+
+  @override
+  String get memoryLearned => 'یادگرفته‌ها';
+
+  @override
+  String get memoryEmpty => 'مورد یادگرفته‌ای نیست.';
+
+  @override
+  String get memoryDeleteItem => 'حذف';
+
+  @override
+  String get memoryLoadFailed => 'حافظه بارگذاری نشد.';
+
+  @override
+  String get memoryOpen => 'مشاهده حافظه';
 
   @override
   String get sendLabel => 'ارسال';
@@ -254,6 +320,10 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get voiceUnavailable => 'میکروفون باز نشد.';
+
+  @override
+  String get voiceMicDenied =>
+      'برای گفتگوی صوتی باید دسترسی میکروفون را بدهید.';
 
   @override
   String get voiceConnecting => 'در حال وصل شدن';
@@ -306,7 +376,14 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get modeAutomaticHint =>
-      'تغییرها مستقیم انجام می‌شوند و تأییدی نمی‌خواهند';
+      'تغییرهای معمولی مستقیم انجام می‌شوند؛ عملیات پرریسک تأیید می‌خواهند';
+
+  @override
+  String get modeSovereign => 'خودمختار';
+
+  @override
+  String get modeSovereignHint =>
+      'همهٔ تغییرهای مجاز مستقیم انجام می‌شوند و تأییدی نمی‌خواهند';
 
   @override
   String get voiceClose => 'بستن';
@@ -345,6 +422,36 @@ class AppLocalizationsFa extends AppLocalizations {
   String get enterToSendHint => 'اگر خاموش باشد، Enter خط تازه می‌سازد.';
 
   @override
+  String get webSearchEnabled => 'جستجوی اینترنت';
+
+  @override
+  String get webSearchEnabledHint =>
+      'دستیار می‌تواند برای اطلاعات تازه در وب جستجو کند. پیش‌فرض روشن است.';
+
+  @override
+  String get busySendLabel => 'ارسال هنگام کار دستیار';
+
+  @override
+  String get busySendHint => 'وقتی پاسخ هنوز تمام نشده، پیام تازه چه شود.';
+
+  @override
+  String get busySendQueue => 'صف';
+
+  @override
+  String get busySendQueueHint =>
+      'بعد از پایان کار فعلی، پیام تازه فرستاده شود.';
+
+  @override
+  String get busySendSteer => 'ارسال وسط کار';
+
+  @override
+  String get busySendSteerHint =>
+      'متن همین حالا به کار جاری برسد. پیوست در صف می‌ماند.';
+
+  @override
+  String get queuedLabel => 'در صف';
+
+  @override
   String get suggestToday => 'وضعیت امروز';
 
   @override
@@ -369,11 +476,11 @@ class AppLocalizationsFa extends AppLocalizations {
   String get openMenu => 'منو';
 
   @override
-  String get packageTitle => 'این کسب‌وکار پکیج ندارد';
+  String get packageTitle => 'ارتقا پلن هوش مصنوعی';
 
   @override
   String get packageBody =>
-      'گفتگو با هوش مصنوعی برای این کسب‌وکار بسته است. با خرید، اگر کیف پول کم باشد فقط همان مبلغ کم از درگاه گرفته می‌شود و پکیج همان لحظه فعال می‌شود.';
+      'پلن رایگان بدون فعال‌سازی در دسترس است. خرید پلن برای حساب کاربری شماست و روی همه کسب‌وکارها اعمال می‌شود. پرداخت مستقل از کیف پول کسب‌وکار است.';
 
   @override
   String get packageWallet => 'موجودی کیف پول';
@@ -389,6 +496,9 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get packagePerYear => 'در سال';
+
+  @override
+  String get packageToman => 'تومان';
 
   @override
   String get packageFree => 'رایگان';
@@ -410,8 +520,387 @@ class AppLocalizationsFa extends AppLocalizations {
   String get packagePaid => 'پرداخت را انجام دادم';
 
   @override
-  String get packageNoGateway => 'برای این کسب‌وکار درگاه پرداختی فعال نیست.';
+  String get packagePaymentNotConfirmed =>
+      'هنوز پرداخت تأیید نشده است. اگر مبلغ کم شده، کمی بعد دوباره بررسی کنید.';
+
+  @override
+  String get packageNoGateway => 'درگاه پرداخت فعالی برای خرید پلن نیست.';
+
+  @override
+  String get planUsageTitle => 'پلن و مصرف';
+
+  @override
+  String get planUsageDaily => 'روزانه';
+
+  @override
+  String get planUsageWeekly => 'هفتگی';
+
+  @override
+  String get planUsageMonthly => 'ماهانه';
+
+  @override
+  String get planUsageCredits => 'کردیت';
+
+  @override
+  String get planUsageReset => 'بازنشانی';
+
+  @override
+  String get planUsageUpgrade => 'خرید یا ارتقا پلن';
+
+  @override
+  String get upgradeForHigherUsage => 'برای مصرف بیشتر، پلن را ارتقا دهید';
+
+  @override
+  String get upgradeForHigherUsageBody =>
+      'الان روی پلن پایه هستید. با ارتقا، سقف روزانه، هفتگی و ماهانه بیشتر می‌شود.';
+
+  @override
+  String get upgradeNow => 'ارتقا پلن';
+
+  @override
+  String get upgradeNearLimit =>
+      'به سقف مصرف پلن پایه نزدیک شده‌اید. برای مصرف بیشتر ارتقا دهید.';
+
+  @override
+  String get upgradeQuotaReached =>
+      'سقف مصرف پلن پایه پر شده است. برای ادامه، پلن را ارتقا دهید.';
 
   @override
   String get packageEmpty => 'الان پلنی برای خرید نیست.';
+
+  @override
+  String get attachFile => 'پیوست فایل';
+
+  @override
+  String uploadingFile(String name) {
+    return 'در حال آپلود $name';
+  }
+
+  @override
+  String get removeAttachment => 'حذف پیوست';
+
+  @override
+  String get attachmentFailed => 'آپلود فایل انجام نشد.';
+
+  @override
+  String get downloadFile => 'دانلود فایل';
+
+  @override
+  String get emptyFile => 'فایل خالی است یا قابل خواندن نیست.';
+
+  @override
+  String get reviewAttachments => 'پیوست‌های این پیام را بررسی کن.';
+
+  @override
+  String get subagentLabel => 'کار فرعی';
+
+  @override
+  String get subagentActive => 'در حال انجام';
+
+  @override
+  String get subagentDone => 'تمام شد';
+
+  @override
+  String get subagentError => 'ناموفق';
+
+  @override
+  String get messengerLinkPromptTitle => 'اتصال به تلگرام یا بله';
+
+  @override
+  String get messengerLinkPromptMessage =>
+      'حساب شما هنوز به ربات وصل نشده است. تلگرام یا بله را وصل کنید تا اعلان‌ها و دستیار آنجا در دسترس باشد.';
+
+  @override
+  String get messengerLinkPromptLater => 'بعداً';
+
+  @override
+  String get messengerLinkPromptDontShowAgain => 'دیگر نشان نده';
+
+  @override
+  String get messengerConnectTelegram => 'اتصال به تلگرام';
+
+  @override
+  String get messengerConnectBale => 'اتصال به بله';
+
+  @override
+  String messengerTelegramLinkInstructions(String token) {
+    return 'ربات تلگرام را باز کنید یا این کد را اسکن کنید و دستور /start $token را بفرستید.';
+  }
+
+  @override
+  String messengerBaleLinkInstructions(String token) {
+    return 'ربات بله را باز کنید یا این کد را اسکن کنید و دستور /start $token را بفرستید.';
+  }
+
+  @override
+  String get messengerCopyLink => 'کپی لینک';
+
+  @override
+  String get messengerOpenBot => 'باز کردن ربات';
+
+  @override
+  String get messengerLinkWaiting => 'منتظر تکمیل اتصال…';
+
+  @override
+  String get messengerLinkExpired => 'لینک اتصال منقضی شد. لینک تازه بسازید.';
+
+  @override
+  String get messengerLinkNewLink => 'ساخت لینک تازه';
+
+  @override
+  String get messengerLinkBack => 'بازگشت';
+
+  @override
+  String get messengerPromptSettingTitle => 'یادآوری اتصال تلگرام یا بله';
+
+  @override
+  String get messengerPromptSettingHint =>
+      'اگر روشن باشد و حساب به هیچ پیام‌رسانی وصل نباشد، با هر بار باز شدن برنامه دیالوگ اتصال نشان داده می‌شود.';
+
+  @override
+  String get messengerConnectionsTitle => 'اتصال به تلگرام و بله';
+
+  @override
+  String get messengerTelegram => 'تلگرام';
+
+  @override
+  String get messengerBale => 'بله';
+
+  @override
+  String get messengerLinked => 'متصل';
+
+  @override
+  String get messengerNotLinked => 'وصل نشده';
+
+  @override
+  String get messengerDisconnect => 'قطع اتصال';
+
+  @override
+  String get messengerNotConfigured =>
+      'ربات تلگرام یا بله روی سرور پیکربندی نشده است.';
+
+  @override
+  String get messengerConnectFailed => 'اتصال انجام نشد.';
+
+  @override
+  String get messengerDisconnectFailed => 'قطع اتصال انجام نشد.';
+
+  @override
+  String get completionNotifyTitle => 'اطلاع پایان کار';
+
+  @override
+  String get completionNotifyHint =>
+      'اگر هنگام تمام شدن پاسخ روی آیون نباشید، از کانال‌های روشن خبر می‌دهیم.';
+
+  @override
+  String get completionNotifyTelegram => 'اطلاع در تلگرام';
+
+  @override
+  String get completionNotifyBale => 'اطلاع در بله';
+
+  @override
+  String get completionNotifyEmail => 'اطلاع در ایمیل';
+
+  @override
+  String get completionNotifyNeedLink => 'اول این پیام‌رسان را وصل کنید.';
+
+  @override
+  String get completionNotifyNeedEmail =>
+      'برای ایمیل باید نشانی تأییدشده داشته باشید.';
+
+  @override
+  String get archiveLabel => 'آرشیو';
+
+  @override
+  String get archiveChat => 'آرشیو گفتگو';
+
+  @override
+  String get unarchiveChat => 'خروج از آرشیو';
+
+  @override
+  String get chatActions => 'کارهای گفتگو';
+
+  @override
+  String get updateTitle => 'به‌روزرسانی برنامه';
+
+  @override
+  String updateCurrentVersion(String version) {
+    return 'نسخهٔ فعلی: $version';
+  }
+
+  @override
+  String get updateCheck => 'بررسی به‌روزرسانی';
+
+  @override
+  String get updateChecking => 'در حال بررسی';
+
+  @override
+  String get updateAvailableTitle => 'نسخهٔ تازه آماده است';
+
+  @override
+  String updateAvailableMessage(String remote, String installed) {
+    return 'نسخهٔ $remote آماده است. نسخهٔ نصب‌شده $installed است.';
+  }
+
+  @override
+  String get updateUpToDate => 'همین نسخه به‌روز است.';
+
+  @override
+  String get updateCheckFailed => 'بررسی به‌روزرسانی انجام نشد.';
+
+  @override
+  String get updateDownloadAndInstall => 'دانلود و نصب';
+
+  @override
+  String get updateLater => 'بعداً';
+
+  @override
+  String get updateDownloading => 'در حال دانلود به‌روزرسانی';
+
+  @override
+  String get updateDownloadCancelled => 'دانلود به‌روزرسانی لغو شد.';
+
+  @override
+  String updateDownloadFailed(String error) {
+    return 'دانلود به‌روزرسانی انجام نشد: $error';
+  }
+
+  @override
+  String get updateInstallStarted => 'نصب‌کننده باز شد.';
+
+  @override
+  String updateInstallFailed(String error) {
+    return 'نصب به‌روزرسانی انجام نشد: $error';
+  }
+
+  @override
+  String get updatePermissionTitle => 'اجازهٔ نصب لازم است';
+
+  @override
+  String get updatePermissionMessage =>
+      'برای نصب نسخهٔ تازه، نصب از این منبع را در تنظیمات اندروید روشن کنید.';
+
+  @override
+  String get updateOpenPermissionSettings => 'باز کردن تنظیمات';
+
+  @override
+  String get updateChangelogTitle => 'تغییرها';
+
+  @override
+  String get updateUnsupported =>
+      'به‌روزرسانی از داخل برنامه روی این دستگاه پشتیبانی نمی‌شود.';
+
+  @override
+  String updatePackageSize(String size) {
+    return 'حجم فایل: $size';
+  }
+
+  @override
+  String get updateAutoCheck =>
+      'با هر بار باز شدن برنامه، نسخهٔ تازه را بررسی کن.';
+
+  @override
+  String get quotaReachedTitle => 'سهمیه تمام شده است';
+
+  @override
+  String quotaReachedBody(String window) {
+    return 'سهمیه $window این پلن پر شده و تا ریست محدودیت نمی‌توان پیام فرستاد یا گفتگوی صوتی شروع کرد.';
+  }
+
+  @override
+  String get quotaWindowDaily => 'روزانه';
+
+  @override
+  String get quotaWindowWeekly => 'هفتگی';
+
+  @override
+  String get quotaWindowMonthly => 'ماهانه';
+
+  @override
+  String get quotaResetSoon => 'محدودیت به‌زودی ریست می‌شود.';
+
+  @override
+  String quotaResetIn(String when) {
+    return 'ریست محدودیت $when دیگر';
+  }
+
+  @override
+  String quotaResetDaysHoursMinutes(int days, int hours, int minutes) {
+    return '$days روز و $hours ساعت و $minutes دقیقه';
+  }
+
+  @override
+  String quotaResetHoursMinutes(int hours, int minutes) {
+    return '$hours ساعت و $minutes دقیقه';
+  }
+
+  @override
+  String quotaResetMinutes(int minutes) {
+    return '$minutes دقیقه';
+  }
+
+  @override
+  String get createBusinessTitle => 'ایجاد کسب‌وکار';
+
+  @override
+  String get createBusinessBody =>
+      'آیون روی یک کسب‌وکار آرک کار می‌کند. یکی بسازید تا گفتگو شروع شود.';
+
+  @override
+  String get createBusinessManual => 'ایجاد دستی';
+
+  @override
+  String get createBusinessAi => 'ساخت با هوش مصنوعی';
+
+  @override
+  String get createBusinessAiHint =>
+      'مثلاً بگویید فروشگاه پوشاک گل‌پوش در تهران.';
+
+  @override
+  String get createBusinessName => 'نام کسب‌وکار';
+
+  @override
+  String get createBusinessType => 'نوع';
+
+  @override
+  String get createBusinessField => 'زمینه';
+
+  @override
+  String get createBusinessSubmit => 'ایجاد';
+
+  @override
+  String get createBusinessAiSubmit => 'بساز';
+
+  @override
+  String get businessTypeStore => 'فروشگاه';
+
+  @override
+  String get businessTypeShop => 'مغازه';
+
+  @override
+  String get businessTypeCompany => 'شرکت';
+
+  @override
+  String get businessTypeInstitute => 'موسسه';
+
+  @override
+  String get businessTypeClub => 'باشگاه';
+
+  @override
+  String get businessTypeUnion => 'اتحادیه';
+
+  @override
+  String get businessTypeIndividual => 'شخصی';
+
+  @override
+  String get businessFieldCommercial => 'بازرگانی';
+
+  @override
+  String get businessFieldManufacturing => 'تولیدی';
+
+  @override
+  String get businessFieldService => 'خدماتی';
+
+  @override
+  String get businessFieldOther => 'سایر';
 }

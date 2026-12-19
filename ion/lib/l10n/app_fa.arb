@@ -90,12 +90,35 @@
   "noBusinessTitle": "هنوز کسب‌وکاری ندارید",
   "noBusinessBody": "آیون روی یک کسب‌وکار آرک کار می‌کند. وقتی کسب‌وکاری به این حساب وصل باشد، گفتگو از همین‌جا شروع می‌شود.",
   "startTitle": "از کجا شروع کنیم؟",
-  "composerHint": "بنویسید",
+  "composerHint": "بنویسید یا ‎/goal هدف را بنویسید",
+  "todosTitle": "برنامه کار",
+  "questionTitle": "پرسش دستیار",
+  "questionAnswerHint": "پاسخ را بنویسید",
+  "skillsTitle": "مهارت‌ها",
+  "skillsHint": "مهارت‌های روشن در پاسخ دستیار استفاده می‌شوند.",
+  "skillsInstalled": "نصب‌شده",
+  "skillsMarketplace": "بازار مهارت",
+  "skillsEmpty": "هنوز مهارتی نصب نشده است.",
+  "skillsInstall": "نصب",
+  "skillsInstalledBadge": "نصب شده",
+  "skillsLoadFailed": "مهارت‌ها بارگذاری نشد.",
+  "skillsOpen": "مدیریت مهارت‌ها",
+  "memoryTitle": "حافظه دستیار",
+  "memoryHint": "دستورهای همیشگی و چیزهایی که دستیار یاد گرفته است.",
+  "memoryInstructionsHint": "مثلاً همیشه مبالغ را به تومان بگو.",
+  "memorySave": "ذخیره",
+  "memoryClear": "پاک کردن حافظه",
+  "memoryLearned": "یادگرفته‌ها",
+  "memoryEmpty": "مورد یادگرفته‌ای نیست.",
+  "memoryDeleteItem": "حذف",
+  "memoryLoadFailed": "حافظه بارگذاری نشد.",
+  "memoryOpen": "مشاهده حافظه",
   "sendLabel": "ارسال",
   "stopLabel": "توقف",
   "voiceLive": "گفتگوی صوتی",
   "voiceDictate": "دیکته",
   "voiceUnavailable": "میکروفون باز نشد.",
+  "voiceMicDenied": "برای گفتگوی صوتی باید دسترسی میکروفون را بدهید.",
   "voiceConnecting": "در حال وصل شدن",
   "voiceListening": "در حال شنیدن",
   "voiceThinking": "در حال فکر کردن",
@@ -112,7 +135,9 @@
   "modeConfirm": "اجرا با تأیید",
   "modeConfirmHint": "هر تغییر پیش از اجرا تأیید شما را می‌خواهد",
   "modeAutomatic": "خودکار",
-  "modeAutomaticHint": "تغییرها مستقیم انجام می‌شوند و تأییدی نمی‌خواهند",
+  "modeAutomaticHint": "تغییرهای معمولی مستقیم انجام می‌شوند؛ عملیات پرریسک تأیید می‌خواهند",
+  "modeSovereign": "خودمختار",
+  "modeSovereignHint": "همهٔ تغییرهای مجاز مستقیم انجام می‌شوند و تأییدی نمی‌خواهند",
   "voiceClose": "بستن",
   "groupToday": "امروز",
   "groupYesterday": "دیروز",
@@ -125,6 +150,15 @@
   "workingLabel": "در حال انجام",
   "enterToSend": "Enter پیام را بفرستد",
   "enterToSendHint": "اگر خاموش باشد، Enter خط تازه می‌سازد.",
+  "webSearchEnabled": "جستجوی اینترنت",
+  "webSearchEnabledHint": "دستیار می‌تواند برای اطلاعات تازه در وب جستجو کند. پیش‌فرض روشن است.",
+  "busySendLabel": "ارسال هنگام کار دستیار",
+  "busySendHint": "وقتی پاسخ هنوز تمام نشده، پیام تازه چه شود.",
+  "busySendQueue": "صف",
+  "busySendQueueHint": "بعد از پایان کار فعلی، پیام تازه فرستاده شود.",
+  "busySendSteer": "ارسال وسط کار",
+  "busySendSteerHint": "متن همین حالا به کار جاری برسد. پیوست در صف می‌ماند.",
+  "queuedLabel": "در صف",
   "suggestToday": "وضعیت امروز",
   "suggestTodayPrompt": "وضعیت امروز این کسب‌وکار را کوتاه بگو.",
   "suggestBalances": "مانده‌ها",
@@ -133,19 +167,202 @@
   "suggestNextPrompt": "مهم‌ترین کار امروز چیست؟",
   "retryLabel": "دوباره",
   "openMenu": "منو",
-  "packageTitle": "این کسب‌وکار پکیج ندارد",
-  "packageBody": "گفتگو با هوش مصنوعی برای این کسب‌وکار بسته است. با خرید، اگر کیف پول کم باشد فقط همان مبلغ کم از درگاه گرفته می‌شود و پکیج همان لحظه فعال می‌شود.",
+  "packageTitle": "ارتقا پلن هوش مصنوعی",
+  "packageBody": "پلن رایگان بدون فعال‌سازی در دسترس است. خرید پلن برای حساب کاربری شماست و روی همه کسب‌وکارها اعمال می‌شود. پرداخت مستقل از کیف پول کسب‌وکار است.",
   "packageWallet": "موجودی کیف پول",
   "packageMonthly": "ماهانه",
   "packageYearly": "سالانه",
   "packagePerMonth": "در ماه",
   "packagePerYear": "در سال",
+  "packageToman": "تومان",
   "packageFree": "رایگان",
   "packageBuy": "خرید و فعال‌سازی",
   "packageBuying": "در حال خرید",
   "packagePaymentPending": "پرداخت را در صفحهٔ بانک تمام کنید. با برگشت به آیون، خرید پکیج کامل می‌شود.",
   "packageOpenPayment": "رفتن به درگاه",
   "packagePaid": "پرداخت را انجام دادم",
-  "packageNoGateway": "برای این کسب‌وکار درگاه پرداختی فعال نیست.",
-  "packageEmpty": "الان پلنی برای خرید نیست."
+  "packagePaymentNotConfirmed": "هنوز پرداخت تأیید نشده است. اگر مبلغ کم شده، کمی بعد دوباره بررسی کنید.",
+  "packageNoGateway": "درگاه پرداخت فعالی برای خرید پلن نیست.",
+  "planUsageTitle": "پلن و مصرف",
+  "planUsageDaily": "روزانه",
+  "planUsageWeekly": "هفتگی",
+  "planUsageMonthly": "ماهانه",
+  "planUsageCredits": "کردیت",
+  "planUsageReset": "بازنشانی",
+  "planUsageUpgrade": "خرید یا ارتقا پلن",
+  "upgradeForHigherUsage": "برای مصرف بیشتر، پلن را ارتقا دهید",
+  "upgradeForHigherUsageBody": "الان روی پلن پایه هستید. با ارتقا، سقف روزانه، هفتگی و ماهانه بیشتر می‌شود.",
+  "upgradeNow": "ارتقا پلن",
+  "upgradeNearLimit": "به سقف مصرف پلن پایه نزدیک شده‌اید. برای مصرف بیشتر ارتقا دهید.",
+  "upgradeQuotaReached": "سقف مصرف پلن پایه پر شده است. برای ادامه، پلن را ارتقا دهید.",
+  "packageEmpty": "الان پلنی برای خرید نیست.",
+  "attachFile": "پیوست فایل",
+  "uploadingFile": "در حال آپلود {name}",
+  "@uploadingFile": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "removeAttachment": "حذف پیوست",
+  "attachmentFailed": "آپلود فایل انجام نشد.",
+  "downloadFile": "دانلود فایل",
+  "emptyFile": "فایل خالی است یا قابل خواندن نیست.",
+  "reviewAttachments": "پیوست‌های این پیام را بررسی کن.",
+  "subagentLabel": "کار فرعی",
+  "subagentActive": "در حال انجام",
+  "subagentDone": "تمام شد",
+  "subagentError": "ناموفق",
+  "messengerLinkPromptTitle": "اتصال به تلگرام یا بله",
+  "messengerLinkPromptMessage": "حساب شما هنوز به ربات وصل نشده است. تلگرام یا بله را وصل کنید تا اعلان‌ها و دستیار آنجا در دسترس باشد.",
+  "messengerLinkPromptLater": "بعداً",
+  "messengerLinkPromptDontShowAgain": "دیگر نشان نده",
+  "messengerConnectTelegram": "اتصال به تلگرام",
+  "messengerConnectBale": "اتصال به بله",
+  "messengerTelegramLinkInstructions": "ربات تلگرام را باز کنید یا این کد را اسکن کنید و دستور /start {token} را بفرستید.",
+  "@messengerTelegramLinkInstructions": {
+    "placeholders": {
+      "token": { "type": "String" }
+    }
+  },
+  "messengerBaleLinkInstructions": "ربات بله را باز کنید یا این کد را اسکن کنید و دستور /start {token} را بفرستید.",
+  "@messengerBaleLinkInstructions": {
+    "placeholders": {
+      "token": { "type": "String" }
+    }
+  },
+  "messengerCopyLink": "کپی لینک",
+  "messengerOpenBot": "باز کردن ربات",
+  "messengerLinkWaiting": "منتظر تکمیل اتصال…",
+  "messengerLinkExpired": "لینک اتصال منقضی شد. لینک تازه بسازید.",
+  "messengerLinkNewLink": "ساخت لینک تازه",
+  "messengerLinkBack": "بازگشت",
+  "messengerPromptSettingTitle": "یادآوری اتصال تلگرام یا بله",
+  "messengerPromptSettingHint": "اگر روشن باشد و حساب به هیچ پیام‌رسانی وصل نباشد، با هر بار باز شدن برنامه دیالوگ اتصال نشان داده می‌شود.",
+  "messengerConnectionsTitle": "اتصال به تلگرام و بله",
+  "messengerTelegram": "تلگرام",
+  "messengerBale": "بله",
+  "messengerLinked": "متصل",
+  "messengerNotLinked": "وصل نشده",
+  "messengerDisconnect": "قطع اتصال",
+  "messengerNotConfigured": "ربات تلگرام یا بله روی سرور پیکربندی نشده است.",
+  "messengerConnectFailed": "اتصال انجام نشد.",
+  "messengerDisconnectFailed": "قطع اتصال انجام نشد.",
+  "completionNotifyTitle": "اطلاع پایان کار",
+  "completionNotifyHint": "اگر هنگام تمام شدن پاسخ روی آیون نباشید، از کانال‌های روشن خبر می‌دهیم.",
+  "completionNotifyTelegram": "اطلاع در تلگرام",
+  "completionNotifyBale": "اطلاع در بله",
+  "completionNotifyEmail": "اطلاع در ایمیل",
+  "completionNotifyNeedLink": "اول این پیام‌رسان را وصل کنید.",
+  "completionNotifyNeedEmail": "برای ایمیل باید نشانی تأییدشده داشته باشید.",
+  "archiveLabel": "آرشیو",
+  "archiveChat": "آرشیو گفتگو",
+  "unarchiveChat": "خروج از آرشیو",
+  "chatActions": "کارهای گفتگو",
+  "updateTitle": "به‌روزرسانی برنامه",
+  "updateCurrentVersion": "نسخهٔ فعلی: {version}",
+  "@updateCurrentVersion": {
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  },
+  "updateCheck": "بررسی به‌روزرسانی",
+  "updateChecking": "در حال بررسی",
+  "updateAvailableTitle": "نسخهٔ تازه آماده است",
+  "updateAvailableMessage": "نسخهٔ {remote} آماده است. نسخهٔ نصب‌شده {installed} است.",
+  "@updateAvailableMessage": {
+    "placeholders": {
+      "remote": { "type": "String" },
+      "installed": { "type": "String" }
+    }
+  },
+  "updateUpToDate": "همین نسخه به‌روز است.",
+  "updateCheckFailed": "بررسی به‌روزرسانی انجام نشد.",
+  "updateDownloadAndInstall": "دانلود و نصب",
+  "updateLater": "بعداً",
+  "updateDownloading": "در حال دانلود به‌روزرسانی",
+  "updateDownloadCancelled": "دانلود به‌روزرسانی لغو شد.",
+  "updateDownloadFailed": "دانلود به‌روزرسانی انجام نشد: {error}",
+  "@updateDownloadFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "updateInstallStarted": "نصب‌کننده باز شد.",
+  "updateInstallFailed": "نصب به‌روزرسانی انجام نشد: {error}",
+  "@updateInstallFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "updatePermissionTitle": "اجازهٔ نصب لازم است",
+  "updatePermissionMessage": "برای نصب نسخهٔ تازه، نصب از این منبع را در تنظیمات اندروید روشن کنید.",
+  "updateOpenPermissionSettings": "باز کردن تنظیمات",
+  "updateChangelogTitle": "تغییرها",
+  "updateUnsupported": "به‌روزرسانی از داخل برنامه روی این دستگاه پشتیبانی نمی‌شود.",
+  "updatePackageSize": "حجم فایل: {size}",
+  "@updatePackageSize": {
+    "placeholders": {
+      "size": { "type": "String" }
+    }
+  },
+  "updateAutoCheck": "با هر بار باز شدن برنامه، نسخهٔ تازه را بررسی کن.",
+  "quotaReachedTitle": "سهمیه تمام شده است",
+  "quotaReachedBody": "سهمیه {window} این پلن پر شده و تا ریست محدودیت نمی‌توان پیام فرستاد یا گفتگوی صوتی شروع کرد.",
+  "@quotaReachedBody": {
+    "placeholders": {
+      "window": { "type": "String" }
+    }
+  },
+  "quotaWindowDaily": "روزانه",
+  "quotaWindowWeekly": "هفتگی",
+  "quotaWindowMonthly": "ماهانه",
+  "quotaResetSoon": "محدودیت به‌زودی ریست می‌شود.",
+  "quotaResetIn": "ریست محدودیت {when} دیگر",
+  "@quotaResetIn": {
+    "placeholders": {
+      "when": { "type": "String" }
+    }
+  },
+  "quotaResetDaysHoursMinutes": "{days} روز و {hours} ساعت و {minutes} دقیقه",
+  "@quotaResetDaysHoursMinutes": {
+    "placeholders": {
+      "days": { "type": "int" },
+      "hours": { "type": "int" },
+      "minutes": { "type": "int" }
+    }
+  },
+  "quotaResetHoursMinutes": "{hours} ساعت و {minutes} دقیقه",
+  "@quotaResetHoursMinutes": {
+    "placeholders": {
+      "hours": { "type": "int" },
+      "minutes": { "type": "int" }
+    }
+  },
+  "quotaResetMinutes": "{minutes} دقیقه",
+  "@quotaResetMinutes": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "createBusinessTitle": "ایجاد کسب‌وکار",
+  "createBusinessBody": "آیون روی یک کسب‌وکار آرک کار می‌کند. یکی بسازید تا گفتگو شروع شود.",
+  "createBusinessManual": "ایجاد دستی",
+  "createBusinessAi": "ساخت با هوش مصنوعی",
+  "createBusinessAiHint": "مثلاً بگویید فروشگاه پوشاک گل‌پوش در تهران.",
+  "createBusinessName": "نام کسب‌وکار",
+  "createBusinessType": "نوع",
+  "createBusinessField": "زمینه",
+  "createBusinessSubmit": "ایجاد",
+  "createBusinessAiSubmit": "بساز",
+  "businessTypeStore": "فروشگاه",
+  "businessTypeShop": "مغازه",
+  "businessTypeCompany": "شرکت",
+  "businessTypeInstitute": "موسسه",
+  "businessTypeClub": "باشگاه",
+  "businessTypeUnion": "اتحادیه",
+  "businessTypeIndividual": "شخصی",
+  "businessFieldCommercial": "بازرگانی",
+  "businessFieldManufacturing": "تولیدی",
+  "businessFieldService": "خدماتی",
+  "businessFieldOther": "سایر"
 }

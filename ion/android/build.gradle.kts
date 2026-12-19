@@ -1,7 +1,17 @@
+val hesabixGradleMirror: String =
+    providers.gradleProperty("hesabix.gradle.mirror")
+        .orElse("https://maven.myket.ir")
+        .get()
+        .trimEnd('/')
+
 allprojects {
     repositories {
-        google()
+        maven { url = uri("https://maven.myket.ir/") }
+        maven { url = uri("${hesabixGradleMirror}/android/maven2/") }
+        maven { url = uri("${hesabixGradleMirror}/maven2/") }
+        maven { url = uri("${hesabixGradleMirror}/gradle-plugins/") }
         mavenCentral()
+        google()
     }
 }
 

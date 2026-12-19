@@ -180,11 +180,13 @@ class OpenAIProvider(AIProviderBase):
 
         from app.services.ai.chat_message_builder import repair_llm_tool_messages
 
-        api_messages = repair_llm_tool_messages(
-            [
-                {k: v for k, v in msg.items() if not str(k).startswith("_")}
-                for msg in messages
-            ]
+        api_messages = flatten_file_parts_for_chat(
+            repair_llm_tool_messages(
+                [
+                    {k: v for k, v in msg.items() if not str(k).startswith("_")}
+                    for msg in messages
+                ]
+            )
         )
         cache_policy = extract_prompt_cache_policy(provider_extra)
         if cache_policy:
@@ -492,6 +494,63 @@ def _parse_tool_arguments(raw: Any) -> Dict[str, Any]:
     return {}
 
 
+def flatten_file_parts_for_chat(messages: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """قطعه‌های type=file داخلی را برای Chat Completions به متن تبدیل می‌کند."""
+    flattened: List[Dict[str, Any]] = []
+    for msg in messages:
+        content = msg.get("content")
+        if not isinstance(content, list):
+            flattened.append(msg)
+            continue
+        parts: List[Any] = []
+        for item in content:
+            if isinstance(item, dict) and item.get("type") == "file":
+                info = item.get("file") if isinstance(item.get("file"), dict) else {}
+                name = str(info.get("filename") or "file")
+                parts.append({"type": "text", "text": f"[فایل پیوست‌شده: {name}]"})
+            else:
+                parts.append(item)
+        cloned = dict(msg)
+        cloned["content"] = parts
+        flattened.append(cloned)
+    return flattened
+
+
+def _anthropic_user_content(content: Any) -> Any:
+    if not isinstance(content, list):
+        return content or ""
+    blocks: List[Dict[str, Any]] = []
+    for item in content:
+        if isinstance(item, str) and item.strip():
+            blocks.append({"type": "text", "text": item})
+            continue
+        if not isinstance(item, dict):
+            continue
+        kind = item.get("type")
+        if kind == "text":
+            text = str(item.get("text") or "")
+            if text:
+                blocks.append({"type": "text", "text": text})
+        elif kind == "image_url":
+            raw = item.get("image_url")
+            url = raw.get("url") if isinstance(raw, dict) else raw
+            url = str(url or "")
+            if url.startswith("data:") and ";base64," in url:
+                header, data = url.split(";base64,", 1)
+                mime = header[5:] or "image/jpeg"
+                blocks.append(
+                    {
+                        "type": "image",
+                        "source": {"type": "base64", "media_type": mime, "data": data},
+                    }
+                )
+        elif kind == "file":
+            info = item.get("file") if isinstance(item.get("file"), dict) else {}
+            name = str(info.get("filename") or "file")
+            blocks.append({"type": "text", "text": f"[فایل پیوست‌شده: {name}]"})
+    return blocks or ""
+
+
 def _openai_messages_to_anthropic(
     messages: List[Dict[str, Any]],
 ) -> tuple[Optional[str], List[Dict[str, Any]]]:
@@ -507,7 +566,7 @@ def _openai_messages_to_anthropic(
         msg = non_system[i]
         role = msg.get("role")
         if role == "user":
-            body.append({"role": "user", "content": msg.get("content") or ""})
+            body.append({"role": "user", "content": _anthropic_user_content(msg.get("content"))})
             i += 1
         elif role == "assistant":
             if msg.get("tool_calls"):

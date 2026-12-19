@@ -122,6 +122,7 @@ class AIStreamChunk {
   final String? citationsContext;
   final String? executionMode;
   final String? runId;
+  final String? userSteer;
   final int? sseId;
   final bool? canContinue;
   final String? finalContent;
@@ -152,6 +153,7 @@ class AIStreamChunk {
     this.citationsContext,
     this.executionMode,
     this.runId,
+    this.userSteer,
     this.sseId,
     this.canContinue,
     this.finalContent,
@@ -188,6 +190,7 @@ class AIStreamChunk {
       citationsContext: citationsContext,
       executionMode: executionMode,
       runId: runId ?? this.runId,
+      userSteer: userSteer,
       sseId: sseId ?? this.sseId,
       canContinue: canContinue ?? this.canContinue,
       finalContent: finalContent,
