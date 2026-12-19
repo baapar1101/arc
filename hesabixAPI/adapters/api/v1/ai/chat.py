@@ -2231,6 +2231,7 @@ async def _persist_stream_assistant_message(
                 output_tokens,
                 model_code=new_ai_service.get_effective_model_code(),
                 usage=usage,
+                allow_overage=True,
             )
             provider_name, model_code = _usage_provider_and_model(new_ai_service)
             new_ai_service.log_usage(
@@ -2641,7 +2642,11 @@ async def _produce_agent_stream(
         STOP_REASON_DISCONNECT,
     )
     from app.services.ai.ai_agent_run_store import persist_agent_run_checkpoint
-    from app.services.ai.ai_stream_errors import stream_error_payload
+    from app.services.ai.ai_stream_errors import (
+        STREAM_ERROR_CREDIT,
+        classify_stream_exception,
+        stream_error_payload,
+    )
     from app.services.ai.ai_stream_helpers import (
         build_chat_done_sse_data,
         iter_with_heartbeat,
@@ -2986,7 +2991,14 @@ async def _produce_agent_stream(
                 interrupted=True,
             )
         _schedule_persist_on_disconnect()
-        logger.error("Error in streaming response: %s", e, exc_info=True)
+        credit_block = (
+            isinstance(e, ApiError)
+            and classify_stream_exception(e) == STREAM_ERROR_CREDIT
+        )
+        if credit_block:
+            logger.warning("AI stream credit block: %s", e)
+        else:
+            logger.error("Error in streaming response: %s", e, exc_info=True)
         live.publish(
             stream_error_payload(
                 e,

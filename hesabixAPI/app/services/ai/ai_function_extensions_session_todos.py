@@ -5,6 +5,8 @@ from __future__ import annotations
 
 from typing import Any, Dict, TYPE_CHECKING
 
+from sqlalchemy.orm import Session
+
 from app.services.ai.ai_background_goal import (
     GOAL_TOOL_NAME,
     apply_background_goal_budget,
@@ -15,15 +17,78 @@ from app.services.ai.ai_session_todo_service import (
     SESSION_TODO_TOOL_NAMES,
     create_session_plan,
     list_session_todos,
+    parse_plan_items_arg,
+    resolve_todo_public_id,
+    todo_id_from_args,
     todos_dicts_from_rows,
     todos_summary,
     update_session_todo,
-    parse_plan_items_arg,
 )
 from app.services.ai.function_registry import AIRole, AIFunction
 
 if TYPE_CHECKING:
     from app.services.ai.function_registry import AIFunctionRegistry
+
+
+def apply_session_todo_update(
+    db: Session,
+    session_id: int,
+    args: Dict[str, Any],
+) -> Dict[str, Any]:
+    from app.services.ai.ai_grok_todos import (
+        cursor_todos_from_args,
+        sync_cursor_todos_to_session,
+    )
+
+    payload = args if isinstance(args, dict) else {}
+    todo_id = todo_id_from_args(payload)
+    title = str(payload.get("title") or payload.get("content") or "").strip()
+    if not todo_id and cursor_todos_from_args(payload):
+        sync_args = dict(payload)
+        sync_args.setdefault("merge", False)
+        rows = sync_cursor_todos_to_session(db, session_id, sync_args)
+        return {
+            "success": True,
+            "merged": True,
+            "items": todos_dicts_from_rows(rows),
+            "summary": todos_summary(rows),
+        }
+    resolved = resolve_todo_public_id(
+        db,
+        session_id,
+        todo_id=todo_id,
+        title=title,
+    )
+    if not resolved:
+        rows = list_session_todos(db, session_id)
+        return {
+            "ok": False,
+            "success": False,
+            "error": "INVALID_ARGUMENTS",
+            "message": (
+                "todo_id الزامی است. شناسه را از list_session_todos بگیر "
+                "یا عنوان همان مرحله را بفرست."
+            ),
+            "items": todos_dicts_from_rows(rows),
+            "required_args": ["todo_id"],
+        }
+    row = update_session_todo(
+        db,
+        session_id,
+        todo_id=resolved,
+        title=payload.get("title") if todo_id else None,
+        description=payload.get("description"),
+        status=payload.get("status"),
+        order=payload.get("order"),
+        linked_tool=payload.get("linked_tool"),
+        error_message=payload.get("error_message"),
+    )
+    all_rows = list_session_todos(db, session_id)
+    return {
+        "success": True,
+        "item": todos_dicts_from_rows([row])[0],
+        "summary": todos_summary(all_rows),
+    }
 
 
 def register_session_todo_functions(registry: "AIFunctionRegistry") -> None:
@@ -115,28 +180,9 @@ def register_session_todo_functions(registry: "AIFunctionRegistry") -> None:
         }
 
     def update_session_todo_handler(args: Dict[str, Any], context: Dict[str, Any]) -> Any:
-        from sqlalchemy.orm import Session
-
         db: Session = context["db"]
         session_id = _require_session(context)
-        todo_id = str(args.get("todo_id") or args.get("id") or "").strip()
-        row = update_session_todo(
-            db,
-            session_id,
-            todo_id=todo_id,
-            title=args.get("title"),
-            description=args.get("description"),
-            status=args.get("status"),
-            order=args.get("order"),
-            linked_tool=args.get("linked_tool"),
-            error_message=args.get("error_message"),
-        )
-        all_rows = list_session_todos(db, session_id)
-        return {
-            "success": True,
-            "item": todos_dicts_from_rows([row])[0],
-            "summary": todos_summary(all_rows),
-        }
+        return apply_session_todo_update(db, session_id, args if isinstance(args, dict) else {})
 
     registry.register(
         AIFunction(

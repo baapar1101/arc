@@ -70,6 +70,7 @@ class AIUsageMeterMixin:
         output_tokens: int,
         model_code: Optional[str] = None,
         usage: Optional[Dict[str, Any]] = None,
+        allow_overage: bool = False,
     ) -> Dict[str, Any]:
         """
         بررسی سهمیه و شارژ:
@@ -183,7 +184,7 @@ class AIUsageMeterMixin:
         in_rate, out_rate = model_credit_rates(self.db, model_code or self.get_effective_model_code())
         credits = tokens_to_credits(input_tokens, output_tokens, in_rate, out_rate)
         reservation_id = getattr(self, "_credit_reservation_id", None)
-        if not reservation_id:
+        if not reservation_id and not allow_overage:
             assert_credit_available(
                 self.db,
                 user_id=self.ctx.get_user_id(),

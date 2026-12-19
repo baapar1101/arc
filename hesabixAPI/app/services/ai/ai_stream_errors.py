@@ -25,7 +25,7 @@ _FA: dict[str, str] = {
     STREAM_ERROR_PROVIDER_OVERLOADED: "سرویس مدل موقتاً شلوغ است. کمی بعد دوباره تلاش کنید.",
     STREAM_ERROR_RATE_LIMIT: "محدودیت تعداد درخواست. کمی صبر کنید و دوباره بفرستید.",
     STREAM_ERROR_NETWORK: "ارتباط با سرویس برقرار نشد.",
-    STREAM_ERROR_CREDIT: "امکان ارسال نیست؛ اعتبار یا دسترسی را بررسی کنید.",
+    STREAM_ERROR_CREDIT: "سهمیه یا اعتبار این پلن کافی نیست. پاسخ ذخیره‌شده را ببینید یا تا تمدید سهمیه صبر کنید.",
     STREAM_ERROR_CANCELLED: "تولید پاسخ متوقف شد.",
     STREAM_ERROR_IDLE: "تحلیل ناتمام ماند. می‌توانید از همان نقطه ادامه دهید.",
     STREAM_ERROR_INTERNAL: "خطای داخلی در تولید پاسخ. می‌توانید دوباره تلاش کنید.",
@@ -34,10 +34,13 @@ _FA: dict[str, str] = {
 
 _CREDIT_CODES = frozenset({
     "AI_QUOTA_EXCEEDED",
+    "QUOTA_EXCEEDED",
     "AI_PROVIDER_BILLING",
     "INSUFFICIENT_CREDIT",
     "AI_UNAVAILABLE",
     "SUBSCRIPTION_REQUIRED",
+    "NO_ACTIVE_SUBSCRIPTION",
+    "SUBSCRIPTION_INACTIVE",
 })
 
 

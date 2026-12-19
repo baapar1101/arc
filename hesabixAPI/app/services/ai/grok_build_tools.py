@@ -71,6 +71,15 @@ class GrokToolSession:
         return {item.name for item in self.items}
 
 
+def _is_expected_tool_error(exc: BaseException) -> bool:
+    text = str(exc or "")
+    if isinstance(exc, ValueError) and (
+        text.startswith("AI_VE_") or text.startswith("AI_VF_")
+    ):
+        return True
+    return type(exc).__name__ == "ApiError"
+
+
 def _truncate_result(value: Any) -> Any:
     safe = json_safe_value(value)
     try:
@@ -173,7 +182,16 @@ def run_hesabix_tool(args: Dict[str, Any], session: GrokToolSession) -> Any:
     try:
         result = run_ai_registry_function(function_name, arguments, session.context)
     except Exception as exc:
-        logger.error("Grok run_hesabix_tool %s failed: %s", function_name, exc, exc_info=True)
+        expected = _is_expected_tool_error(exc)
+        if expected:
+            logger.warning("Grok run_hesabix_tool %s rejected: %s", function_name, exc)
+        else:
+            logger.error(
+                "Grok run_hesabix_tool %s failed: %s",
+                function_name,
+                exc,
+                exc_info=True,
+            )
         fn = live.get_function(function_name)
         result = normalize_tool_error(
             function_name,

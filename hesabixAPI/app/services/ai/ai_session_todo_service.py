@@ -111,6 +111,54 @@ def session_has_open_todos(db: Session, session_id: int) -> bool:
     return row is not None
 
 
+_TODO_ID_KEYS = ("todo_id", "id", "public_id", "item_id", "todoId")
+
+
+def todo_id_from_args(args: Optional[Dict[str, Any]]) -> str:
+    payload = args if isinstance(args, dict) else {}
+    for key in _TODO_ID_KEYS:
+        value = payload.get(key)
+        if value is None or isinstance(value, (dict, list)):
+            continue
+        text = str(value).strip()
+        if text:
+            return text
+    return ""
+
+
+def resolve_todo_public_id(
+    db: Session,
+    session_id: int,
+    *,
+    todo_id: str = "",
+    title: str = "",
+) -> str:
+    """شناسهٔ آیتم را از id، شمارهٔ مرحله، یا عنوان پیدا کن."""
+    public_id = (todo_id or "").strip()
+    rows = list_session_todos(db, session_id)
+    if public_id:
+        for row in rows:
+            if row.public_id == public_id:
+                return row.public_id
+        if public_id.isdigit():
+            order = int(public_id)
+            if 1 <= order <= len(rows):
+                return rows[order - 1].public_id
+            for row in rows:
+                if int(row.sort_order) == order:
+                    return row.public_id
+    wanted = (title or "").strip()
+    if wanted:
+        for row in rows:
+            if row.title == wanted:
+                return row.public_id
+        folded = wanted.casefold()
+        for row in rows:
+            if (row.title or "").casefold() == folded:
+                return row.public_id
+    return ""
+
+
 def todos_summary(todos: List[AISessionTodo]) -> Dict[str, int]:
     total = len(todos)
     done = sum(

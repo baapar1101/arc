@@ -3,8 +3,10 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 from app.services.ai.grok_build_catalog import GrokCatalogItem
+from app.core.responses import ApiError
 from app.services.ai.grok_build_tools import (
     GrokToolSession,
+    _is_expected_tool_error,
     custom_tool_specs,
     display_tool_name,
     get_hesabix_tool_schema,
@@ -176,6 +178,29 @@ def test_read_tool_executes(monkeypatch):
     assert result["rows"][0]["id"] == 1
     packed = session.function_results["search_invoices"]
     assert packed["name"] == "search_invoices"
+
+
+def test_expected_tool_errors_are_validation_not_crashes():
+    assert _is_expected_tool_error(ValueError("AI_VE_89d0c334335d")) is True
+    assert _is_expected_tool_error(ValueError("something else")) is False
+    assert _is_expected_tool_error(ApiError("QUOTA_EXCEEDED", "QUOTA_EXCEEDED")) is True
+    session = _session()
+
+    def boom(name, args, ctx):
+        raise ValueError("AI_VE_89d0c334335d")
+
+    from unittest.mock import patch
+
+    with patch(
+        "app.services.ai.grok_build_tools.run_ai_registry_function",
+        side_effect=boom,
+    ):
+        result = run_hesabix_tool(
+            {"name": "search_invoices", "arguments": {}},
+            session,
+        )
+    assert result["ok"] is False
+    assert result["error"] == "INVALID_ARGUMENTS"
 
 
 def test_custom_tool_specs_and_display_name():
