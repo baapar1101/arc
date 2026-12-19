@@ -141,6 +141,20 @@ def update_presence(
     return current
 
 
+def mark_client_disconnected(*, session_id: int, user_id: int) -> Optional[dict[str, Any]]:
+    """قطع SSE یعنی صفحه دیگر رویداد زنده نمی‌بیند؛ برای اطلاع پایان کار غایب حساب شود."""
+    current = _read(session_id)
+    if current is None or not current.get("watch"):
+        return current
+    if int(current["user_id"]) != int(user_id):
+        return None
+    current = dict(current)
+    current["visible"] = False
+    current["ts"] = _now()
+    _write(current)
+    return current
+
+
 def bind_run(*, session_id: int, user_id: int, run_id: str) -> Optional[dict[str, Any]]:
     current = _read(session_id)
     if current is None or not current.get("watch"):

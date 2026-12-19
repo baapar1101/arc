@@ -11,6 +11,7 @@ from app.services.ai.ai_chat_presence import (
     begin_watch,
     clear_session,
     is_user_present,
+    mark_client_disconnected,
     update_presence,
 )
 
@@ -48,6 +49,28 @@ def test_notify_skips_when_user_is_on_page():
         maybe_notify_chat_completion(live)
         enqueue.assert_not_called()
     clear_session(43)
+
+
+def test_sse_disconnect_marks_user_away_even_if_last_report_was_visible():
+    clear_session(46)
+    begin_watch(session_id=46, user_id=7, visible=True)
+    assert is_user_present(46, 7) is True
+    mark_client_disconnected(session_id=46, user_id=7)
+    assert is_user_present(46, 7) is False
+    live = SimpleNamespace(
+        cancel_requested=False,
+        notify_kind="ready",
+        watch_presence=True,
+        session_id=46,
+        user_id=7,
+        run_id="abc12345",
+    )
+    with patch(
+        "app.services.ai.ai_chat_completion_notify.enqueue_chat_completion_notify"
+    ) as enqueue:
+        maybe_notify_chat_completion(live)
+        enqueue.assert_called_once()
+    clear_session(46)
 
 
 def test_notify_sends_when_user_left_page():

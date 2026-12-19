@@ -672,6 +672,8 @@ enum IonChatEventKind {
   subagent,
   todos,
   question,
+  heartbeat,
+  run,
 }
 
 class IonChatEvent {
@@ -686,6 +688,9 @@ class IonChatEvent {
     this.todos,
     this.question,
     this.activatedSkills = const [],
+    this.eventId,
+    this.runId = '',
+    this.canContinue = false,
   });
 
   const IonChatEvent.delta(String text) : this._(IonChatEventKind.delta, text: text);
@@ -718,6 +723,10 @@ class IonChatEvent {
 
   const IonChatEvent.steer(String text) : this._(IonChatEventKind.steer, text: text);
 
+  const IonChatEvent.heartbeat() : this._(IonChatEventKind.heartbeat);
+
+  const IonChatEvent.run(String runId) : this._(IonChatEventKind.run, runId: runId);
+
   const IonChatEvent.subagent({
     required String id,
     required String goal,
@@ -739,6 +748,57 @@ class IonChatEvent {
   final IonTodoSnapshot? todos;
   final IonQuestion? question;
   final List<String> activatedSkills;
+  final int? eventId;
+  final String runId;
+  final bool canContinue;
+
+  IonChatEvent withMeta({
+    int? eventId,
+    String runId = '',
+    bool canContinue = false,
+  }) {
+    return IonChatEvent._(
+      kind,
+      text: text,
+      code: code,
+      needsApproval: needsApproval,
+      subagentId: subagentId,
+      subagentGoal: subagentGoal,
+      subagentState: subagentState,
+      todos: todos,
+      question: question,
+      activatedSkills: activatedSkills,
+      eventId: eventId ?? this.eventId,
+      runId: runId.isNotEmpty ? runId : this.runId,
+      canContinue: canContinue || this.canContinue,
+    );
+  }
+}
+
+class IonActiveRun {
+  const IonActiveRun({
+    required this.runId,
+    this.status = '',
+    this.live = false,
+    this.canContinue = false,
+    this.lastEventId = 0,
+  });
+
+  final String runId;
+  final String status;
+  final bool live;
+  final bool canContinue;
+  final int lastEventId;
+
+  factory IonActiveRun.fromJson(Map<String, dynamic> json) {
+    return IonActiveRun(
+      runId: json['run_id']?.toString().trim() ?? '',
+      status: json['status']?.toString().trim() ?? '',
+      live: json['live'] == true,
+      canContinue: json['can_continue'] == true,
+      lastEventId: (json['last_event_id'] as num?)?.toInt() ?? 0,
+    );
+  }
 }
 
 /// بافر SSE. خطوطی که با `:` شروع می‌شوند پد پروکسی‌اند و دور ریخته می‌شوند.
@@ -762,8 +822,11 @@ class SseBuffer {
 
 IonChatEvent? eventFromSseBlock(String block) {
   final data = StringBuffer();
+  int? eventId;
   for (final line in block.split('\n')) {
-    if (line.startsWith('data:')) {
+    if (line.startsWith('id:')) {
+      eventId = int.tryParse(line.substring(3).trim()) ?? eventId;
+    } else if (line.startsWith('data:')) {
       if (data.isNotEmpty) data.write('\n');
       data.write(line.substring(5).trimLeft());
     }
@@ -776,16 +839,22 @@ IonChatEvent? eventFromSseBlock(String block) {
     return null;
   }
   if (decoded is! Map) return null;
-  return eventFromSseData(Map<String, dynamic>.from(decoded));
+  return eventFromSseData(Map<String, dynamic>.from(decoded), eventId: eventId);
 }
 
-IonChatEvent? eventFromSseData(Map<String, dynamic> data) {
+IonChatEvent? eventFromSseData(Map<String, dynamic> data, {int? eventId}) {
   final type = data['type']?.toString();
-  if (type == 'heartbeat') return null;
-  if (type == 'user_steer') {
-    return IonChatEvent.steer(data['content']?.toString() ?? '');
-  }
-  if (type == 'error') {
+  final runId = data['run_id']?.toString().trim() ?? '';
+  final sseId = (data['sse_id'] as num?)?.toInt() ?? eventId;
+  final canContinue = data['can_continue'] == true;
+  IonChatEvent? event;
+  if (type == 'heartbeat') {
+    event = const IonChatEvent.heartbeat();
+  } else if (type == 'agent_run' || type == 'run_resumed') {
+    event = IonChatEvent.run(runId);
+  } else if (type == 'user_steer') {
+    event = IonChatEvent.steer(data['content']?.toString() ?? '');
+  } else if (type == 'error') {
     final coded = data['error_code']?.toString().trim() ?? '';
     final message = data['message']?.toString().trim() ?? '';
     final errorField = data['error']?.toString().trim() ?? '';
@@ -795,33 +864,27 @@ IonChatEvent? eventFromSseData(Map<String, dynamic> data) {
     final text = message.isNotEmpty
         ? message
         : (errorField.isNotEmpty && errorField != code ? errorField : '');
-    return IonChatEvent.error(text, code: code);
-  }
-  if (type == 'tool_end' && data['approval_required'] == true) {
-    return const IonChatEvent.approval();
-  }
-  if (type == 'tool_start') {
-    return IonChatEvent.status(data['label']?.toString() ?? '');
-  }
-  if (type == 'status') {
-    return IonChatEvent.status(data['phase']?.toString() ?? '');
-  }
-  if (type == 'trace_step' && data['kind']?.toString() == 'subagent') {
+    event = IonChatEvent.error(text, code: code);
+  } else if (type == 'tool_end' && data['approval_required'] == true) {
+    event = const IonChatEvent.approval();
+  } else if (type == 'tool_start') {
+    event = IonChatEvent.status(data['label']?.toString() ?? '');
+  } else if (type == 'status') {
+    event = IonChatEvent.status(data['phase']?.toString() ?? '');
+  } else if (type == 'trace_step' && data['kind']?.toString() == 'subagent') {
     final card = IonSubagentCard.fromTrace(data);
-    if (card.id.isEmpty) return null;
-    return IonChatEvent.subagent(id: card.id, goal: card.goal, state: card.state);
-  }
-  if (type == 'session_todo_snapshot') {
-    return IonChatEvent.todos(IonTodoSnapshot.fromJson(data));
-  }
-  if (type == 'ask_user') {
+    if (card.id.isNotEmpty) {
+      event = IonChatEvent.subagent(id: card.id, goal: card.goal, state: card.state);
+    }
+  } else if (type == 'session_todo_snapshot') {
+    event = IonChatEvent.todos(IonTodoSnapshot.fromJson(data));
+  } else if (type == 'ask_user') {
     final raw = data['question'];
     if (raw is Map) {
       final question = IonQuestion.fromJson(Map<String, dynamic>.from(raw));
-      if (!question.isEmpty) return IonChatEvent.question(question);
+      if (!question.isEmpty) event = IonChatEvent.question(question);
     }
-  }
-  if (data['done'] == true) {
+  } else if (data['done'] == true) {
     IonQuestion? question;
     final rawQuestion = data['question'];
     if (data['awaiting_question'] == true && rawQuestion is Map) {
@@ -834,16 +897,18 @@ IonChatEvent? eventFromSseData(Map<String, dynamic> data) {
         else if (item is String && item.trim().isNotEmpty)
           item.trim(),
     ];
-    return IonChatEvent.done(
+    event = IonChatEvent.done(
       needsApproval: data['awaiting_approval'] == true,
       text: data['stop_message_fa']?.toString().trim() ?? '',
       question: question,
       activatedSkills: skills,
     );
+  } else {
+    final content = data['content']?.toString() ?? '';
+    if (content.isNotEmpty) event = IonChatEvent.delta(content);
   }
-  final content = data['content']?.toString() ?? '';
-  if (content.isNotEmpty) return IonChatEvent.delta(content);
-  return null;
+  if (event == null) return null;
+  return event.withMeta(eventId: sseId, runId: runId, canContinue: canContinue);
 }
 
 bool _looksLikeCode(String value) {
@@ -981,6 +1046,34 @@ abstract class WorkspaceApi {
     String executionMode = 'sovereign',
     bool webSearchEnabled = true,
     bool pageVisible = true,
+  });
+
+  Stream<IonChatEvent> subscribeRun({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+    required String runId,
+    int? lastEventId,
+  });
+
+  Stream<IonChatEvent> continueRun({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+    required String runId,
+    int? lastEventId,
+    bool approveWrites = false,
+    String executionMode = 'sovereign',
+    bool webSearchEnabled = true,
+  });
+
+  Future<IonActiveRun?> activeRun({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
   });
 
   Future<void> reportPresence({
@@ -1596,13 +1689,103 @@ class ArcWorkspaceApi implements WorkspaceApi {
     String executionMode = 'sovereign',
     bool webSearchEnabled = true,
     bool pageVisible = true,
-  }) async* {
-    final request = http.Request(
-      'POST',
-      _uri('/api/v1/ai/chat/sessions/$conversationId/messages', {
-        'stream': 'true',
-      }),
+  }) {
+    return _openSse(
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: businessId,
+      path: '/api/v1/ai/chat/sessions/$conversationId/messages',
+      query: const {'stream': 'true'},
+      body: {
+        'content': content,
+        'approve_writes': approveWrites,
+        'execution_mode': executionMode,
+        'web_search_enabled': webSearchEnabled,
+        'watch_presence': true,
+        'page_visible': pageVisible,
+      },
     );
+  }
+
+  @override
+  Stream<IonChatEvent> subscribeRun({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+    required String runId,
+    int? lastEventId,
+  }) {
+    return _openSse(
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: businessId,
+      path: '/api/v1/ai/chat/sessions/$conversationId/runs/$runId/events',
+      lastEventId: lastEventId,
+      body: {
+        'last_event_id': ?lastEventId,
+      },
+    );
+  }
+
+  @override
+  Stream<IonChatEvent> continueRun({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+    required String runId,
+    int? lastEventId,
+    bool approveWrites = false,
+    String executionMode = 'sovereign',
+    bool webSearchEnabled = true,
+  }) {
+    return _openSse(
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: businessId,
+      path: '/api/v1/ai/chat/sessions/$conversationId/runs/$runId/continue',
+      query: const {'stream': 'true'},
+      lastEventId: lastEventId,
+      body: {
+        'approve_writes': approveWrites,
+        'execution_mode': executionMode,
+        'web_search_enabled': webSearchEnabled,
+        'last_event_id': ?lastEventId,
+      },
+    );
+  }
+
+  @override
+  Future<IonActiveRun?> activeRun({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+  }) async {
+    final data = await _send(
+      method: 'GET',
+      path: '/api/v1/ai/chat/sessions/$conversationId/active-run',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: businessId,
+    );
+    if (data is! Map) return null;
+    final parsed = IonActiveRun.fromJson(Map<String, dynamic>.from(data));
+    if (parsed.runId.isEmpty) return null;
+    return parsed;
+  }
+
+  Stream<IonChatEvent> _openSse({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required String path,
+    Map<String, String>? query,
+    Map<String, Object?>? body,
+    int? lastEventId,
+  }) async* {
+    final request = http.Request('POST', _uri(path, query));
     request.headers.addAll(
       _headers(
         apiKey: apiKey,
@@ -1611,14 +1794,10 @@ class ArcWorkspaceApi implements WorkspaceApi {
         accept: 'text/event-stream',
       ),
     );
-    request.body = jsonEncode({
-      'content': content,
-      'approve_writes': approveWrites,
-      'execution_mode': executionMode,
-      'web_search_enabled': webSearchEnabled,
-      'watch_presence': true,
-      'page_visible': pageVisible,
-    });
+    if (lastEventId != null) {
+      request.headers['Last-Event-ID'] = '$lastEventId';
+    }
+    if (body != null) request.body = jsonEncode(body);
     final http.StreamedResponse response;
     try {
       response = await _client.send(request);
@@ -1626,8 +1805,8 @@ class ArcWorkspaceApi implements WorkspaceApi {
       throw WorkspaceException('NETWORK', '');
     }
     if (response.statusCode >= 400) {
-      final body = await response.stream.bytesToString();
-      throw _errorFromBody(response.statusCode, body);
+      final bodyText = await response.stream.bytesToString();
+      throw _errorFromBody(response.statusCode, bodyText);
     }
     final buffer = SseBuffer();
     try {
@@ -1636,7 +1815,8 @@ class ArcWorkspaceApi implements WorkspaceApi {
           yield event;
         }
       }
-    } catch (_) {
+    } catch (error) {
+      if (error is WorkspaceException) rethrow;
       throw WorkspaceException('NETWORK', '');
     }
   }

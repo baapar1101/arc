@@ -416,6 +416,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get workingLabel => 'در حال انجام';
 
   @override
+  String get reconnectingLabel => 'در حال اتصال مجدد…';
+
+  @override
+  String get runKeepAliveBody => 'گفتگو در حال انجام است';
+
+  @override
   String get enterToSend => 'Enter پیام را بفرستد';
 
   @override

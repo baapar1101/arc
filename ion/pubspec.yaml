@@ -21,6 +21,7 @@ dependencies:
   flutter_sound: 9.30.0
   package_info_plus: ^8.3.0
   path_provider: ^2.1.5
+  connectivity_plus: ^7.3.0
 
 dev_dependencies:
   flutter_test:

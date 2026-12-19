@@ -9,6 +9,7 @@ import 'package:ion/shell/create_business_dialog.dart';
 import 'package:ion/shell/ion_sidebar.dart';
 import 'package:ion/theme/theme_controller.dart';
 import 'package:ion/voice/voice_host.dart';
+import 'package:ion/runtime/run_keepalive.dart';
 import 'package:ion/workspace/workspace_api.dart';
 import 'package:ion/workspace/workspace_controller.dart';
 import 'package:material_ui/material_ui.dart';
@@ -46,6 +47,7 @@ class _IonShellState extends State<IonShell> {
     apiKey: widget.session.apiKey ?? '',
     voiceHost: widget.voiceHost,
     chat: widget.chat,
+    keepAlive: DeviceRunKeepAlive(),
   );
 
   bool _promptShown = false;

@@ -2427,96 +2427,122 @@ async def _iter_run_sse(
     from app.services.ai.ai_stream_errors import STREAM_ERROR_IDLE, stream_error_payload
     from app.services.ai.ai_stream_helpers import format_sse_payload
 
-    if agent_run_hub.is_live(run_id):
-        async for sse in agent_run_hub.iter_formatted(run_id, int(last_event_id or 0)):
-            yield sse
-        return
-
-    from app.services.ai.ai_run_hub import replay_buffered_events
-
-    cursor = int(last_event_id or 0)
-    replayed, cursor, terminal = replay_buffered_events(run_id, cursor)
-    for event_id, payload in replayed:
-        yield format_sse_payload(payload, event_id=event_id)
-    if terminal:
-        return
-
-    started = time.monotonic()
-    last_heartbeat = started
-    if not replayed:
-        yield format_sse_payload(
-            {
-                "type": "status",
-                "phase": "connecting",
-                "run_id": run_id,
-                "done": False,
-            }
-        )
-    while True:
+    client_gone = False
+    run_finished = False
+    try:
         if agent_run_hub.is_live(run_id):
-            async for sse in agent_run_hub.iter_formatted(run_id, cursor):
+            async for sse in agent_run_hub.iter_formatted(run_id, int(last_event_id or 0)):
                 yield sse
+            run_finished = not agent_run_hub.is_live(run_id)
             return
-        more, cursor, terminal = replay_buffered_events(run_id, cursor)
-        for event_id, payload in more:
+
+        from app.services.ai.ai_run_hub import replay_buffered_events
+
+        cursor = int(last_event_id or 0)
+        replayed, cursor, terminal = replay_buffered_events(run_id, cursor)
+        for event_id, payload in replayed:
             yield format_sse_payload(payload, event_id=event_id)
         if terminal:
+            run_finished = True
             return
-        with get_db_session() as db:
-            row = get_owned_agent_run(
-                db, run_id=run_id, session_id=session_id, user_id=user_id
-            )
-        if row is None:
-            yield format_sse_payload(
-                stream_error_payload(code=STREAM_ERROR_IDLE, run_id=run_id, can_continue=False)
-            )
-            return
-        if row.status != AIAgentRunStatus.RUNNING:
-            more, cursor, terminal = replay_buffered_events(run_id, cursor)
-            for event_id, payload in more:
-                yield format_sse_payload(payload, event_id=event_id)
-            if terminal:
-                return
-            can_continue = row.status in AIAgentRunStatus.RESUMABLE
-            if can_continue:
-                yield format_sse_payload(
-                    stream_error_payload(
-                        code=STREAM_ERROR_IDLE,
-                        run_id=run_id,
-                        can_continue=True,
-                    )
-                )
-            else:
-                yield format_sse_payload(
-                    {
-                        "content": "",
-                        "done": True,
-                        "run_id": run_id,
-                        "message_id": row.origin_message_id,
-                        "can_continue": False,
-                    }
-                )
-            return
-        if not is_running_row_fresh(row.updated_at):
-            yield format_sse_payload(
-                stream_error_payload(
-                    code=STREAM_ERROR_IDLE, run_id=run_id, can_continue=True
-                )
-            )
-            return
-        now = time.monotonic()
-        if now - last_heartbeat >= 2.0:
-            elapsed_ms = int((now - started) * 1000)
+
+        started = time.monotonic()
+        last_heartbeat = started
+        if not replayed:
             yield format_sse_payload(
                 {
-                    "type": "heartbeat",
-                    "elapsed_ms": elapsed_ms,
+                    "type": "status",
+                    "phase": "connecting",
                     "run_id": run_id,
                     "done": False,
                 }
             )
-            last_heartbeat = now
-        await asyncio.sleep(0.4)
+        while True:
+            if agent_run_hub.is_live(run_id):
+                async for sse in agent_run_hub.iter_formatted(run_id, cursor):
+                    yield sse
+                run_finished = not agent_run_hub.is_live(run_id)
+                return
+            more, cursor, terminal = replay_buffered_events(run_id, cursor)
+            for event_id, payload in more:
+                yield format_sse_payload(payload, event_id=event_id)
+            if terminal:
+                run_finished = True
+                return
+            with get_db_session() as db:
+                row = get_owned_agent_run(
+                    db, run_id=run_id, session_id=session_id, user_id=user_id
+                )
+            if row is None:
+                yield format_sse_payload(
+                    stream_error_payload(code=STREAM_ERROR_IDLE, run_id=run_id, can_continue=False)
+                )
+                run_finished = True
+                return
+            if row.status != AIAgentRunStatus.RUNNING:
+                more, cursor, terminal = replay_buffered_events(run_id, cursor)
+                for event_id, payload in more:
+                    yield format_sse_payload(payload, event_id=event_id)
+                if terminal:
+                    run_finished = True
+                    return
+                can_continue = row.status in AIAgentRunStatus.RESUMABLE
+                if can_continue:
+                    yield format_sse_payload(
+                        stream_error_payload(
+                            code=STREAM_ERROR_IDLE,
+                            run_id=run_id,
+                            can_continue=True,
+                        )
+                    )
+                else:
+                    yield format_sse_payload(
+                        {
+                            "content": "",
+                            "done": True,
+                            "run_id": run_id,
+                            "message_id": row.origin_message_id,
+                            "can_continue": False,
+                        }
+                    )
+                run_finished = True
+                return
+            if not is_running_row_fresh(row.updated_at):
+                yield format_sse_payload(
+                    stream_error_payload(
+                        code=STREAM_ERROR_IDLE, run_id=run_id, can_continue=True
+                    )
+                )
+                return
+            now = time.monotonic()
+            if now - last_heartbeat >= 2.0:
+                elapsed_ms = int((now - started) * 1000)
+                yield format_sse_payload(
+                    {
+                        "type": "heartbeat",
+                        "elapsed_ms": elapsed_ms,
+                        "run_id": run_id,
+                        "done": False,
+                    }
+                )
+                last_heartbeat = now
+            await asyncio.sleep(0.4)
+    except (GeneratorExit, asyncio.CancelledError):
+        client_gone = True
+        raise
+    finally:
+        if client_gone and not run_finished:
+            try:
+                from app.services.ai.ai_chat_presence import mark_client_disconnected
+
+                mark_client_disconnected(session_id=session_id, user_id=user_id)
+            except Exception:
+                logger.debug(
+                    "chat presence disconnect skipped session=%s run=%s",
+                    session_id,
+                    run_id,
+                    exc_info=True,
+                )
 
 
 async def _stream_message_response(

@@ -87,6 +87,37 @@ void main() {
     expect(body['page_visible'], isTrue);
   });
 
+  test('subscribe run sends Last-Event-ID and does not post a new message', () async {
+    late http.Request captured;
+    final api = ArcWorkspaceApi(
+      client: MockClient((request) async {
+        captured = request;
+        return http.Response(
+          'data: {"done": true}\n\n',
+          200,
+          headers: {'content-type': 'text/event-stream'},
+        );
+      }),
+    );
+
+    await api
+        .subscribeRun(
+          apiKey: 'session-key',
+          languageCode: 'fa',
+          businessId: 3,
+          conversationId: 4,
+          runId: 'ab12cd34ef',
+          lastEventId: 12,
+        )
+        .drain();
+
+    expect(captured.url.path, endsWith('/sessions/4/runs/ab12cd34ef/events'));
+    expect(captured.headers['last-event-id'], '12');
+    final body = jsonDecode(captured.body) as Map<String, dynamic>;
+    expect(body['last_event_id'], 12);
+    expect(body.containsKey('content'), isFalse);
+  });
+
   test('generated attachments keep source and message id', () {
     final file = IonAttachment.fromJson({
       'id': 21,

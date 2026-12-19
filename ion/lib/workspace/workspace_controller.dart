@@ -1,14 +1,46 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:ion/l10n/generated/app_localizations.dart';
+import 'package:ion/runtime/run_keepalive.dart';
 import 'package:ion/settings/chat_preferences.dart';
 import 'package:ion/shell/package_url.dart';
 import 'package:ion/voice/voice_host.dart';
 import 'package:ion/workspace/quota_reset.dart';
 import 'package:ion/workspace/workspace_api.dart';
+import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+const int ionMaxReconnectAttempts = 8;
+const Duration ionStreamStallTimeout = Duration(seconds: 20);
+
+Duration ionReconnectDelay(int attempt) {
+  const seconds = [0, 1, 2, 4, 8, 12, 16, 20];
+  final index = attempt.clamp(0, seconds.length - 1);
+  return Duration(seconds: seconds[index]);
+}
+
+const _recoverableRunCodes = {
+  'NETWORK',
+  'RUN_IDLE',
+  'STREAM_STALL',
+  'EMPTY_STREAM',
+  'PROVIDER_TIMEOUT',
+  'PROVIDER_OVERLOADED',
+  'RATE_LIMIT',
+};
+
+int ionReplayCursor({
+  required bool uiHasAssistantPartial,
+  required int serverLastEventId,
+}) {
+  if (!uiHasAssistantPartial) return 0;
+  if (serverLastEventId < 0) return 0;
+  return serverLastEventId;
+}
 
 const String _businessPreferenceKey = 'ion_business_id';
 const String _executionModeKey = 'ion_execution_mode';
@@ -35,11 +67,20 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
     required this.apiKey,
     VoiceHost? voiceHost,
     this.chat,
-  }) : voiceHost = voiceHost ?? DeviceVoiceHost();
+    this.keepAlive = const RunKeepAlive(),
+    this.networkChanges,
+    Duration Function(int attempt)? reconnectDelay,
+    this.stallTimeout = ionStreamStallTimeout,
+  }) : voiceHost = voiceHost ?? DeviceVoiceHost(),
+       _reconnectDelay = reconnectDelay ?? ionReconnectDelay;
 
   final WorkspaceApi api;
   final VoiceHost voiceHost;
   final ChatPreferences? chat;
+  final RunKeepAlive keepAlive;
+  final Stream<void>? networkChanges;
+  final Duration Function(int attempt) _reconnectDelay;
+  final Duration stallTimeout;
 
   bool get webSearchEnabled => chat?.webSearchEnabled ?? true;
   String apiKey;
@@ -134,10 +175,21 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
   Object _ticket = Object();
   int _voiceTicket = 0;
   StreamSubscription<IonChatEvent>? _subscription;
+  StreamSubscription<void>? _networkSub;
   Timer? _searchTimer;
   Timer? _presenceTimer;
+  Timer? _reconnectTimer;
+  Timer? _stallTimer;
   bool _pageVisible = true;
   bool _observingLifecycle = false;
+  bool reconnecting = false;
+  String? _liveRunId;
+  int? _lastEventId;
+  int _reconnectAttempt = 0;
+  bool _createdThisSend = false;
+  DateTime? _lastStreamAt;
+  bool _keepAliveOn = false;
+  bool _reconnectQueued = false;
 
   bool get pageVisible => _pageVisible;
 
@@ -158,6 +210,7 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _observingLifecycle = true;
     _pageVisible = _lifecycleVisible(WidgetsBinding.instance.lifecycleState);
+    _listenNetwork();
   }
 
   bool _lifecycleVisible(AppLifecycleState? state) {
@@ -167,9 +220,45 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final visible = _lifecycleVisible(state);
-    if (_pageVisible == visible) return;
+    if (_pageVisible == visible) {
+      if (visible && sending) _maybeReconnectOnResume();
+      return;
+    }
     _pageVisible = visible;
-    if (sending) unawaited(_reportPresence());
+    if (sending || conversation != null) unawaited(_reportPresence());
+    if (visible) {
+      _maybeReconnectOnResume();
+      if (!sending) unawaited(_resumeActiveRun());
+    }
+  }
+
+  void _listenNetwork() {
+    try {
+      final stream =
+          networkChanges ??
+          Connectivity().onConnectivityChanged.map((_) {});
+      _networkSub = stream.listen((_) => _onNetworkPulse(), onError: (_) {});
+    } catch (_) {}
+  }
+
+  void _onNetworkPulse() {
+    if (!sending) return;
+    final last = _lastStreamAt;
+    if (last != null && DateTime.now().difference(last) < const Duration(seconds: 2)) {
+      return;
+    }
+    _reconnectAttempt = 0;
+    _beginReconnect(_ticket);
+  }
+
+  void _maybeReconnectOnResume() {
+    if (!sending) return;
+    final last = _lastStreamAt;
+    if (last != null && DateTime.now().difference(last) < const Duration(seconds: 3)) {
+      return;
+    }
+    _reconnectAttempt = 0;
+    _beginReconnect(_ticket);
   }
 
   void _startPresenceWatch() {
@@ -186,6 +275,12 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _reportPresence() async {
+    await _reportPresenceVisible(_pageVisible);
+  }
+
+  Future<void> _reportPresenceHidden() => _reportPresenceVisible(false);
+
+  Future<void> _reportPresenceVisible(bool visible) async {
     final current = business;
     final active = conversation;
     if (current == null || active == null || apiKey.isEmpty) return;
@@ -195,7 +290,7 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
         languageCode: languageCode,
         businessId: current.id,
         conversationId: active.id,
-        visible: _pageVisible,
+        visible: visible,
       );
     } catch (_) {
       // Presence is best-effort; the run itself continues.
@@ -360,6 +455,7 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
       messages = loaded;
       await _loadAttachments(current.id, next.id);
       await _loadTodos(current.id, next.id);
+      unawaited(_resumeActiveRun());
     } catch (error) {
       _capture(error);
     } finally {
@@ -710,39 +806,19 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
         webSearchEnabled: webSearchEnabled,
         pageVisible: _pageVisible,
       );
+      _createdThisSend = createdThisSend;
       _startPresenceWatch();
-      _subscription = stream.listen(
-        (event) => _onEvent(ticket, event),
-        onError: (Object error) {
-          if (!identical(ticket, _ticket) || _disposed) return;
-          sending = false;
-          status = null;
-          _stopPresenceWatch();
-          _capture(error);
-          if (createdThisSend &&
-              (errorCode == 'QUOTA_EXCEEDED' || errorCode == 'CREDIT')) {
-            unawaited(_dropEmptyQuotaConversation(current.id));
-          }
-          _notify();
-        },
-        onDone: () {
-          if (!identical(ticket, _ticket) || _disposed) return;
-          _stopPresenceWatch();
-          if (sending) {
-            sending = false;
-            status = null;
-            _notify();
-          }
-          if (messages.any((message) => message.queued)) {
-            unawaited(_drainQueuedSend());
-          }
-          unawaited(_loadConversations(current.id));
-        },
-      );
+      _attachStream(stream, ticket, businessId: current.id);
     } catch (error) {
+      if (error is WorkspaceException && error.code == 'SESSION_RUN_ACTIVE') {
+        _createdThisSend = createdThisSend;
+        unawaited(_resumeActiveRun(ticket: ticket, force: true));
+        return;
+      }
       sending = false;
       status = null;
       _stopPresenceWatch();
+      unawaited(_stopKeepAlive());
       _capture(error);
       if (createdThisSend &&
           (errorCode == 'QUOTA_EXCEEDED' || errorCode == 'CREDIT')) {
@@ -756,7 +832,15 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
     _ticket = Object();
     _subscription?.cancel();
     _subscription = null;
+    _reconnectTimer?.cancel();
+    _stallTimer?.cancel();
+    _reconnectQueued = false;
+    reconnecting = false;
+    _liveRunId = null;
+    _lastEventId = null;
+    _reconnectAttempt = 0;
     _stopPresenceWatch();
+    unawaited(_stopKeepAlive());
     final current = business;
     final active = conversation;
     if (current != null && active != null) {
@@ -889,11 +973,16 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
   @override
   void dispose() {
     _disposed = true;
-    if (sending) {
+    if (sending || conversation != null) {
       _pageVisible = false;
-      unawaited(_reportPresence());
+      unawaited(_reportPresenceHidden());
     }
     _stopPresenceWatch();
+    _reconnectTimer?.cancel();
+    _stallTimer?.cancel();
+    _reconnectQueued = false;
+    _networkSub?.cancel();
+    unawaited(_stopKeepAlive());
     if (_observingLifecycle) {
       WidgetsBinding.instance.removeObserver(this);
       _observingLifecycle = false;
@@ -1249,12 +1338,19 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
 
   void _onEvent(Object ticket, IonChatEvent event) {
     if (!identical(ticket, _ticket) || _disposed) return;
+    _noteCursor(event);
     switch (event.kind) {
+      case IonChatEventKind.heartbeat:
+      case IonChatEventKind.run:
+        _notify();
+        return;
       case IonChatEventKind.delta:
         final current = [...messages];
-        if (current.isNotEmpty && !current.last.fromUser && current.last.pending) {
+        if (current.isNotEmpty &&
+            !current.last.fromUser &&
+            (current.last.pending || reconnecting)) {
           final last = current.removeLast();
-          current.add(last.copyWith(content: last.content + event.text));
+          current.add(last.copyWith(content: last.content + event.text, pending: true));
         } else {
           current.add(IonMessage(role: 'assistant', content: event.text, pending: true));
         }
@@ -1278,9 +1374,19 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
       case IonChatEventKind.question:
         pendingQuestion = event.question;
       case IonChatEventKind.error:
+        if (_recoverableStreamError(event)) {
+          if (event.canContinue && (_liveRunId ?? event.runId).isNotEmpty) {
+            unawaited(_continueLiveRun(ticket));
+            return;
+          }
+          _beginReconnect(ticket);
+          return;
+        }
         sending = false;
         status = null;
+        reconnecting = false;
         _stopPresenceWatch();
+        unawaited(_stopKeepAlive());
         errorCode = event.code.isEmpty ? 'CHAT_ERROR' : event.code;
         errorMessage = event.text;
         if (errorCode == 'NO_ACTIVE_SUBSCRIPTION') {
@@ -1307,6 +1413,12 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
       case IonChatEventKind.done:
         sending = false;
         status = null;
+        reconnecting = false;
+        _liveRunId = null;
+        _lastEventId = null;
+        _reconnectAttempt = 0;
+        _stallTimer?.cancel();
+        unawaited(_stopKeepAlive());
         needsApproval = event.needsApproval || needsApproval;
         if (event.question != null && !event.question!.isEmpty) {
           pendingQuestion = event.question;
@@ -1359,6 +1471,322 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
     }
     if (active.title.isEmpty || active.title == _genericServerTitle) return incoming;
     return incoming.copyWith(title: active.title);
+  }
+
+  void _noteCursor(IonChatEvent event) {
+    _lastStreamAt = DateTime.now();
+    if (reconnecting) {
+      reconnecting = false;
+      _reconnectAttempt = 0;
+      if (status == 'reconnecting') status = '';
+    }
+    if (event.eventId != null && event.eventId! > (_lastEventId ?? 0)) {
+      _lastEventId = event.eventId;
+    }
+    if (event.runId.isNotEmpty) _liveRunId = event.runId;
+  }
+
+  bool _recoverableStreamError(IonChatEvent event) {
+    if (event.code == 'RUN_CANCELLED' ||
+        event.code == 'QUOTA_EXCEEDED' ||
+        event.code == 'CREDIT' ||
+        event.code == 'MODEL_NOT_ALLOWED' ||
+        event.code == 'NO_ACTIVE_SUBSCRIPTION') {
+      return false;
+    }
+    return event.canContinue || _recoverableRunCodes.contains(event.code);
+  }
+
+  bool _isNetworkError(Object error) {
+    if (error is WorkspaceException) return error.code == 'NETWORK';
+    return true;
+  }
+
+  void _attachStream(
+    Stream<IonChatEvent> stream,
+    Object ticket, {
+    required int businessId,
+  }) {
+    _subscription?.cancel();
+    _startPresenceWatch();
+    _armStallWatch(ticket);
+    unawaited(_startKeepAlive());
+    _subscription = stream.listen(
+      (event) => _onEvent(ticket, event),
+      onError: (Object error) {
+        if (!identical(ticket, _ticket) || _disposed) return;
+        if (!_pageVisible) unawaited(_reportPresenceHidden());
+        if (_isNetworkError(error)) {
+          _beginReconnect(ticket);
+          return;
+        }
+        sending = false;
+        status = null;
+        reconnecting = false;
+        _stopPresenceWatch();
+        unawaited(_stopKeepAlive());
+        _capture(error);
+        if (_createdThisSend &&
+            (errorCode == 'QUOTA_EXCEEDED' || errorCode == 'CREDIT')) {
+          unawaited(_dropEmptyQuotaConversation(businessId));
+        }
+        _notify();
+      },
+      onDone: () {
+        if (!identical(ticket, _ticket) || _disposed) return;
+        if (sending) {
+          if (!_pageVisible) unawaited(_reportPresenceHidden());
+          if ((_liveRunId ?? '').isNotEmpty || _reconnectAttempt > 0) {
+            _beginReconnect(ticket);
+            return;
+          }
+          sending = false;
+          status = null;
+          reconnecting = false;
+          _notify();
+        }
+        _stopPresenceWatch();
+        _stallTimer?.cancel();
+        unawaited(_stopKeepAlive());
+        if (messages.any((message) => message.queued)) {
+          unawaited(_drainQueuedSend());
+        }
+        unawaited(_loadConversations(businessId));
+      },
+    );
+  }
+
+  void _armStallWatch(Object ticket) {
+    _stallTimer?.cancel();
+    _lastStreamAt = DateTime.now();
+    _stallTimer = Timer.periodic(const Duration(seconds: 4), (_) {
+      if (!identical(ticket, _ticket) || _disposed || !sending) {
+        _stallTimer?.cancel();
+        return;
+      }
+      final last = _lastStreamAt;
+      if (last == null) return;
+      if (DateTime.now().difference(last) >= stallTimeout) {
+        _beginReconnect(ticket);
+      }
+    });
+  }
+
+  void _beginReconnect(Object ticket) {
+    if (!identical(ticket, _ticket) || _disposed) return;
+    _subscription?.cancel();
+    _subscription = null;
+    if (_reconnectQueued || _reconnectTimer?.isActive == true) return;
+    if (_reconnectAttempt >= ionMaxReconnectAttempts) {
+      _failNetwork();
+      return;
+    }
+    reconnecting = true;
+    sending = true;
+    status = 'reconnecting';
+    if (errorCode == 'NETWORK') {
+      errorCode = null;
+      errorMessage = null;
+    }
+    _notify();
+    final delay = _reconnectDelay(_reconnectAttempt);
+    _reconnectAttempt += 1;
+    void run() {
+      _reconnectQueued = false;
+      unawaited(_attemptReconnect(ticket));
+    }
+    if (delay <= Duration.zero) {
+      _reconnectQueued = true;
+      scheduleMicrotask(run);
+      return;
+    }
+    _reconnectQueued = true;
+    _reconnectTimer = Timer(delay, run);
+  }
+
+  Future<void> _attemptReconnect(Object ticket) async {
+    if (!identical(ticket, _ticket) || _disposed) return;
+    final current = business;
+    final active = conversation;
+    if (current == null || active == null) {
+      _failNetwork();
+      return;
+    }
+    var runId = _liveRunId ?? '';
+    var lastEventId = _lastEventId;
+    var shouldContinue = false;
+    if (runId.isEmpty) {
+      try {
+        final live = await api.activeRun(
+          apiKey: apiKey,
+          languageCode: languageCode,
+          businessId: current.id,
+          conversationId: active.id,
+        );
+        if (!identical(ticket, _ticket) || _disposed) return;
+        if (live == null || live.runId.isEmpty) {
+          await _reloadMessages(current.id, active.id);
+          sending = false;
+          reconnecting = false;
+          status = null;
+          unawaited(_stopKeepAlive());
+          _notify();
+          return;
+        }
+        runId = live.runId;
+        _liveRunId = runId;
+        shouldContinue = !live.live && live.canContinue;
+        lastEventId ??= ionReplayCursor(
+          uiHasAssistantPartial:
+              messages.isNotEmpty && !messages.last.fromUser,
+          serverLastEventId: live.lastEventId,
+        );
+        _lastEventId = lastEventId;
+      } catch (error) {
+        if (!identical(ticket, _ticket) || _disposed) return;
+        if (_isNetworkError(error)) {
+          _beginReconnect(ticket);
+          return;
+        }
+        _failNetwork();
+        return;
+      }
+    }
+    reconnecting = true;
+    sending = true;
+    status = 'reconnecting';
+    _notify();
+    final stream = shouldContinue
+        ? api.continueRun(
+            apiKey: apiKey,
+            languageCode: languageCode,
+            businessId: current.id,
+            conversationId: active.id,
+            runId: runId,
+            lastEventId: lastEventId,
+            executionMode: executionMode,
+            webSearchEnabled: webSearchEnabled,
+          )
+        : api.subscribeRun(
+            apiKey: apiKey,
+            languageCode: languageCode,
+            businessId: current.id,
+            conversationId: active.id,
+            runId: runId,
+            lastEventId: lastEventId,
+          );
+    _attachStream(stream, ticket, businessId: current.id);
+  }
+
+  Future<void> _continueLiveRun(Object ticket) async {
+    if (!identical(ticket, _ticket) || _disposed) return;
+    final current = business;
+    final active = conversation;
+    final runId = _liveRunId ?? '';
+    if (current == null || active == null || runId.isEmpty) {
+      _beginReconnect(ticket);
+      return;
+    }
+    reconnecting = true;
+    sending = true;
+    status = 'reconnecting';
+    _notify();
+    final stream = api.continueRun(
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: current.id,
+      conversationId: active.id,
+      runId: runId,
+      lastEventId: _lastEventId,
+      executionMode: executionMode,
+      webSearchEnabled: webSearchEnabled,
+    );
+    _attachStream(stream, ticket, businessId: current.id);
+  }
+
+  Future<void> _resumeActiveRun({Object? ticket, bool force = false}) async {
+    if (_disposed) return;
+    if (sending && !force) return;
+    final current = business;
+    final active = conversation;
+    if (current == null || active == null || apiKey.isEmpty) return;
+    IonActiveRun? live;
+    try {
+      live = await api.activeRun(
+        apiKey: apiKey,
+        languageCode: languageCode,
+        businessId: current.id,
+        conversationId: active.id,
+      );
+    } catch (_) {
+      return;
+    }
+    if (_disposed || sending || conversation?.id != active.id) return;
+    if (live == null || live.runId.isEmpty) return;
+    if (!live.live && !live.canContinue) return;
+    final nextTicket = ticket ?? Object();
+    _ticket = nextTicket;
+    _liveRunId = live.runId;
+    _lastEventId = ionReplayCursor(
+      uiHasAssistantPartial: messages.isNotEmpty && !messages.last.fromUser,
+      serverLastEventId: live.lastEventId,
+    );
+    _reconnectAttempt = 0;
+    sending = true;
+    reconnecting = true;
+    status = 'reconnecting';
+    errorCode = null;
+    errorMessage = null;
+    _notify();
+    final stream = live.live
+        ? api.subscribeRun(
+            apiKey: apiKey,
+            languageCode: languageCode,
+            businessId: current.id,
+            conversationId: active.id,
+            runId: live.runId,
+            lastEventId: _lastEventId,
+          )
+        : api.continueRun(
+            apiKey: apiKey,
+            languageCode: languageCode,
+            businessId: current.id,
+            conversationId: active.id,
+            runId: live.runId,
+            lastEventId: _lastEventId,
+            executionMode: executionMode,
+            webSearchEnabled: webSearchEnabled,
+          );
+    _attachStream(stream, nextTicket, businessId: current.id);
+  }
+
+  void _failNetwork() {
+    sending = false;
+    reconnecting = false;
+    _reconnectQueued = false;
+    status = null;
+    errorCode = 'NETWORK';
+    errorMessage = '';
+    _stopPresenceWatch();
+    _stallTimer?.cancel();
+    unawaited(_stopKeepAlive());
+    _notify();
+  }
+
+  Future<void> _startKeepAlive() async {
+    if (_keepAliveOn) return;
+    _keepAliveOn = true;
+    final l10n = lookupAppLocalizations(Locale(languageCode));
+    await keepAlive.start(
+      title: l10n.appTitle,
+      body: l10n.runKeepAliveBody,
+    );
+  }
+
+  Future<void> _stopKeepAlive() async {
+    if (!_keepAliveOn) return;
+    _keepAliveOn = false;
+    await keepAlive.stop();
   }
 
   void _capture(Object error) {

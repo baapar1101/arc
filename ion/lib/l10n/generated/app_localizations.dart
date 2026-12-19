@@ -887,6 +887,18 @@ abstract class AppLocalizations {
   /// **'در حال انجام'**
   String get workingLabel;
 
+  /// No description provided for @reconnectingLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'در حال اتصال مجدد…'**
+  String get reconnectingLabel;
+
+  /// No description provided for @runKeepAliveBody.
+  ///
+  /// In fa, this message translates to:
+  /// **'گفتگو در حال انجام است'**
+  String get runKeepAliveBody;
+
   /// No description provided for @enterToSend.
   ///
   /// In fa, this message translates to:

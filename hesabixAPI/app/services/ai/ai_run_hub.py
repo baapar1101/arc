@@ -211,6 +211,7 @@ class AgentRunHub:
             live.subscribers.add(queue)
 
         seen: set[int] = set()
+        client_gone = False
         try:
             for event_id, payload in events_after(run_id, int(last_event_id or 0)):
                 seen.add(int(event_id))
@@ -235,9 +236,33 @@ class AgentRunHub:
                 yield format_sse_payload(payload, event_id=event_id)
                 if _is_terminal_payload(payload):
                     return
+        except (GeneratorExit, asyncio.CancelledError):
+            client_gone = True
+            raise
         finally:
             if live is not None and queue is not None:
                 live.subscribers.discard(queue)
+                if (
+                    client_gone
+                    and not live.finished
+                    and not live.subscribers
+                    and live.watch_presence
+                ):
+                    try:
+                        from app.services.ai.ai_chat_presence import (
+                            mark_client_disconnected,
+                        )
+
+                        mark_client_disconnected(
+                            session_id=live.session_id,
+                            user_id=live.user_id,
+                        )
+                    except Exception:
+                        logger.debug(
+                            "chat presence disconnect skipped run_id=%s",
+                            live.run_id,
+                            exc_info=True,
+                        )
 
 
 def _is_terminal_payload(payload: dict[str, Any]) -> bool:

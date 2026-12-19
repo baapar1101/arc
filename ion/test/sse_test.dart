@@ -34,9 +34,28 @@ void main() {
     final events = SseBuffer().add(raw);
     expect(events.map((event) => event.kind).toList(), [
       IonChatEventKind.status,
+      IonChatEventKind.heartbeat,
       IonChatEventKind.approval,
     ]);
     expect(events.first.text, 'در حال بررسی');
+  });
+
+  test('sse id and run_id stay on the event for reconnect', () {
+    final events = SseBuffer().add(
+      ': pad\n'
+      'id: 7\n'
+      'data: {"type":"agent_run","run_id":"ab12cd34","done":false}\n\n'
+      'id: 8\n'
+      'data: {"sse_id":8,"run_id":"ab12cd34","content":"سلام","done":false}\n\n',
+    );
+    expect(events, hasLength(2));
+    expect(events.first.kind, IonChatEventKind.run);
+    expect(events.first.runId, 'ab12cd34');
+    expect(events.first.eventId, 7);
+    expect(events.last.kind, IonChatEventKind.delta);
+    expect(events.last.text, 'سلام');
+    expect(events.last.runId, 'ab12cd34');
+    expect(events.last.eventId, 8);
   });
 
   test('a model error keeps its code and the sentence', () {

@@ -299,41 +299,110 @@ class FakeWorkspaceApi implements WorkspaceApi {
       ...messagesResult,
       IonMessage(role: 'user', content: content),
     ];
-    var assistant = '';
-    var subagents = <IonSubagentCard>[];
+    var yielded = 0;
     for (final event in events) {
-      if (event.kind == IonChatEventKind.delta) {
-        assistant += event.text;
+      if (failSendAfter >= 0 && yielded >= failSendAfter) {
+        throw sendError ?? WorkspaceException('NETWORK', '');
       }
-      if (event.kind == IonChatEventKind.subagent) {
-        subagents = upsertSubagentCard(
-          subagents,
-          IonSubagentCard(
-            id: event.subagentId,
-            goal: event.subagentGoal,
-            state: event.subagentState,
-          ),
-        );
-      }
-      if (event.kind == IonChatEventKind.done &&
-          (assistant.isNotEmpty || subagents.isNotEmpty)) {
-        messagesResult = [
-          ...messagesResult,
-          IonMessage(
-            id: 100 + sent.length,
-            role: 'assistant',
-            content: assistant,
-            subagents: subagents,
-          ),
-        ];
-        assistant = '';
-        subagents = <IonSubagentCard>[];
-      }
+      _applyEventToMessages(event);
+      yield event;
+      yielded += 1;
+    }
+    if (failSendAfter >= 0 && yielded >= failSendAfter) {
+      throw sendError ?? WorkspaceException('NETWORK', '');
+    }
+  }
+
+  @override
+  Stream<IonChatEvent> subscribeRun({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+    required String runId,
+    int? lastEventId,
+  }) async* {
+    subscribeCount += 1;
+    lastSubscribeRunId = runId;
+    lastSubscribeEventId = lastEventId;
+    final hold = holdSubscribe;
+    if (hold != null) await hold.future;
+    for (final event in subscribeEvents) {
+      _applyEventToMessages(event);
       yield event;
     }
   }
 
+  @override
+  Stream<IonChatEvent> continueRun({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+    required String runId,
+    int? lastEventId,
+    bool approveWrites = false,
+    String executionMode = 'sovereign',
+    bool webSearchEnabled = true,
+  }) async* {
+    continueCount += 1;
+    lastContinueRunId = runId;
+    lastContinueEventId = lastEventId;
+    lastExecutionMode = executionMode;
+    lastApproveWrites = approveWrites;
+    lastWebSearchEnabled = webSearchEnabled;
+    for (final event in continueEvents) {
+      _applyEventToMessages(event);
+      yield event;
+    }
+  }
+
+  void _applyEventToMessages(IonChatEvent event) {
+    if (event.kind == IonChatEventKind.delta) {
+      final last = messagesResult.isEmpty ? null : messagesResult.last;
+      if (last != null && !last.fromUser) {
+        messagesResult = [
+          ...messagesResult.take(messagesResult.length - 1),
+          last.copyWith(content: last.content + event.text),
+        ];
+      } else {
+        messagesResult = [
+          ...messagesResult,
+          IonMessage(role: 'assistant', content: event.text, pending: true),
+        ];
+      }
+      return;
+    }
+    if (event.kind == IonChatEventKind.done && messagesResult.isNotEmpty) {
+      messagesResult = [
+        for (final message in messagesResult) message.copyWith(pending: false),
+      ];
+    }
+  }
+
+  @override
+  Future<IonActiveRun?> activeRun({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+  }) async {
+    return activeRunResult;
+  }
+
   Completer<void>? holdSend;
+  Completer<void>? holdSubscribe;
+  Object? sendError;
+  int failSendAfter = -1;
+  List<IonChatEvent> subscribeEvents = const [];
+  List<IonChatEvent> continueEvents = const [];
+  int subscribeCount = 0;
+  int continueCount = 0;
+  String? lastSubscribeRunId;
+  int? lastSubscribeEventId;
+  String? lastContinueRunId;
+  int? lastContinueEventId;
+  IonActiveRun? activeRunResult;
   bool steerDelivered = false;
   final steered = <String>[];
   int cancelCount = 0;

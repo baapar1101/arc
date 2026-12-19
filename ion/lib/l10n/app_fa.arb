@@ -148,6 +148,8 @@
   "approvalTitle": "برای ادامه باید این کار تأیید شود.",
   "approvalConfirm": "تأیید",
   "workingLabel": "در حال انجام",
+  "reconnectingLabel": "در حال اتصال مجدد…",
+  "runKeepAliveBody": "گفتگو در حال انجام است",
   "enterToSend": "Enter پیام را بفرستد",
   "enterToSendHint": "اگر خاموش باشد، Enter خط تازه می‌سازد.",
   "webSearchEnabled": "جستجوی اینترنت",

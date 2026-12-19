@@ -132,6 +132,8 @@
   "approvalTitle": "This step needs a confirmation before it continues.",
   "approvalConfirm": "Confirm",
   "workingLabel": "Working",
+  "reconnectingLabel": "Reconnecting…",
+  "runKeepAliveBody": "A conversation is in progress",
   "busySendLabel": "Sending while the assistant works",
   "busySendHint": "What to do with a new message before the current reply finishes.",
   "busySendQueue": "Queue",

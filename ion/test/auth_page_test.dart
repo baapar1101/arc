@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ion/auth/auth_session.dart';
 import 'package:ion/locale/locale_controller.dart';
 import 'package:ion/main.dart';
+import 'package:ion/workspace/workspace_api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_auth_api.dart';
@@ -49,7 +50,9 @@ void main() {
         loginStatus: loginStatus,
         loginCode: loginCode,
       ),
-      workspaceApi: FakeWorkspaceApi(),
+      workspaceApi: FakeWorkspaceApi(
+        businessesResult: const [IonBusiness(id: 3, name: 'فروشگاه نمونه')],
+      ),
       messengerApi: FakeMessengerApi(),
     );
   }

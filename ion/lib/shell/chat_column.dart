@@ -1325,6 +1325,7 @@ String? _notice(AppLocalizations l10n, WorkspaceController workspace) {
 String _statusText(AppLocalizations l10n, String? raw) {
   final value = raw?.trim() ?? '';
   if (value.isEmpty) return l10n.workingLabel;
+  if (value == 'reconnecting') return l10n.reconnectingLabel;
   if (RegExp(r'[\u0600-\u06FF]').hasMatch(value) || value.contains(' ')) {
     return value;
   }

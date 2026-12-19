@@ -419,6 +419,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workingLabel => 'Working';
 
   @override
+  String get reconnectingLabel => 'Reconnecting…';
+
+  @override
+  String get runKeepAliveBody => 'A conversation is in progress';
+
+  @override
   String get enterToSend => 'Enter sends the message';
 
   @override
