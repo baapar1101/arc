@@ -19587,5 +19587,16 @@
   "messengerLinkPromptSettingTitle": "Remind me to connect Telegram or Bale",
   "messengerLinkPromptSettingHint": "When on, the app asks you to connect a bot each time it opens if neither Telegram nor Bale is linked.",
   "aSystemConfigurationPageShowMessengerLinkPrompt": "Show messenger connection prompt",
-  "aSystemConfigurationPageShowMessengerLinkPromptHint": "When on, users who have not connected Telegram or Bale see a dialog each time they open the app. Users can turn the reminder off for themselves."
+  "aSystemConfigurationPageShowMessengerLinkPromptHint": "When on, users who have not connected Telegram or Bale see a dialog each time they open the app. Users can turn the reminder off for themselves.",
+  "docStudioDesignTab": "Design",
+  "docStudioHtmlTab": "HTML code",
+  "docStudioVisualSource": "Visual design",
+  "docStudioCustomHtml": "Custom HTML",
+  "docStudioCopyHtml": "Copy all code",
+  "docStudioHtmlCopyFailed": "Automatic copying failed. Select and copy the code.",
+  "docStudioHtmlFromVisual": "Use visual output",
+  "docStudioHtmlReplaceQuestion": "Replace the custom HTML with the visual output?",
+  "docStudioVisualHtmlHint": "Edit the code for this design, then choose Apply or return to Design. Variables appear inside double curly braces.",
+  "docStudioCustomHtmlHint": "Write HTML and inline CSS here. View the result in Design. Template variables, scripts, external resources and PDF are unavailable in this mode.",
+  "docStudioEmptyHtml": "Enter code in the HTML code tab to see the design."
 }

@@ -239,6 +239,38 @@ def test_round_trip_scope_and_legacy_templates(studio):
     assert owner.get(legacy_path).json()["content_html"] == "<p>Updated</p>"
 
 
+def test_html_and_visual_are_versioned_together(studio):
+    _, first, second, _ = studio
+    owner = _client(studio, "owner")
+    outsider = _client(studio, "outsider", second)
+    html = (
+        '<!doctype html><html lang="fa" dir="rtl"><style>td{color:#145}</style>'
+        "<table><tr><td>شرح ۲</td><td>{{ invoice.code }}</td></tr></table></html>\n"
+    )
+    design = {**DESIGN, "schema_version": 2, "mode": "html", "html_source": html}
+    response = owner.post(
+        _path(first), params=SCOPE,
+        json={"name": "طرح HTML شمارهٔ ۲", "design": design, "request_id": str(uuid4())},
+    ).raise_for_status()
+    created = response.json()
+    draft_id = created["id"]
+    path = f"{_path(first)}/{draft_id}"
+    assert _client(studio, "owner").get(path, params=SCOPE).json() == created
+    assert created["design"] == design
+    with SessionLocal() as db:
+        assert db.get(ReportTemplate, draft_id).assets["document_studio_design"] == design
+    update = {"name": created["name"], "design": {**design, "mode": "visual"}, "expected_version": 1}
+    assert owner.put(path, params={**SCOPE, "subtype": "receipt"}, json=update).status_code == 404
+    assert outsider.put(f"{_path(second)}/{draft_id}", params=SCOPE, json=update).status_code == 404
+    saved = owner.put(path, params=SCOPE, json=update).raise_for_status().json()
+    assert saved["id"] == draft_id and saved["version"] == 2
+    assert saved["design"] == update["design"]
+    assert owner.put(path, params=SCOPE, json=update).status_code == 409
+    invalid = {**update, "expected_version": 2, "design": {**design, "html_source": "\x00"}}
+    assert owner.put(path, params=SCOPE, json=invalid).status_code == 400
+    assert _client(studio, "owner").get(path, params=SCOPE).json() == saved
+
+
 def test_concurrent_create_and_update(studio):
     _, first, _, _ = studio
     key = str(uuid4())

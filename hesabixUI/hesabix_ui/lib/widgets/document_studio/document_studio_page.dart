@@ -2,11 +2,15 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:csslib/parser.dart' as css_parser;
+import 'package:csslib/visitor.dart' show Declaration, RuleSet;
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, mapEquals;
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:html/dom.dart' as html_dom;
+import 'package:html/parser.dart' as html_parser;
 import 'package:uuid/uuid.dart';
 
 import '../../core/api_client.dart';
@@ -17,7 +21,9 @@ import '../../utils/error_extractor.dart';
 import '../../utils/web/web_utils.dart' as web_utils;
 import 'studio_catalog.dart';
 import 'studio_appearance.dart';
+import 'studio_block_html.dart';
 import 'studio_document.dart';
+import 'studio_html_frame.dart';
 import 'studio_output.dart';
 import 'studio_paint_widget.dart';
 import 'studio_render_style.dart';
@@ -26,6 +32,8 @@ import 'studio_style_labels.dart';
 
 part 'studio_inspector.dart';
 part 'studio_canvas_appearance.dart';
+part 'studio_html_editor.dart';
+part 'studio_html_design.dart';
 part 'studio_persistence.dart';
 
 typedef _Json = Map<String, dynamic>;
@@ -70,7 +78,8 @@ class DocumentStudioPage extends StatefulWidget {
   State<DocumentStudioPage> createState() => _DocumentStudioPageState();
 }
 
-class _DocumentStudioPageState extends State<DocumentStudioPage> {
+class _DocumentStudioPageState extends State<DocumentStudioPage>
+    with SingleTickerProviderStateMixin {
   late final _api = widget.api ?? ApiClient();
   final _drafts = <String, _StudioDraft>{};
   _StudioDraft _draft = _StudioDraft();
@@ -80,6 +89,7 @@ class _DocumentStudioPageState extends State<DocumentStudioPage> {
   final _searchFocus = FocusNode();
   final _textFocus = FocusNode();
   final _previewUrls = <String>[];
+  late final TabController _tabs;
   String _browserFonts = '';
   List<StudioScope> _scopes = [];
   StudioScope? _scope;
@@ -116,6 +126,7 @@ class _DocumentStudioPageState extends State<DocumentStudioPage> {
   @override
   void initState() {
     super.initState();
+    _tabs = TabController(length: 2, vsync: this);
     _text.addListener(_captureSelection);
     if (kIsWeb) {
       unawaited(_loadPreviewFonts());
@@ -137,10 +148,10 @@ class _DocumentStudioPageState extends State<DocumentStudioPage> {
           final data = base64Encode(
             bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
           );
-          return '@font-face{font-family:$family;font-weight:$weight;src:url(data:font/ttf;base64,$data) format("truetype");}';
+          return '@font-face{font-family:$family;font-weight:$weight;src:url(data:font/ttf;base64,$data) format("truetype");}\n';
         }, onError: (Object _) => ''),
     ]);
-    if (mounted) _browserFonts = fonts.join();
+    if (mounted) setState(() => _browserFonts = fonts.join());
   }
 
   @override
@@ -159,6 +170,7 @@ class _DocumentStudioPageState extends State<DocumentStudioPage> {
     _text.dispose();
     _searchFocus.dispose();
     _textFocus.dispose();
+    _tabs.dispose();
     for (final url in _previewUrls) {
       web_utils.revokeBlobUrl(url);
     }
@@ -581,7 +593,10 @@ class _DocumentStudioPageState extends State<DocumentStudioPage> {
   }
 
   KeyEventResult _studioKey(FocusNode _, KeyEvent event) {
-    if (event is! KeyDownEvent || _pick != null || _persistenceBusy) {
+    if (event is! KeyDownEvent ||
+        _tabs.index == 1 ||
+        _pick != null ||
+        _persistenceBusy) {
       return KeyEventResult.ignored;
     }
     final focused = FocusManager.instance.primaryFocus?.context;
@@ -597,11 +612,16 @@ class _DocumentStudioPageState extends State<DocumentStudioPage> {
     final key = event.logicalKey;
     if (command &&
         (key == LogicalKeyboardKey.keyZ || key == LogicalKeyboardKey.keyY)) {
-      _changeHistory(
-        redo: key == LogicalKeyboardKey.keyY || keys.isShiftPressed,
-      );
+      final redo = key == LogicalKeyboardKey.keyY || keys.isShiftPressed;
+      if (_draft.useHtml) {
+        final design = _htmlDesign;
+        if (redo ? design.canRedo : design.canUndo) _htmlUndoRedo(redo: redo);
+      } else {
+        _changeHistory(redo: redo);
+      }
       return KeyEventResult.handled;
     }
+    if (_draft.useHtml) return KeyEventResult.ignored;
     if (id == null) return KeyEventResult.ignored;
     final operation = switch ((key, command)) {
       (LogicalKeyboardKey.keyC, true) => _StudioMenu.copy,
@@ -633,8 +653,9 @@ class _DocumentStudioPageState extends State<DocumentStudioPage> {
   );
 
   void _preview() {
+    if (!_applyPendingBlockHtml()) return;
     final html = studioPreviewTab(
-      content: _output(browser: true),
+      content: _draft.useHtml ? _sandboxedCustomHtml : _output(browser: true),
       title: _t.docStudioPreview,
       desktop: _t.docStudioDesktop,
       tablet: _t.docStudioTablet,
@@ -647,10 +668,11 @@ class _DocumentStudioPageState extends State<DocumentStudioPage> {
       mimeType: 'text/html;charset=utf-8',
     );
     _previewUrls.add(url);
-    web_utils.openUrlInNewTabWeb(url);
+    web_utils.openUrlInNewTabWeb(url, noOpener: true);
   }
 
   Future<void> _download() async {
+    if (!_applyPendingBlockHtml() || _draft.useHtml) return;
     final body = {
       'engine': 'jinja2',
       'content_html': _output(browser: false),
@@ -726,7 +748,12 @@ class _DocumentStudioPageState extends State<DocumentStudioPage> {
   }
 
   Widget _toolbar() {
-    final ready = _design.root.children.isNotEmpty && _pick == null;
+    final custom = _draft.useHtml;
+    final ready =
+        (custom
+            ? _customHtml.trim().isNotEmpty
+            : _design.root.children.isNotEmpty) &&
+        _pick == null;
     final id = _design.selection;
     return Material(
       color: Colors.white,
@@ -738,53 +765,58 @@ class _DocumentStudioPageState extends State<DocumentStudioPage> {
           runSpacing: 4,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            IconButton(
-              tooltip: _t.docStudioToggleStructure,
-              isSelected: _showTree,
-              icon: const Icon(Icons.account_tree_outlined),
-              onPressed: () => setState(() => _showTree = !_showTree),
-            ),
-            IconButton(
-              tooltip: _t.docStudioToggleProperties,
-              isSelected: _showProperties,
-              icon: const Icon(Icons.tune),
-              onPressed: () =>
-                  setState(() => _showProperties = !_showProperties),
-            ),
-            IconButton(
-              tooltip: _t.docStudioUndo,
-              icon: const Icon(Icons.undo),
-              onPressed: _document.canUndo && _pick == null
-                  ? () => _changeHistory(redo: false)
-                  : null,
-            ),
-            IconButton(
-              tooltip: _t.docStudioRedo,
-              icon: const Icon(Icons.redo),
-              onPressed: _document.canRedo && _pick == null
-                  ? () => _changeHistory(redo: true)
-                  : null,
-            ),
-            IconButton(
-              tooltip: _t.docStudioDuplicate,
-              icon: const Icon(Icons.copy_outlined),
-              onPressed: id == null || _pick != null
-                  ? null
-                  : () => setState(() {
-                      _editing = null;
-                      _document.duplicate(id);
-                    }),
-            ),
-            IconButton(
-              tooltip: _t.docStudioDelete,
-              icon: const Icon(Icons.delete_outline),
-              onPressed: id == null || _pick != null
-                  ? null
-                  : () => setState(() {
-                      _editing = null;
-                      _document.remove(id);
-                    }),
-            ),
+            if (_tabs.index == 0) ...[
+              IconButton(
+                tooltip: _t.docStudioToggleStructure,
+                isSelected: _showTree,
+                icon: const Icon(Icons.account_tree_outlined),
+                onPressed: () => setState(() => _showTree = !_showTree),
+              ),
+              IconButton(
+                tooltip: _t.docStudioToggleProperties,
+                isSelected: _showProperties,
+                icon: const Icon(Icons.tune),
+                onPressed: () =>
+                    setState(() => _showProperties = !_showProperties),
+              ),
+              if (!custom) ...[
+                IconButton(
+                  tooltip: _t.docStudioUndo,
+                  icon: const Icon(Icons.undo),
+                  onPressed: _document.canUndo && _pick == null
+                      ? () => _changeHistory(redo: false)
+                      : null,
+                ),
+                IconButton(
+                  tooltip: _t.docStudioRedo,
+                  icon: const Icon(Icons.redo),
+                  onPressed: _document.canRedo && _pick == null
+                      ? () => _changeHistory(redo: true)
+                      : null,
+                ),
+                IconButton(
+                  tooltip: _t.docStudioDuplicate,
+                  icon: const Icon(Icons.copy_outlined),
+                  onPressed: id == null || _pick != null
+                      ? null
+                      : () => setState(() {
+                          _editing = null;
+                          _document.duplicate(id);
+                        }),
+                ),
+                IconButton(
+                  tooltip: _t.docStudioDelete,
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: id == null || _pick != null
+                      ? null
+                      : () => setState(() {
+                          _editing = null;
+                          _document.remove(id);
+                        }),
+                ),
+              ] else
+                ..._htmlDesignActions(),
+            ],
             SizedBox(
               width: 180,
               child: DropdownButton<StudioScope>(
@@ -807,43 +839,49 @@ class _DocumentStudioPageState extends State<DocumentStudioPage> {
                     : null,
               ),
             ),
-            Tooltip(
-              message: _t.docStudioPersistenceLimitations,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: _studioSelected,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 5,
-                    horizontal: 8,
+            if (!custom)
+              Tooltip(
+                message: _t.docStudioPersistenceLimitations,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: _studioSelected,
+                    borderRadius: BorderRadius.circular(4),
                   ),
-                  child: Text(
-                    _t.docStudioSample,
-                    style: const TextStyle(fontSize: 11, color: _studioAccent),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 5,
+                      horizontal: 8,
+                    ),
+                    child: Text(
+                      _t.docStudioSample,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: _studioAccent,
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
             _viewportPicker(),
-            IconButton(
-              tooltip: _t.docStudioSuggested,
-              icon: const Icon(Icons.view_week_outlined),
-              onPressed: _pick == null && _catalog!.fields.isNotEmpty
-                  ? _suggest
-                  : null,
-            ),
+            if (!custom && _tabs.index == 0)
+              IconButton(
+                tooltip: _t.docStudioSuggested,
+                icon: const Icon(Icons.view_week_outlined),
+                onPressed: _pick == null && _catalog!.fields.isNotEmpty
+                    ? _suggest
+                    : null,
+              ),
             FilledButton.icon(
               onPressed: ready && kIsWeb ? _preview : null,
               icon: const Icon(Icons.open_in_new),
               label: Text(_t.docStudioPreview),
             ),
-            OutlinedButton.icon(
-              onPressed: ready && !_pdfBusy ? _download : null,
-              icon: const Icon(Icons.picture_as_pdf_outlined),
-              label: Text(_t.docStudioPdf),
-            ),
+            if (!custom)
+              OutlinedButton.icon(
+                onPressed: ready && !_pdfBusy ? _download : null,
+                icon: const Icon(Icons.picture_as_pdf_outlined),
+                label: Text(_t.docStudioPdf),
+              ),
           ],
         ),
       ),
@@ -2208,6 +2246,26 @@ class _DocumentStudioPageState extends State<DocumentStudioPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (catalog != null)
+          Material(
+            color: Colors.white,
+            child: IgnorePointer(
+              ignoring: pick != null,
+              child: ExcludeFocus(
+                excluding: pick != null,
+                child: TabBar(
+                  controller: _tabs,
+                  onTap: _selectStudioTab,
+                  isScrollable: true,
+                  tabAlignment: TabAlignment.start,
+                  tabs: [
+                    Tab(text: _t.docStudioDesignTab),
+                    Tab(text: _t.docStudioHtmlTab),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        if (catalog != null)
           ExcludeFocus(excluding: pick != null, child: _toolbar()),
         if (catalog != null)
           ExcludeFocus(
@@ -2235,6 +2293,8 @@ class _DocumentStudioPageState extends State<DocumentStudioPage> {
                           ],
                         ),
                 )
+              : _tabs.index == 1
+              ? _htmlEditor()
               : Row(
                   children: [
                     if (_showTree)
@@ -2244,14 +2304,16 @@ class _DocumentStudioPageState extends State<DocumentStudioPage> {
                           excluding: pick != null,
                           child: IgnorePointer(
                             ignoring: pick != null,
-                            child: _sidebar(_t.docStudioStructure, [
-                              if (_design.root.children.isEmpty)
-                                Padding(
-                                  padding: const EdgeInsets.all(12),
-                                  child: Text(_t.docStudioEmptyStructure),
-                                ),
-                              ..._tree(StudioDocument.rootId, 0),
-                            ], structure: true),
+                            child: _draft.useHtml
+                                ? _htmlStructure()
+                                : _sidebar(_t.docStudioStructure, [
+                                    if (_design.root.children.isEmpty)
+                                      Padding(
+                                        padding: const EdgeInsets.all(12),
+                                        child: Text(_t.docStudioEmptyStructure),
+                                      ),
+                                    ..._tree(StudioDocument.rootId, 0),
+                                  ], structure: true),
                           ),
                         ),
                       ),
@@ -2267,7 +2329,9 @@ class _DocumentStudioPageState extends State<DocumentStudioPage> {
                               excluding: pick != null,
                               child: IgnorePointer(
                                 ignoring: pick != null,
-                                child: _canvas(),
+                                child: _draft.useHtml
+                                    ? _htmlCanvas()
+                                    : _canvas(),
                               ),
                             ),
                           ),
@@ -2284,7 +2348,9 @@ class _DocumentStudioPageState extends State<DocumentStudioPage> {
                           excluding: pick != null,
                           child: IgnorePointer(
                             ignoring: pick != null,
-                            child: _properties(),
+                            child: _draft.useHtml
+                                ? _htmlProperties()
+                                : _properties(),
                           ),
                         ),
                       ),

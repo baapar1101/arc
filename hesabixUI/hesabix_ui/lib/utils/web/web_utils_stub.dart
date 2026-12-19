@@ -15,7 +15,7 @@ Future<void> saveBytesAsFileWeb(
   throw UnsupportedError('File download is only supported on web.');
 }
 
-void openUrlInNewTabWeb(String url) {
+void openUrlInNewTabWeb(String url, {bool noOpener = false}) {
   throw UnsupportedError('Opening URLs in new tab is only supported on web.');
 }
 

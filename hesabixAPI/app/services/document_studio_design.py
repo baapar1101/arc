@@ -78,8 +78,17 @@ class _Node(_WireModel):
 
 
 class _Snapshot(_WireModel):
-    schema_version: Literal[1]
     nodes: list[_Node] = Field(min_length=1, max_length=1000)
+
+
+class _VisualSnapshot(_Snapshot):
+    schema_version: Literal[1]
+
+
+class _HtmlSnapshot(_Snapshot):
+    schema_version: Literal[2]
+    mode: Literal["visual", "html"]
+    html_source: str = Field(max_length=1_000_000, pattern=r"^[^\x00]*$")
 
 
 def _design_error(code: str, *, reading: bool) -> ApiError:
@@ -89,10 +98,11 @@ def _design_error(code: str, *, reading: bool) -> ApiError:
 def validate_design(value: object, *, reading: bool = False) -> dict:
     if not isinstance(value, dict) or type(value.get("schema_version")) is not int:
         raise _design_error("DOCUMENT_STUDIO_INVALID_DESIGN", reading=reading)
-    if value["schema_version"] != 1:
+    version = value["schema_version"]
+    if version not in (1, 2):
         raise _design_error("DOCUMENT_STUDIO_UNSUPPORTED_VERSION", reading=reading)
     try:
-        snapshot = _Snapshot.model_validate(value)
+        snapshot = (_VisualSnapshot if version == 1 else _HtmlSnapshot).model_validate(value)
         if len(json.dumps(value, ensure_ascii=False, allow_nan=False).encode("utf-8")) > 2_000_000:
             raise ValueError
         by_id = {node.id: node for node in snapshot.nodes}

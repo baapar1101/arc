@@ -100182,6 +100182,72 @@ abstract class AppLocalizations {
   /// **'The design has an invalid structure. The saved design has been preserved.'**
   String get docStudioInvalidDesign;
 
+  /// No description provided for @docStudioDesignTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Design'**
+  String get docStudioDesignTab;
+
+  /// No description provided for @docStudioHtmlTab.
+  ///
+  /// In en, this message translates to:
+  /// **'HTML code'**
+  String get docStudioHtmlTab;
+
+  /// No description provided for @docStudioVisualSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual design'**
+  String get docStudioVisualSource;
+
+  /// No description provided for @docStudioCustomHtml.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom HTML'**
+  String get docStudioCustomHtml;
+
+  /// No description provided for @docStudioCopyHtml.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy all code'**
+  String get docStudioCopyHtml;
+
+  /// No description provided for @docStudioHtmlCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic copying failed. Select and copy the code.'**
+  String get docStudioHtmlCopyFailed;
+
+  /// No description provided for @docStudioHtmlFromVisual.
+  ///
+  /// In en, this message translates to:
+  /// **'Use visual output'**
+  String get docStudioHtmlFromVisual;
+
+  /// No description provided for @docStudioHtmlReplaceQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the custom HTML with the visual output?'**
+  String get docStudioHtmlReplaceQuestion;
+
+  /// No description provided for @docStudioVisualHtmlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the code for this design, then choose Apply or return to Design. Variables appear inside double curly braces.'**
+  String get docStudioVisualHtmlHint;
+
+  /// No description provided for @docStudioCustomHtmlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write HTML and inline CSS here. View the result in Design. Template variables, scripts, external resources and PDF are unavailable in this mode.'**
+  String get docStudioCustomHtmlHint;
+
+  /// No description provided for @docStudioEmptyHtml.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter code in the HTML code tab to see the design.'**
+  String get docStudioEmptyHtml;
+
   /// No description provided for @aiExecSovereign.
   ///
   /// In en, this message translates to:

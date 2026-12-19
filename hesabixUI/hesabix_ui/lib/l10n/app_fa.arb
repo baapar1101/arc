@@ -19569,5 +19569,16 @@
   "messengerLinkPromptSettingTitle": "یادآوری اتصال تلگرام یا بله",
   "messengerLinkPromptSettingHint": "اگر روشن باشد و حساب به هیچ‌کدام از تلگرام و بله وصل نباشد، با هر بار باز شدن برنامه دیالوگ اتصال نشان داده می‌شود.",
   "aSystemConfigurationPageShowMessengerLinkPrompt": "نمایش دیالوگ اتصال پیام‌رسان",
-  "aSystemConfigurationPageShowMessengerLinkPromptHint": "اگر فعال باشد، کاربرانی که به تلگرام و بله وصل نیستند با هر بار باز شدن برنامه دیالوگ اتصال می‌بینند. هر کاربر می‌تواند این یادآوری را برای خودش خاموش کند."
+  "aSystemConfigurationPageShowMessengerLinkPromptHint": "اگر فعال باشد، کاربرانی که به تلگرام و بله وصل نیستند با هر بار باز شدن برنامه دیالوگ اتصال می‌بینند. هر کاربر می‌تواند این یادآوری را برای خودش خاموش کند.",
+  "docStudioDesignTab": "طراحی",
+  "docStudioHtmlTab": "کد HTML",
+  "docStudioVisualSource": "طرح بصری",
+  "docStudioCustomHtml": "HTML سفارشی",
+  "docStudioCopyHtml": "کپی کل کد",
+  "docStudioHtmlCopyFailed": "کپی خودکار انجام نشد. کد را انتخاب و کپی کنید.",
+  "docStudioHtmlFromVisual": "استفاده از خروجی طراحی",
+  "docStudioHtmlReplaceQuestion": "خروجی طرح بصری جایگزین متن HTML سفارشی شود؟",
+  "docStudioVisualHtmlHint": "کد همین طرح را ویرایش کنید و «اعمال» را بزنید یا به تب طراحی برگردید. متغیرها داخل دو جفت آکولاد دیده می‌شوند.",
+  "docStudioCustomHtmlHint": "HTML و CSS درون سند را اینجا بنویسید. تب طراحی نتیجه را نشان می‌دهد. متغیر قالب، اسکریپت، بارگیری منابع خارجی و PDF در این حالت در دسترس نیستند.",
+  "docStudioEmptyHtml": "برای دیدن طرح، در تب کد HTML متن وارد کنید."
 }

@@ -56414,6 +56414,44 @@ class AppLocalizationsPs extends AppLocalizations {
       'The design has an invalid structure. The saved design has been preserved.';
 
   @override
+  String get docStudioDesignTab => 'Design';
+
+  @override
+  String get docStudioHtmlTab => 'HTML code';
+
+  @override
+  String get docStudioVisualSource => 'Visual design';
+
+  @override
+  String get docStudioCustomHtml => 'Custom HTML';
+
+  @override
+  String get docStudioCopyHtml => 'Copy all code';
+
+  @override
+  String get docStudioHtmlCopyFailed =>
+      'Automatic copying failed. Select and copy the code.';
+
+  @override
+  String get docStudioHtmlFromVisual => 'Use visual output';
+
+  @override
+  String get docStudioHtmlReplaceQuestion =>
+      'Replace the custom HTML with the visual output?';
+
+  @override
+  String get docStudioVisualHtmlHint =>
+      'Edit the code for this design, then choose Apply or return to Design. Variables appear inside double curly braces.';
+
+  @override
+  String get docStudioCustomHtmlHint =>
+      'Write HTML and inline CSS here. View the result in Design. Template variables, scripts, external resources and PDF are unavailable in this mode.';
+
+  @override
+  String get docStudioEmptyHtml =>
+      'Enter code in the HTML code tab to see the design.';
+
+  @override
   String get aiExecSovereign => 'خپلواک';
 
   @override
