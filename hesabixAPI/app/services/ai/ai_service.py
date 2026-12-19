@@ -2307,9 +2307,17 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
 
             accumulated_content = ""
             final_usage = None
-            from app.services.ai.ai_usage_accumulate import empty_usage, merge_usage
+            from app.services.ai.ai_cache_billing import cached_included_in_input
+            from app.services.ai.ai_usage_accumulate import LoopUsageAccumulator, empty_usage
 
-            billed_usage = empty_usage()
+            try:
+                _loop_provider = self.get_effective_provider_type()
+            except Exception:
+                _loop_provider = None
+            loop_usage = LoopUsageAccumulator(
+                cache_included_in_input=cached_included_in_input(_loop_provider)
+            )
+            billed_usage = loop_usage.usage
             self._turn_usage = empty_usage()
             self._turn_activated_skills = []
             iteration = 0
@@ -2473,9 +2481,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                         if piece:
                             collected += piece
                         if syn_chunk.get("usage"):
-                            billed_usage = merge_usage(
-                                billed_usage, syn_chunk.get("usage")
-                            )
+                            billed_usage = loop_usage.add(syn_chunk.get("usage"))
                             budget.add_tokens(
                                 (syn_chunk.get("usage") or {}).get("total_tokens")
                             )
@@ -2932,9 +2938,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                             )
                             await asyncio.sleep(0)
                             if round_usage_this_iter:
-                                billed_usage = merge_usage(
-                                    billed_usage, round_usage_this_iter
-                                )
+                                billed_usage = loop_usage.add(round_usage_this_iter)
                                 budget.add_tokens(
                                     round_usage_this_iter.get("total_tokens")
                                 )
@@ -2963,9 +2967,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                             )
                             await asyncio.sleep(0.5 * llm_stream_retry_count)
                             if round_usage_this_iter:
-                                billed_usage = merge_usage(
-                                    billed_usage, round_usage_this_iter
-                                )
+                                billed_usage = loop_usage.add(round_usage_this_iter)
                                 budget.add_tokens(
                                     round_usage_this_iter.get("total_tokens")
                                 )
@@ -3058,7 +3060,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
 
                 # ثبت توکن مصرف‌شدهٔ این نوبت در بودجه و صورتحساب
                 if round_usage_this_iter:
-                    billed_usage = merge_usage(billed_usage, round_usage_this_iter)
+                    billed_usage = loop_usage.add(round_usage_this_iter)
                     budget.add_tokens(round_usage_this_iter.get("total_tokens"))
                     yield _emit_agent_budget()
 
@@ -3962,7 +3964,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                     safe_db_rollback(self.db)
             # usage خلاصهٔ تاریخچه (در صورت وجود) را به صورتحساب اضافه کن
             if getattr(self, "_turn_usage", None):
-                billed_usage = merge_usage(billed_usage, self._turn_usage)
+                billed_usage = loop_usage.add(self._turn_usage)
             usage_out = (
                 billed_usage
                 if (

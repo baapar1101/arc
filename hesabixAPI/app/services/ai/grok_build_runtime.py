@@ -30,7 +30,7 @@ from app.services.ai.ai_system_prompt import (
 )
 from app.services.ai.ai_tool_keys import status_event
 from app.services.ai.ai_trace import finalize_trace_steps_for_persist
-from app.services.ai.ai_usage_accumulate import empty_usage, merge_usage
+from app.services.ai.ai_usage_accumulate import LoopUsageAccumulator, empty_usage
 from app.services.ai.ai_write_approval_turn import SILENT_WRITE_APPROVAL_LLM_TURN
 from app.services.ai.ai_write_guard import (
     build_approval_pause_content,
@@ -889,7 +889,8 @@ async def stream_grok_build_chat(
         web_search_enabled=bool(web_search_enabled),
     )
 
-    billed_usage = empty_usage()
+    loop_usage = LoopUsageAccumulator(cache_included_in_input=False)
+    billed_usage = loop_usage.usage
     driver_result = GrokDriverResult()
     try:
         async for item in _iter_driver_messages(live_driver, request):
@@ -899,7 +900,7 @@ async def stream_grok_build_chat(
             for mapped in mapper.map(item):
                 usage = mapped.get("usage")
                 if usage:
-                    billed_usage = merge_usage(billed_usage, usage)
+                    billed_usage = loop_usage.add(usage)
                 yield mapped
                 await asyncio.sleep(0)
             for todo_event in _drain_or_refresh_todos(service, session_id, item):
@@ -1001,8 +1002,9 @@ async def stream_grok_build_chat(
             layer="answer",
         )
 
-    if driver_result.usage:
-        billed_usage = merge_usage(billed_usage, driver_result.usage)
+    # usage نهایی run تجمعی است؛ اگر استریم نوبت‌ها را داده باشد دوباره جمع نکن.
+    if driver_result.usage and loop_usage.rounds == 0:
+        billed_usage = loop_usage.add(driver_result.usage)
 
     status = str(driver_result.status or "finished").lower()
     failed = (
