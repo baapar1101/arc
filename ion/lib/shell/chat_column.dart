@@ -130,81 +130,84 @@ class _ChatColumnState extends State<ChatColumn> {
 
     return ColoredBox(
       color: scheme.surface,
-      child: Column(
-        children: [
-          if (widget.showMenu || heading.isNotEmpty || workspace.onBasePlan)
-            _TopBar(
-              showMenu: widget.showMenu,
-              title: heading,
-              onMenu: widget.onMenu,
-              showUpgrade: workspace.onBasePlan,
-              onUpgrade: () => openPackageOffer(context, workspace),
-              onSkills: workspace.hasBusiness
-                  ? () => showSkillsSheet(context, workspace)
-                  : null,
-              onMemory: workspace.hasBusiness
-                  ? () => showMemorySheet(context, workspace)
-                  : null,
-            ),
-          if (!workspace.todos.isEmpty) _TodoStrip(todos: workspace.todos, l10n: l10n),
-          if (workspace.activatedSkills.isNotEmpty)
-            _SkillChips(skills: workspace.activatedSkills),
-          Expanded(child: _body(l10n, workspace)),
-          if (workspace.pendingQuestion != null &&
-              !workspace.pendingQuestion!.isEmpty)
-            _QuestionBar(workspace: workspace, l10n: l10n),
-          if (workspace.needsApproval)
-            _ApprovalBar(workspace: workspace, l10n: l10n),
-          if (workspace.hasBusiness && _notice(l10n, workspace) != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 12, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      _notice(l10n, workspace)!,
-                      textAlign: TextAlign.center,
-                      style: ionText(
-                        size: 13,
-                        height: 1.6,
+      child: SafeArea(
+        child: Column(
+          children: [
+            if (widget.showMenu || heading.isNotEmpty || workspace.onBasePlan)
+              _TopBar(
+                showMenu: widget.showMenu,
+                title: heading,
+                onMenu: widget.onMenu,
+                showUpgrade: workspace.onBasePlan,
+                onUpgrade: () => openPackageOffer(context, workspace),
+                onSkills: workspace.hasBusiness
+                    ? () => showSkillsSheet(context, workspace)
+                    : null,
+                onMemory: workspace.hasBusiness
+                    ? () => showMemorySheet(context, workspace)
+                    : null,
+              ),
+            if (!workspace.todos.isEmpty)
+              _TodoStrip(todos: workspace.todos, l10n: l10n),
+            if (workspace.activatedSkills.isNotEmpty)
+              _SkillChips(skills: workspace.activatedSkills),
+            Expanded(child: _body(l10n, workspace)),
+            if (workspace.pendingQuestion != null &&
+                !workspace.pendingQuestion!.isEmpty)
+              _QuestionBar(workspace: workspace, l10n: l10n),
+            if (workspace.needsApproval)
+              _ApprovalBar(workspace: workspace, l10n: l10n),
+            if (workspace.hasBusiness && _notice(l10n, workspace) != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 12, 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _notice(l10n, workspace)!,
+                        textAlign: TextAlign.center,
+                        style: ionText(
+                          size: 13,
+                          height: 1.6,
+                          color: scheme.error,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: l10n.dismissError,
+                      onPressed: workspace.dismissError,
+                      icon: Icon(
+                        Icons.close_rounded,
+                        size: 18,
                         color: scheme.error,
                       ),
                     ),
-                  ),
-                  IconButton(
-                    tooltip: l10n.dismissError,
-                    onPressed: workspace.dismissError,
-                    icon: Icon(
-                      Icons.close_rounded,
-                      size: 18,
-                      color: scheme.error,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          if (workspace.hasBusiness &&
-              workspace.packageActive &&
-              workspace.messages.isNotEmpty &&
-              workspace.voice == null)
-            UpgradeBanner(workspace: workspace),
-          if (workspace.hasBusiness &&
-              workspace.packageActive &&
-              workspace.messages.isNotEmpty &&
-              workspace.voice == null)
-            _Composer(
-              workspace: workspace,
-              controller: _input,
-              focusNode: _focus,
-              chat: widget.chat,
-              sending: workspace.sending,
-              onSubmit: _submit,
-              onStop: workspace.stop,
-              onDictate: () => workspace.showVoice(VoiceMode.dictate),
-              onLive: () => workspace.showVoice(VoiceMode.live),
-              onAttach: _attach,
-            ),
-        ],
+            if (workspace.hasBusiness &&
+                workspace.packageActive &&
+                workspace.messages.isNotEmpty &&
+                workspace.voice == null)
+              UpgradeBanner(workspace: workspace),
+            if (workspace.hasBusiness &&
+                workspace.packageActive &&
+                workspace.messages.isNotEmpty &&
+                workspace.voice == null)
+              _Composer(
+                workspace: workspace,
+                controller: _input,
+                focusNode: _focus,
+                chat: widget.chat,
+                sending: workspace.sending,
+                onSubmit: _submit,
+                onStop: workspace.stop,
+                onDictate: () => workspace.showVoice(VoiceMode.dictate),
+                onLive: () => workspace.showVoice(VoiceMode.live),
+                onAttach: _attach,
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -323,7 +326,10 @@ class _TopBar extends StatelessWidget {
                 key: const Key('open-skills'),
                 tooltip: l10n.skillsTitle,
                 onPressed: onSkills,
-                icon: Icon(Icons.auto_awesome_outlined, color: scheme.onSurface),
+                icon: Icon(
+                  Icons.auto_awesome_outlined,
+                  color: scheme.onSurface,
+                ),
               ),
             if (onMemory != null)
               IconButton(
@@ -731,7 +737,11 @@ class _TodoStrip extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 4),
                   child: Text(
-                    '${item.done ? '✓' : item.status == 'in_progress' ? '◉' : '○'}  ${item.title}',
+                    '${item.done
+                        ? '✓'
+                        : item.status == 'in_progress'
+                        ? '◉'
+                        : '○'}  ${item.title}',
                     style: ionText(size: 13, color: scheme.onSurfaceVariant),
                   ),
                 ),

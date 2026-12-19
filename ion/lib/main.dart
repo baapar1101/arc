@@ -10,6 +10,7 @@ import 'package:ion/theme/ion_theme.dart';
 import 'package:ion/theme/theme_controller.dart';
 import 'package:ion/voice/voice_host.dart';
 import 'package:ion/workspace/workspace_api.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
@@ -18,7 +19,12 @@ Future<void> main() async {
   final themes = ThemeController();
   final chat = ChatPreferences();
   final session = AuthSession();
-  await Future.wait([locales.load(), themes.load(), chat.load(), session.load()]);
+  await Future.wait([
+    locales.load(),
+    themes.load(),
+    chat.load(),
+    session.load(),
+  ]);
   runApp(
     IonApp(locales: locales, themes: themes, chat: chat, session: session),
   );
@@ -58,10 +64,27 @@ class IonApp extends StatelessWidget {
           darkTheme: ionTheme(Brightness.dark),
           themeMode: themes.mode,
           builder: (context, child) {
-            return DefaultTextStyle.merge(
-              style: ionText(),
-              textHeightBehavior: ionTextHeight,
-              child: child ?? const SizedBox.shrink(),
+            final brightness = Theme.of(context).brightness;
+            final dark = brightness == Brightness.dark;
+            final overlay = SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarIconBrightness: dark
+                  ? Brightness.light
+                  : Brightness.dark,
+              statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+              systemNavigationBarColor: Theme.of(context).colorScheme.surface,
+              systemNavigationBarIconBrightness: dark
+                  ? Brightness.light
+                  : Brightness.dark,
+              systemNavigationBarContrastEnforced: false,
+            );
+            return AnnotatedRegion<SystemUiOverlayStyle>(
+              value: overlay,
+              child: DefaultTextStyle.merge(
+                style: ionText(),
+                textHeightBehavior: ionTextHeight,
+                child: child ?? const SizedBox.shrink(),
+              ),
             );
           },
           locale: locales.locale,

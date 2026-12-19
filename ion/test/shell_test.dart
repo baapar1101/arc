@@ -26,9 +26,7 @@ void main() {
     await Future.wait([locales.load(), session.load()]);
     await session.signIn(apiKey: 'session-key', displayName: 'کاویان مرادی');
     final workspace = FakeWorkspaceApi(
-      businessesResult: const [
-        IonBusiness(id: 3, name: 'فروشگاه نمونه'),
-      ],
+      businessesResult: const [IonBusiness(id: 3, name: 'فروشگاه نمونه')],
       conversationsResult: [
         IonConversation(
           id: 4,
@@ -70,7 +68,9 @@ void main() {
 
     workspace.todosResult = const IonTodoSnapshot(
       planTitle: 'بستن حساب',
-      items: [IonTodoItem(id: 'a1', title: 'خواندن فاکتور', status: 'in_progress')],
+      items: [
+        IonTodoItem(id: 'a1', title: 'خواندن فاکتور', status: 'in_progress'),
+      ],
       completed: 0,
       total: 1,
     );
@@ -111,9 +111,7 @@ void main() {
         session: session,
         workspaceApi: FakeWorkspaceApi(
           packageSource: 'paid',
-          businessesResult: const [
-            IonBusiness(id: 3, name: 'فروشگاه نمونه'),
-          ],
+          businessesResult: const [IonBusiness(id: 3, name: 'فروشگاه نمونه')],
         ),
         messengerApi: FakeMessengerApi(),
       ),
@@ -134,7 +132,9 @@ void main() {
     expect(workspace.sent, isEmpty);
   });
 
-  testWidgets('upgrade checkout shows loading and then the payment step', (tester) async {
+  testWidgets('upgrade checkout shows loading and then the payment step', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -179,13 +179,23 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsWidgets);
     await tester.pumpAndSettle();
     expect(workspace.purchased, [4]);
-    expect(find.text('پرداخت را در صفحهٔ بانک تمام کنید. با برگشت به آیون، خرید پکیج کامل می‌شود.'), findsOneWidget);
+    expect(
+      find.text(
+        'پرداخت را در صفحهٔ بانک تمام کنید. با برگشت به آیون، خرید پکیج کامل می‌شود.',
+      ),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('package-open-payment')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('package-paid')));
     await tester.pumpAndSettle();
     expect(workspace.purchased, [4]);
-    expect(find.text('هنوز پرداخت تأیید نشده است. اگر مبلغ کم شده، کمی بعد دوباره بررسی کنید.'), findsOneWidget);
+    expect(
+      find.text(
+        'هنوز پرداخت تأیید نشده است. اگر مبلغ کم شده، کمی بعد دوباره بررسی کنید.',
+      ),
+      findsOneWidget,
+    );
 
     workspace.packageActive = true;
     workspace.packageSource = 'paid';
@@ -206,7 +216,19 @@ void main() {
     expect(find.text('اطلاعیه رونمایی'), findsOneWidget);
   });
 
-  testWidgets('a business without a package offers purchase instead of chat', (tester) async {
+  testWidgets('phone menu sits below the status bar', (tester) async {
+    tester.view.viewPadding = const FakeViewPadding(top: 48);
+    tester.view.padding = const FakeViewPadding(top: 48);
+    addTearDown(tester.view.resetViewPadding);
+    addTearDown(tester.view.resetPadding);
+    await show(tester, const Size(390, 844));
+    final menu = tester.getRect(find.byKey(const Key('open-sidebar')));
+    expect(menu.top, greaterThanOrEqualTo(48));
+  });
+
+  testWidgets('a business without a package offers purchase instead of chat', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -256,17 +278,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(workspace.purchased, [7]);
     expect(workspace.sent, isEmpty);
-    expect(find.text('پرداخت را در صفحهٔ بانک تمام کنید. با برگشت به آیون، خرید پکیج کامل می‌شود.'), findsOneWidget);
+    expect(
+      find.text(
+        'پرداخت را در صفحهٔ بانک تمام کنید. با برگشت به آیون، خرید پکیج کامل می‌شود.',
+      ),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('web search stays on until the user turns it off', (tester) async {
+  testWidgets('web search stays on until the user turns it off', (
+    tester,
+  ) async {
     final workspace = await show(tester, const Size(1280, 800));
     await tester.tap(find.byKey(const Key('open-settings')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('گفتگو'));
     await tester.pumpAndSettle();
 
-    final toggle = tester.widget<Switch>(find.byKey(const Key('web-search-enabled')));
+    final toggle = tester.widget<Switch>(
+      find.byKey(const Key('web-search-enabled')),
+    );
     expect(toggle.value, isTrue);
 
     await tester.tap(find.byKey(const Key('web-search-enabled')));
@@ -292,7 +323,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('حساب'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('completion-notify-telegram')));
+    await tester.ensureVisible(
+      find.byKey(const Key('completion-notify-telegram')),
+    );
     await tester.pumpAndSettle();
 
     final telegram = tester.widget<Switch>(
@@ -303,7 +336,9 @@ void main() {
     await tester.tap(find.byKey(const Key('completion-notify-telegram')));
     await tester.pumpAndSettle();
     expect(
-      tester.widget<Switch>(find.byKey(const Key('completion-notify-telegram'))).value,
+      tester
+          .widget<Switch>(find.byKey(const Key('completion-notify-telegram')))
+          .value,
       isFalse,
     );
     expect(workspace.notifySettings.telegramEnabled, isFalse);
