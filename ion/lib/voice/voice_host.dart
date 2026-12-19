@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter_sound/flutter_sound.dart';
 import 'package:ion/auth/arc_config.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class VoiceFailure implements Exception {
   VoiceFailure(this.message);
@@ -30,12 +32,22 @@ abstract class VoiceHost {
 }
 
 class DeviceVoiceHost implements VoiceHost {
+  static const int _sampleRate = 16000;
+  static const int _channels = 1;
+  static const int _bufferSize = 8192;
+
   WebSocket? _socket;
   Process? _capture;
   Process? _playback;
   StreamSubscription<List<int>>? _captureSub;
   final BytesBuilder _captured = BytesBuilder(copy: false);
   bool _closing = false;
+
+  final FlutterSoundRecorder _recorder = FlutterSoundRecorder();
+  final FlutterSoundPlayer _player = FlutterSoundPlayer();
+  StreamController<Uint8List>? _pcmIn;
+  bool _soundRecorder = false;
+  bool _soundPlayer = false;
 
   @override
   Future<void> startLive({
@@ -49,6 +61,7 @@ class DeviceVoiceHost implements VoiceHost {
   }) async {
     await stopLive();
     _closing = false;
+    await _ensureMicrophone();
     final ready = Completer<void>();
     final base = arcApiBaseUrl.startsWith('https://')
         ? arcApiBaseUrl.replaceFirst('https://', 'wss://')
@@ -88,9 +101,7 @@ class DeviceVoiceHost implements VoiceHost {
           return;
         }
         if (data is List<int>) {
-          try {
-            _playback?.stdin.add(data);
-          } catch (_) {}
+          _playPcm(data);
         }
       },
       onError: (Object _) {
@@ -127,7 +138,7 @@ class DeviceVoiceHost implements VoiceHost {
     } catch (error) {
       await stopLive();
       if (error is VoiceFailure) rethrow;
-      throw VoiceFailure('میکروفون باز نشد.');
+      throw VoiceFailure('MIC_OPEN_FAILED');
     }
   }
 
@@ -153,6 +164,7 @@ class DeviceVoiceHost implements VoiceHost {
     await stopLive();
     _closing = false;
     _captured.clear();
+    await _ensureMicrophone();
     await _startRecorder(_captured.add);
   }
 
@@ -162,7 +174,54 @@ class DeviceVoiceHost implements VoiceHost {
     return _captured.takeBytes();
   }
 
+  Future<void> _ensureMicrophone() async {
+    PermissionStatus status;
+    try {
+      status = await Permission.microphone.status;
+      if (!status.isGranted) {
+        status = await Permission.microphone.request();
+      }
+    } catch (_) {
+      if (Platform.isAndroid || Platform.isIOS) {
+        throw VoiceFailure('MIC_DENIED');
+      }
+      return;
+    }
+    if (status.isGranted || status.isLimited) return;
+    if (status.isPermanentlyDenied) {
+      try {
+        await openAppSettings();
+      } catch (_) {}
+    }
+    throw VoiceFailure('MIC_DENIED');
+  }
+
+  void _playPcm(List<int> pcm) {
+    if (pcm.isEmpty) return;
+    try {
+      if (_soundPlayer) {
+        _player.uint8ListSink?.add(Uint8List.fromList(pcm));
+        return;
+      }
+      _playback?.stdin.add(pcm);
+    } catch (_) {}
+  }
+
   Future<void> _openPlayer() async {
+    try {
+      await _player.openPlayer();
+      await _player.startPlayerFromStream(
+        codec: Codec.pcm16,
+        interleaved: true,
+        numChannels: _channels,
+        sampleRate: _sampleRate,
+        bufferSize: _bufferSize,
+      );
+      _soundPlayer = true;
+      return;
+    } catch (_) {
+      await _closeSoundPlayer();
+    }
     try {
       _playback = await Process.start('pw-cat', const [
         '--playback',
@@ -186,6 +245,28 @@ class DeviceVoiceHost implements VoiceHost {
   }
 
   Future<void> _startRecorder(void Function(List<int> chunk) onChunk) async {
+    try {
+      await _recorder.openRecorder();
+      await _pcmIn?.close();
+      _pcmIn = StreamController<Uint8List>();
+      _pcmIn!.stream.listen((chunk) {
+        if (chunk.isNotEmpty) onChunk(chunk);
+      });
+      await _recorder.startRecorder(
+        toStream: _pcmIn!.sink,
+        codec: Codec.pcm16,
+        numChannels: _channels,
+        sampleRate: _sampleRate,
+        bufferSize: _bufferSize,
+      );
+      _soundRecorder = true;
+      return;
+    } catch (_) {
+      await _closeSoundRecorder();
+      if (Platform.isAndroid || Platform.isIOS) {
+        throw VoiceFailure('MIC_OPEN_FAILED');
+      }
+    }
     final process = await _openCapture();
     _capture = process;
     unawaited(process.stderr.drain<void>());
@@ -236,10 +317,11 @@ class DeviceVoiceHost implements VoiceHost {
         if (exited == null) return process;
       } catch (_) {}
     }
-    throw VoiceFailure('میکروفون باز نشد.');
+    throw VoiceFailure('MIC_OPEN_FAILED');
   }
 
   Future<void> _stopRecorder() async {
+    await _closeSoundRecorder();
     final sub = _captureSub;
     final process = _capture;
     _captureSub = null;
@@ -257,6 +339,7 @@ class DeviceVoiceHost implements VoiceHost {
   }
 
   Future<void> _stopPlayer() async {
+    await _closeSoundPlayer();
     final process = _playback;
     _playback = null;
     if (process == null) return;
@@ -269,5 +352,31 @@ class DeviceVoiceHost implements VoiceHost {
     } catch (_) {
       process.kill();
     }
+  }
+
+  Future<void> _closeSoundRecorder() async {
+    final opened = _soundRecorder;
+    _soundRecorder = false;
+    if (!opened && _pcmIn == null) return;
+    try {
+      await _recorder.stopRecorder();
+    } catch (_) {}
+    try {
+      await _recorder.closeRecorder();
+    } catch (_) {}
+    try {
+      await _pcmIn?.close();
+    } catch (_) {}
+    _pcmIn = null;
+  }
+
+  Future<void> _closeSoundPlayer() async {
+    _soundPlayer = false;
+    try {
+      await _player.stopPlayer();
+    } catch (_) {}
+    try {
+      await _player.closePlayer();
+    } catch (_) {}
   }
 }

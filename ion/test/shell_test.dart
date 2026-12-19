@@ -343,4 +343,79 @@ void main() {
     );
     expect(workspace.notifySettings.telegramEnabled, isFalse);
   });
+
+  testWidgets('older chats stay collapsed and archive leaves the recents list', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final locales = LocaleController();
+    final session = AuthSession();
+    await Future.wait([locales.load(), session.load()]);
+    await session.signIn(apiKey: 'session-key', displayName: 'کاویان مرادی');
+    final now = DateTime.now();
+    final workspace = FakeWorkspaceApi(
+      businessesResult: const [IonBusiness(id: 3, name: 'فروشگاه نمونه')],
+      conversationsResult: [
+        IonConversation(
+          id: 1,
+          title: 'گفتگوی امروز',
+          businessId: 3,
+          updatedAt: now,
+        ),
+        IonConversation(
+          id: 2,
+          title: 'گفتگوی دیروز',
+          businessId: 3,
+          updatedAt: now.subtract(const Duration(days: 1)),
+        ),
+        IonConversation(
+          id: 3,
+          title: 'گفتگوی این هفته',
+          businessId: 3,
+          updatedAt: now.subtract(const Duration(days: 3)),
+        ),
+        IonConversation(
+          id: 4,
+          title: 'گفتگوی قدیمی',
+          businessId: 3,
+          updatedAt: now.subtract(const Duration(days: 20)),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      IonApp(
+        locales: locales,
+        session: session,
+        workspaceApi: workspace,
+        messengerApi: FakeMessengerApi(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('گفتگوی امروز'), findsOneWidget);
+    expect(find.text('گفتگوی دیروز'), findsOneWidget);
+    expect(find.text('گفتگوی این هفته'), findsNothing);
+    expect(find.text('گفتگوی قدیمی'), findsNothing);
+    expect(find.textContaining('این هفته'), findsOneWidget);
+    expect(find.textContaining('قدیمی‌تر'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('chat-group-week')));
+    await tester.pumpAndSettle();
+    expect(find.text('گفتگوی این هفته'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('chat-actions')).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('archive-chat')));
+    await tester.pumpAndSettle();
+    expect(find.text('گفتگوی امروز'), findsNothing);
+    expect(find.textContaining('آرشیو'), findsOneWidget);
+    expect(find.text('گفتگوی امروز'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('chat-archive-group')));
+    await tester.pumpAndSettle();
+    expect(find.text('گفتگوی امروز'), findsOneWidget);
+  });
 }

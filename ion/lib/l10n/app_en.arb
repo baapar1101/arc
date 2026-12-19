@@ -102,6 +102,7 @@
   "voiceLive": "Voice",
   "voiceDictate": "Dictate",
   "voiceUnavailable": "The microphone could not be opened.",
+  "voiceMicDenied": "Microphone access is required for voice chat.",
   "voiceConnecting": "Connecting",
   "voiceListening": "Listening",
   "voiceThinking": "Thinking",
@@ -236,5 +237,57 @@
   "completionNotifyBale": "Notify on Bale",
   "completionNotifyEmail": "Notify by email",
   "completionNotifyNeedLink": "Connect this messenger first.",
-  "completionNotifyNeedEmail": "A verified email address is required."
+  "completionNotifyNeedEmail": "A verified email address is required.",
+  "archiveLabel": "Archive",
+  "archiveChat": "Archive chat",
+  "unarchiveChat": "Unarchive",
+  "chatActions": "Chat actions",
+  "updateTitle": "App update",
+  "updateCurrentVersion": "Current version: {version}",
+  "@updateCurrentVersion": {
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  },
+  "updateCheck": "Check for update",
+  "updateChecking": "Checking",
+  "updateAvailableTitle": "A new version is ready",
+  "updateAvailableMessage": "Version {remote} is ready. Installed version is {installed}.",
+  "@updateAvailableMessage": {
+    "placeholders": {
+      "remote": { "type": "String" },
+      "installed": { "type": "String" }
+    }
+  },
+  "updateUpToDate": "This version is up to date.",
+  "updateCheckFailed": "The update check could not finish.",
+  "updateDownloadAndInstall": "Download and install",
+  "updateLater": "Later",
+  "updateDownloading": "Downloading the update",
+  "updateDownloadCancelled": "The update download was cancelled.",
+  "updateDownloadFailed": "The update could not be downloaded: {error}",
+  "@updateDownloadFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "updateInstallStarted": "The installer opened.",
+  "updateInstallFailed": "The update could not be installed: {error}",
+  "@updateInstallFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "updatePermissionTitle": "Install permission is needed",
+  "updatePermissionMessage": "To install the new version, allow installs from this source in Android settings.",
+  "updateOpenPermissionSettings": "Open settings",
+  "updateChangelogTitle": "Changes",
+  "updateUnsupported": "In-app updates are not supported on this device.",
+  "updatePackageSize": "File size: {size}",
+  "@updatePackageSize": {
+    "placeholders": {
+      "size": { "type": "String" }
+    }
+  },
+  "updateAutoCheck": "Check for a new version each time the app opens."
 }

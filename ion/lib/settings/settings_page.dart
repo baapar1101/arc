@@ -9,6 +9,7 @@ import 'package:ion/shell/assistant_sheets.dart';
 import 'package:ion/shell/package_offer.dart';
 import 'package:ion/theme/ion_theme.dart';
 import 'package:ion/theme/theme_controller.dart';
+import 'package:ion/update/app_update_panel.dart';
 import 'package:ion/widgets/ion_segmented.dart';
 import 'package:ion/workspace/workspace_api.dart';
 import 'package:ion/workspace/workspace_controller.dart';
@@ -339,6 +340,8 @@ class _GeneralSection extends StatelessWidget {
                 ],
               ),
             ),
+            const SizedBox(height: 18),
+            _Block(title: l10n.updateTitle, child: const AppUpdatePanel()),
           ],
         );
       },

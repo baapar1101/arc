@@ -8,6 +8,7 @@ import 'package:ion/settings/chat_preferences.dart';
 import 'package:ion/shell/ion_shell.dart';
 import 'package:ion/theme/ion_theme.dart';
 import 'package:ion/theme/theme_controller.dart';
+import 'package:ion/update/app_update_gate.dart';
 import 'package:ion/voice/voice_host.dart';
 import 'package:ion/workspace/workspace_api.dart';
 import 'package:flutter/services.dart';
@@ -90,23 +91,25 @@ class IonApp extends StatelessWidget {
           locale: locales.locale,
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
-          home: session.isSignedIn
-              ? IonShell(
-                  locales: locales,
-                  themes: themes,
-                  chat: chat,
-                  session: session,
-                  api: workspaceApi ?? ArcWorkspaceApi(),
-                  messengerApi: messengerApi ?? ArcMessengerApi(),
-                  voiceHost: voiceHost,
-                )
-              : AuthPage(
-                  locales: locales,
-                  themes: themes,
-                  chat: chat,
-                  session: session,
-                  api: authApi ?? ArcAuthApi(),
-                ),
+          home: AppUpdateGate(
+            child: session.isSignedIn
+                ? IonShell(
+                    locales: locales,
+                    themes: themes,
+                    chat: chat,
+                    session: session,
+                    api: workspaceApi ?? ArcWorkspaceApi(),
+                    messengerApi: messengerApi ?? ArcMessengerApi(),
+                    voiceHost: voiceHost,
+                  )
+                : AuthPage(
+                    locales: locales,
+                    themes: themes,
+                    chat: chat,
+                    session: session,
+                    api: authApi ?? ArcAuthApi(),
+                  ),
+          ),
         );
       },
     );

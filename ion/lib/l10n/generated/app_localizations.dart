@@ -707,6 +707,12 @@ abstract class AppLocalizations {
   /// **'میکروفون باز نشد.'**
   String get voiceUnavailable;
 
+  /// No description provided for @voiceMicDenied.
+  ///
+  /// In fa, this message translates to:
+  /// **'برای گفتگوی صوتی باید دسترسی میکروفون را بدهید.'**
+  String get voiceMicDenied;
+
   /// No description provided for @voiceConnecting.
   ///
   /// In fa, this message translates to:
@@ -1426,6 +1432,162 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'برای ایمیل باید نشانی تأییدشده داشته باشید.'**
   String get completionNotifyNeedEmail;
+
+  /// No description provided for @archiveLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'آرشیو'**
+  String get archiveLabel;
+
+  /// No description provided for @archiveChat.
+  ///
+  /// In fa, this message translates to:
+  /// **'آرشیو گفتگو'**
+  String get archiveChat;
+
+  /// No description provided for @unarchiveChat.
+  ///
+  /// In fa, this message translates to:
+  /// **'خروج از آرشیو'**
+  String get unarchiveChat;
+
+  /// No description provided for @chatActions.
+  ///
+  /// In fa, this message translates to:
+  /// **'کارهای گفتگو'**
+  String get chatActions;
+
+  /// No description provided for @updateTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'به‌روزرسانی برنامه'**
+  String get updateTitle;
+
+  /// No description provided for @updateCurrentVersion.
+  ///
+  /// In fa, this message translates to:
+  /// **'نسخهٔ فعلی: {version}'**
+  String updateCurrentVersion(String version);
+
+  /// No description provided for @updateCheck.
+  ///
+  /// In fa, this message translates to:
+  /// **'بررسی به‌روزرسانی'**
+  String get updateCheck;
+
+  /// No description provided for @updateChecking.
+  ///
+  /// In fa, this message translates to:
+  /// **'در حال بررسی'**
+  String get updateChecking;
+
+  /// No description provided for @updateAvailableTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'نسخهٔ تازه آماده است'**
+  String get updateAvailableTitle;
+
+  /// No description provided for @updateAvailableMessage.
+  ///
+  /// In fa, this message translates to:
+  /// **'نسخهٔ {remote} آماده است. نسخهٔ نصب‌شده {installed} است.'**
+  String updateAvailableMessage(String remote, String installed);
+
+  /// No description provided for @updateUpToDate.
+  ///
+  /// In fa, this message translates to:
+  /// **'همین نسخه به‌روز است.'**
+  String get updateUpToDate;
+
+  /// No description provided for @updateCheckFailed.
+  ///
+  /// In fa, this message translates to:
+  /// **'بررسی به‌روزرسانی انجام نشد.'**
+  String get updateCheckFailed;
+
+  /// No description provided for @updateDownloadAndInstall.
+  ///
+  /// In fa, this message translates to:
+  /// **'دانلود و نصب'**
+  String get updateDownloadAndInstall;
+
+  /// No description provided for @updateLater.
+  ///
+  /// In fa, this message translates to:
+  /// **'بعداً'**
+  String get updateLater;
+
+  /// No description provided for @updateDownloading.
+  ///
+  /// In fa, this message translates to:
+  /// **'در حال دانلود به‌روزرسانی'**
+  String get updateDownloading;
+
+  /// No description provided for @updateDownloadCancelled.
+  ///
+  /// In fa, this message translates to:
+  /// **'دانلود به‌روزرسانی لغو شد.'**
+  String get updateDownloadCancelled;
+
+  /// No description provided for @updateDownloadFailed.
+  ///
+  /// In fa, this message translates to:
+  /// **'دانلود به‌روزرسانی انجام نشد: {error}'**
+  String updateDownloadFailed(String error);
+
+  /// No description provided for @updateInstallStarted.
+  ///
+  /// In fa, this message translates to:
+  /// **'نصب‌کننده باز شد.'**
+  String get updateInstallStarted;
+
+  /// No description provided for @updateInstallFailed.
+  ///
+  /// In fa, this message translates to:
+  /// **'نصب به‌روزرسانی انجام نشد: {error}'**
+  String updateInstallFailed(String error);
+
+  /// No description provided for @updatePermissionTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'اجازهٔ نصب لازم است'**
+  String get updatePermissionTitle;
+
+  /// No description provided for @updatePermissionMessage.
+  ///
+  /// In fa, this message translates to:
+  /// **'برای نصب نسخهٔ تازه، نصب از این منبع را در تنظیمات اندروید روشن کنید.'**
+  String get updatePermissionMessage;
+
+  /// No description provided for @updateOpenPermissionSettings.
+  ///
+  /// In fa, this message translates to:
+  /// **'باز کردن تنظیمات'**
+  String get updateOpenPermissionSettings;
+
+  /// No description provided for @updateChangelogTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'تغییرها'**
+  String get updateChangelogTitle;
+
+  /// No description provided for @updateUnsupported.
+  ///
+  /// In fa, this message translates to:
+  /// **'به‌روزرسانی از داخل برنامه روی این دستگاه پشتیبانی نمی‌شود.'**
+  String get updateUnsupported;
+
+  /// No description provided for @updatePackageSize.
+  ///
+  /// In fa, this message translates to:
+  /// **'حجم فایل: {size}'**
+  String updatePackageSize(String size);
+
+  /// No description provided for @updateAutoCheck.
+  ///
+  /// In fa, this message translates to:
+  /// **'با هر بار باز شدن برنامه، نسخهٔ تازه را بررسی کن.'**
+  String get updateAutoCheck;
 }
 
 class _AppLocalizationsDelegate

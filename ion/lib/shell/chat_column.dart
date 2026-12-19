@@ -1156,7 +1156,7 @@ class _VoiceStage extends StatelessWidget {
             ),
             const SizedBox(height: 22),
             Text(
-              _voiceLine(workspace, status),
+              _voiceLine(l10n, workspace, status),
               textAlign: TextAlign.center,
               style: ionText(
                 size: 15,
@@ -1242,8 +1242,14 @@ bool _voiceFailed(WorkspaceController workspace) {
   return error.isNotEmpty;
 }
 
-String _voiceLine(WorkspaceController workspace, String status) {
+String _voiceLine(
+  AppLocalizations l10n,
+  WorkspaceController workspace,
+  String status,
+) {
   final error = workspace.voiceError?.trim() ?? '';
+  if (error == 'MIC_DENIED') return l10n.voiceMicDenied;
+  if (error == 'MIC_OPEN_FAILED') return l10n.voiceUnavailable;
   if (error.isNotEmpty) return error;
   return status;
 }
@@ -1297,8 +1303,9 @@ String? _notice(AppLocalizations l10n, WorkspaceController workspace) {
 String _statusText(AppLocalizations l10n, String? raw) {
   final value = raw?.trim() ?? '';
   if (value.isEmpty) return l10n.workingLabel;
-  if (RegExp(r'[\u0600-\u06FF]').hasMatch(value) || value.contains(' '))
+  if (RegExp(r'[\u0600-\u06FF]').hasMatch(value) || value.contains(' ')) {
     return value;
+  }
   return l10n.workingLabel;
 }
 

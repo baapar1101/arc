@@ -324,6 +324,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get voiceUnavailable => 'The microphone could not be opened.';
 
   @override
+  String get voiceMicDenied => 'Microphone access is required for voice chat.';
+
+  @override
   String get voiceConnecting => 'Connecting';
 
   @override
@@ -713,4 +716,95 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get completionNotifyNeedEmail =>
       'A verified email address is required.';
+
+  @override
+  String get archiveLabel => 'Archive';
+
+  @override
+  String get archiveChat => 'Archive chat';
+
+  @override
+  String get unarchiveChat => 'Unarchive';
+
+  @override
+  String get chatActions => 'Chat actions';
+
+  @override
+  String get updateTitle => 'App update';
+
+  @override
+  String updateCurrentVersion(String version) {
+    return 'Current version: $version';
+  }
+
+  @override
+  String get updateCheck => 'Check for update';
+
+  @override
+  String get updateChecking => 'Checking';
+
+  @override
+  String get updateAvailableTitle => 'A new version is ready';
+
+  @override
+  String updateAvailableMessage(String remote, String installed) {
+    return 'Version $remote is ready. Installed version is $installed.';
+  }
+
+  @override
+  String get updateUpToDate => 'This version is up to date.';
+
+  @override
+  String get updateCheckFailed => 'The update check could not finish.';
+
+  @override
+  String get updateDownloadAndInstall => 'Download and install';
+
+  @override
+  String get updateLater => 'Later';
+
+  @override
+  String get updateDownloading => 'Downloading the update';
+
+  @override
+  String get updateDownloadCancelled => 'The update download was cancelled.';
+
+  @override
+  String updateDownloadFailed(String error) {
+    return 'The update could not be downloaded: $error';
+  }
+
+  @override
+  String get updateInstallStarted => 'The installer opened.';
+
+  @override
+  String updateInstallFailed(String error) {
+    return 'The update could not be installed: $error';
+  }
+
+  @override
+  String get updatePermissionTitle => 'Install permission is needed';
+
+  @override
+  String get updatePermissionMessage =>
+      'To install the new version, allow installs from this source in Android settings.';
+
+  @override
+  String get updateOpenPermissionSettings => 'Open settings';
+
+  @override
+  String get updateChangelogTitle => 'Changes';
+
+  @override
+  String get updateUnsupported =>
+      'In-app updates are not supported on this device.';
+
+  @override
+  String updatePackageSize(String size) {
+    return 'File size: $size';
+  }
+
+  @override
+  String get updateAutoCheck =>
+      'Check for a new version each time the app opens.';
 }

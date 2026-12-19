@@ -1113,7 +1113,7 @@ class ArcWorkspaceApi implements WorkspaceApi {
       businessId: businessId,
       query: {
         'business_id': '$businessId',
-        'limit': '50',
+        'limit': '100',
         'skip': '0',
         if (search.trim().isNotEmpty) 'search': search.trim(),
       },

@@ -118,6 +118,7 @@
   "voiceLive": "گفتگوی صوتی",
   "voiceDictate": "دیکته",
   "voiceUnavailable": "میکروفون باز نشد.",
+  "voiceMicDenied": "برای گفتگوی صوتی باید دسترسی میکروفون را بدهید.",
   "voiceConnecting": "در حال وصل شدن",
   "voiceListening": "در حال شنیدن",
   "voiceThinking": "در حال فکر کردن",
@@ -252,5 +253,57 @@
   "completionNotifyBale": "اطلاع در بله",
   "completionNotifyEmail": "اطلاع در ایمیل",
   "completionNotifyNeedLink": "اول این پیام‌رسان را وصل کنید.",
-  "completionNotifyNeedEmail": "برای ایمیل باید نشانی تأییدشده داشته باشید."
+  "completionNotifyNeedEmail": "برای ایمیل باید نشانی تأییدشده داشته باشید.",
+  "archiveLabel": "آرشیو",
+  "archiveChat": "آرشیو گفتگو",
+  "unarchiveChat": "خروج از آرشیو",
+  "chatActions": "کارهای گفتگو",
+  "updateTitle": "به‌روزرسانی برنامه",
+  "updateCurrentVersion": "نسخهٔ فعلی: {version}",
+  "@updateCurrentVersion": {
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  },
+  "updateCheck": "بررسی به‌روزرسانی",
+  "updateChecking": "در حال بررسی",
+  "updateAvailableTitle": "نسخهٔ تازه آماده است",
+  "updateAvailableMessage": "نسخهٔ {remote} آماده است. نسخهٔ نصب‌شده {installed} است.",
+  "@updateAvailableMessage": {
+    "placeholders": {
+      "remote": { "type": "String" },
+      "installed": { "type": "String" }
+    }
+  },
+  "updateUpToDate": "همین نسخه به‌روز است.",
+  "updateCheckFailed": "بررسی به‌روزرسانی انجام نشد.",
+  "updateDownloadAndInstall": "دانلود و نصب",
+  "updateLater": "بعداً",
+  "updateDownloading": "در حال دانلود به‌روزرسانی",
+  "updateDownloadCancelled": "دانلود به‌روزرسانی لغو شد.",
+  "updateDownloadFailed": "دانلود به‌روزرسانی انجام نشد: {error}",
+  "@updateDownloadFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "updateInstallStarted": "نصب‌کننده باز شد.",
+  "updateInstallFailed": "نصب به‌روزرسانی انجام نشد: {error}",
+  "@updateInstallFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "updatePermissionTitle": "اجازهٔ نصب لازم است",
+  "updatePermissionMessage": "برای نصب نسخهٔ تازه، نصب از این منبع را در تنظیمات اندروید روشن کنید.",
+  "updateOpenPermissionSettings": "باز کردن تنظیمات",
+  "updateChangelogTitle": "تغییرها",
+  "updateUnsupported": "به‌روزرسانی از داخل برنامه روی این دستگاه پشتیبانی نمی‌شود.",
+  "updatePackageSize": "حجم فایل: {size}",
+  "@updatePackageSize": {
+    "placeholders": {
+      "size": { "type": "String" }
+    }
+  },
+  "updateAutoCheck": "با هر بار باز شدن برنامه، نسخهٔ تازه را بررسی کن."
 }

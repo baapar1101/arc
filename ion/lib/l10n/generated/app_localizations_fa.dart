@@ -322,6 +322,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get voiceUnavailable => 'میکروفون باز نشد.';
 
   @override
+  String get voiceMicDenied =>
+      'برای گفتگوی صوتی باید دسترسی میکروفون را بدهید.';
+
+  @override
   String get voiceConnecting => 'در حال وصل شدن';
 
   @override
@@ -703,4 +707,95 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get completionNotifyNeedEmail =>
       'برای ایمیل باید نشانی تأییدشده داشته باشید.';
+
+  @override
+  String get archiveLabel => 'آرشیو';
+
+  @override
+  String get archiveChat => 'آرشیو گفتگو';
+
+  @override
+  String get unarchiveChat => 'خروج از آرشیو';
+
+  @override
+  String get chatActions => 'کارهای گفتگو';
+
+  @override
+  String get updateTitle => 'به‌روزرسانی برنامه';
+
+  @override
+  String updateCurrentVersion(String version) {
+    return 'نسخهٔ فعلی: $version';
+  }
+
+  @override
+  String get updateCheck => 'بررسی به‌روزرسانی';
+
+  @override
+  String get updateChecking => 'در حال بررسی';
+
+  @override
+  String get updateAvailableTitle => 'نسخهٔ تازه آماده است';
+
+  @override
+  String updateAvailableMessage(String remote, String installed) {
+    return 'نسخهٔ $remote آماده است. نسخهٔ نصب‌شده $installed است.';
+  }
+
+  @override
+  String get updateUpToDate => 'همین نسخه به‌روز است.';
+
+  @override
+  String get updateCheckFailed => 'بررسی به‌روزرسانی انجام نشد.';
+
+  @override
+  String get updateDownloadAndInstall => 'دانلود و نصب';
+
+  @override
+  String get updateLater => 'بعداً';
+
+  @override
+  String get updateDownloading => 'در حال دانلود به‌روزرسانی';
+
+  @override
+  String get updateDownloadCancelled => 'دانلود به‌روزرسانی لغو شد.';
+
+  @override
+  String updateDownloadFailed(String error) {
+    return 'دانلود به‌روزرسانی انجام نشد: $error';
+  }
+
+  @override
+  String get updateInstallStarted => 'نصب‌کننده باز شد.';
+
+  @override
+  String updateInstallFailed(String error) {
+    return 'نصب به‌روزرسانی انجام نشد: $error';
+  }
+
+  @override
+  String get updatePermissionTitle => 'اجازهٔ نصب لازم است';
+
+  @override
+  String get updatePermissionMessage =>
+      'برای نصب نسخهٔ تازه، نصب از این منبع را در تنظیمات اندروید روشن کنید.';
+
+  @override
+  String get updateOpenPermissionSettings => 'باز کردن تنظیمات';
+
+  @override
+  String get updateChangelogTitle => 'تغییرها';
+
+  @override
+  String get updateUnsupported =>
+      'به‌روزرسانی از داخل برنامه روی این دستگاه پشتیبانی نمی‌شود.';
+
+  @override
+  String updatePackageSize(String size) {
+    return 'حجم فایل: $size';
+  }
+
+  @override
+  String get updateAutoCheck =>
+      'با هر بار باز شدن برنامه، نسخهٔ تازه را بررسی کن.';
 }

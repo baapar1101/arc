@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const String _businessPreferenceKey = 'ion_business_id';
 const String _executionModeKey = 'ion_execution_mode';
+const String _archivePreferencePrefix = 'ion_archived_';
 const String _genericServerTitle = 'گفتگوی جدید';
 
 enum VoiceMode { dictate, live }
@@ -47,6 +48,7 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
   List<IonBusiness> businesses = const [];
   IonBusiness? business;
   List<IonConversation> conversations = const [];
+  Set<int> archivedIds = {};
   IonConversation? conversation;
   List<IonMessage> messages = const [];
   List<IonAttachment> attachments = const [];
@@ -116,6 +118,16 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
   bool get pageVisible => _pageVisible;
 
   bool get hasBusiness => business != null;
+
+  List<IonConversation> get activeConversations => [
+    for (final item in conversations)
+      if (!archivedIds.contains(item.id)) item,
+  ];
+
+  List<IonConversation> get archivedConversations => [
+    for (final item in conversations)
+      if (archivedIds.contains(item.id)) item,
+  ];
 
   void attachLifecycle() {
     if (_observingLifecycle) return;
@@ -198,9 +210,11 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
       business = chosen;
       if (chosen != null) {
         await preferences.setInt(_businessPreferenceKey, chosen.id);
+        await _loadArchive(chosen.id);
         await _loadBusiness(chosen.id);
       } else {
         conversations = const [];
+        archivedIds = {};
         suggestions = const [];
         conversation = null;
         messages = const [];
@@ -231,6 +245,7 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
     paymentUrl = '';
     final preferences = await SharedPreferences.getInstance();
     await preferences.setInt(_businessPreferenceKey, next.id);
+    await _loadArchive(next.id);
     _notify();
     await _loadBusiness(next.id);
     _notify();
@@ -373,11 +388,12 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
     try {
       await voiceHost.startCapture();
       voiceBusy = false;
-    } catch (_) {
+    } catch (error) {
       voiceBusy = false;
       voiceStatus = 'idle';
-      voiceError = 'میکروفون باز نشد.';
-      _notify();
+      voiceError = error is VoiceFailure ? error.message : 'میکروفون باز نشد.';
+    } finally {
+      if (!_disposed) _notify();
     }
   }
 
@@ -728,11 +744,26 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
+  Future<void> archiveConversation(IonConversation target) async {
+    archivedIds = {...archivedIds, target.id};
+    if (conversation?.id == target.id) startNewChat();
+    await _saveArchive();
+    _notify();
+  }
+
+  Future<void> unarchiveConversation(IonConversation target) async {
+    archivedIds = {...archivedIds}..remove(target.id);
+    await _saveArchive();
+    _notify();
+  }
+
   Future<void> deleteConversation(IonConversation target) async {
     final current = business;
     if (current == null) return;
     if (conversation?.id == target.id) startNewChat();
     conversations = conversations.where((item) => item.id != target.id).toList();
+    archivedIds = {...archivedIds}..remove(target.id);
+    unawaited(_saveArchive());
     _notify();
     try {
       await api.deleteConversation(
@@ -907,11 +938,32 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _loadBusiness(int businessId) async {
+    await _loadArchive(businessId);
     await Future.wait([
       _loadConversations(businessId),
       _loadSuggestions(businessId),
       _loadPackage(businessId),
     ]);
+  }
+
+  String _archiveKey(int businessId) => '$_archivePreferencePrefix$businessId';
+
+  Future<void> _loadArchive(int businessId) async {
+    final preferences = await SharedPreferences.getInstance();
+    archivedIds = {
+      for (final value in preferences.getStringList(_archiveKey(businessId)) ?? const <String>[])
+        if (int.tryParse(value) != null) int.parse(value),
+    };
+  }
+
+  Future<void> _saveArchive() async {
+    final current = business;
+    if (current == null) return;
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setStringList(
+      _archiveKey(current.id),
+      [for (final id in archivedIds) '$id'],
+    );
   }
 
   Future<void> _loadPackage(int businessId) async {
