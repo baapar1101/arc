@@ -38,6 +38,10 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+try {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+} catch {
+}
 
 $SCRIPT_DIR = Split-Path -Parent $MyInvocation.MyCommand.Path
 $REPO_ROOT = $SCRIPT_DIR
@@ -281,11 +285,42 @@ foreach ($u in $uploads) {
 
     Write-Host "INFO: Uploading $($u.Name)..."
     $uploadUrl = "$ApiBase/repos/$Owner/$Repo/releases/$releaseId/assets?name=$($u.Name)"
-    $uploadHeaders = @{
-        Authorization  = $headers.Authorization
-        "Content-Type" = "application/octet-stream"
+    $uploaded = $null
+    $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
+    if ($curl) {
+        $tmpOut = Join-Path $env:TEMP ("ion-release-upload-" + [guid]::NewGuid().ToString("N") + ".json")
+        $curlArgs = @(
+            "-sS", "-X", "POST",
+            "-H", "Content-Type: application/octet-stream",
+            "--data-binary", "@$($u.Path)",
+            "-o", $tmpOut,
+            "-w", "%{http_code}",
+            "--max-time", "900",
+            $uploadUrl
+        )
+        if ($Token) {
+            $curlArgs = @("-H", "Authorization: token $Token") + $curlArgs
+        } elseif ($User -and $Password) {
+            $curlArgs = @("-u", "${User}:${Password}") + $curlArgs
+        }
+        $httpCode = & $curl.Source @curlArgs
+        if ($httpCode -notmatch '^20\d$') {
+            $bodyPreview = ""
+            if (Test-Path -LiteralPath $tmpOut) {
+                $bodyPreview = (Get-Content -LiteralPath $tmpOut -Raw -ErrorAction SilentlyContinue)
+                if ($bodyPreview.Length -gt 400) { $bodyPreview = $bodyPreview.Substring(0, 400) }
+            }
+            throw "Upload failed for $($u.Name) HTTP $httpCode $bodyPreview"
+        }
+        $uploaded = Get-Content -LiteralPath $tmpOut -Raw | ConvertFrom-Json
+        Remove-Item -LiteralPath $tmpOut -ErrorAction SilentlyContinue
+    } else {
+        $uploadHeaders = @{
+            Authorization  = $headers.Authorization
+            "Content-Type" = "application/octet-stream"
+        }
+        $uploaded = Invoke-RestMethod -Method POST -Uri $uploadUrl -Headers $uploadHeaders -InFile $u.Path -TimeoutSec 900
     }
-    $uploaded = Invoke-RestMethod -Method POST -Uri $uploadUrl -Headers $uploadHeaders -InFile $u.Path -TimeoutSec 900
     if (-not $uploaded.id) {
         throw "Upload failed for $($u.Name): $($uploaded | ConvertTo-Json -Compress)"
     }
