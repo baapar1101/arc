@@ -12,6 +12,7 @@ import 'package:hesabix_ui/widgets/document_studio/studio_catalog.dart';
 import 'package:hesabix_ui/widgets/document_studio/studio_document.dart';
 import 'package:hesabix_ui/widgets/document_studio/studio_html_frame.dart';
 import 'package:hesabix_ui/widgets/document_studio/studio_output.dart';
+import 'package:hesabix_ui/widgets/document_studio/studio_snapshot_codec.dart';
 
 const _schema = <String, dynamic>{
   'keys': [
@@ -160,6 +161,133 @@ class _DraftApi extends _Api {
 }
 
 void main() {
+  test(
+    'style CSS keeps ranges, dividers and inherited device values in block drafts',
+    () {
+      final catalog = StudioCatalog.fromSchema(_schema);
+      final document = StudioDocument();
+      const source = '''
+<!doctype html><html dir="rtl"><head><style data-studio-responsive>
+@media (max-width: 900px) {
+  [data-studio-node="1"] { padding-right: 20px; }
+}
+@media (max-width: 520px) {
+  [data-studio-node="1"] { flex-direction: column; gap: 8px; padding-right: 0px; }
+  [data-studio-node="3"] { order: -1; }
+}
+</style></head><body>
+<section data-studio-node="1" style="display: flex; flex-direction: row; gap: 16px; border-bottom: 2px solid #126f72; padding: 12px 16px; margin-bottom: 0; border-top-left-radius: 6px; box-shadow: -2px 3px 4px 1px #126f7280">
+  <p data-studio-node="2" style="flex: 1 1 0; font-size: 15px; line-height: 1.6">خریدار <span style="font-weight: 700; color: #126f72">{{buyer.name}}</span></p>
+  <p data-studio-node="3" style="flex: 1 1 0">فروشنده {{seller.name}}</p>
+</section>
+<table data-studio-collection="lines" data-studio-columns="lines[].product_name" style="border: 1px double #123456">
+  <thead style="border-bottom: 3px solid #111111"></thead>
+  <tbody style="border-bottom: 1px dashed #222222"></tbody>
+</table>
+</body></html>
+''';
+      final first = readStudioBlockHtml(source, document.current, catalog);
+      document.applyHtmlSnapshot(first);
+      final section = first.nodes[1]!;
+      expect(section.paint.length(StudioPaintKey.borderBottom), 2);
+      expect(section.paint.length(StudioPaintKey.borderTop), isNull);
+      expect(section.paint.length(StudioPaintKey.marginBottom), 0);
+      expect(section.paint.length(StudioPaintKey.paddingTop), 12);
+      expect(section.paint.length(StudioPaintKey.paddingRight), 16);
+      expect(section.paint.length(StudioPaintKey.shadowX), -2);
+      expect(
+        section
+            .paintAt(StudioViewport.mobile)
+            .length(StudioPaintKey.paddingRight),
+        0,
+      );
+      expect(first.nodes[3]!.order(StudioViewport.desktop), isNull);
+      expect(first.nodes[3]!.order(StudioViewport.mobile), -1);
+      expect(
+        first.nodes[2]!.marks.single.style.get<int>(StudioPaintKey.weight),
+        700,
+      );
+      final table = first.nodes[4]!;
+      expect(
+        table.table
+            .cell('header', table.columns.single, 0)
+            .length(StudioPaintKey.borderBottom),
+        3,
+      );
+      expect(
+        table.table
+            .cell('body', table.columns.single, 0)
+            .get<String>(StudioPaintKey.borderBottomStyle),
+        'dashed',
+      );
+
+      document.update(
+        section.copyWith(
+          paint: section.paint.set(StudioPaintKey.paddingRight, 24),
+        ),
+      );
+      final html = studioBlockHtml(document.current, rtl: true);
+      expect(html, contains('padding-right: 24px'));
+      expect(html, contains('{{buyer.name}}'));
+      expect(html, isNot(contains('base64')));
+      final changed = html
+          .replaceFirst('border-bottom-width: 2px', 'border-bottom-width: 3px')
+          .replaceFirst('font-weight: 700', 'font-weight: 400')
+          .replaceFirst('gap: 8px', 'gap: 10px');
+      final updated = readStudioBlockHtml(changed, document.current, catalog);
+      document.applyHtmlSnapshot(updated);
+      expect(updated.nodes[1]!.paint.length(StudioPaintKey.borderBottom), 3);
+      expect(updated.nodes[1]!.style(StudioViewport.desktop).gap, 16);
+      expect(updated.nodes[1]!.style(StudioViewport.mobile).gap, 10);
+      expect(
+        updated.nodes[2]!.marks.single.style.get<int>(StudioPaintKey.weight),
+        400,
+      );
+      document.undo();
+      expect(
+        document.current.nodes[1]!.paint.length(StudioPaintKey.borderBottom),
+        2,
+      );
+      document.redo();
+      expect(
+        document.current.nodes[1]!.paint.length(StudioPaintKey.borderBottom),
+        3,
+      );
+      final resetSpacing = updated.nodes[1]!.copyWith(
+        spacing: {
+          StudioViewport.tablet:
+              updated.nodes[1]!.spacing[StudioViewport.tablet]!,
+        },
+      );
+      expect(
+        resetSpacing
+            .paintAt(StudioViewport.mobile)
+            .length(StudioPaintKey.paddingRight),
+        20,
+      );
+      final reopened = decodeStudioSnapshot(encodeStudioSnapshot(updated));
+      expect(
+        studioBlockHtml(reopened, rtl: true),
+        studioBlockHtml(updated, rtl: true),
+      );
+      expect(
+        () => readStudioBlockHtml(
+          changed.replaceFirst('margin-bottom: 0px', 'position: fixed'),
+          document.current,
+          catalog,
+        ),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.message,
+            'description',
+            contains('#1 <section> position'),
+          ),
+        ),
+      );
+      expect(document.current.nodes[2]!.text, 'خریدار {{buyer.name}}');
+    },
+  );
+
   test(
     'HTML edits keep existing block identity, table bindings and device overrides',
     () {

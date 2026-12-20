@@ -100499,6 +100499,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter code in the HTML code tab to see the design.'**
   String get docStudioEmptyHtml;
+
+  /// No description provided for @studioStyleRowReverse.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse row'**
+  String get studioStyleRowReverse;
+
+  /// No description provided for @studioStyleColumnReverse.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse column'**
+  String get studioStyleColumnReverse;
+
+  /// No description provided for @studioStyleFlexContainer.
+  ///
+  /// In en, this message translates to:
+  /// **'Flex container'**
+  String get studioStyleFlexContainer;
+
+  /// No description provided for @studioStyleFlexChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Flex item'**
+  String get studioStyleFlexChild;
+
+  /// No description provided for @studioStyleAlignItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Cross-axis alignment'**
+  String get studioStyleAlignItems;
+
+  /// No description provided for @studioStyleAlignContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrapped line alignment'**
+  String get studioStyleAlignContent;
+
+  /// No description provided for @studioStyleFlexWrap.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrap'**
+  String get studioStyleFlexWrap;
+
+  /// No description provided for @studioStyleNowrap.
+  ///
+  /// In en, this message translates to:
+  /// **'Single line'**
+  String get studioStyleNowrap;
+
+  /// No description provided for @studioStyleWrapLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrap lines'**
+  String get studioStyleWrapLines;
+
+  /// No description provided for @studioStyleWrapReverse.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrap in reverse'**
+  String get studioStyleWrapReverse;
+
+  /// No description provided for @studioStyleRowGap.
+  ///
+  /// In en, this message translates to:
+  /// **'Row gap'**
+  String get studioStyleRowGap;
+
+  /// No description provided for @studioStyleColumnGap.
+  ///
+  /// In en, this message translates to:
+  /// **'Column gap'**
+  String get studioStyleColumnGap;
+
+  /// No description provided for @studioStyleFlexBasis.
+  ///
+  /// In en, this message translates to:
+  /// **'Basis (auto, content, px or %)'**
+  String get studioStyleFlexBasis;
+
+  /// No description provided for @studioStyleFlexGrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Grow'**
+  String get studioStyleFlexGrow;
+
+  /// No description provided for @studioStyleFlexShrink.
+  ///
+  /// In en, this message translates to:
+  /// **'Shrink'**
+  String get studioStyleFlexShrink;
+
+  /// No description provided for @studioStyleOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Display order'**
+  String get studioStyleOrder;
+
+  /// No description provided for @studioStyleSizeContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Content size'**
+  String get studioStyleSizeContent;
+
+  /// No description provided for @studioStyleSizeFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill remaining space'**
+  String get studioStyleSizeFill;
+
+  /// No description provided for @studioStyleSizeManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual size'**
+  String get studioStyleSizeManual;
+
+  /// No description provided for @studioStyleFlexSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Sizing preset'**
+  String get studioStyleFlexSize;
+
+  /// No description provided for @studioStyleDouble.
+  ///
+  /// In en, this message translates to:
+  /// **'Double'**
+  String get studioStyleDouble;
+
+  /// No description provided for @studioStyleLinkEdges.
+  ///
+  /// In en, this message translates to:
+  /// **'Link values'**
+  String get studioStyleLinkEdges;
+
+  /// No description provided for @studioStyleUnlinkEdges.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink values'**
+  String get studioStyleUnlinkEdges;
+
+  /// No description provided for @studioStyleShadowColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadow color (#RRGGBBAA for opacity)'**
+  String get studioStyleShadowColor;
+
+  /// No description provided for @studioStyleShadowX.
+  ///
+  /// In en, this message translates to:
+  /// **'Horizontal shadow offset'**
+  String get studioStyleShadowX;
+
+  /// No description provided for @studioStyleShadowY.
+  ///
+  /// In en, this message translates to:
+  /// **'Vertical shadow offset'**
+  String get studioStyleShadowY;
+
+  /// No description provided for @studioStyleShadowSpread.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadow spread'**
+  String get studioStyleShadowSpread;
+
+  /// No description provided for @studioStyleRowDivider.
+  ///
+  /// In en, this message translates to:
+  /// **'Row divider'**
+  String get studioStyleRowDivider;
+
+  /// No description provided for @studioStyleHeaderDivider.
+  ///
+  /// In en, this message translates to:
+  /// **'Header divider'**
+  String get studioStyleHeaderDivider;
+
+  /// No description provided for @studioStyleBorderTopStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Top border style'**
+  String get studioStyleBorderTopStyle;
+
+  /// No description provided for @studioStyleBorderTopColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Top border color'**
+  String get studioStyleBorderTopColor;
+
+  /// No description provided for @studioStyleBorderRightStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Right border style'**
+  String get studioStyleBorderRightStyle;
+
+  /// No description provided for @studioStyleBorderRightColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Right border color'**
+  String get studioStyleBorderRightColor;
+
+  /// No description provided for @studioStyleBorderBottomStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom border style'**
+  String get studioStyleBorderBottomStyle;
+
+  /// No description provided for @studioStyleBorderBottomColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom border color'**
+  String get studioStyleBorderBottomColor;
+
+  /// No description provided for @studioStyleBorderLeftStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Left border style'**
+  String get studioStyleBorderLeftStyle;
+
+  /// No description provided for @studioStyleBorderLeftColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Left border color'**
+  String get studioStyleBorderLeftColor;
+
+  /// No description provided for @studioStyleHtmlError.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid block or property: {detail}'**
+  String studioStyleHtmlError(String detail);
+
+  /// No description provided for @studioStyleShadowOpacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadow opacity (%)'**
+  String get studioStyleShadowOpacity;
 }
 
 class _AppLocalizationsDelegate

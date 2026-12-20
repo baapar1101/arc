@@ -12,10 +12,15 @@ from adapters.db.models.report_template import DOCUMENT_STUDIO_ENGINE, ReportTem
 from app.core.responses import ApiError
 from app.services.report_template_scope_registry import ScopeMeta
 
-_Container = Literal["row", "column", "grid"]
-_Kind = Literal["row", "column", "grid", "text", "image", "table"]
+_Container = Literal["row", "column", "rowReverse", "columnReverse", "grid"]
+_Kind = Literal["row", "column", "rowReverse", "columnReverse", "grid", "text", "image", "table"]
 _NodeId = Annotated[int, Field(ge=0, le=2_147_483_646)]
 _Paint = dict[str, str | bool | int | float]
+_SpacingKey = Literal[
+    "marginTop", "marginRight", "marginBottom", "marginLeft",
+    "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
+    "rowGap", "columnGap",
+]
 
 
 class _WireModel(BaseModel):
@@ -75,6 +80,13 @@ class _Node(_WireModel):
     marks: list[_Mark] = Field(default_factory=list)
     formats: dict[str, _Format] = Field(default_factory=dict)
     overrides: dict[Literal["tablet", "mobile"], _Override] = Field(default_factory=dict)
+    orders: dict[Literal["tablet", "mobile"], Annotated[int, Field(ge=-1000, le=1000)]] = Field(
+        default_factory=dict
+    )
+    spacing: dict[
+        Literal["tablet", "mobile"],
+        dict[_SpacingKey, Annotated[float, Field(ge=0, le=2000)]],
+    ] = Field(default_factory=dict)
 
 
 class _Snapshot(_WireModel):
@@ -116,7 +128,7 @@ def validate_design(value: object, *, reading: bool = False) -> dict:
                 raise ValueError
             seen.add(node_id)
             node = by_id[node_id]
-            if node.kind not in ("row", "column", "grid") and (
+            if node.kind not in ("row", "column", "rowReverse", "columnReverse", "grid") and (
                 node.children or any(item.layout is not None for item in node.overrides.values())
             ):
                 raise ValueError

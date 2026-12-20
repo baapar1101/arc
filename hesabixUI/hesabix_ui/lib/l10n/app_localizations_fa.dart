@@ -56517,6 +56517,125 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get docStudioEmptyHtml =>
       'برای دیدن طرح، در تب کد HTML متن وارد کنید.';
+
+  @override
+  String get studioStyleRowReverse => 'ردیف معکوس';
+
+  @override
+  String get studioStyleColumnReverse => 'ستون معکوس';
+
+  @override
+  String get studioStyleFlexContainer => 'چیدمان ظرف';
+
+  @override
+  String get studioStyleFlexChild => 'چیدمان فرزند';
+
+  @override
+  String get studioStyleAlignItems => 'تراز محور عمود';
+
+  @override
+  String get studioStyleAlignContent => 'تراز خطوط چندگانه';
+
+  @override
+  String get studioStyleFlexWrap => 'شکستن خطوط';
+
+  @override
+  String get studioStyleNowrap => 'یک خط';
+
+  @override
+  String get studioStyleWrapLines => 'چند خط';
+
+  @override
+  String get studioStyleWrapReverse => 'چند خط معکوس';
+
+  @override
+  String get studioStyleRowGap => 'فاصلهٔ سطرها';
+
+  @override
+  String get studioStyleColumnGap => 'فاصلهٔ ستون‌ها';
+
+  @override
+  String get studioStyleFlexBasis => 'اندازهٔ پایه (auto، content، px یا %)';
+
+  @override
+  String get studioStyleFlexGrow => 'ضریب گسترش';
+
+  @override
+  String get studioStyleFlexShrink => 'ضریب جمع‌شدن';
+
+  @override
+  String get studioStyleOrder => 'ترتیب نمایش';
+
+  @override
+  String get studioStyleSizeContent => 'اندازهٔ محتوا';
+
+  @override
+  String get studioStyleSizeFill => 'پرکردن فضای باقی‌مانده';
+
+  @override
+  String get studioStyleSizeManual => 'اندازهٔ دستی';
+
+  @override
+  String get studioStyleFlexSize => 'پیش‌تنظیم اندازه';
+
+  @override
+  String get studioStyleDouble => 'دوتایی';
+
+  @override
+  String get studioStyleLinkEdges => 'پیوند مقدارها';
+
+  @override
+  String get studioStyleUnlinkEdges => 'جدا کردن مقدارها';
+
+  @override
+  String get studioStyleShadowColor => 'رنگ سایه (شفافیت با ‎#RRGGBBAA)';
+
+  @override
+  String get studioStyleShadowX => 'جابجایی افقی سایه';
+
+  @override
+  String get studioStyleShadowY => 'جابجایی عمودی سایه';
+
+  @override
+  String get studioStyleShadowSpread => 'گستردگی سایه';
+
+  @override
+  String get studioStyleRowDivider => 'جداکنندهٔ سطرها';
+
+  @override
+  String get studioStyleHeaderDivider => 'خط زیر سربرگ';
+
+  @override
+  String get studioStyleBorderTopStyle => 'نوع کادر بالا';
+
+  @override
+  String get studioStyleBorderTopColor => 'رنگ کادر بالا';
+
+  @override
+  String get studioStyleBorderRightStyle => 'نوع کادر راست';
+
+  @override
+  String get studioStyleBorderRightColor => 'رنگ کادر راست';
+
+  @override
+  String get studioStyleBorderBottomStyle => 'نوع کادر پایین';
+
+  @override
+  String get studioStyleBorderBottomColor => 'رنگ کادر پایین';
+
+  @override
+  String get studioStyleBorderLeftStyle => 'نوع کادر چپ';
+
+  @override
+  String get studioStyleBorderLeftColor => 'رنگ کادر چپ';
+
+  @override
+  String studioStyleHtmlError(String detail) {
+    return 'بلوک یا ویژگی نامعتبر: $detail';
+  }
+
+  @override
+  String get studioStyleShadowOpacity => 'شفافیت سایه (درصد)';
 }
 
 /// The translations for Persian, as used in Afghanistan (`fa_AF`).
@@ -112815,4 +112934,123 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   @override
   String get aSystemConfigurationPageShowMessengerLinkPromptHint =>
       'اگر فعال باشد، کاربرانی که به تلگرام و بله وصل نیستند با هر بار باز شدن برنامه دیالوگ اتصال می‌بینند. هر کاربر می‌تواند این یادآوری را برای خودش خاموش کند.';
+
+  @override
+  String get studioStyleRowReverse => 'Reverse row';
+
+  @override
+  String get studioStyleColumnReverse => 'Reverse column';
+
+  @override
+  String get studioStyleFlexContainer => 'Flex container';
+
+  @override
+  String get studioStyleFlexChild => 'Flex item';
+
+  @override
+  String get studioStyleAlignItems => 'Cross-axis alignment';
+
+  @override
+  String get studioStyleAlignContent => 'Wrapped line alignment';
+
+  @override
+  String get studioStyleFlexWrap => 'Wrap';
+
+  @override
+  String get studioStyleNowrap => 'Single line';
+
+  @override
+  String get studioStyleWrapLines => 'Wrap lines';
+
+  @override
+  String get studioStyleWrapReverse => 'Wrap in reverse';
+
+  @override
+  String get studioStyleRowGap => 'Row gap';
+
+  @override
+  String get studioStyleColumnGap => 'Column gap';
+
+  @override
+  String get studioStyleFlexBasis => 'Basis (auto, content, px or %)';
+
+  @override
+  String get studioStyleFlexGrow => 'Grow';
+
+  @override
+  String get studioStyleFlexShrink => 'Shrink';
+
+  @override
+  String get studioStyleOrder => 'Display order';
+
+  @override
+  String get studioStyleSizeContent => 'Content size';
+
+  @override
+  String get studioStyleSizeFill => 'Fill remaining space';
+
+  @override
+  String get studioStyleSizeManual => 'Manual size';
+
+  @override
+  String get studioStyleFlexSize => 'Sizing preset';
+
+  @override
+  String get studioStyleDouble => 'Double';
+
+  @override
+  String get studioStyleLinkEdges => 'Link values';
+
+  @override
+  String get studioStyleUnlinkEdges => 'Unlink values';
+
+  @override
+  String get studioStyleShadowColor => 'Shadow color (#RRGGBBAA for opacity)';
+
+  @override
+  String get studioStyleShadowX => 'Horizontal shadow offset';
+
+  @override
+  String get studioStyleShadowY => 'Vertical shadow offset';
+
+  @override
+  String get studioStyleShadowSpread => 'Shadow spread';
+
+  @override
+  String get studioStyleRowDivider => 'Row divider';
+
+  @override
+  String get studioStyleHeaderDivider => 'Header divider';
+
+  @override
+  String get studioStyleBorderTopStyle => 'Top border style';
+
+  @override
+  String get studioStyleBorderTopColor => 'Top border color';
+
+  @override
+  String get studioStyleBorderRightStyle => 'Right border style';
+
+  @override
+  String get studioStyleBorderRightColor => 'Right border color';
+
+  @override
+  String get studioStyleBorderBottomStyle => 'Bottom border style';
+
+  @override
+  String get studioStyleBorderBottomColor => 'Bottom border color';
+
+  @override
+  String get studioStyleBorderLeftStyle => 'Left border style';
+
+  @override
+  String get studioStyleBorderLeftColor => 'Left border color';
+
+  @override
+  String studioStyleHtmlError(String detail) {
+    return 'Invalid block or property: $detail';
+  }
+
+  @override
+  String get studioStyleShadowOpacity => 'Shadow opacity (%)';
 }

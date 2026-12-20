@@ -19617,5 +19617,51 @@
   "docStudioHtmlReplaceQuestion": "Replace the custom HTML with the visual output?",
   "docStudioVisualHtmlHint": "Edit the code for this design, then choose Apply or return to Design. Variables appear inside double curly braces.",
   "docStudioCustomHtmlHint": "Write HTML and inline CSS here. View the result in Design. Template variables, scripts, external resources and PDF are unavailable in this mode.",
-  "docStudioEmptyHtml": "Enter code in the HTML code tab to see the design."
+  "docStudioEmptyHtml": "Enter code in the HTML code tab to see the design.",
+  "studioStyleRowReverse": "Reverse row",
+  "studioStyleColumnReverse": "Reverse column",
+  "studioStyleFlexContainer": "Flex container",
+  "studioStyleFlexChild": "Flex item",
+  "studioStyleAlignItems": "Cross-axis alignment",
+  "studioStyleAlignContent": "Wrapped line alignment",
+  "studioStyleFlexWrap": "Wrap",
+  "studioStyleNowrap": "Single line",
+  "studioStyleWrapLines": "Wrap lines",
+  "studioStyleWrapReverse": "Wrap in reverse",
+  "studioStyleRowGap": "Row gap",
+  "studioStyleColumnGap": "Column gap",
+  "studioStyleFlexBasis": "Basis (auto, content, px or %)",
+  "studioStyleFlexGrow": "Grow",
+  "studioStyleFlexShrink": "Shrink",
+  "studioStyleOrder": "Display order",
+  "studioStyleSizeContent": "Content size",
+  "studioStyleSizeFill": "Fill remaining space",
+  "studioStyleSizeManual": "Manual size",
+  "studioStyleFlexSize": "Sizing preset",
+  "studioStyleDouble": "Double",
+  "studioStyleLinkEdges": "Link values",
+  "studioStyleUnlinkEdges": "Unlink values",
+  "studioStyleShadowColor": "Shadow color (#RRGGBBAA for opacity)",
+  "studioStyleShadowX": "Horizontal shadow offset",
+  "studioStyleShadowY": "Vertical shadow offset",
+  "studioStyleShadowSpread": "Shadow spread",
+  "studioStyleRowDivider": "Row divider",
+  "studioStyleHeaderDivider": "Header divider",
+  "studioStyleBorderTopStyle": "Top border style",
+  "studioStyleBorderTopColor": "Top border color",
+  "studioStyleBorderRightStyle": "Right border style",
+  "studioStyleBorderRightColor": "Right border color",
+  "studioStyleBorderBottomStyle": "Bottom border style",
+  "studioStyleBorderBottomColor": "Bottom border color",
+  "studioStyleBorderLeftStyle": "Left border style",
+  "studioStyleBorderLeftColor": "Left border color",
+  "studioStyleHtmlError": "Invalid block or property: {detail}",
+  "@studioStyleHtmlError": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "studioStyleShadowOpacity": "Shadow opacity (%)"
 }

@@ -63,7 +63,74 @@ enum StudioPaintKey {
   negative,
   columnWidth,
   columnMode,
+  borderTopStyle,
+  borderRightStyle,
+  borderBottomStyle,
+  borderLeftStyle,
+  borderTopColor,
+  borderRightColor,
+  borderBottomColor,
+  borderLeftColor,
+  shadowColor,
+  shadowX,
+  shadowY,
+  shadowSpread,
+  rowGap,
+  columnGap,
+  alignItems,
+  alignContent,
+  flexWrap,
+  flexBasis,
+  flexGrow,
+  flexShrink,
+  order,
 }
+
+const studioBorderWidths = [
+  StudioPaintKey.borderTop,
+  StudioPaintKey.borderRight,
+  StudioPaintKey.borderBottom,
+  StudioPaintKey.borderLeft,
+];
+const studioBorderStyles = [
+  StudioPaintKey.borderTopStyle,
+  StudioPaintKey.borderRightStyle,
+  StudioPaintKey.borderBottomStyle,
+  StudioPaintKey.borderLeftStyle,
+];
+const studioBorderColors = [
+  StudioPaintKey.borderTopColor,
+  StudioPaintKey.borderRightColor,
+  StudioPaintKey.borderBottomColor,
+  StudioPaintKey.borderLeftColor,
+];
+const studioLineStyles = {'none', 'solid', 'dashed', 'dotted', 'double'};
+
+const studioResponsiveSpacing = {
+  StudioPaintKey.marginTop,
+  StudioPaintKey.marginRight,
+  StudioPaintKey.marginBottom,
+  StudioPaintKey.marginLeft,
+  StudioPaintKey.paddingTop,
+  StudioPaintKey.paddingRight,
+  StudioPaintKey.paddingBottom,
+  StudioPaintKey.paddingLeft,
+  StudioPaintKey.rowGap,
+  StudioPaintKey.columnGap,
+};
+
+Iterable<StudioPaintKey> get studioBoxPaintKeys => [
+  ...StudioPaintKey.values.take(StudioPaintKey.family.index),
+  ...studioBorderStyles,
+  ...studioBorderColors,
+  StudioPaintKey.shadowColor,
+  StudioPaintKey.shadowX,
+  StudioPaintKey.shadowY,
+  StudioPaintKey.shadowSpread,
+  StudioPaintKey.flexBasis,
+  StudioPaintKey.flexGrow,
+  StudioPaintKey.flexShrink,
+];
 
 class StudioPaint {
   const StudioPaint._(this.values);
@@ -87,6 +154,10 @@ class StudioPaint {
   StudioPaint merge(StudioPaint patch) => patch.isEmpty
       ? this
       : StudioPaint._(Map.unmodifiable({...values, ...patch.values}));
+
+  StudioPaint without(Iterable<StudioPaintKey> keys) => StudioPaint._(
+    Map.unmodifiable({...values}..removeWhere((key, _) => keys.contains(key))),
+  );
 
   StudioPaint only(Iterable<StudioPaintKey> keys) => StudioPaint._(
     Map.unmodifiable({
@@ -275,11 +346,19 @@ class StudioTableDesign {
         .merge(body && index.isOdd ? local('stripe') : const StudioPaint())
         .merge(body ? local('row:$index') : const StudioPaint())
         .merge(local('column:$column'))
-        .merge(body ? local('cell:$column') : const StudioPaint());
+        .merge(body ? local('cell:$column') : const StudioPaint())
+        .merge(local(body ? 'row-divider' : 'header-divider'));
   }
 
-  StudioTableDesign set(String region, StudioPaint style) =>
-      copyWith(styles: Map.unmodifiable({...styles, region: style}));
+  StudioTableDesign set(String region, StudioPaint style) {
+    final newStyles = {...styles};
+    if (style.isEmpty) {
+      newStyles.remove(region);
+    } else {
+      newStyles[region] = style;
+    }
+    return copyWith(styles: Map.unmodifiable(newStyles));
+  }
 
   StudioTableDesign copyWith({
     Map<String, StudioPaint>? styles,

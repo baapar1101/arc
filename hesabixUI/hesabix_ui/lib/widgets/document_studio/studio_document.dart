@@ -6,9 +6,20 @@ enum StudioKind {
   grid,
   text,
   image,
-  table;
+  table,
+  rowReverse,
+  columnReverse;
 
-  bool get isContainer => this == row || this == column || this == grid;
+  bool get isContainer =>
+      isRow || this == column || this == columnReverse || this == grid;
+  bool get isRow => this == row || this == rowReverse;
+  bool get isReverse => this == rowReverse || this == columnReverse;
+  String get axis => switch (this) {
+    row || grid || text || image || table => 'row',
+    column => 'column',
+    rowReverse => 'row-reverse',
+    columnReverse => 'column-reverse',
+  };
 }
 
 enum StudioAlignment { start, center, end }
@@ -56,11 +67,15 @@ class StudioNode {
     List<StudioMark> marks = const [],
     Map<String, StudioValueFormat> formats = const {},
     Map<StudioViewport, StudioOverride> overrides = const {},
+    Map<StudioViewport, int> orders = const {},
+    Map<StudioViewport, StudioPaint> spacing = const {},
   }) : children = List.unmodifiable(children),
        columns = List.unmodifiable(columns),
        marks = List.unmodifiable(marks),
        formats = Map.unmodifiable(formats),
-       overrides = Map.unmodifiable(overrides);
+       overrides = Map.unmodifiable(overrides),
+       orders = Map.unmodifiable(orders),
+       spacing = Map.unmodifiable(spacing);
 
   final int id;
   final StudioKind kind;
@@ -79,6 +94,22 @@ class StudioNode {
   final List<StudioMark> marks;
   final Map<String, StudioValueFormat> formats;
   final Map<StudioViewport, StudioOverride> overrides;
+  final Map<StudioViewport, int> orders;
+  final Map<StudioViewport, StudioPaint> spacing;
+
+  StudioPaint paintAt(StudioViewport viewport) {
+    var resolved = paint;
+    for (final screen in StudioViewport.values.skip(1).take(viewport.index)) {
+      resolved = resolved.merge(spacing[screen] ?? const StudioPaint());
+    }
+    return resolved;
+  }
+
+  int? order(StudioViewport viewport) => switch (viewport) {
+    StudioViewport.desktop => paint.get<int>(StudioPaintKey.order),
+    StudioViewport.tablet => orders[viewport] ?? order(StudioViewport.desktop),
+    StudioViewport.mobile => orders[viewport] ?? order(StudioViewport.tablet),
+  };
 
   StudioStyle style(StudioViewport viewport) {
     var layout = kind;
@@ -164,6 +195,8 @@ class StudioNode {
     List<StudioMark>? marks,
     Map<String, StudioValueFormat>? formats,
     Map<StudioViewport, StudioOverride>? overrides,
+    Map<StudioViewport, int>? orders,
+    Map<StudioViewport, StudioPaint>? spacing,
   }) => StudioNode(
     id ?? this.id,
     kind ?? this.kind,
@@ -182,6 +215,8 @@ class StudioNode {
     marks: marks ?? this.marks,
     formats: formats ?? this.formats,
     overrides: overrides ?? this.overrides,
+    orders: orders ?? this.orders,
+    spacing: spacing ?? this.spacing,
   );
 }
 
@@ -498,16 +533,21 @@ class StudioDocument {
 }
 
 Iterable<StudioPaintKey> studioCompatiblePaint(StudioKind kind) sync* {
-  yield* StudioPaintKey.values
-      .take(StudioPaintKey.family.index)
-      .where((key) => key != StudioPaintKey.justify || kind.isContainer);
+  yield* studioBoxPaintKeys.where(
+    (key) => key != StudioPaintKey.justify || kind.isContainer,
+  );
   if (kind == StudioKind.text || kind == StudioKind.table) {
     yield* StudioPaintKey.values
         .skip(StudioPaintKey.family.index)
         .take(StudioPaintKey.imageFit.index - StudioPaintKey.family.index);
   }
   if (kind == StudioKind.table) {
-    yield* StudioPaintKey.values.skip(StudioPaintKey.tableLayout.index);
+    yield* StudioPaintKey.values
+        .skip(StudioPaintKey.tableLayout.index)
+        .take(
+          StudioPaintKey.borderTopStyle.index -
+              StudioPaintKey.tableLayout.index,
+        );
   }
   if (kind == StudioKind.image) yield StudioPaintKey.imageFit;
 }

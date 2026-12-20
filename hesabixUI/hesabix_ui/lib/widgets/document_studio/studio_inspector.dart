@@ -48,20 +48,36 @@ const _paragraphKeys = [
   StudioPaintKey.wrap,
   StudioPaintKey.block,
 ];
+const _lineOptions = {
+  'none': 'none',
+  'solid': 'solid',
+  'dashed': 'dashed',
+  'dotted': 'dotted',
+  'double': 'double',
+};
+const _crossOptions = {
+  'flex-start': 'start',
+  'center': 'center',
+  'flex-end': 'end',
+  'stretch': 'stretch',
+};
+const _distributionOptions = {
+  'flex-start': 'start',
+  'center': 'center',
+  'flex-end': 'end',
+  'space-between': 'between',
+  'space-around': 'around',
+  'space-evenly': 'evenly',
+};
 const _paintOptions = <StudioPaintKey, Map<String, String>>{
-  StudioPaintKey.self: {
-    'flex-start': 'start',
-    'center': 'center',
-    'flex-end': 'end',
-    'stretch': 'stretch',
-  },
-  StudioPaintKey.justify: {
-    'flex-start': 'start',
-    'center': 'center',
-    'flex-end': 'end',
-    'space-between': 'between',
-    'space-around': 'around',
-    'space-evenly': 'evenly',
+  StudioPaintKey.self: _crossOptions,
+  StudioPaintKey.alignItems: _crossOptions,
+  StudioPaintKey.alignContent: {..._distributionOptions, 'stretch': 'stretch'},
+  StudioPaintKey.justify: _distributionOptions,
+  StudioPaintKey.flexWrap: {
+    'nowrap': 'nowrap',
+    'wrap': 'wrapLines',
+    'wrap-reverse': 'wrapReverse',
   },
   StudioPaintKey.backgroundSize: {
     'auto': 'auto',
@@ -81,12 +97,11 @@ const _paintOptions = <StudioPaintKey, Map<String, String>>{
     'repeat-x': 'repeatX',
     'repeat-y': 'repeatY',
   },
-  StudioPaintKey.borderStyle: {
-    'none': 'none',
-    'solid': 'solid',
-    'dashed': 'dashed',
-    'dotted': 'dotted',
-  },
+  StudioPaintKey.borderStyle: _lineOptions,
+  StudioPaintKey.borderTopStyle: _lineOptions,
+  StudioPaintKey.borderRightStyle: _lineOptions,
+  StudioPaintKey.borderBottomStyle: _lineOptions,
+  StudioPaintKey.borderLeftStyle: _lineOptions,
   StudioPaintKey.family: {
     'vazirmatn': 'vazirmatn',
     'yekan': 'yekan',
@@ -101,6 +116,8 @@ const _paintOptions = <StudioPaintKey, Map<String, String>>{
     'start': 'start',
     'center': 'center',
     'end': 'end',
+    'left': 'left',
+    'right': 'right',
     'justify': 'justifyText',
   },
   StudioPaintKey.direction: {'rtl': 'rtl', 'ltr': 'ltr'},
@@ -140,6 +157,11 @@ const _colorKeys = {
   StudioPaintKey.color,
   StudioPaintKey.background,
   StudioPaintKey.borderColor,
+  StudioPaintKey.borderTopColor,
+  StudioPaintKey.borderRightColor,
+  StudioPaintKey.borderBottomColor,
+  StudioPaintKey.borderLeftColor,
+  StudioPaintKey.shadowColor,
   StudioPaintKey.highlight,
   StudioPaintKey.negative,
 };
@@ -322,6 +344,7 @@ extension _StudioInspector on _DocumentStudioPageState {
       }, set);
     }
     final isColor = _colorKeys.contains(key);
+    final isBasis = key == StudioPaintKey.flexBasis;
     return _styleInput(
       id,
       label,
@@ -332,6 +355,12 @@ extension _StudioInspector on _DocumentStudioPageState {
           set(null);
         } else if (isColor) {
           if (studioColor(trimmed) != null) set(trimmed);
+        } else if (isBasis) {
+          try {
+            set(studioCssBasis(trimmed, 'flex-basis'));
+          } on FormatException {
+            _announce(_t.studioStyleHtmlError('flex-basis'));
+          }
         } else {
           final value = double.tryParse(trimmed);
           if (value == null || !value.isFinite) return;
@@ -341,6 +370,11 @@ extension _StudioInspector on _DocumentStudioPageState {
             StudioPaintKey.letterSpacing ||
             StudioPaintKey.wordSpacing => (-8.0, 40.0),
             StudioPaintKey.size => (5.0, 200.0),
+            StudioPaintKey.shadowX ||
+            StudioPaintKey.shadowY ||
+            StudioPaintKey.shadowSpread => (-2000.0, 2000.0),
+            StudioPaintKey.flexGrow ||
+            StudioPaintKey.flexShrink => (0.0, 100.0),
             StudioPaintKey.columnWidth => (1.0, 1500.0),
             _ => (0.0, 2000.0),
           };
@@ -350,10 +384,186 @@ extension _StudioInspector on _DocumentStudioPageState {
       hint:
           inherited?.values[key]?.toString() ??
           (isColor ? _label('colorHint') : null),
-      keyboard: isColor
+      keyboard: isColor || isBasis
           ? TextInputType.text
           : const TextInputType.numberWithOptions(decimal: true, signed: true),
       colors: isColor ? _swatches : const [],
+    );
+  }
+
+  List<Widget> _linkedEdges(
+    StudioNode node,
+    String id,
+    List<StudioPaintKey> keys,
+    ValueChanged<StudioPaint> update,
+  ) {
+    final group = (node.id, id);
+    final linked = _linkedStyleEdges.contains(group);
+    final responsive =
+        _viewport != StudioViewport.desktop &&
+        keys.every(studioResponsiveSpacing.contains);
+    final paint = responsive
+        ? node.spacing[_viewport] ?? const StudioPaint()
+        : node.paint;
+    final inherited = responsive
+        ? node.paintAt(StudioViewport.values[_viewport.index - 1])
+        : null;
+    return [
+      Row(
+        children: [
+          Expanded(child: _allEdges(id, keys, paint, update)),
+          IconButton(
+            tooltip: _label(linked ? 'unlinkEdges' : 'linkEdges'),
+            isSelected: linked,
+            icon: const Icon(Icons.link_off),
+            selectedIcon: const Icon(Icons.link),
+            onPressed: () => _refresh(() {
+              if (linked) {
+                _linkedStyleEdges.remove(group);
+              } else {
+                _linkedStyleEdges.add(group);
+              }
+            }),
+          ),
+        ],
+      ),
+      for (final key in keys)
+        Padding(
+          padding: const EdgeInsets.only(top: 7),
+          child: _paintControl(key, paint, (next) {
+            if (linked) {
+              final value = next.values[key];
+              for (final edge in keys) {
+                next = next.set(edge, value);
+              }
+            }
+            update(next);
+          }, inherited: inherited),
+        ),
+    ];
+  }
+
+  Widget _flexItemControls(StudioNode node, ValueChanged<StudioPaint> update) {
+    final paint = node.paint;
+    const presets = {
+      'sizeContent': ('content', 0.0, 0.0),
+      'sizeFill': ('0px', 1.0, 1.0),
+      'sizeManual': ('100px', 0.0, 1.0),
+    };
+    final preset = (
+      paint.get<String>(StudioPaintKey.flexBasis),
+      paint.length(StudioPaintKey.flexGrow),
+      paint.length(StudioPaintKey.flexShrink),
+    );
+    final base = _viewport == StudioViewport.desktop;
+    final deviceOrder = base ? node.order(_viewport) : node.orders[_viewport];
+    final effective = node.order(_viewport);
+    return _studioSection('flexChild', [
+      _styleChoice(
+        'studio-flex-size',
+        _label('flexSize'),
+        presets.entries
+            .where((entry) => entry.value == preset)
+            .firstOrNull
+            ?.key,
+        {for (final key in presets.keys) key: _label(key)},
+        (key) {
+          final values = presets[key];
+          update(
+            paint
+                .set(StudioPaintKey.flexBasis, values?.$1)
+                .set(StudioPaintKey.flexGrow, values?.$2)
+                .set(StudioPaintKey.flexShrink, values?.$3),
+          );
+        },
+      ),
+      ..._paintControls(
+        [
+          StudioPaintKey.flexBasis,
+          StudioPaintKey.flexGrow,
+          StudioPaintKey.flexShrink,
+          StudioPaintKey.self,
+        ],
+        paint,
+        update,
+      ),
+      _styleInput(
+        'studio-flex-order',
+        _label('order'),
+        deviceOrder?.toString(),
+        (raw) {
+          final value = int.tryParse(raw);
+          if (raw.isNotEmpty &&
+              (value == null || value < -1000 || value > 1000)) {
+            return;
+          }
+          if (base) {
+            update(paint.set(StudioPaintKey.order, value));
+            return;
+          }
+          final orders = {...node.orders};
+          if (value == null) {
+            orders.remove(_viewport);
+          } else {
+            orders[_viewport] = value;
+          }
+          _refresh(() => _document.update(node.copyWith(orders: orders)));
+        },
+        hint: effective?.toString() ?? '0',
+        keyboard: const TextInputType.numberWithOptions(signed: true),
+      ),
+    ]);
+  }
+
+  Widget _tableDivider(StudioNode node, String region, String label) =>
+      _studioSection(
+        label,
+        _paintControls(
+          [
+            StudioPaintKey.borderBottom,
+            StudioPaintKey.borderBottomStyle,
+            StudioPaintKey.borderBottomColor,
+          ],
+          node.table.local(region),
+          (style) {
+            _refresh(
+              () => _document.update(
+                node.copyWith(table: node.table.set(region, style)),
+              ),
+            );
+          },
+        ),
+      );
+
+  Widget _shadowOpacity(StudioPaint paint, ValueChanged<StudioPaint> update) {
+    final color = paint.get<String>(StudioPaintKey.shadowColor);
+    final alpha = color?.length == 9
+        ? int.tryParse(color!.substring(7), radix: 16)
+        : null;
+    return _styleInput(
+      'studio-style-shadow-opacity',
+      _t.studioStyleShadowOpacity,
+      alpha == null ? null : studioCssNumber((alpha * 1000 / 255).round() / 10),
+      (raw) {
+        final rgb = color?.substring(0, 7) ?? '#000000';
+        final percent = double.tryParse(raw);
+        if (raw.isEmpty) {
+          update(
+            paint.set(StudioPaintKey.shadowColor, color == null ? null : rgb),
+          );
+        } else if (percent != null &&
+            percent.isFinite &&
+            percent >= 0 &&
+            percent <= 100) {
+          final suffix = (percent * 255 / 100)
+              .round()
+              .toRadixString(16)
+              .padLeft(2, '0');
+          update(paint.set(StudioPaintKey.shadowColor, '$rgb$suffix'));
+        }
+      },
+      hint: color == null ? '25' : '100',
+      keyboard: const TextInputType.numberWithOptions(decimal: true),
     );
   }
 
@@ -398,9 +608,31 @@ extension _StudioInspector on _DocumentStudioPageState {
     _document.update(node.copyWith(paint: paint));
   });
 
+  void _updateNodeSpacing(StudioNode node, StudioPaint spacing) {
+    if (_viewport == StudioViewport.desktop) {
+      _updateNodePaint(node.id, spacing);
+      return;
+    }
+    final next = {...node.spacing};
+    if (spacing.isEmpty) {
+      next.remove(_viewport);
+    } else {
+      next[_viewport] = spacing;
+    }
+    _refresh(() => _document.update(node.copyWith(spacing: next)));
+  }
+
   List<Widget> _designControls(StudioNode node) {
     final paint = node.paint;
     void update(StudioPaint style) => _updateNodePaint(node.id, style);
+    void updateSpacing(StudioPaint style) => _updateNodeSpacing(node, style);
+    final desktop = _viewport == StudioViewport.desktop;
+    final spacing = desktop
+        ? paint
+        : node.spacing[_viewport] ?? const StudioPaint();
+    final inherited = desktop
+        ? null
+        : node.paintAt(StudioViewport.values[_viewport.index - 1]);
     return [
       const SizedBox(height: 10),
       _studioSection('box', [
@@ -411,18 +643,37 @@ extension _StudioInspector on _DocumentStudioPageState {
             StudioPaintKey.maxWidth,
             StudioPaintKey.minHeight,
             StudioPaintKey.maxHeight,
-            StudioPaintKey.self,
-            if (node.kind.isContainer) StudioPaintKey.justify,
             if (node.kind == StudioKind.image) StudioPaintKey.imageFit,
           ],
           paint,
           update,
         ),
-        _allEdges('studio-margin-all', _margins, paint, update),
-        ..._paintControls(_margins, paint, update),
-        _allEdges('studio-padding-all', _paddings, paint, update),
-        ..._paintControls(_paddings, paint, update),
+        ..._linkedEdges(node, 'studio-margin-all', _margins, updateSpacing),
+        ..._linkedEdges(node, 'studio-padding-all', _paddings, updateSpacing),
       ]),
+      if (node.kind.isContainer)
+        _studioSection('flexContainer', [
+          ..._paintControls(
+            [
+              StudioPaintKey.justify,
+              StudioPaintKey.alignItems,
+              StudioPaintKey.flexWrap,
+              StudioPaintKey.alignContent,
+            ],
+            paint,
+            update,
+          ),
+          ..._paintControls(
+            [StudioPaintKey.rowGap, StudioPaintKey.columnGap],
+            spacing,
+            updateSpacing,
+            inherited: inherited,
+          ),
+        ]),
+      if (_document.location(node.id) case final location?
+          when _design.nodes[location.parent]!.style(_viewport).layout !=
+              StudioKind.grid)
+        _flexItemControls(node, update),
       _studioSection('backgroundGroup', [
         ..._paintControls(
           [
@@ -434,11 +685,16 @@ extension _StudioInspector on _DocumentStudioPageState {
               StudioPaintKey.backgroundRepeat,
             ],
             StudioPaintKey.opacity,
+            StudioPaintKey.shadowColor,
+            StudioPaintKey.shadowX,
+            StudioPaintKey.shadowY,
             StudioPaintKey.shadow,
+            StudioPaintKey.shadowSpread,
           ],
           paint,
           update,
         ),
+        _shadowOpacity(paint, update),
         Text(_label('printShadow'), style: const TextStyle(fontSize: 11)),
       ]),
       _studioSection('borderGroup', [
@@ -448,15 +704,43 @@ extension _StudioInspector on _DocumentStudioPageState {
           update,
         ),
         _allEdges('studio-border-all', _borderWidths, paint, update),
-        ..._paintControls(_borderWidths, paint, update),
-        _allEdges('studio-radius-all', _corners, paint, update),
-        ..._paintControls(_corners, paint, update),
-      ]),
-      if (node.kind == StudioKind.text) ...[
-        _studioSection('typography', [
+        for (var side = 0; side < 4; side++)
           ..._paintControls(
             [
-              ..._fontKeys.where((key) => key != StudioPaintKey.size),
+              _borderWidths[side],
+              studioBorderStyles[side],
+              studioBorderColors[side],
+            ],
+            paint,
+            update,
+          ),
+        ..._linkedEdges(node, 'studio-radius-all', _corners, update),
+      ]),
+      if (node.kind == StudioKind.table) ...[
+        _tableDivider(node, 'row-divider', 'rowDivider'),
+        _tableDivider(node, 'header-divider', 'headerDivider'),
+      ],
+      if (node.kind == StudioKind.text) ...[
+        _studioSection('typography', [
+          _paintControl(
+            StudioPaintKey.family,
+            paint.set(
+              StudioPaintKey.family,
+              paint.get<String>(StudioPaintKey.family) ??
+                  (node.font == StudioFont.document ? null : node.font.name),
+            ),
+            (style) => _refresh(
+              () => _document.update(
+                node.copyWith(paint: style, font: StudioFont.document),
+              ),
+            ),
+          ),
+          ..._paintControls(
+            [
+              ..._fontKeys.where(
+                (key) =>
+                    key != StudioPaintKey.size && key != StudioPaintKey.family,
+              ),
               ..._paragraphKeys,
               if (RegExp(
                 r'[A-Za-z]',
