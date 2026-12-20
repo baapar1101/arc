@@ -202,7 +202,7 @@ def register_chat_file_functions(registry) -> None:
                 "برای ورد format=docx و برای PDF ساده format=pdf مقدار content را بده. "
                 "csv، txt، md، json، html و xml هم با content ساخته می‌شوند. "
                 "برای گزارش طراحی‌شده با جدول و نمودار، HTML را در out بنویس و render_chat_pdf را صدا بزن. "
-                "ظاهر گزارش را سرور با کیت حسابیکس می‌سازد. "
+                "ظاهر گزارش را خود مدل طراحی می‌کند. "
                 "فرمت فایل‌های دیگر را عوض نکن و به‌جای اکسل فایل xml نساز."
             ),
             parameters_schema=CREATE_SCHEMA,
@@ -221,9 +221,9 @@ def register_chat_file_functions(registry) -> None:
             description=(
                 "تبدیل فایل HTML همین گفت‌وگو به PDF قابل دانلود. "
                 "html_filename نام فایل داخل out است، مثل گزارش.html. "
-                "pdf_filename اختیاری است. جلد، فونت فارسی، رنگ و نمودار را سرور از کیت گزارش می‌سازد. "
+                "pdf_filename اختیاری است. فونت فارسی را سرور اضافه می‌کند و ظاهر را از HTML مدل می‌خواند. "
                 "برای گزارش جدولی و نموداری اول HTML را در out بنویس، بعد این ابزار را صدا بزن. "
-                "شبکه و فایل بیرون از همین گزارش خوانده نمی‌شود."
+                "نام حسابیکس و لوگو اجباری نیست. شبکه و فایل بیرون از همین گزارش خوانده نمی‌شود."
             ),
             parameters_schema=RENDER_PDF_SCHEMA,
             handler=render_chat_pdf_handler,

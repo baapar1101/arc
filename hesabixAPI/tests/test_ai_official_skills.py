@@ -94,6 +94,21 @@ def test_official_skills_match_common_persian_queries():
         assert is_strong_skill_match(query, matched), query
 
 
+def test_designed_pdf_report_skill_teaches_design_without_a_fixed_template():
+    skill = next(row for row in OFFICIAL_ERP_SKILLS if row["skill_slug"] == "designed-pdf-report")
+    body = skill["skill_body"]
+    assert "تکنیک طراحی" in body
+    assert "کاور" in body
+    assert "سلسله مراتب" in body
+    assert "قالب آماده نگیر" in body
+    assert "تسعیر" in body
+    assert "جداکننده هزارگان" in body
+    assert "×۱٬۰۰۰٬۰۰۰" in body
+    assert "list_currencies" in skill["allowed_tool_names"]
+    assert "<article class='hx-page hx-cover'>" not in body
+    assert "تهیه‌شده از داده‌های حسابیکس" not in body
+
+
 def test_persian_comma_does_not_block_opening_balance_match():
     meta = SkillMetadata(
         install_id=1,

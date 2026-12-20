@@ -133,11 +133,14 @@ def test_handler_writes_pdf_into_session_out(monkeypatch, tmp_path: Path):
     assert pdf.read_bytes().startswith(b"%PDF")
 
 
-def test_report_kit_wraps_plain_html_and_draws_chart(tmp_path: Path):
-    source = """<!DOCTYPE html><html lang="fa" dir="rtl"><body>
+def test_report_kit_keeps_model_layout_and_draws_chart(tmp_path: Path):
+    source = """<!DOCTYPE html><html lang="fa" dir="rtl"><head>
+    <style>body { background: #fff; } h1 { color: #0f766e; }</style>
+    </head><body>
+    <header><strong>سیم و کابل باختر</strong><span>گزارش بدهکاران</span></header>
     <h1>گزارش فروش</h1>
-    <p>فروش سه ماه اخیر از داده حسابیکس آمده است.</p>
-    <div class="hx-kpis"><div class="hx-kpi"><span>جمع فروش</span><strong>۱٬۲۴۰</strong></div></div>
+    <p>فروش سه ماه اخیر از دفتر فروش آمده است.</p>
+    <div class="hx-kpi-row"><div class="hx-kpi" data-label="جمع فروش" data-value="۱٬۲۴۰" data-unit="ریال"></div></div>
     <table>
       <tr><th>ماه</th><th>فروش</th></tr>
       <tr><td>مهر</td><td>۳۸۰</td></tr>
@@ -145,28 +148,70 @@ def test_report_kit_wraps_plain_html_and_draws_chart(tmp_path: Path):
       <tr><td>آذر</td><td>۴۵۰</td></tr>
     </table>
     <figure class="hx-chart" data-chart="bar" data-labels="مهر|آبان|آذر" data-values="380|410|450" data-title="فروش ماهانه"></figure>
+    <figure class="hx-chart" data-chart="pie" data-labels="مهر|آبان|آذر" data-values="380|410|450" data-title="سهم ماه"></figure>
     </body></html>"""
     designed = apply_report_kit(source)
-    assert "hx-cover" in designed
-    assert "گزارش فروش" in designed
-    assert "<svg" in designed
+    assert "hx-cover" not in designed
+    assert "سیم و کابل باختر" in designed
+    assert "جمع فروش" in designed
+    assert "جمع فروش" in designed
+    assert "ریال" in designed
+    assert designed.count("<svg") == 2
     assert "data-chart" not in designed
     assert parse_report_number("۴۵۰") == 450
     prepared = prepare_report_html(source, tmp_path)
     assert "YekanBakhFaNum" in prepared
-    assert "--navy: #001870" in prepared
-    assert "hx-cover" in prepared
+    assert prepared.find("hx-report-base") < prepared.find("background: #fff")
+    assert "<article class='hx-page hx-cover'>" not in prepared
+    assert "تهیه‌شده از داده‌های حسابیکس" not in prepared
 
 
-def test_plain_numeric_table_gets_server_chart():
+def test_plain_numeric_table_is_not_forced_into_a_chart():
     source = """<html><body><h1>فروش</h1>
     <table><tr><th>ماه</th><th>مبلغ</th></tr>
     <tr><td>مهر</td><td>120</td></tr>
     <tr><td>آبان</td><td>140</td></tr></table>
     </body></html>"""
     designed = apply_report_kit(source)
-    assert designed.count("<svg") == 1
+    assert "<svg" not in designed
     assert "مهر" in designed
+
+
+def test_large_chart_numbers_are_scaled_with_a_multiplier_note():
+    source = """<figure class="hx-chart" data-chart="bar" data-unit="ریال"
+    data-labels="الف|ب|ج" data-values="12000000|13500000|15000000" data-title="فروش"></figure>"""
+    designed = apply_report_kit(source)
+    assert "×۱٬۰۰۰٬۰۰۰" in designed
+    assert "ریال" in designed
+    assert ">۱۲<" in designed or ">۱۲</b>" in designed
+    assert "۱۲۰۰۰۰۰۰" not in designed
+    assert "۱۲٬۰۰۰٬۰۰۰" not in designed
+
+
+def test_mixed_magnitude_chart_keeps_small_values_visible():
+    source = """<figure class="hx-chart" data-chart="bar"
+    data-labels="بزرگ|کوچک" data-values="6531250000|38500000" data-title="مانده"></figure>"""
+    designed = apply_report_kit(source)
+    assert "×۱٬۰۰۰٬۰۰۰" in designed
+    assert "×۱٬۰۰۰٬۰۰۰٬۰۰۰" not in designed
+    assert ">۰<" not in designed
+    assert "۰٫۰" not in designed
+
+
+def test_numeric_and_date_cells_stay_together():
+    source = """<table><tr><th>تاریخ</th><th>مبلغ</th><th>نام</th></tr>
+    <tr><td>۱۴۰۵/۰۹/۲۸</td><td>۶٬۵۳۱٬۲۵۰٬۰۰۰</td><td>مبین امین</td></tr></table>"""
+    designed = apply_report_kit(source)
+    assert designed.count("hx-cell--keep") == 2
+    assert "مبین امین" in designed
+
+
+def test_wide_table_is_marked_dense():
+    source = """<table><tr>
+    <th>۱</th><th>۲</th><th>۳</th><th>۴</th><th>۵</th><th>۶</th><th>۷</th>
+    </tr><tr><td>a</td><td>b</td><td>c</td><td>d</td><td>e</td><td>f</td><td>g</td></tr></table>"""
+    designed = apply_report_kit(source)
+    assert "hx-table--dense" in designed
 
 
 def test_prepare_drops_remote_image(tmp_path: Path):

@@ -77,6 +77,7 @@ _SRC_ATTR_RE = re.compile(
     r"""\s(src|href|xlink:href|poster)\s*=\s*(['"])(.*?)\2""",
     re.IGNORECASE,
 )
+_HEAD_OPEN_RE = re.compile(r"<head\b[^>]*>", re.IGNORECASE)
 _HEAD_CLOSE_RE = re.compile(r"</head\s*>", re.IGNORECASE)
 _HTML_OPEN_RE = re.compile(r"<html\b[^>]*>", re.IGNORECASE)
 
@@ -268,12 +269,14 @@ def prepare_report_html(markup: str, allowed_root: Path) -> str:
     cleaned = sanitize_report_html(markup)
     isolated = isolate_report_assets(cleaned, allowed_root)
     designed = apply_report_kit(isolated)
-    css = "<style>" + report_font_css() + report_kit_css() + "</style>"
+    css = "<style id='hx-report-base'>" + report_font_css() + report_kit_css() + "</style>"
+    if _HEAD_OPEN_RE.search(designed):
+        return _HEAD_OPEN_RE.sub(lambda match: match.group(0) + css, designed, count=1)
     if _HEAD_CLOSE_RE.search(designed):
         return _HEAD_CLOSE_RE.sub(css + "</head>", designed, count=1)
     if _HTML_OPEN_RE.search(designed):
         return _HTML_OPEN_RE.sub(lambda match: match.group(0) + "<head>" + css + "</head>", designed, count=1)
-    return "<!DOCTYPE html><html><head><meta charset='utf-8'>" + css + "</head><body>" + designed + "</body></html>"
+    return "<!DOCTYPE html><html lang='fa' dir='rtl'><head><meta charset='utf-8'>" + css + "</head><body>" + designed + "</body></html>"
 
 
 def inject_report_fonts(markup: str) -> str:

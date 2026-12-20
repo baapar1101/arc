@@ -60,8 +60,9 @@ def prepare_workspace_dirs(workspace: Path) -> None:
     (root / "out" / "README.md").write_text(
         "Write downloadable text files in this folder: .csv .xml .md .txt .json .html.\n"
         "For Excel, Word, or a plain PDF, call create_chat_file. Do not rename another format to .xlsx.\n"
-        "For a designed PDF report, write HTML here and call render_chat_pdf.\n"
-        "Use a title, summary, table, and data-chart placeholders. The server draws the report kit.\n"
+        "For a designed PDF report, write HTML and CSS here and call render_chat_pdf.\n"
+        "Design the report for this topic with clear hierarchy. Use a cover only when it helps. "
+        "Show business details from the data. Hesabix branding is optional.\n"
         "Do not convert a file the user asked for into a different format.\n",
         encoding="utf-8",
     )

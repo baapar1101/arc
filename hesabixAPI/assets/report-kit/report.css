@@ -14,7 +14,6 @@
 html, body {
   margin: 0;
   padding: 0;
-  background: var(--paper);
   color: var(--ink);
   font-family: "YekanBakhFaNum", "Vazirmatn", sans-serif;
   font-weight: 400;
@@ -22,124 +21,57 @@ html, body {
   print-color-adjust: exact;
 }
 
-@page { size: A4; margin: 0; }
+@page { size: A4; margin: 14mm 12mm 16mm; }
 
-.hx-page {
-  position: relative;
-  min-height: 297mm;
-  padding: 18mm 16mm 22mm;
-  background: var(--paper);
-  page-break-after: always;
-  break-after: page;
+h1, h2, h3 { break-after: avoid; page-break-after: avoid; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  page-break-inside: auto;
 }
 
-.hx-page:last-child {
-  page-break-after: auto;
-  break-after: auto;
+thead { display: table-header-group; }
+tfoot { display: table-footer-group; }
+tr, img, figure, .hx-kpi, .hx-chart { break-inside: avoid; page-break-inside: avoid; }
+
+th, td {
+  padding: 2.2mm 2.4mm;
+  border-bottom: 0.2mm solid var(--line);
+  text-align: right;
+  vertical-align: top;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
-.hx-cover {
-  height: 297mm;
-  overflow: hidden;
-  background: var(--navy);
-  color: var(--white);
-  padding: 18mm 16mm 16mm;
+.hx-cell--keep {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: keep-all;
 }
 
-.hx-cover__top,
-.hx-body__top,
-.hx-folio {
+.hx-table--dense { font-size: 8.4pt; }
+.hx-table--dense th,
+.hx-table--dense td {
+  padding: 1.6mm 1.5mm;
+  font-size: 8.4pt;
+  line-height: 1.45;
+}
+
+.hx-kpis,
+.hx-kpi-row {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.hx-cover__top {
-  color: rgba(247, 246, 242, 0.78);
-  font-size: 10pt;
-  font-weight: 500;
-}
-
-.hx-mark { width: 18mm; height: 18mm; }
-
-.hx-cover__brand { margin-top: 78mm; }
-
-.hx-kicker {
-  color: var(--sky);
-  font-size: 10pt;
-  font-weight: 600;
-  margin: 0 0 4mm;
-}
-
-.hx-cover h1 {
-  margin: 0;
-  max-width: 160mm;
-  color: var(--white);
-  font-size: 32pt;
-  font-weight: 800;
-  line-height: 1.25;
-}
-
-.hx-cover__lead {
-  margin: 8mm 0 0;
-  max-width: 168mm;
-  color: rgba(247, 246, 242, 0.82);
-  font-size: 12pt;
-  line-height: 1.9;
-}
-
-.hx-cover__meta {
-  position: absolute;
-  right: 16mm;
-  left: 16mm;
-  bottom: 16mm;
-  padding-top: 5mm;
-  border-top: 0.3mm solid rgba(247, 246, 242, 0.28);
-  color: rgba(247, 246, 242, 0.78);
-  font-size: 10pt;
-}
-
-.hx-body__top {
-  margin-bottom: 10mm;
-  padding-bottom: 4mm;
-  border-bottom: 0.3mm solid var(--line);
-  color: var(--navy);
-  font-size: 9.5pt;
-  font-weight: 600;
-}
-
-.hx-body h1 {
-  margin: 0 0 4mm;
-  color: var(--navy);
-  font-size: 22pt;
-  font-weight: 800;
-  line-height: 1.3;
-}
-
-.hx-body h2 {
-  margin: 8mm 0 3mm;
-  color: var(--ink);
-  font-size: 14pt;
-  font-weight: 700;
-}
-
-.hx-body p, .hx-body li {
-  color: #3b4350;
-  font-size: 11pt;
-  line-height: 1.9;
-}
-
-.hx-kpis {
-  display: flex;
-  gap: 4mm;
-  margin: 6mm 0 8mm;
+  flex-wrap: wrap;
+  gap: 3mm;
+  margin: 4mm 0 6mm;
 }
 
 .hx-kpi {
-  flex: 1;
-  padding: 4mm 4.5mm;
+  flex: 1 1 38mm;
+  min-width: 36mm;
+  padding: 3.5mm 4mm;
   background: #fff;
-  border-top: 1.2mm solid var(--navy);
+  border-top: 1.1mm solid var(--navy);
 }
 
 .hx-kpi span {
@@ -151,43 +83,26 @@ html, body {
 
 .hx-kpi strong {
   display: block;
-  margin-top: 2mm;
+  margin-top: 1.5mm;
   color: var(--navy);
-  font-size: 14pt;
+  font-size: 11pt;
   font-weight: 800;
+  line-height: 1.45;
+  overflow-wrap: break-word;
 }
 
-.hx-body table {
-  width: 100%;
-  margin: 4mm 0 6mm;
-  border-collapse: collapse;
-  background: #fff;
+.hx-kpi small {
+  display: block;
+  margin-top: 0.6mm;
+  color: var(--mute);
+  font-size: 8.5pt;
+  font-weight: 500;
 }
-
-.hx-body th,
-.hx-body td {
-  padding: 2.6mm 3mm;
-  border-bottom: 0.2mm solid var(--line);
-  text-align: right;
-  font-size: 10pt;
-  vertical-align: top;
-}
-
-.hx-body th {
-  background: var(--navy);
-  color: var(--white);
-  font-weight: 600;
-  border-bottom: 0;
-}
-
-.hx-body tr:nth-child(even) td { background: rgba(255, 255, 255, 0.55); }
 
 .hx-chart {
-  margin: 6mm 0 4mm;
-  padding: 4mm;
+  margin: 3mm 0;
+  padding: 3mm;
   background: #fff;
-  page-break-inside: avoid;
-  break-inside: avoid;
 }
 
 .hx-chart figcaption {
@@ -197,18 +112,32 @@ html, body {
   font-weight: 700;
 }
 
+.hx-chart figcaption small {
+  display: inline;
+  margin-right: 2mm;
+  color: var(--mute);
+  font-size: 8.5pt;
+  font-weight: 500;
+}
+
+.hx-footer,
+p:last-child {
+  break-before: avoid;
+  page-break-before: avoid;
+}
+
 .hx-chart svg { display: block; width: 100%; height: auto; }
 
 .hx-chart__labels {
   display: flex;
   justify-content: space-around;
+  gap: 2mm;
   margin-top: 2mm;
   color: var(--mute);
-  font-size: 9.5pt;
+  font-size: 9pt;
 }
 
-.hx-chart__labels span { text-align: center; }
-
+.hx-chart__labels span { text-align: center; min-width: 0; }
 .hx-chart__labels b {
   display: block;
   margin-bottom: 1mm;
@@ -216,18 +145,78 @@ html, body {
   font-weight: 700;
 }
 
-.hx-folio {
-  position: absolute;
-  right: 16mm;
-  left: 16mm;
-  bottom: 9mm;
-  color: var(--mute);
+.hx-chart__hbars { display: flex; flex-direction: column; gap: 2.2mm; }
+
+.hx-hbar {
+  display: grid;
+  grid-template-columns: 42mm 1fr 32mm;
+  gap: 2.5mm;
+  align-items: center;
+}
+
+.hx-hbar__label {
+  color: var(--ink);
+  font-size: 9pt;
+  line-height: 1.4;
+}
+
+.hx-hbar__track {
+  display: block;
+  height: 4.2mm;
+  background: #ece7dc;
+}
+
+.hx-hbar__track i {
+  display: block;
+  height: 100%;
+}
+
+.hx-hbar b {
+  color: var(--navy);
   font-size: 8.5pt;
-  font-weight: 500;
+  font-weight: 700;
+  text-align: left;
 }
 
-.hx-body .hx-folio {
-  position: fixed;
+.hx-chart__pie {
+  display: flex;
+  gap: 6mm;
+  align-items: center;
 }
 
-.hx-cover .hx-folio { color: rgba(247, 246, 242, 0.62); }
+.hx-chart__pie svg { width: 48mm; height: 48mm; flex: 0 0 48mm; }
+
+.hx-chart__legend {
+  display: flex;
+  flex-direction: column;
+  gap: 1.8mm;
+  font-size: 9.5pt;
+}
+
+.hx-chart__legend i {
+  display: inline-block;
+  width: 3mm;
+  height: 3mm;
+  margin-left: 2mm;
+  vertical-align: middle;
+}
+
+.hx-mark { width: 16mm; height: 16mm; }
+
+.hx-page {
+  position: relative;
+  padding: 4mm 0 8mm;
+}
+
+.hx-cover {
+  min-height: 260mm;
+  padding: 8mm 4mm;
+}
+
+.hx-cover__top,
+.hx-body__top,
+.hx-folio {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
