@@ -101,6 +101,11 @@ _CATALOG_INSTRUCTIONS = (
     "Read tool results from data/ before you write a file. Do not invent rows.\n"
     "Do not modify catalog files, data/, or uploads/.\n"
     "After writing a file, tell the user it is ready to download in this chat.\n"
+    "If an installed skill matches the task and its full instructions are not already in the prompt, "
+    "call load_ai_skill with that slug and follow the returned body.\n"
+    "If no installed skill fits, call search_ai_skills, then load_ai_skill when the skill is allowed.\n"
+    "If the user asks to save a procedure for later chats, call create_native_ai_skill. "
+    "That tool creates the skill and installs it on this business for future conversations.\n"
 )
 
 _WEB_ENABLED_INSTRUCTIONS = (

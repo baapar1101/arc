@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from types import SimpleNamespace
 
 from app.services.ai.grok_build_catalog import (
@@ -143,5 +144,19 @@ def test_sovereign_catalog_clears_approval_flag():
     ]
     adjusted = catalog_items_for_execution_mode(items, "sovereign")
     assert adjusted[0].requires_approval is False
-    unchanged = catalog_items_for_execution_mode(items, "autonomous")
-    assert unchanged[0].requires_approval is True
+    autonomous = catalog_items_for_execution_mode(items, "autonomous")
+    assert autonomous[0].requires_approval is False
+    high_risk_items = [
+        replace(
+            _item(
+                "delete_invoice",
+                description="delete invoice",
+                category="sales",
+                read_only=False,
+                requires_approval=True,
+            ),
+            high_risk=True,
+        )
+    ]
+    still_confirm = catalog_items_for_execution_mode(high_risk_items, "autonomous")
+    assert still_confirm[0].requires_approval is True

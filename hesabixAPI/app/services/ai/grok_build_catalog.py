@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Set
 
 from app.services.ai.ai_execution_policy import (
+    EXECUTION_MODE_AUTONOMOUS,
     EXECUTION_MODE_SOVEREIGN,
     resolve_execution_mode,
 )
@@ -39,6 +40,7 @@ class GrokCatalogItem:
     keywords: tuple[str, ...]
     aliases: tuple[str, ...]
     search_text: str
+    high_risk: bool = False
 
 
 @dataclass(frozen=True)
@@ -117,6 +119,8 @@ def authorized_catalog_items(
                 keywords=keywords,
                 aliases=aliases,
                 search_text=search_text.lower(),
+                high_risk=bool(getattr(func, "always_confirm", False))
+                or str(getattr(func, "risk_level", "") or "") == "high",
             )
         )
     items.sort(key=lambda item: (item.category, item.name))
@@ -248,10 +252,18 @@ def catalog_items_for_execution_mode(
     items: Sequence[GrokCatalogItem],
     execution_mode: Optional[str],
 ) -> List[GrokCatalogItem]:
-    """در حالت خودمختار، کاتالوگ نباید ابزار را نیازمند تأیید نشان دهد."""
-    if resolve_execution_mode(execution_mode) != EXECUTION_MODE_SOVEREIGN:
-        return list(items)
-    return [replace(item, requires_approval=False) for item in items]
+    """در حالت خودکار و خودمختار، کاتالوگ نباید تأیید غیرلازم نشان دهد."""
+    mode = resolve_execution_mode(execution_mode)
+    if mode == EXECUTION_MODE_SOVEREIGN:
+        return [replace(item, requires_approval=False) for item in items]
+    if mode == EXECUTION_MODE_AUTONOMOUS:
+        return [
+            replace(item, requires_approval=False)
+            if item.requires_approval and not item.high_risk
+            else item
+            for item in items
+        ]
+    return list(items)
 
 
 def find_catalog_item(

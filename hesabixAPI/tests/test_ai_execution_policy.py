@@ -64,6 +64,17 @@ def test_autonomous_still_requires_approval_for_high_risk_delete():
     )
 
 
+def test_autonomous_skips_approval_for_medium_skill_create():
+    reg = _Reg({"create_native_ai_skill": _Fn("medium")})
+    assert not is_high_risk_write("create_native_ai_skill", reg)
+    assert not should_require_write_approval(
+        EXECUTION_MODE_AUTONOMOUS,
+        "create_native_ai_skill",
+        approve_writes=False,
+        registry=reg,
+    )
+
+
 def test_sovereign_skips_approval_for_high_risk_delete():
     reg = _Reg({"delete_invoice": _Fn("high")})
     assert is_high_risk_write("delete_invoice", reg)

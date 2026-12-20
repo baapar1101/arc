@@ -1611,6 +1611,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         if user_query and effective_business_id:
             try:
                 from app.services.ai.ai_skill_runtime import (
+                    SKILL_AGENT_TOOL_NAMES,
                     collect_allowed_tool_names,
                     get_runtime_skill_context,
                 )
@@ -1630,8 +1631,15 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                 collected = collect_allowed_tool_names(activated, all_names)
                 if collected:
                     skill_tools = set(collected)
+                skill_tools |= set(SKILL_AGENT_TOOL_NAMES) & all_names
             except Exception as exc:
                 logger.warning("AI skill tool filter failed: %s", exc)
+                try:
+                    from app.services.ai.ai_skill_runtime import SKILL_AGENT_TOOL_NAMES
+
+                    skill_tools |= set(SKILL_AGENT_TOOL_NAMES) & all_names
+                except Exception:
+                    pass
 
         write_names: Set[str] = set()
         if exposes_write_tools(mode):
