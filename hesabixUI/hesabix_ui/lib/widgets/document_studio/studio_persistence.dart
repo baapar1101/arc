@@ -57,6 +57,7 @@ class _StudioDraft {
   final htmlDesign = _StudioHtmlDesign();
   String? htmlSource;
   String? pendingBlockHtml;
+  String? blockHtmlError;
   bool useHtml;
   _StudioContent get content =>
       (snapshot: document.current, htmlSource: htmlSource, useHtml: useHtml);

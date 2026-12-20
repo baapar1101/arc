@@ -38,6 +38,8 @@ TextAlign studioTextAlign(String? value, TextAlign fallback) => switch (value) {
   'start' => TextAlign.start,
   'center' => TextAlign.center,
   'end' => TextAlign.end,
+  'left' => TextAlign.left,
+  'right' => TextAlign.right,
   'justify' => TextAlign.justify,
   _ => fallback,
 };
@@ -152,18 +154,26 @@ class StudioPaintBox extends StatelessWidget {
       length(StudioPaintKey.marginRight),
       length(StudioPaintKey.marginBottom),
     );
-    final borderKind = paint.get<String>(StudioPaintKey.borderStyle) ?? 'solid';
-    final widths = borderKind == 'none'
-        ? EdgeInsets.zero
-        : EdgeInsets.fromLTRB(
-            length(StudioPaintKey.borderLeft),
-            length(StudioPaintKey.borderTop),
-            length(StudioPaintKey.borderRight),
-            length(StudioPaintKey.borderBottom),
-          );
-    final color =
-        studioFlutterColor(paint.values[StudioPaintKey.borderColor]) ??
-        const Color(0xff526975);
+    final kinds = [
+      for (final key in studioBorderStyles)
+        paint.get<String>(key) ??
+            paint.get<String>(StudioPaintKey.borderStyle) ??
+            'solid',
+    ];
+    double stroke(int index) =>
+        kinds[index] == 'none' ? 0 : length(studioBorderWidths[index]);
+    final widths = EdgeInsets.fromLTRB(
+      stroke(3),
+      stroke(0),
+      stroke(1),
+      stroke(2),
+    );
+    final colors = [
+      for (final key in studioBorderColors)
+        studioFlutterColor(paint.values[key]) ??
+            studioFlutterColor(paint.values[StudioPaintKey.borderColor]) ??
+            const Color(0xff526975),
+    ];
     final radius = BorderRadius.only(
       topLeft: Radius.circular(length(StudioPaintKey.radiusTopLeft)),
       topRight: Radius.circular(length(StudioPaintKey.radiusTopRight)),
@@ -172,14 +182,20 @@ class StudioPaintBox extends StatelessWidget {
     );
     final imageId = paint.get<String>(StudioPaintKey.backgroundImage);
     final asset = imageId == null ? null : image?.call(imageId);
-    final shadow = paint.length(StudioPaintKey.shadow);
+    final hasShadow = [
+      StudioPaintKey.shadow,
+      StudioPaintKey.shadowColor,
+      StudioPaintKey.shadowX,
+      StudioPaintKey.shadowY,
+      StudioPaintKey.shadowSpread,
+    ].any(paint.values.containsKey);
     final maxWidth = paint.length(StudioPaintKey.maxWidth) ?? double.infinity;
     final maxHeight = paint.length(StudioPaintKey.maxHeight) ?? double.infinity;
     final height = paint.length(StudioPaintKey.height);
     Widget content = Padding(padding: padding.add(widths), child: child);
     if (widths != EdgeInsets.zero) {
       content = CustomPaint(
-        foregroundPainter: _StudioStroke(widths, radius, borderKind, color),
+        foregroundPainter: _StudioStroke(widths, radius, kinds, colors),
         child: content,
       );
     }
@@ -214,13 +230,21 @@ class StudioPaintBox extends StatelessWidget {
                   _ => ImageRepeat.noRepeat,
                 },
               ),
-        boxShadow: shadow == null
+        boxShadow: !hasShadow
             ? null
             : [
                 BoxShadow(
-                  color: Colors.black26,
-                  blurRadius: shadow,
-                  offset: const Offset(0, 2),
+                  color:
+                      studioFlutterColor(
+                        paint.values[StudioPaintKey.shadowColor],
+                      ) ??
+                      const Color(0x40000000),
+                  blurRadius: length(StudioPaintKey.shadow),
+                  spreadRadius: length(StudioPaintKey.shadowSpread),
+                  offset: Offset(
+                    length(StudioPaintKey.shadowX),
+                    paint.length(StudioPaintKey.shadowY) ?? 2,
+                  ),
                 ),
               ],
       ),
@@ -234,21 +258,22 @@ class StudioPaintBox extends StatelessWidget {
 }
 
 class _StudioStroke extends CustomPainter {
-  const _StudioStroke(this.widths, this.radius, this.kind, this.color);
+  const _StudioStroke(this.widths, this.radius, this.kinds, this.colors);
   final EdgeInsets widths;
   final BorderRadius radius;
-  final String kind;
-  final Color color;
+  final List<String> kinds;
+  final List<Color> colors;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    if (kind == 'solid' &&
+    if (kinds.every((kind) => kind == 'solid') &&
+        colors.every((color) => color == colors.first) &&
         widths.left == widths.top &&
         widths.left == widths.right &&
         widths.left == widths.bottom) {
       final stroke = Paint()
-        ..color = color
+        ..color = colors.first
         ..style = PaintingStyle.stroke
         ..strokeWidth = widths.left;
       canvas.drawRRect(radius.toRRect(rect).deflate(widths.left / 2), stroke);
@@ -256,7 +281,7 @@ class _StudioStroke extends CustomPainter {
     }
     canvas.save();
     canvas.clipRRect(radius.toRRect(rect));
-    for (final (width, a, direction, length) in [
+    for (final (i, (width, a, direction, length)) in [
       (widths.top, Offset(0, widths.top / 2), const Offset(1, 0), size.width),
       (
         widths.right,
@@ -276,13 +301,19 @@ class _StudioStroke extends CustomPainter {
         const Offset(0, 1),
         size.height,
       ),
-    ]) {
+    ].indexed) {
       if (width <= 0) continue;
+      final kind = kinds[i];
       final stroke = Paint()
-        ..color = color
+        ..color = colors[i]
         ..strokeWidth = width;
       if (kind == 'solid') {
         canvas.drawLine(a, a + direction * length, stroke);
+      } else if (kind == 'double') {
+        stroke.strokeWidth = width / 3;
+        final normal = Offset(direction.dy, -direction.dx) * (width / 3);
+        canvas.drawLine(a + normal, a + normal + direction * length, stroke);
+        canvas.drawLine(a - normal, a - normal + direction * length, stroke);
       } else {
         final mark = kind == 'dotted' ? width / 2 : width * 3;
         if (kind == 'dotted') stroke.strokeCap = StrokeCap.round;
@@ -302,6 +333,6 @@ class _StudioStroke extends CustomPainter {
   bool shouldRepaint(_StudioStroke old) =>
       old.widths != widths ||
       old.radius != radius ||
-      old.kind != kind ||
-      old.color != color;
+      old.kinds != kinds ||
+      old.colors != colors;
 }

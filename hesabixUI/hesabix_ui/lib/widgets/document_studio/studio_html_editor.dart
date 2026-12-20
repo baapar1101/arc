@@ -34,11 +34,13 @@ extension _StudioHtmlEditor on _DocumentStudioPageState {
         _draft.document.applyHtmlSnapshot(snapshot);
         _draft
           ..pendingBlockHtml = null
+          ..blockHtmlError = null
           ..htmlSource = null
           ..useHtml = false;
       });
       return true;
-    } on FormatException {
+    } on FormatException catch (error) {
+      _refresh(() => _draft.blockHtmlError = error.message);
       _announce(_t.docStudioInvalidDesign);
     } on StudioSnapshotException {
       _announce(_t.docStudioInvalidDesign);
@@ -89,14 +91,22 @@ extension _StudioHtmlEditor on _DocumentStudioPageState {
               ),
               if (_draft.pendingBlockHtml != null)
                 TextButton.icon(
-                  onPressed: () =>
-                      _refresh(() => _draft.pendingBlockHtml = null),
+                  onPressed: () => _refresh(
+                    () => _draft
+                      ..pendingBlockHtml = null
+                      ..blockHtmlError = null,
+                  ),
                   icon: const Icon(Icons.undo),
                   label: Text(_t.cancel),
                 ),
             ],
           ),
           Text(_t.docStudioVisualHtmlHint),
+          if (_draft.blockHtmlError case final error? when error.isNotEmpty)
+            Text(
+              _t.studioStyleHtmlError(error),
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
           Expanded(
             child: _StudioCodeField(
               key: ObjectKey(_draft),
@@ -104,6 +114,7 @@ extension _StudioHtmlEditor on _DocumentStudioPageState {
               label: _t.docStudioHtmlTab,
               readOnly: _persistenceBusy,
               onChanged: (value) => _refresh(() {
+                _draft.blockHtmlError = null;
                 _draft.pendingBlockHtml = value == _blockHtmlSource
                     ? null
                     : value;

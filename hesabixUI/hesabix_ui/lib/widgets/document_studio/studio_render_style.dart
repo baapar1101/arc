@@ -1,4 +1,5 @@
 import 'studio_appearance.dart';
+import 'studio_style_css.dart';
 import 'studio_catalog.dart';
 import 'studio_document.dart';
 
@@ -175,33 +176,64 @@ String studioCss(
         'repeat-y',
       }),
     );
-    final borderKind = option(StudioPaintKey.borderStyle, {
-      'none',
-      'solid',
-      'dashed',
-      'dotted',
-    });
+    final borderKind = option(StudioPaintKey.borderStyle, studioLineStyles);
     final borderColor =
         studioColor(p.values[StudioPaintKey.borderColor]) ?? '#526975';
-    for (final (key, side) in const [
-      (StudioPaintKey.borderTop, 'top'),
-      (StudioPaintKey.borderRight, 'right'),
-      (StudioPaintKey.borderBottom, 'bottom'),
-      (StudioPaintKey.borderLeft, 'left'),
-    ]) {
-      final width = p.length(key);
+    for (final (i, side) in studioCssSides.indexed) {
+      final width = p.length(studioBorderWidths[i]);
+      final kind =
+          option(studioBorderStyles[i], studioLineStyles) ?? borderKind;
+      final color = studioColor(p.values[studioBorderColors[i]]) ?? borderColor;
       if (width != null) {
-        prop(
-          'border-$side',
-          '${width}px ${borderKind ?? 'solid'} $borderColor',
-        );
+        prop('border-$side', '${width}px ${kind ?? 'solid'} $color');
       }
-      if (width == null && borderKind == 'none') prop('border-$side', 'none');
+      if (width == null && kind == 'none') prop('border-$side', 'none');
     }
-    final shadow = p.length(StudioPaintKey.shadow);
-    if (browser && shadow != null) {
-      prop('box-shadow', '0 2px ${shadow}px #00000040');
+    if (browser) {
+      prop(
+        'box-shadow',
+        studioBoxShadow(
+          p.set(
+            StudioPaintKey.shadowColor,
+            studioColor(p.values[StudioPaintKey.shadowColor]),
+          ),
+        ),
+      );
     }
+    length(StudioPaintKey.rowGap, 'row-gap');
+    length(StudioPaintKey.columnGap, 'column-gap');
+    prop('flex-grow', p.length(StudioPaintKey.flexGrow)?.toString());
+    prop('flex-shrink', p.length(StudioPaintKey.flexShrink)?.toString());
+    final basis = p.get<String>(StudioPaintKey.flexBasis);
+    if (basis != null &&
+        RegExp(r'^(auto|content|\d+(?:\.\d+)?(?:px|%))$').hasMatch(basis)) {
+      prop('flex-basis', basis);
+    }
+    prop(
+      'flex-wrap',
+      option(StudioPaintKey.flexWrap, {'wrap', 'nowrap', 'wrap-reverse'}),
+    );
+    prop(
+      'align-items',
+      option(StudioPaintKey.alignItems, {
+        'flex-start',
+        'center',
+        'flex-end',
+        'stretch',
+      }),
+    );
+    prop(
+      'align-content',
+      option(StudioPaintKey.alignContent, {
+        'flex-start',
+        'center',
+        'flex-end',
+        'stretch',
+        'space-between',
+        'space-around',
+        'space-evenly',
+      }),
+    );
     prop('opacity', p.length(StudioPaintKey.opacity)?.toString());
     prop(
       'align-self',
@@ -270,7 +302,14 @@ String studioCss(
     length(StudioPaintKey.indent, 'text-indent');
     prop(
       'text-align',
-      option(StudioPaintKey.align, {'start', 'center', 'end', 'justify'}),
+      option(StudioPaintKey.align, {
+        'start',
+        'center',
+        'end',
+        'left',
+        'right',
+        'justify',
+      }),
     );
     switch (p.get<String>(StudioPaintKey.wrap)) {
       case 'single':

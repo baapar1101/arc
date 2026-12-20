@@ -3,10 +3,12 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 
 import 'studio_appearance.dart';
+import 'studio_block_html.dart' show studioScreenBreakpoints;
 import 'studio_catalog.dart';
 import 'studio_document.dart';
 import 'studio_html_canvas_script.dart';
 import 'studio_render_style.dart';
+import 'studio_style_css.dart';
 
 const studioOutputCss =
     '''
@@ -25,6 +27,8 @@ body { color: #172a33; font: 16px StudioPrint, Tahoma, Arial, sans-serif; }
 table { width: 100%; border-collapse: collapse; table-layout: fixed; font: inherit; }
 th, td { padding: 5px 8px; border: 1px solid #cdd9dd; text-align: start; vertical-align: top; font-size: ${studioDefaultTableFontSize}px; }
 th { background: #e6eff0; }
+.studio-header-divider th, .studio-row-divider tbody td { border-bottom: 0; }
+.studio-header-divider tbody tr:first-child td, .studio-row-divider tbody tr + tr td { border-top: 0; }
 @media print {
   .studio-paper { padding: 0; }
   .studio-print-row { display: table; table-layout: fixed; }
@@ -40,6 +44,8 @@ const _studioScreenCss = '''
   --screen-gap: var(--desktop-gap);
   --screen-display: var(--desktop-display);
   --screen-axis: var(--desktop-axis);
+  --screen-order: var(--desktop-order);
+  order: var(--screen-order);
   --screen-basis: var(--desktop-basis);
   width: calc(var(--screen-width) * 1%);
   flex-grow: var(--screen-width);
@@ -59,7 +65,7 @@ const _studioScreenCss = '''
   .studio-node {
     --screen-width: var(--tablet-width); --screen-font: var(--tablet-font);
     --screen-gap: var(--tablet-gap); --screen-display: var(--tablet-display);
-    --screen-axis: var(--tablet-axis); --screen-basis: var(--tablet-basis);
+    --screen-axis: var(--tablet-axis); --screen-order: var(--tablet-order); --screen-basis: var(--tablet-basis);
   }
 }
 @media (max-width: 520px) {
@@ -67,7 +73,7 @@ const _studioScreenCss = '''
   .studio-node {
     --screen-width: var(--mobile-width); --screen-font: var(--mobile-font);
     --screen-gap: var(--mobile-gap); --screen-display: var(--mobile-display);
-    --screen-axis: var(--mobile-axis); --screen-basis: var(--mobile-basis);
+    --screen-axis: var(--mobile-axis); --screen-order: var(--mobile-order); --screen-basis: var(--mobile-basis);
   }
 }
 ''';
@@ -134,11 +140,28 @@ String studioOutput({
   bool browser = false,
   String browserFonts = '',
 }) {
+  final browserSpacing = StringBuffer();
+  if (browser) {
+    for (final entry in studioScreenBreakpoints.entries) {
+      browserSpacing.write('@media (max-width:${entry.value}px){');
+      for (final node in design.nodes.values) {
+        final spacing = node.spacing[entry.key];
+        if (spacing == null) continue;
+        final css = studioEditableCss(spacing.only(studioResponsiveSpacing));
+        browserSpacing.write('[data-studio-node="${node.id}"]{');
+        for (final property in css.entries) {
+          browserSpacing.write('${property.key}:${property.value}!important;');
+        }
+        browserSpacing.write('}');
+      }
+      browserSpacing.write('}');
+    }
+  }
   final out = StringBuffer(
     '<!doctype html><html dir="${rtl ? 'rtl' : 'ltr'}">'
     '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
     '<title>${_escape(title)}</title>'
-    '${browser ? '<style>$browserFonts$studioOutputCss$_studioScreenCss</style>' : ''}</head><body><main class="studio-paper">',
+    '${browser ? '<style>$browserFonts$studioOutputCss$_studioScreenCss$browserSpacing</style>' : ''}</head><body><main class="studio-paper">',
   );
 
   String inlineStyle(String css) =>
@@ -193,8 +216,13 @@ String studioOutput({
     final style = node.paint;
     final auto = style.get<String>(StudioPaintKey.tableLayout) == 'auto';
     final separated = style.get<bool>(StudioPaintKey.collapse) == false;
+    final dividers = [
+      if (!node.table.local('header-divider').isEmpty) 'studio-header-divider',
+      if (!node.table.local('row-divider').isEmpty) 'studio-row-divider',
+    ];
+    final classes = dividers.isEmpty ? '' : ' class="${dividers.join(' ')}"';
     out.write(
-      '<table style="table-layout:${auto ? 'auto' : 'fixed'};border-collapse:${separated ? 'separate' : 'collapse'}"><colgroup>',
+      '<table$classes style="table-layout:${auto ? 'auto' : 'fixed'};border-collapse:${separated ? 'separate' : 'collapse'}"><colgroup>',
     );
     final percentWidths = <String, double>{
       for (final id in node.columns)
@@ -309,12 +337,12 @@ String studioOutput({
         style.write(
           '${prefix}width:${value.width};${prefix}font:${value.fontSize};'
           '${prefix}gap:${value.gap};${prefix}display:${value.layout == StudioKind.grid ? 'grid' : 'flex'};'
-          '${prefix}axis:${value.layout == StudioKind.row ? 'row' : 'column'};'
-          '${prefix}basis:${parentStyle.layout == StudioKind.row ? '0px' : 'auto'};',
+          '${prefix}axis:${value.layout.axis};${prefix}order:${node.order(viewport) ?? 0};'
+          '${prefix}basis:${parentStyle.layout.isRow ? '0px' : 'auto'};',
         );
       }
     } else {
-      final width = parent.kind == StudioKind.row ? 100 : node.width;
+      final width = parent.kind.isRow ? 100 : node.width;
       style.write(
         'width:$width%;flex-grow:${node.width};font-size:${node.fontSize}px;',
       );
@@ -323,14 +351,34 @@ String studioOutput({
       final crossAlign = node.kind == StudioKind.grid
           ? 'justify-items:$alignment;'
           : 'align-items:$flexAlignment;';
-      final sizing = browser ? '' : 'gap:${node.gap}px;';
-      final printRow = !browser && node.kind == StudioKind.row;
+      final sizing = browser
+          ? ''
+          : 'gap:${node.gap}px;flex-direction:${node.kind.axis};';
+      final printRow =
+          !browser &&
+          node.kind.isRow &&
+          node.paint.get<String>(StudioPaintKey.flexWrap) == null;
       final printClass = printRow ? ' studio-print-row' : '';
       out.write(
         '<section data-studio-node="${node.id}" class="studio-node studio-layout studio-${node.kind.name}$printClass" '
         '${inlineStyle('$style$sizing$crossAlign${studioCss(node.paint, image: catalog.image, browser: browser)}')}>',
       );
-      final children = node.children.map((id) => design.nodes[id]!).toList();
+      var children = node.children.map((id) => design.nodes[id]!).toList();
+      if (!browser) {
+        children.sort((first, second) {
+          final order = (first.order(StudioViewport.desktop) ?? 0).compareTo(
+            second.order(StudioViewport.desktop) ?? 0,
+          );
+          return order != 0
+              ? order
+              : node.children
+                    .indexOf(first.id)
+                    .compareTo(node.children.indexOf(second.id));
+        });
+        if (node.kind == StudioKind.rowReverse) {
+          children = children.reversed.toList();
+        }
+      }
       final total = printRow
           ? children.fold(0, (total, child) => total + child.width)
           : 0;
@@ -362,9 +410,7 @@ String studioOutput({
       out.write('</section>');
     } else {
       final box = node.kind == StudioKind.text
-          ? node.paint.only(
-              StudioPaintKey.values.take(StudioPaintKey.family.index),
-            )
+          ? node.paint.only(studioBoxPaintKeys)
           : node.paint;
       out.write(
         '<div data-studio-node="${node.id}" class="studio-node"${inlineStyle('$style${studioCss(box, image: catalog.image, browser: browser)}')}>',

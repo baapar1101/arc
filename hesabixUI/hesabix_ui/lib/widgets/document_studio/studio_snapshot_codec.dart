@@ -71,6 +71,15 @@ _Json _encodeNode(StudioNode node) => {
           'fontSize': entry.value.fontSize,
         },
     },
+  if (node.orders.isNotEmpty)
+    'orders': {
+      for (final entry in node.orders.entries) entry.key.name: entry.value,
+    },
+  if (node.spacing.isNotEmpty)
+    'spacing': {
+      for (final entry in node.spacing.entries)
+        entry.key.name: _encodePaint(entry.value),
+    },
 };
 
 _Json _encodeFormat(StudioValueFormat format) => {
@@ -185,6 +194,25 @@ StudioNode _decodeNode(_Json raw) {
       if (viewport == StudioViewport.desktop) throw const FormatException();
       return MapEntry(viewport, _decodeOverride(value as _Json, kind));
     }),
+    orders: _object(raw['orders']).map((key, value) {
+      final viewport = StudioViewport.values.byName(key);
+      if (viewport == StudioViewport.desktop) throw const FormatException();
+      return MapEntry(viewport, _range(value as int, -1000, 1000));
+    }),
+    spacing: _object(raw['spacing']).map((key, value) {
+      final viewport = StudioViewport.values.byName(key);
+      final paint = _decodePaint(value);
+      if (viewport == StudioViewport.desktop ||
+          paint.values.keys.any(
+            (key) =>
+                !studioResponsiveSpacing.contains(key) ||
+                paint.length(key)! < 0 ||
+                paint.length(key)! > 2000,
+          )) {
+        throw const FormatException();
+      }
+      return MapEntry(viewport, paint);
+    }),
   );
 }
 
@@ -239,6 +267,7 @@ StudioPaint _decodePaint(Object? raw) {
       StudioPaintKey.collapse ||
       StudioPaintKey.tabular => value is bool,
       StudioPaintKey.weight => value is int && value >= 100 && value <= 900,
+      StudioPaintKey.order => value is int && value >= -1000 && value <= 1000,
       StudioPaintKey.self ||
       StudioPaintKey.justify ||
       StudioPaintKey.background ||
@@ -248,6 +277,19 @@ StudioPaint _decodePaint(Object? raw) {
       StudioPaintKey.backgroundRepeat ||
       StudioPaintKey.borderColor ||
       StudioPaintKey.borderStyle ||
+      StudioPaintKey.borderTopStyle ||
+      StudioPaintKey.borderRightStyle ||
+      StudioPaintKey.borderBottomStyle ||
+      StudioPaintKey.borderLeftStyle ||
+      StudioPaintKey.borderTopColor ||
+      StudioPaintKey.borderRightColor ||
+      StudioPaintKey.borderBottomColor ||
+      StudioPaintKey.borderLeftColor ||
+      StudioPaintKey.shadowColor ||
+      StudioPaintKey.alignItems ||
+      StudioPaintKey.alignContent ||
+      StudioPaintKey.flexWrap ||
+      StudioPaintKey.flexBasis ||
       StudioPaintKey.family ||
       StudioPaintKey.fallback ||
       StudioPaintKey.color ||

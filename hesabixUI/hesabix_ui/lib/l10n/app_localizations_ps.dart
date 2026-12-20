@@ -56590,4 +56590,123 @@ class AppLocalizationsPs extends AppLocalizations {
   @override
   String get docStudioEmptyHtml =>
       'Enter code in the HTML code tab to see the design.';
+
+  @override
+  String get studioStyleRowReverse => 'Reverse row';
+
+  @override
+  String get studioStyleColumnReverse => 'Reverse column';
+
+  @override
+  String get studioStyleFlexContainer => 'Flex container';
+
+  @override
+  String get studioStyleFlexChild => 'Flex item';
+
+  @override
+  String get studioStyleAlignItems => 'Cross-axis alignment';
+
+  @override
+  String get studioStyleAlignContent => 'Wrapped line alignment';
+
+  @override
+  String get studioStyleFlexWrap => 'Wrap';
+
+  @override
+  String get studioStyleNowrap => 'Single line';
+
+  @override
+  String get studioStyleWrapLines => 'Wrap lines';
+
+  @override
+  String get studioStyleWrapReverse => 'Wrap in reverse';
+
+  @override
+  String get studioStyleRowGap => 'Row gap';
+
+  @override
+  String get studioStyleColumnGap => 'Column gap';
+
+  @override
+  String get studioStyleFlexBasis => 'Basis (auto, content, px or %)';
+
+  @override
+  String get studioStyleFlexGrow => 'Grow';
+
+  @override
+  String get studioStyleFlexShrink => 'Shrink';
+
+  @override
+  String get studioStyleOrder => 'Display order';
+
+  @override
+  String get studioStyleSizeContent => 'Content size';
+
+  @override
+  String get studioStyleSizeFill => 'Fill remaining space';
+
+  @override
+  String get studioStyleSizeManual => 'Manual size';
+
+  @override
+  String get studioStyleFlexSize => 'Sizing preset';
+
+  @override
+  String get studioStyleDouble => 'Double';
+
+  @override
+  String get studioStyleLinkEdges => 'Link values';
+
+  @override
+  String get studioStyleUnlinkEdges => 'Unlink values';
+
+  @override
+  String get studioStyleShadowColor => 'Shadow color (#RRGGBBAA for opacity)';
+
+  @override
+  String get studioStyleShadowX => 'Horizontal shadow offset';
+
+  @override
+  String get studioStyleShadowY => 'Vertical shadow offset';
+
+  @override
+  String get studioStyleShadowSpread => 'Shadow spread';
+
+  @override
+  String get studioStyleRowDivider => 'Row divider';
+
+  @override
+  String get studioStyleHeaderDivider => 'Header divider';
+
+  @override
+  String get studioStyleBorderTopStyle => 'Top border style';
+
+  @override
+  String get studioStyleBorderTopColor => 'Top border color';
+
+  @override
+  String get studioStyleBorderRightStyle => 'Right border style';
+
+  @override
+  String get studioStyleBorderRightColor => 'Right border color';
+
+  @override
+  String get studioStyleBorderBottomStyle => 'Bottom border style';
+
+  @override
+  String get studioStyleBorderBottomColor => 'Bottom border color';
+
+  @override
+  String get studioStyleBorderLeftStyle => 'Left border style';
+
+  @override
+  String get studioStyleBorderLeftColor => 'Left border color';
+
+  @override
+  String studioStyleHtmlError(String detail) {
+    return 'Invalid block or property: $detail';
+  }
+
+  @override
+  String get studioStyleShadowOpacity => 'Shadow opacity (%)';
 }

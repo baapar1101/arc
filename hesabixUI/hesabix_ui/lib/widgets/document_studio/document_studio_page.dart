@@ -8,6 +8,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, mapEquals;
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:html/dom.dart' as html_dom;
 import 'package:html/parser.dart' as html_parser;
@@ -29,8 +30,10 @@ import 'studio_paint_widget.dart';
 import 'studio_render_style.dart';
 import 'studio_snapshot_codec.dart';
 import 'studio_style_labels.dart';
+import 'studio_style_css.dart';
 
 part 'studio_inspector.dart';
+part 'studio_flex_canvas.dart';
 part 'studio_canvas_appearance.dart';
 part 'studio_html_editor.dart';
 part 'studio_html_design.dart';
@@ -240,6 +243,8 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
   String _kind(StudioKind kind) => switch (kind) {
     StudioKind.row => _t.docStudioRow,
     StudioKind.column => _t.docStudioColumn,
+    StudioKind.rowReverse => _label('rowReverse'),
+    StudioKind.columnReverse => _label('columnReverse'),
     StudioKind.grid => _t.docStudioGrid,
     StudioKind.text => _t.docStudioText,
     StudioKind.image => _t.docStudioImage,
@@ -248,7 +253,8 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
 
   IconData _icon(StudioKind kind) => switch (kind) {
     StudioKind.row => Icons.view_week_outlined,
-    StudioKind.column => Icons.view_agenda_outlined,
+    StudioKind.column || StudioKind.columnReverse => Icons.view_agenda_outlined,
+    StudioKind.rowReverse => Icons.view_week_outlined,
     StudioKind.grid => Icons.grid_view_outlined,
     StudioKind.text => Icons.title,
     StudioKind.image => Icons.image_outlined,
@@ -284,12 +290,6 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
     StudioViewport.desktop => Icons.desktop_windows_outlined,
     StudioViewport.tablet => Icons.tablet_mac_outlined,
     StudioViewport.mobile => Icons.smartphone_outlined,
-  };
-
-  String _fontLabel(StudioFont font) => switch (font) {
-    StudioFont.document => _t.docStudioDefaultFont,
-    StudioFont.vazirmatn => _t.docStudioFontVazirmatn,
-    StudioFont.yekan => _t.docStudioFontYekan,
   };
 
   TextStyle _documentText({
@@ -509,6 +509,8 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
     _formatField = null;
     _tableRegion = 'common';
   });
+
+  final _linkedStyleEdges = <(int, String)>{};
 
   String _label(String key) => studioDesignLabel(_t, key);
 
@@ -1171,7 +1173,10 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
     StudioSlot slot(int index) => (parent: parent.id, index: index);
     if (ids.isEmpty) return _slot(slot(0), empty: true);
     final style = parent.style(_viewport);
-    if (style.layout == StudioKind.row) return _row(parent, style);
+    if (style.layout != StudioKind.grid && _usesFlexStyles(parent, style)) {
+      return _flexChildren(parent, style);
+    }
+    if (style.layout.isRow) return _row(parent, style);
 
     Widget child(int index) {
       final item = _design.nodes[ids[index]]!;
@@ -1386,9 +1391,10 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
     final label = _kind(kind);
     final id = 'studio-node-${node.id}';
     final location = _document.location(node.id)!;
-    final horizontal =
-        _design.nodes[location.parent]!.style(_viewport).layout ==
-        StudioKind.row;
+    final horizontal = _design.nodes[location.parent]!
+        .style(_viewport)
+        .layout
+        .isRow;
     Widget edge(_DropEdge side, int shift) {
       final before = side == _DropEdge.before;
       return PositionedDirectional(
@@ -1419,9 +1425,7 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
           ? const EdgeInsets.symmetric(horizontal: 6)
           : const EdgeInsets.symmetric(vertical: 3),
       child: StudioPaintBox(
-        paint: node.paint.only(
-          StudioPaintKey.values.take(StudioPaintKey.family.index),
-        ),
+        paint: node.paintAt(_viewport).only(studioBoxPaintKeys),
         image: _catalog!.image,
         child: node.kind.isContainer ? _children(node) : _leaf(node),
       ),
@@ -2006,23 +2010,6 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
                   update(node.copyWith(alignment: alignment)),
             ),
             if (node.kind == StudioKind.text) ...[
-              Padding(
-                padding: const EdgeInsets.only(top: 10),
-                child: Text(_t.docStudioFontFamily),
-              ),
-              DropdownButton<StudioFont>(
-                isDense: true,
-                isExpanded: true,
-                value: node.font,
-                items: [
-                  for (final font in StudioFont.values)
-                    DropdownMenuItem(
-                      value: font,
-                      child: Text(_fontLabel(font)),
-                    ),
-                ],
-                onChanged: (font) => update(node.copyWith(font: font)),
-              ),
               _number(
                 node,
                 StudioProperty.fontSize,
