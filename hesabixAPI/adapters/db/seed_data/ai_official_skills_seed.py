@@ -3,7 +3,7 @@
 """
 from __future__ import annotations
 
-OFFICIAL_SKILLS_VERSION = "1.1.0"
+OFFICIAL_SKILLS_VERSION = "1.2.1"
 
 OFFICIAL_ERP_SKILLS = [
     {
@@ -312,5 +312,52 @@ OFFICIAL_ERP_SKILLS = [
             "create_manual_document",
         ],
         "tags": ["حسابداری", "سند", "دفتر", "تراز"],
+    },
+    {
+        "skill_slug": "designed-pdf-report",
+        "title": "خروجی PDF طراحی شده",
+        "description": (
+            "وقتی کاربر فایل PDF طراحی شده، خروجی چاپی، نمودار داخل فایل، یا دانلود PDF گزارش خواست. "
+            "برای ساخت فایل PDF با جدول و نمودار از این مهارت استفاده کن."
+        ),
+        "skill_body": """# خروجی PDF طراحی شده
+
+این مهارت فایل PDF قابل دانلود می سازد. عدد را از ابزار حسابیکس بخوان و محتوا را در HTML بنویس. ظاهر صفحه، فونت، جلد، رنگ و نمودار را سرور با کیت گزارش حسابیکس می سازد.
+
+## قواعد
+- بازه را با `resolve_date_range` یا `get_current_fiscal_year` مشخص کن. تاریخ را حدس نزن.
+- فروش، خرید، سود و مانده را از ابزار همان موضوع بگیر. ردیف نساز.
+- HTML را فقط در `out/` بنویس. یک `h1` برای عنوان، یک پاراگراف خلاصه، و جدول `table` برای عددها بگذار.
+- اگر عدد شاخص داری، کارت را با این ساختار بنویس: `<div class="hx-kpis"><div class="hx-kpi"><span>فروش</span><strong>۱٬۲۴۰٬۰۰۰</strong></div></div>`
+- نمودار را خودت SVG نکش. جای نمودار را با این نشانه بگذار: `<figure class="hx-chart" data-chart="bar" data-labels="مهر|آبان|آذر" data-values="380000|410000|450000" data-title="فروش ماهانه"></figure>`
+- برای روند، `data-chart="line"` کافی است. برچسب و مقدار را با `|` جدا کن و از همان عدد جدول استفاده کن.
+- CSS صفحه، فونت، لوگو و تبدیل PDF کار سرور است. شل، پایتون، لینک اینترنتی و فونت خارجی در HTML نگذار.
+- تصویر را فقط اگر لازم است به صورت data URI یا فایل داخل `out/` بگذار.
+- بعد از نوشتن HTML، `render_chat_pdf` را با نام همان فایل صدا بزن.
+- `create_chat_file` برای PDF ساده، اکسل و ورد است. گزارش طراحی شده را با آن نساز.
+- اگر ابزار خطا داد، همان خطا را بگو و فایل ناقص را PDF حساب نکن.
+
+## مراحل
+1. موضوع و بازه را مشخص کن. برای سه ماه اخیر، بازه را از ابزار تاریخ بگیر.
+2. ابزار گزارش مناسب را صدا بزن و نتیجه را از `data/` بخوان.
+3. HTML راست به چپ با عنوان، خلاصه، کارت شاخص، جدول و نشانه نمودار بنویس.
+4. `render_chat_pdf` را صدا بزن و نام فایل PDF را به کاربر بگو تا از همین گفت وگو دانلود کند.
+
+## خروجی
+بازه | نام فایل PDF | خلاصه عددهای اصلی | منبع داده
+""",
+        "allowed_tool_names": [
+            "render_chat_pdf",
+            "create_chat_file",
+            "resolve_date_range",
+            "get_current_fiscal_year",
+            "get_sales_report",
+            "get_purchase_report",
+            "get_financial_summary",
+            "get_business_dashboard",
+            "get_report",
+            "list_available_reports",
+        ],
+        "tags": ["pdf", "خروجی", "چاپی", "دانلود", "نمودار"],
     },
 ]

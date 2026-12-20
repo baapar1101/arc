@@ -1106,6 +1106,8 @@ TOOL_LABELS_FA: Dict[str, str] = {
     "list_support_statuses": "وضعیت‌های تیکت پشتیبانی",
     "list_support_response_templates": "قالب‌های پاسخ پشتیبانی",
     "list_chat_attachments": "پیوست‌های گفت‌وگو",
+    "create_chat_file": "ساخت فایل گفت‌وگو",
+    "render_chat_pdf": "ساخت PDF گزارش",
     "send_chat_file": "ارسال فایل گفت‌وگو",
     "list_support_ticket_attachments": "پیوست‌های تیکت پشتیبانی",
     "get_support_ticket_attachment": "جزئیات پیوست تیکت پشتیبانی",

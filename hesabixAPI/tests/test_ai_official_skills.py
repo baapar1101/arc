@@ -39,7 +39,7 @@ def _official_metadata() -> list[SkillMetadata]:
 
 def test_official_skills_parse_and_fit_limits():
     assert OFFICIAL_SKILLS_VERSION
-    assert len(OFFICIAL_ERP_SKILLS) == 7
+    assert len(OFFICIAL_ERP_SKILLS) == 8
     slugs = [row["skill_slug"] for row in OFFICIAL_ERP_SKILLS]
     assert len(slugs) == len(set(slugs))
     for row in OFFICIAL_ERP_SKILLS:
@@ -84,6 +84,7 @@ def test_official_skills_match_common_persian_queries():
         "گزارش سود و زیان": "profit-loss-interpretation",
         "سود این ماه چقدر است": "profit-loss-interpretation",
         "سند حسابداری بزن": "accounting-document-guide",
+        "خروجی PDF طراحی شده با نمودار": "designed-pdf-report",
     }
     for query, slug in cases.items():
         picked = select_skills_for_query(query, metas)

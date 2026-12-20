@@ -190,7 +190,9 @@ def write_catalog_workspace(root: Path, items: Sequence[GrokCatalogItem]) -> Gro
         "and downloadable outputs in out/. Do not use shell. "
         "Call search_hesabix_tools / get_hesabix_tool_schema / run_hesabix_tool. "
         "Create or edit text files only under out/. "
-        "For Excel, Word, or PDF call create_chat_file and keep the format the user asked for.\n",
+        "For Excel, Word, or a plain PDF call create_chat_file and keep the format the user asked for. "
+        "For a designed PDF report, write HTML in out/ and call render_chat_pdf. "
+        "Use a title, summary, table, and data-chart placeholders. The server draws the report kit.\n",
         encoding="utf-8",
     )
     return GrokCatalogWorkspace(root=root, items=list(items))

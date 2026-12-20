@@ -96,7 +96,14 @@ _CATALOG_INSTRUCTIONS = (
     "They must use run_hesabix_tool for Hesabix data and must not use shell.\n"
     "You may create and edit text files only inside out/.\n"
     "Allowed text output types: .csv .xml .md .txt .json .html.\n"
-    "When the user asks for Excel, Word, or PDF, call create_chat_file with that format.\n"
+    "When the user asks for Excel, Word, or a plain PDF, call create_chat_file with that format.\n"
+    "When the user asks for a designed PDF report, write the HTML in out/ and call render_chat_pdf. "
+    "The server applies the Hesabix report kit: cover, fonts, colors, and charts. "
+    "Write a title, summary, optional hx-kpi cards, and a table. "
+    "For a chart, leave a placeholder such as "
+    "<figure class=\"hx-chart\" data-chart=\"bar\" data-labels=\"مهر|آبان\" data-values=\"120|140\" data-title=\"فروش\"></figure>. "
+    "Do not draw the chart yourself. Read numbers from data/. Do not invent rows.\n"
+    "Do not use shell or Python to convert files.\n"
     "Do not write .xml as a substitute for .xlsx, and do not change the format of a file the user asked for.\n"
     "Read tool results from data/ before you write a file. Do not invent rows.\n"
     "Do not modify catalog files, data/, or uploads/.\n"
@@ -858,7 +865,9 @@ async def stream_grok_build_chat(
             + "\nEdit those files in out/ when the user asks for a change."
         )
     prompt += (
-        "\n\nWrite text files under out/. For Excel, Word, or PDF call create_chat_file. "
+        "\n\nWrite text files under out/. For Excel, Word, or a plain PDF call create_chat_file. "
+        "For a designed PDF report, write HTML in out/ and call render_chat_pdf. "
+        "Use a title, summary, table, and data-chart placeholders. The server draws the report kit. "
         "The chat will offer those files to the user after this turn."
     )
     if attached_images:

@@ -53,6 +53,8 @@ USER_CONTEXT_PERMISSION_TOOLS = frozenset({
     "search_ui_locations",
     "guide_user",
     "list_chat_attachments",
+    "create_chat_file",
+    "render_chat_pdf",
     "send_chat_file",
 })
 

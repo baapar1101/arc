@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 from app.services.ai.ai_mcp_tool_util import mcp_schema
 
@@ -38,6 +39,13 @@ CREATE_SCHEMA = mcp_schema(
         },
     },
     ["filename", "format"],
+)
+RENDER_PDF_SCHEMA = mcp_schema(
+    {
+        "html_filename": {"type": "string", "minLength": 1, "maxLength": 180},
+        "pdf_filename": {"type": ["string", "null"], "maxLength": 180},
+    },
+    ["html_filename"],
 )
 SEND_SCHEMA = mcp_schema(
     {
@@ -108,6 +116,45 @@ def create_chat_file_handler(args, context):
     }
 
 
+def render_chat_pdf_handler(args, context):
+    from app.services.ai.ai_chat_html_pdf import (
+        ChatPdfError,
+        render_html_file_to_pdf_with_timeout,
+        resolve_report_html,
+    )
+    from app.services.ai.ai_chat_workspace_files import safe_output_filename
+    from app.services.ai.grok_build_runtime import catalog_workspace_root
+
+    session_id = context.get("session_id")
+    if not session_id:
+        return {"ok": False, "error": "SESSION_REQUIRED"}
+    workspace = catalog_workspace_root(int(session_id))
+    out_dir = workspace / "out"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        html_path = resolve_report_html(out_dir, str(args.get("html_filename") or ""))
+        requested = str(args.get("pdf_filename") or "").strip() or (html_path.stem + ".pdf")
+        pdf_name = safe_output_filename(requested)
+        if not pdf_name.lower().endswith(".pdf"):
+            pdf_name = safe_output_filename(Path(pdf_name).stem + ".pdf")
+        if not pdf_name:
+            return {"ok": False, "error": "INVALID_FILENAME"}
+        pdf_path = out_dir / pdf_name
+        data = render_html_file_to_pdf_with_timeout(html_path, pdf_path, out_dir)
+    except ChatPdfError as exc:
+        return {"ok": False, "error": str(exc)}
+    return {
+        "ok": True,
+        "filename": pdf_name,
+        "format": "pdf",
+        "mime_type": "application/pdf",
+        "size_bytes": len(data),
+        "path": f"out/{pdf_name}",
+        "source_html": f"out/{html_path.name}",
+        "message": "PDF گزارش ساخته شد و بعد از این پاسخ در گفت‌وگو قابل دانلود است.",
+    }
+
+
 def send_chat_file_handler(args, context):
     from app.services.ai.ai_chat_file_delivery import send_chat_file
 
@@ -152,8 +199,10 @@ def register_chat_file_functions(registry) -> None:
             description=(
                 "ساخت فایل قابل دانلود در همین گفت‌وگو با فرمت درخواستی کاربر. "
                 "برای اکسل format=xlsx و sheets را بده؛ هر شیت name و rows دارد. "
-                "برای ورد format=docx و برای PDF format=pdf مقدار content را بده. "
+                "برای ورد format=docx و برای PDF ساده format=pdf مقدار content را بده. "
                 "csv، txt، md، json، html و xml هم با content ساخته می‌شوند. "
+                "برای گزارش طراحی‌شده با جدول و نمودار، HTML را در out بنویس و render_chat_pdf را صدا بزن. "
+                "ظاهر گزارش را سرور با کیت حسابیکس می‌سازد. "
                 "فرمت فایل‌های دیگر را عوض نکن و به‌جای اکسل فایل xml نساز."
             ),
             parameters_schema=CREATE_SCHEMA,
@@ -164,6 +213,26 @@ def register_chat_file_functions(registry) -> None:
             is_readonly=True,
             keywords=("excel", "xlsx", "word", "docx", "pdf", "csv", "فایل", "اکسل"),
             examples=("یک فایل اکسل با دو شیت بساز",),
+        )
+    )
+    registry.register(
+        AIFunction(
+            name="render_chat_pdf",
+            description=(
+                "تبدیل فایل HTML همین گفت‌وگو به PDF قابل دانلود. "
+                "html_filename نام فایل داخل out است، مثل گزارش.html. "
+                "pdf_filename اختیاری است. جلد، فونت فارسی، رنگ و نمودار را سرور از کیت گزارش می‌سازد. "
+                "برای گزارش جدولی و نموداری اول HTML را در out بنویس، بعد این ابزار را صدا بزن. "
+                "شبکه و فایل بیرون از همین گزارش خوانده نمی‌شود."
+            ),
+            parameters_schema=RENDER_PDF_SCHEMA,
+            handler=render_chat_pdf_handler,
+            allowed_roles=roles,
+            required_permissions=[],
+            category="business",
+            is_readonly=True,
+            keywords=("pdf", "html", "گزارش", "خروجی", "نمودار", "جدول"),
+            examples=("گزارش سه ماه اخیر را به صورت PDF طراحی‌شده بده",),
         )
     )
     registry.register(

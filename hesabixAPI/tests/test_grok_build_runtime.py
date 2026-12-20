@@ -299,6 +299,7 @@ async def test_stream_maps_sdk_events_and_stores_agent_id(monkeypatch, tmp_path)
     assert "Do not use shell" in driver.requests[0].prompt
     assert "out/" in driver.requests[0].prompt
     assert "create_chat_file" in driver.requests[0].prompt
+    assert "render_chat_pdf" in driver.requests[0].prompt
     assert driver.requests[0].web_search_enabled is True
     # usage استریم نباید با usage تجمعی نتیجه دوباره جمع شود.
     assert done["usage"]["input_tokens"] == 5

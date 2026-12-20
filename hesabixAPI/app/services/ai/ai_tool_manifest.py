@@ -1893,6 +1893,8 @@ TOOL_MANIFEST: Dict[str, Dict[str, Any]] = {
     'list_telegram_connected_users': {'domains': ('misc',)},
     'list_bale_connected_users': {'domains': ('misc',)},
     'list_chat_attachments': {'domains': ('misc',), 'aliases': ('پیوست گفتگو', 'فایل‌های چت')},
+    'create_chat_file': {'domains': ('misc',), 'aliases': ('ساخت فایل گفتگو', 'خروجی اکسل', 'خروجی پی دی اف')},
+    'render_chat_pdf': {'domains': ('reports',), 'aliases': ('گزارش پی دی اف', 'خروجی گزارش', 'پی دی اف طراحی شده'), 'companion_tools': ('create_chat_file',)},
     'send_chat_file': {'domains': ('misc',), 'intent_write': True, 'always_confirm': True, 'aliases': ('ارسال فایل تلگرام', 'ارسال فایل بله', 'ارسال فایل ایمیل')},
     'get_background_job': {'domains': ('misc',)},
     'preview_product_lot_dates': {'domains': ('warehouse',)},

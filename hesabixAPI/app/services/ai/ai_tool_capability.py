@@ -122,6 +122,8 @@ _EXACT: Dict[str, str] = {
     "delete_workflow": "automation.workflow",
     "execute_workflow": "automation.workflow",
     "export_business_data": "reports.export",
+    "create_chat_file": "reports.export",
+    "render_chat_pdf": "reports.export",
     "list_chat_attachments": "misc.general",
     "send_chat_file": "platform.notifications",
     "get_account": "financial.account",
