@@ -48,6 +48,10 @@ function hesabix2_footer_quick_links() {
             'label' => 'مهاجرت از هلو',
             'url'   => function_exists('hesabix2_helo_page_url') ? hesabix2_helo_page_url() : home_url('/helo/'),
         ),
+        array(
+            'label' => 'کاتالوگ',
+            'url'   => function_exists('hesabix2_catalog_page_url') ? hesabix2_catalog_page_url() : home_url('/catalog/'),
+        ),
     );
 
     return apply_filters('hesabix2_footer_quick_links', $links);

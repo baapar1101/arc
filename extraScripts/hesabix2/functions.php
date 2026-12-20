@@ -351,6 +351,42 @@ function hesabix2_scripts() {
             true
         );
     }
+
+    if ( is_page_template( 'page-catalog.php' ) ) {
+        $hub_css = $theme_dir . '/assets/css/catalog-hub.css';
+        wp_enqueue_style(
+            'hesabix2-catalog-hub',
+            $theme_uri . '/assets/css/catalog-hub.css',
+            array( 'hesabix2-style' ),
+            file_exists( $hub_css ) ? (string) filemtime( $hub_css ) : '1.0.0'
+        );
+    }
+
+    if ( is_page_template( 'page-catalog-enterprise.php' ) || is_page_template( 'page-catalog-shop.php' ) ) {
+        $view_css = $theme_dir . '/assets/css/catalog-view.css';
+        wp_enqueue_style(
+            'hesabix2-catalog-view',
+            $theme_uri . '/assets/css/catalog-view.css',
+            array(),
+            file_exists( $view_css ) ? (string) filemtime( $view_css ) : '1.0.0'
+        );
+        $sheet = is_page_template( 'page-catalog-shop.php' ) ? 'catalog-shop.css' : 'catalog-enterprise.css';
+        $sheet_path = $theme_dir . '/assets/css/' . $sheet;
+        wp_enqueue_style(
+            'hesabix2-catalog-sheet',
+            $theme_uri . '/assets/css/' . $sheet,
+            array( 'hesabix2-catalog-view' ),
+            file_exists( $sheet_path ) ? (string) filemtime( $sheet_path ) : '1.0.0'
+        );
+        $view_js = $theme_dir . '/assets/js/catalog-view.js';
+        wp_enqueue_script(
+            'hesabix2-catalog-view',
+            $theme_uri . '/assets/js/catalog-view.js',
+            array(),
+            file_exists( $view_js ) ? (string) filemtime( $view_js ) : '1.0.0',
+            true
+        );
+    }
 }
 add_action('wp_enqueue_scripts', 'hesabix2_scripts');
 
@@ -379,6 +415,19 @@ function hesabix2_hamdeli_dequeue_assets() {
 add_action( 'wp_enqueue_scripts', 'hesabix2_hamdeli_dequeue_assets', 999 );
 
 /**
+ * صفحهٔ نمایش کاتالوگ HTML — استایل قالب را برمی‌دارد تا چیدمان A4 دست‌نخورده بماند.
+ */
+function hesabix2_catalog_dequeue_assets() {
+    if ( ! is_page_template( 'page-catalog-enterprise.php' ) && ! is_page_template( 'page-catalog-shop.php' ) ) {
+        return;
+    }
+    wp_dequeue_style( 'hesabix2-tailwind' );
+    wp_dequeue_style( 'hesabix2-style' );
+    wp_dequeue_script( 'hesabix2-header' );
+}
+add_action( 'wp_enqueue_scripts', 'hesabix2_catalog_dequeue_assets', 999 );
+
+/**
  * قالب‌های صفحه ورود، ثبت‌نام و بازیابی رمز — برای نمایش در ویرایشگر برگه
  */
 function hesabix2_page_templates( $templates ) {
@@ -397,6 +446,9 @@ function hesabix2_page_templates( $templates ) {
     $templates['page-helo-hesabix.php']    = __( 'مهاجرت از هلو به حسابیکس', 'hesabix2' );
     $templates['page-brand.php']           = __( 'دستورالعمل برند', 'hesabix2' );
     $templates['page-ion.php']             = __( 'آیون — نسل جدید حسابیکس', 'hesabix2' );
+    $templates['page-catalog.php']         = __( 'کاتالوگ حسابیکس', 'hesabix2' );
+    $templates['page-catalog-enterprise.php'] = __( 'کاتالوگ سازمانی آرک و آیون', 'hesabix2' );
+    $templates['page-catalog-shop.php']    = __( 'کاتالوگ مغازه و صنف', 'hesabix2' );
     return $templates;
 }
 add_filter( 'theme_page_templates', 'hesabix2_page_templates' );
@@ -442,6 +494,10 @@ function hesabix2_auth_body_class( $classes ) {
             $classes[] = 'hesabix2-brand-page';
         } elseif ( $slug === 'page-ion.php' ) {
             $classes[] = 'hesabix2-ion-page';
+        } elseif ( $slug === 'page-catalog.php' ) {
+            $classes[] = 'hesabix2-catalog-hub';
+        } elseif ( $slug === 'page-catalog-enterprise.php' || $slug === 'page-catalog-shop.php' ) {
+            $classes[] = 'hesabix2-catalog-view';
         }
     }
     return $classes;
@@ -810,6 +866,12 @@ if ( is_readable( $hesabix2_contact ) ) {
 $hesabix2_ion = get_template_directory() . '/inc/ion.php';
 if ( is_readable( $hesabix2_ion ) ) {
 	require_once $hesabix2_ion;
+}
+
+/** کاتالوگ‌های HTML */
+$hesabix2_catalog = get_template_directory() . '/inc/catalog.php';
+if ( is_readable( $hesabix2_catalog ) ) {
+	require_once $hesabix2_catalog;
 }
 
 /** دانشنامه MediaWiki */
