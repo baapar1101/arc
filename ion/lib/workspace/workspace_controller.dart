@@ -644,17 +644,35 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
     _notify();
   }
 
-  Future<void> attachFile({
+  Future<int> userAttachmentCount() async {
+    final current = business;
+    final active = conversation;
+    if (current == null) return attachments.length;
+    if (active == null) return attachments.length;
+    try {
+      final loaded = await api.attachments(
+        apiKey: apiKey,
+        languageCode: languageCode,
+        businessId: current.id,
+        conversationId: active.id,
+      );
+      return loaded.where((item) => !item.isGenerated).length;
+    } catch (_) {
+      return attachments.length;
+    }
+  }
+
+  Future<bool> attachFile({
     required String filename,
     required List<int> bytes,
   }) async {
     final current = business;
-    if (current == null || uploadingAttachment || !packageActive) return;
+    if (current == null || uploadingAttachment || !packageActive) return false;
     if (bytes.isEmpty) {
       errorCode = 'EMPTY_FILE';
       errorMessage = '';
       _notify();
-      return;
+      return false;
     }
     uploadingAttachment = true;
     uploadProgress = 0;
@@ -670,7 +688,7 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
           languageCode: languageCode,
           businessId: current.id,
         );
-        if (_disposed) return;
+        if (_disposed) return false;
         conversation = active;
         conversations = [active, ...conversations.where((item) => item.id != active!.id)];
       }
@@ -686,13 +704,15 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
           _notify();
         },
       );
-      if (_disposed) return;
+      if (_disposed) return false;
       attachments = [
         ...attachments.where((item) => item.id != uploaded.id),
         uploaded.isImage ? uploaded.copyWith(previewBytes: bytes) : uploaded,
       ];
+      return true;
     } catch (error) {
       _capture(error);
+      return false;
     } finally {
       uploadingAttachment = false;
       uploadProgress = 0;

@@ -100,6 +100,7 @@ class AIChatComposer extends StatefulWidget {
   final VoidCallback? onStopVoice;
   final VoidCallback? onStopGenerating;
   final VoidCallback? onAttach;
+  final VoidCallback? onCapture;
   final bool hasAttachments;
   final List<AIModelCatalogItem> availableModels;
   final String? selectedModelCode;
@@ -138,6 +139,7 @@ class AIChatComposer extends StatefulWidget {
     this.onStopVoice,
     this.onStopGenerating,
     this.onAttach,
+    this.onCapture,
     this.hasAttachments = false,
     this.availableModels = const [],
     this.selectedModelCode,
@@ -467,6 +469,17 @@ class _AIChatComposerState extends State<AIChatComposer> {
                           onPressed: widget.disabled ? null : widget.onAttach,
                           icon: Icon(
                             Icons.add_rounded,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      if (widget.onCapture != null)
+                        IconButton(
+                          key: const Key('chat-camera'),
+                          tooltip: l10n.aiChatTakePhoto,
+                          visualDensity: VisualDensity.compact,
+                          onPressed: widget.disabled ? null : widget.onCapture,
+                          icon: Icon(
+                            Icons.photo_camera_outlined,
                             color: scheme.onSurfaceVariant,
                           ),
                         ),

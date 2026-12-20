@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -56,6 +57,8 @@ import 'package:hesabix_ui/widgets/ai/pet/ai_pet_settings_sheet.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/widgets/ai/ai_chat_l10n.dart';
+import 'package:hesabix_ui/widgets/ai/chat_camera_capture_screen.dart';
+import 'package:hesabix_ui/widgets/ai/chat_camera_support.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// دسترسی سریع به چت هوش مصنوعی — رابط تمام‌صفحه شبیه صفحه نخست ChatGPT.
@@ -1458,16 +1461,64 @@ class _AIChatDialogState extends State<AIChatDialog> {
       _showError(appL10n().aiChatEmptyFile);
       return;
     }
+    await _uploadAttachmentBytes(filename: file.name, bytes: bytes);
+  }
+
+  Future<int> _userAttachmentCount() async {
+    final sid = _currentSession?.id;
+    if (sid == null) return _attachments.length;
+    try {
+      final list = await _aiService.listSessionAttachments(sid);
+      return list
+          .where((item) => item['source']?.toString() != 'assistant')
+          .length;
+    } catch (_) {
+      return _attachments.length;
+    }
+  }
+
+  Future<void> _captureAndUploadPhotos() async {
+    if (!chatCameraSupported || _attachmentUploading) return;
     if (!await _ensureSession()) return;
+    final remaining = chatCameraMaxAttachments - await _userAttachmentCount();
+    if (!mounted) return;
+    if (remaining <= 0) {
+      _showError(appL10n().aiChatCameraTooManyAttachments);
+      return;
+    }
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => ChatCameraCaptureScreen(
+          remainingSlots: remaining,
+          onConfirmPhoto: (bytes, filename) {
+            return _uploadAttachmentBytes(
+              filename: filename,
+              bytes: bytes,
+              announceSuccess: false,
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Future<bool> _uploadAttachmentBytes({
+    required String filename,
+    required List<int> bytes,
+    bool announceSuccess = true,
+  }) async {
+    if (_attachmentUploading) return false;
+    if (!await _ensureSession()) return false;
     setState(() {
       _attachmentUploading = true;
       _attachmentUploadProgress = 0;
-      _attachmentUploadName = file.name;
+      _attachmentUploadName = filename;
     });
     try {
       final uploaded = await _aiService.uploadSessionAttachment(
         sessionId: _currentSession!.id!,
-        filename: file.name,
+        filename: filename,
         bytes: bytes,
         onProgress: (sent, total) {
           if (!mounted || total <= 0) return;
@@ -1477,16 +1528,20 @@ class _AIChatDialogState extends State<AIChatDialog> {
       if (uploaded['is_image'] == true) {
         uploaded['preview_bytes'] = bytes;
       }
-      if (!mounted) return;
-      _showSnackbar(appL10n().aiChatAttachmentAdded);
+      if (!mounted) return false;
+      if (announceSuccess) {
+        _showSnackbar(appL10n().aiChatAttachmentAdded);
+      }
       await _loadAttachments();
+      return true;
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted) return false;
       _showError(
         appL10n().aiChatAttachmentUploadFailed(
           ErrorExtractor.forContext(e, context),
         ),
       );
+      return false;
     } finally {
       if (mounted) {
         setState(() {
@@ -3091,6 +3146,9 @@ class _AIChatDialogState extends State<AIChatDialog> {
                                 onTtsChanged:
                                     _sending ? null : _onTtsChanged,
                                 onAttach: _pickAndUploadAttachment,
+                                onCapture: chatCameraSupported
+                                    ? _captureAndUploadPhotos
+                                    : null,
                                 hasAttachments: _attachments.isNotEmpty,
                                 attachmentsBar: (_attachments.isNotEmpty ||
                                         _attachmentUploading)
@@ -3180,6 +3238,9 @@ class _AIChatDialogState extends State<AIChatDialog> {
                                     _scrollToBottom(force: true),
                                 onMessageLongPress: _showMessageActions,
                                 onAttach: _pickAndUploadAttachment,
+                                onCapture: chatCameraSupported
+                                    ? _captureAndUploadPhotos
+                                    : null,
                                 hasAttachments: _attachments.isNotEmpty,
                                 availableModels: _availableModels,
                                 selectedModelCode: _selectedModelCode,

@@ -51,6 +51,7 @@ class AIChatHomeView extends StatelessWidget {
   final ValueChanged<String>? onSttChanged;
   final ValueChanged<String>? onTtsChanged;
   final VoidCallback? onAttach;
+  final VoidCallback? onCapture;
   final bool hasAttachments;
   final Widget? attachmentsBar;
 
@@ -95,6 +96,7 @@ class AIChatHomeView extends StatelessWidget {
     this.onSttChanged,
     this.onTtsChanged,
     this.onAttach,
+    this.onCapture,
     this.hasAttachments = false,
     this.attachmentsBar,
   }) : suggestions = suggestions ?? defaultAIChatSuggestions();
@@ -162,6 +164,7 @@ class AIChatHomeView extends StatelessWidget {
                               dictateBusy: dictateBusy,
                               onStopVoice: onStopVoice,
                               onAttach: canUseAi ? onAttach : null,
+                              onCapture: canUseAi ? onCapture : null,
                               hasAttachments: hasAttachments,
                               availableModels: availableModels,
                               selectedModelCode: selectedModelCode,

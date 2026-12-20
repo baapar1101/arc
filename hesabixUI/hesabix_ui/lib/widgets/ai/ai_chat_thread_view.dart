@@ -57,6 +57,7 @@ class AIChatThreadView extends StatelessWidget {
   final VoidCallback? onStopVoice;
   final VoidCallback? onStopGenerating;
   final VoidCallback? onAttach;
+  final VoidCallback? onCapture;
   final bool hasAttachments;
   final VoidCallback onScrollToBottom;
   final MessageActionCallback onMessageLongPress;
@@ -151,6 +152,7 @@ class AIChatThreadView extends StatelessWidget {
     this.onStopVoice,
     this.onStopGenerating,
     this.onAttach,
+    this.onCapture,
     this.hasAttachments = false,
     required this.onScrollToBottom,
     required this.onMessageLongPress,
@@ -399,6 +401,7 @@ class AIChatThreadView extends StatelessWidget {
           onStopVoice: onStopVoice,
           onStopGenerating: isGenerating ? onStopGenerating : null,
           onAttach: onAttach,
+          onCapture: onCapture,
           hasAttachments: hasAttachments,
           availableModels: availableModels,
           selectedModelCode: selectedModelCode,

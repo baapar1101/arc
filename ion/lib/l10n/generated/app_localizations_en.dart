@@ -584,6 +584,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attachFile => 'Attach file';
 
   @override
+  String get takePhoto => 'Take photo';
+
+  @override
+  String get cameraClose => 'Close camera';
+
+  @override
+  String get cameraShutter => 'Take photo';
+
+  @override
+  String get cameraSwitch => 'Switch front and back camera';
+
+  @override
+  String get cameraFlashOn => 'Turn flash on';
+
+  @override
+  String get cameraFlashOff => 'Turn flash off';
+
+  @override
+  String get cameraFlashUnavailable => 'Flash is not available on this camera';
+
+  @override
+  String get cameraConfirmPhoto => 'Use photo';
+
+  @override
+  String get cameraRejectPhoto => 'Discard photo';
+
+  @override
+  String get takeAnotherPhotoTitle => 'Take another photo?';
+
+  @override
+  String get takeAnotherPhotoBody =>
+      'You can attach several photos one after another.';
+
+  @override
+  String get takeAnotherPhotoYes => 'Next photo';
+
+  @override
+  String get takeAnotherPhotoNo => 'Done';
+
+  @override
+  String get cameraPermissionDenied =>
+      'Camera access was denied. Check camera permission in device settings.';
+
+  @override
+  String get cameraNotFound => 'No camera was found.';
+
+  @override
+  String get cameraUnavailable =>
+      'The camera is unavailable. Close other apps that are using it and try again.';
+
+  @override
+  String get cameraCaptureFailed => 'Could not take a photo. Try again.';
+
+  @override
+  String get cameraTooManyAttachments =>
+      'This conversation already has the maximum number of attachments.';
+
+  @override
   String uploadingFile(String name) {
     return 'Uploading $name';
   }

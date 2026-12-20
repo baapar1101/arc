@@ -11491,6 +11491,68 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aiChatAttachFile => 'فایل ضمیمه کړئ';
 
   @override
+  String get aiChatTakePhoto => 'عکس واخلئ';
+
+  @override
+  String get aiChatCameraClose => 'کمره بنده کړئ';
+
+  @override
+  String get aiChatCameraShutter => 'عکس واخلئ';
+
+  @override
+  String get aiChatCameraSwitch => 'مخکینۍ او شاتنۍ کمره بدله کړئ';
+
+  @override
+  String get aiChatCameraFlashOn => 'فلش روښانه کړئ';
+
+  @override
+  String get aiChatCameraFlashOff => 'فلش بنده کړئ';
+
+  @override
+  String get aiChatCameraFlashUnavailable => 'د دې کمرې فلش نشته';
+
+  @override
+  String get aiChatCameraConfirmPhoto => 'عکس تایید کړئ';
+
+  @override
+  String get aiChatCameraRejectPhoto => 'عکس رد کړئ';
+
+  @override
+  String get aiChatTakeAnotherPhotoTitle => 'بل عکس هم اخلئ؟';
+
+  @override
+  String get aiChatTakeAnotherPhotoBody =>
+      'تاسو کولی شئ څو عکسونه پرله‌پسې ضمیمه کړئ.';
+
+  @override
+  String get aiChatTakeAnotherPhotoYes => 'بل عکس';
+
+  @override
+  String get aiChatTakeAnotherPhotoNo => 'بشپړ';
+
+  @override
+  String get aiChatCameraPermissionDenied =>
+      'کمرې ته لاسرسی نه دی ورکړل شوی. د وسیلې په تنظیماتو کې د کمرې اجازه وګورئ.';
+
+  @override
+  String get aiChatCameraNotFound => 'هیڅ کمره ونه موندل شوه.';
+
+  @override
+  String get aiChatCameraUnavailable =>
+      'کمره شتون نلري. نورې برنامې چې له هغې کار اخلي بندې کړئ او بیا هڅه وکړئ.';
+
+  @override
+  String get aiChatCameraCaptureFailed =>
+      'د عکس اخیستل ترسره نشول. بیا هڅه وکړئ.';
+
+  @override
+  String get aiChatCameraUploadFailed => 'د عکس اپلوډ ونه شو.';
+
+  @override
+  String get aiChatCameraTooManyAttachments =>
+      'د دې خبرو اترو د ضمیمو سقف ډک دی.';
+
+  @override
   String get aiChatSendMessage => 'لېږل پیام';
 
   @override
@@ -56414,44 +56476,6 @@ class AppLocalizationsPs extends AppLocalizations {
       'The design has an invalid structure. The saved design has been preserved.';
 
   @override
-  String get docStudioDesignTab => 'Design';
-
-  @override
-  String get docStudioHtmlTab => 'HTML code';
-
-  @override
-  String get docStudioVisualSource => 'Visual design';
-
-  @override
-  String get docStudioCustomHtml => 'Custom HTML';
-
-  @override
-  String get docStudioCopyHtml => 'Copy all code';
-
-  @override
-  String get docStudioHtmlCopyFailed =>
-      'Automatic copying failed. Select and copy the code.';
-
-  @override
-  String get docStudioHtmlFromVisual => 'Use visual output';
-
-  @override
-  String get docStudioHtmlReplaceQuestion =>
-      'Replace the custom HTML with the visual output?';
-
-  @override
-  String get docStudioVisualHtmlHint =>
-      'Edit the code for this design, then choose Apply or return to Design. Variables appear inside double curly braces.';
-
-  @override
-  String get docStudioCustomHtmlHint =>
-      'Write HTML and inline CSS here. View the result in Design. Template variables, scripts, external resources and PDF are unavailable in this mode.';
-
-  @override
-  String get docStudioEmptyHtml =>
-      'Enter code in the HTML code tab to see the design.';
-
-  @override
   String get aiExecSovereign => 'خپلواک';
 
   @override
@@ -56528,4 +56552,42 @@ class AppLocalizationsPs extends AppLocalizations {
   @override
   String get aSystemConfigurationPageShowMessengerLinkPromptHint =>
       'که فعال وي، هغه کاروونکي چې ټیلیګرام او بله سره نه دي نښلول شوي د اپ په هر پرانیستلو کې کړکۍ ویني. هر کاروونکی کولی شي دا یادونه د ځان لپاره بنده کړي.';
+
+  @override
+  String get docStudioDesignTab => 'Design';
+
+  @override
+  String get docStudioHtmlTab => 'HTML code';
+
+  @override
+  String get docStudioVisualSource => 'Visual design';
+
+  @override
+  String get docStudioCustomHtml => 'Custom HTML';
+
+  @override
+  String get docStudioCopyHtml => 'Copy all code';
+
+  @override
+  String get docStudioHtmlCopyFailed =>
+      'Automatic copying failed. Select and copy the code.';
+
+  @override
+  String get docStudioHtmlFromVisual => 'Use visual output';
+
+  @override
+  String get docStudioHtmlReplaceQuestion =>
+      'Replace the custom HTML with the visual output?';
+
+  @override
+  String get docStudioVisualHtmlHint =>
+      'Edit the code for this design, then choose Apply or return to Design. Variables appear inside double curly braces.';
+
+  @override
+  String get docStudioCustomHtmlHint =>
+      'Write HTML and inline CSS here. View the result in Design. Template variables, scripts, external resources and PDF are unavailable in this mode.';
+
+  @override
+  String get docStudioEmptyHtml =>
+      'Enter code in the HTML code tab to see the design.';
 }

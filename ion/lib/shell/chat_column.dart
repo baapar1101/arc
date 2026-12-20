@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:ion/chat/chat_camera_capture_screen.dart';
+import 'package:ion/chat/chat_camera_support.dart';
 import 'package:ion/chat/rich_content.dart';
 import 'package:ion/l10n/generated/app_localizations.dart';
 import 'package:ion/settings/chat_preferences.dart';
@@ -123,6 +125,31 @@ class _ChatColumnState extends State<ChatColumn> {
     await widget.workspace.attachFile(filename: file.name, bytes: bytes);
   }
 
+  Future<void> _capture() async {
+    if (!chatCameraSupported || widget.workspace.uploadingAttachment) return;
+    final remaining =
+        chatCameraMaxAttachments - await widget.workspace.userAttachmentCount();
+    if (!mounted) return;
+    if (remaining <= 0) {
+      widget.workspace.reportAttachmentError('TOO_MANY_ATTACHMENTS');
+      return;
+    }
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => ChatCameraCaptureScreen(
+          remainingSlots: remaining,
+          onConfirmPhoto: (bytes, filename) {
+            return widget.workspace.attachFile(
+              filename: filename,
+              bytes: bytes,
+            );
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -215,6 +242,7 @@ class _ChatColumnState extends State<ChatColumn> {
                 onDictate: () => workspace.showVoice(VoiceMode.dictate),
                 onLive: () => workspace.showVoice(VoiceMode.live),
                 onAttach: _attach,
+                onCapture: chatCameraSupported ? _capture : null,
               ),
           ],
         ),
@@ -265,6 +293,7 @@ class _ChatColumnState extends State<ChatColumn> {
         chat: widget.chat,
         onSubmit: _submit,
         onAttach: _attach,
+        onCapture: chatCameraSupported ? _capture : null,
       );
     }
     return ListView.builder(
@@ -375,6 +404,7 @@ class _Home extends StatelessWidget {
     required this.chat,
     required this.onSubmit,
     required this.onAttach,
+    this.onCapture,
   });
 
   final AppLocalizations l10n;
@@ -384,6 +414,7 @@ class _Home extends StatelessWidget {
   final ChatPreferences chat;
   final ValueChanged<String> onSubmit;
   final VoidCallback onAttach;
+  final VoidCallback? onCapture;
 
   @override
   Widget build(BuildContext context) {
@@ -445,6 +476,7 @@ class _Home extends StatelessWidget {
                     onDictate: () => workspace.showVoice(VoiceMode.dictate),
                     onLive: () => workspace.showVoice(VoiceMode.live),
                     onAttach: onAttach,
+                    onCapture: onCapture,
                   ),
               ],
             ),
@@ -905,6 +937,7 @@ class _Composer extends StatelessWidget {
     required this.onDictate,
     required this.onLive,
     required this.onAttach,
+    this.onCapture,
   });
 
   final WorkspaceController workspace;
@@ -917,6 +950,7 @@ class _Composer extends StatelessWidget {
   final VoidCallback onDictate;
   final VoidCallback onLive;
   final VoidCallback onAttach;
+  final VoidCallback? onCapture;
 
   @override
   Widget build(BuildContext context) {
@@ -986,6 +1020,13 @@ class _Composer extends StatelessWidget {
                         icon: Icons.attach_file_rounded,
                         onTap: onAttach,
                       ),
+                      if (onCapture != null)
+                        _RoundButton(
+                          key: const Key('chat-camera'),
+                          tooltip: l10n.takePhoto,
+                          icon: Icons.photo_camera_outlined,
+                          onTap: onCapture!,
+                        ),
                       if (sending)
                         _RoundButton(
                           key: const Key('chat-stop'),
@@ -1305,9 +1346,12 @@ String? _notice(AppLocalizations l10n, WorkspaceController workspace) {
   if (code == 'QUOTA_EXCEEDED' || code == 'CREDIT') return null;
   if (code == 'NETWORK') return l10n.errorNetwork;
   if (code == 'EMPTY_FILE') return l10n.emptyFile;
-  if (code == 'UNSUPPORTED_FILE_TYPE' ||
-      code == 'FILE_TOO_LARGE' ||
-      code == 'TOO_MANY_ATTACHMENTS') {
+  if (code == 'TOO_MANY_ATTACHMENTS') {
+    final message = workspace.errorMessage?.trim() ?? '';
+    if (message.isNotEmpty && message != code) return message;
+    return l10n.cameraTooManyAttachments;
+  }
+  if (code == 'UNSUPPORTED_FILE_TYPE' || code == 'FILE_TOO_LARGE') {
     final message = workspace.errorMessage?.trim() ?? '';
     if (message.isNotEmpty && message != code) return message;
     return l10n.attachmentFailed;

@@ -21324,6 +21324,120 @@ abstract class AppLocalizations {
   /// **'Attach file'**
   String get aiChatAttachFile;
 
+  /// No description provided for @aiChatTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get aiChatTakePhoto;
+
+  /// No description provided for @aiChatCameraClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close camera'**
+  String get aiChatCameraClose;
+
+  /// No description provided for @aiChatCameraShutter.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get aiChatCameraShutter;
+
+  /// No description provided for @aiChatCameraSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch front and back camera'**
+  String get aiChatCameraSwitch;
+
+  /// No description provided for @aiChatCameraFlashOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn flash on'**
+  String get aiChatCameraFlashOn;
+
+  /// No description provided for @aiChatCameraFlashOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn flash off'**
+  String get aiChatCameraFlashOff;
+
+  /// No description provided for @aiChatCameraFlashUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Flash is not available on this camera'**
+  String get aiChatCameraFlashUnavailable;
+
+  /// No description provided for @aiChatCameraConfirmPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Use photo'**
+  String get aiChatCameraConfirmPhoto;
+
+  /// No description provided for @aiChatCameraRejectPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard photo'**
+  String get aiChatCameraRejectPhoto;
+
+  /// No description provided for @aiChatTakeAnotherPhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take another photo?'**
+  String get aiChatTakeAnotherPhotoTitle;
+
+  /// No description provided for @aiChatTakeAnotherPhotoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can attach several photos one after another.'**
+  String get aiChatTakeAnotherPhotoBody;
+
+  /// No description provided for @aiChatTakeAnotherPhotoYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Next photo'**
+  String get aiChatTakeAnotherPhotoYes;
+
+  /// No description provided for @aiChatTakeAnotherPhotoNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get aiChatTakeAnotherPhotoNo;
+
+  /// No description provided for @aiChatCameraPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access was denied. Check camera permission in device settings.'**
+  String get aiChatCameraPermissionDenied;
+
+  /// No description provided for @aiChatCameraNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No camera was found.'**
+  String get aiChatCameraNotFound;
+
+  /// No description provided for @aiChatCameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera is unavailable. Close other apps that are using it and try again.'**
+  String get aiChatCameraUnavailable;
+
+  /// No description provided for @aiChatCameraCaptureFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not take a photo. Try again.'**
+  String get aiChatCameraCaptureFailed;
+
+  /// No description provided for @aiChatCameraUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo could not be uploaded.'**
+  String get aiChatCameraUploadFailed;
+
+  /// No description provided for @aiChatCameraTooManyAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation already has the maximum number of attachments.'**
+  String get aiChatCameraTooManyAttachments;
+
   /// No description provided for @aiChatSendMessage.
   ///
   /// In en, this message translates to:
@@ -100182,72 +100296,6 @@ abstract class AppLocalizations {
   /// **'The design has an invalid structure. The saved design has been preserved.'**
   String get docStudioInvalidDesign;
 
-  /// No description provided for @docStudioDesignTab.
-  ///
-  /// In en, this message translates to:
-  /// **'Design'**
-  String get docStudioDesignTab;
-
-  /// No description provided for @docStudioHtmlTab.
-  ///
-  /// In en, this message translates to:
-  /// **'HTML code'**
-  String get docStudioHtmlTab;
-
-  /// No description provided for @docStudioVisualSource.
-  ///
-  /// In en, this message translates to:
-  /// **'Visual design'**
-  String get docStudioVisualSource;
-
-  /// No description provided for @docStudioCustomHtml.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom HTML'**
-  String get docStudioCustomHtml;
-
-  /// No description provided for @docStudioCopyHtml.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy all code'**
-  String get docStudioCopyHtml;
-
-  /// No description provided for @docStudioHtmlCopyFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Automatic copying failed. Select and copy the code.'**
-  String get docStudioHtmlCopyFailed;
-
-  /// No description provided for @docStudioHtmlFromVisual.
-  ///
-  /// In en, this message translates to:
-  /// **'Use visual output'**
-  String get docStudioHtmlFromVisual;
-
-  /// No description provided for @docStudioHtmlReplaceQuestion.
-  ///
-  /// In en, this message translates to:
-  /// **'Replace the custom HTML with the visual output?'**
-  String get docStudioHtmlReplaceQuestion;
-
-  /// No description provided for @docStudioVisualHtmlHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit the code for this design, then choose Apply or return to Design. Variables appear inside double curly braces.'**
-  String get docStudioVisualHtmlHint;
-
-  /// No description provided for @docStudioCustomHtmlHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Write HTML and inline CSS here. View the result in Design. Template variables, scripts, external resources and PDF are unavailable in this mode.'**
-  String get docStudioCustomHtmlHint;
-
-  /// No description provided for @docStudioEmptyHtml.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter code in the HTML code tab to see the design.'**
-  String get docStudioEmptyHtml;
-
   /// No description provided for @aiExecSovereign.
   ///
   /// In en, this message translates to:
@@ -100385,6 +100433,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'When on, users who have not connected Telegram or Bale see a dialog each time they open the app. Users can turn the reminder off for themselves.'**
   String get aSystemConfigurationPageShowMessengerLinkPromptHint;
+
+  /// No description provided for @docStudioDesignTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Design'**
+  String get docStudioDesignTab;
+
+  /// No description provided for @docStudioHtmlTab.
+  ///
+  /// In en, this message translates to:
+  /// **'HTML code'**
+  String get docStudioHtmlTab;
+
+  /// No description provided for @docStudioVisualSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual design'**
+  String get docStudioVisualSource;
+
+  /// No description provided for @docStudioCustomHtml.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom HTML'**
+  String get docStudioCustomHtml;
+
+  /// No description provided for @docStudioCopyHtml.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy all code'**
+  String get docStudioCopyHtml;
+
+  /// No description provided for @docStudioHtmlCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic copying failed. Select and copy the code.'**
+  String get docStudioHtmlCopyFailed;
+
+  /// No description provided for @docStudioHtmlFromVisual.
+  ///
+  /// In en, this message translates to:
+  /// **'Use visual output'**
+  String get docStudioHtmlFromVisual;
+
+  /// No description provided for @docStudioHtmlReplaceQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the custom HTML with the visual output?'**
+  String get docStudioHtmlReplaceQuestion;
+
+  /// No description provided for @docStudioVisualHtmlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the code for this design, then choose Apply or return to Design. Variables appear inside double curly braces.'**
+  String get docStudioVisualHtmlHint;
+
+  /// No description provided for @docStudioCustomHtmlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write HTML and inline CSS here. View the result in Design. Template variables, scripts, external resources and PDF are unavailable in this mode.'**
+  String get docStudioCustomHtmlHint;
+
+  /// No description provided for @docStudioEmptyHtml.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter code in the HTML code tab to see the design.'**
+  String get docStudioEmptyHtml;
 }
 
 class _AppLocalizationsDelegate

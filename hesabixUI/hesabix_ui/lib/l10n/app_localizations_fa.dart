@@ -11459,6 +11459,67 @@ class AppLocalizationsFa extends AppLocalizations {
   String get aiChatAttachFile => 'پیوست فایل';
 
   @override
+  String get aiChatTakePhoto => 'گرفتن عکس';
+
+  @override
+  String get aiChatCameraClose => 'بستن دوربین';
+
+  @override
+  String get aiChatCameraShutter => 'عکس گرفتن';
+
+  @override
+  String get aiChatCameraSwitch => 'تعویض دوربین جلو و عقب';
+
+  @override
+  String get aiChatCameraFlashOn => 'روشن کردن فلش';
+
+  @override
+  String get aiChatCameraFlashOff => 'خاموش کردن فلش';
+
+  @override
+  String get aiChatCameraFlashUnavailable => 'فلش این دوربین در دسترس نیست';
+
+  @override
+  String get aiChatCameraConfirmPhoto => 'تأیید عکس';
+
+  @override
+  String get aiChatCameraRejectPhoto => 'رد عکس';
+
+  @override
+  String get aiChatTakeAnotherPhotoTitle => 'عکس دیگری هم می‌گیرید؟';
+
+  @override
+  String get aiChatTakeAnotherPhotoBody =>
+      'می‌توانید چند عکس را پشت‌سرهم پیوست کنید.';
+
+  @override
+  String get aiChatTakeAnotherPhotoYes => 'عکس بعدی';
+
+  @override
+  String get aiChatTakeAnotherPhotoNo => 'تمام';
+
+  @override
+  String get aiChatCameraPermissionDenied =>
+      'دسترسی به دوربین داده نشد. مجوز دوربین را در تنظیمات دستگاه بررسی کنید.';
+
+  @override
+  String get aiChatCameraNotFound => 'دوربینی پیدا نشد.';
+
+  @override
+  String get aiChatCameraUnavailable =>
+      'دوربین در دسترس نیست. برنامه‌های دیگری را که از آن استفاده می‌کنند ببندید و دوباره تلاش کنید.';
+
+  @override
+  String get aiChatCameraCaptureFailed =>
+      'گرفتن عکس انجام نشد. دوباره تلاش کنید.';
+
+  @override
+  String get aiChatCameraUploadFailed => 'آپلود عکس انجام نشد.';
+
+  @override
+  String get aiChatCameraTooManyAttachments => 'سقف پیوست این گفتگو پر است.';
+
+  @override
   String get aiChatSendMessage => 'ارسال پیام';
 
   @override
@@ -56344,44 +56405,6 @@ class AppLocalizationsFa extends AppLocalizations {
       'ساختار طرح معتبر نیست. نسخهٔ ذخیره‌شده حفظ شده است.';
 
   @override
-  String get docStudioDesignTab => 'طراحی';
-
-  @override
-  String get docStudioHtmlTab => 'کد HTML';
-
-  @override
-  String get docStudioVisualSource => 'طرح بصری';
-
-  @override
-  String get docStudioCustomHtml => 'HTML سفارشی';
-
-  @override
-  String get docStudioCopyHtml => 'کپی کل کد';
-
-  @override
-  String get docStudioHtmlCopyFailed =>
-      'کپی خودکار انجام نشد. کد را انتخاب و کپی کنید.';
-
-  @override
-  String get docStudioHtmlFromVisual => 'استفاده از خروجی طراحی';
-
-  @override
-  String get docStudioHtmlReplaceQuestion =>
-      'خروجی طرح بصری جایگزین متن HTML سفارشی شود؟';
-
-  @override
-  String get docStudioVisualHtmlHint =>
-      'کد همین طرح را ویرایش کنید و «اعمال» را بزنید یا به تب طراحی برگردید. متغیرها داخل دو جفت آکولاد دیده می‌شوند.';
-
-  @override
-  String get docStudioCustomHtmlHint =>
-      'HTML و CSS درون سند را اینجا بنویسید. تب طراحی نتیجه را نشان می‌دهد. متغیر قالب، اسکریپت، بارگیری منابع خارجی و PDF در این حالت در دسترس نیستند.';
-
-  @override
-  String get docStudioEmptyHtml =>
-      'برای دیدن طرح، در تب کد HTML متن وارد کنید.';
-
-  @override
   String get aiExecSovereign => 'خودمختار';
 
   @override
@@ -56456,6 +56479,44 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get aSystemConfigurationPageShowMessengerLinkPromptHint =>
       'اگر فعال باشد، کاربرانی که به تلگرام و بله وصل نیستند با هر بار باز شدن برنامه دیالوگ اتصال می‌بینند. هر کاربر می‌تواند این یادآوری را برای خودش خاموش کند.';
+
+  @override
+  String get docStudioDesignTab => 'طراحی';
+
+  @override
+  String get docStudioHtmlTab => 'کد HTML';
+
+  @override
+  String get docStudioVisualSource => 'طرح بصری';
+
+  @override
+  String get docStudioCustomHtml => 'HTML سفارشی';
+
+  @override
+  String get docStudioCopyHtml => 'کپی کل کد';
+
+  @override
+  String get docStudioHtmlCopyFailed =>
+      'کپی خودکار انجام نشد. کد را انتخاب و کپی کنید.';
+
+  @override
+  String get docStudioHtmlFromVisual => 'استفاده از خروجی طراحی';
+
+  @override
+  String get docStudioHtmlReplaceQuestion =>
+      'خروجی طرح بصری جایگزین متن HTML سفارشی شود؟';
+
+  @override
+  String get docStudioVisualHtmlHint =>
+      'کد همین طرح را ویرایش کنید و «اعمال» را بزنید یا به تب طراحی برگردید. متغیرها داخل دو جفت آکولاد دیده می‌شوند.';
+
+  @override
+  String get docStudioCustomHtmlHint =>
+      'HTML و CSS درون سند را اینجا بنویسید. تب طراحی نتیجه را نشان می‌دهد. متغیر قالب، اسکریپت، بارگیری منابع خارجی و PDF در این حالت در دسترس نیستند.';
+
+  @override
+  String get docStudioEmptyHtml =>
+      'برای دیدن طرح، در تب کد HTML متن وارد کنید.';
 }
 
 /// The translations for Persian, as used in Afghanistan (`fa_AF`).
@@ -67894,6 +67955,67 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get aiChatAttachFile => 'پیوست فایل';
+
+  @override
+  String get aiChatTakePhoto => 'گرفتن عکس';
+
+  @override
+  String get aiChatCameraClose => 'بستن دوربین';
+
+  @override
+  String get aiChatCameraShutter => 'عکس گرفتن';
+
+  @override
+  String get aiChatCameraSwitch => 'تعویض دوربین جلو و عقب';
+
+  @override
+  String get aiChatCameraFlashOn => 'روشن کردن فلش';
+
+  @override
+  String get aiChatCameraFlashOff => 'خاموش کردن فلش';
+
+  @override
+  String get aiChatCameraFlashUnavailable => 'فلش این دوربین در دسترس نیست';
+
+  @override
+  String get aiChatCameraConfirmPhoto => 'تأیید عکس';
+
+  @override
+  String get aiChatCameraRejectPhoto => 'رد عکس';
+
+  @override
+  String get aiChatTakeAnotherPhotoTitle => 'عکس دیگری هم می‌گیرید؟';
+
+  @override
+  String get aiChatTakeAnotherPhotoBody =>
+      'می‌توانید چند عکس را پشت‌سرهم پیوست کنید.';
+
+  @override
+  String get aiChatTakeAnotherPhotoYes => 'عکس بعدی';
+
+  @override
+  String get aiChatTakeAnotherPhotoNo => 'تمام';
+
+  @override
+  String get aiChatCameraPermissionDenied =>
+      'دسترسی به دوربین داده نشد. مجوز دوربین را در تنظیمات دستگاه بررسی کنید.';
+
+  @override
+  String get aiChatCameraNotFound => 'دوربینی پیدا نشد.';
+
+  @override
+  String get aiChatCameraUnavailable =>
+      'دوربین در دسترس نیست. برنامه‌های دیگری را که از آن استفاده می‌کنند ببندید و دوباره کوشش کنید.';
+
+  @override
+  String get aiChatCameraCaptureFailed =>
+      'گرفتن عکس انجام نشد. دوباره کوشش کنید.';
+
+  @override
+  String get aiChatCameraUploadFailed => 'آپلود عکس انجام نشد.';
+
+  @override
+  String get aiChatCameraTooManyAttachments => 'سقف پیوست این گفتگو پر است.';
 
   @override
   String get aiChatSendMessage => 'ارسال پیام';

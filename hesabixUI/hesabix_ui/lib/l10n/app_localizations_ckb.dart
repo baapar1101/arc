@@ -11530,6 +11530,68 @@ class AppLocalizationsCkb extends AppLocalizations {
   String get aiChatAttachFile => 'Attach file';
 
   @override
+  String get aiChatTakePhoto => 'Take photo';
+
+  @override
+  String get aiChatCameraClose => 'Close camera';
+
+  @override
+  String get aiChatCameraShutter => 'Take photo';
+
+  @override
+  String get aiChatCameraSwitch => 'Switch front and back camera';
+
+  @override
+  String get aiChatCameraFlashOn => 'Turn flash on';
+
+  @override
+  String get aiChatCameraFlashOff => 'Turn flash off';
+
+  @override
+  String get aiChatCameraFlashUnavailable =>
+      'Flash is not available on this camera';
+
+  @override
+  String get aiChatCameraConfirmPhoto => 'Use photo';
+
+  @override
+  String get aiChatCameraRejectPhoto => 'Discard photo';
+
+  @override
+  String get aiChatTakeAnotherPhotoTitle => 'Take another photo?';
+
+  @override
+  String get aiChatTakeAnotherPhotoBody =>
+      'You can attach several photos one after another.';
+
+  @override
+  String get aiChatTakeAnotherPhotoYes => 'Next photo';
+
+  @override
+  String get aiChatTakeAnotherPhotoNo => 'Done';
+
+  @override
+  String get aiChatCameraPermissionDenied =>
+      'Camera access was denied. Check camera permission in device settings.';
+
+  @override
+  String get aiChatCameraNotFound => 'No camera was found.';
+
+  @override
+  String get aiChatCameraUnavailable =>
+      'The camera is unavailable. Close other apps that are using it and try again.';
+
+  @override
+  String get aiChatCameraCaptureFailed => 'Could not take a photo. Try again.';
+
+  @override
+  String get aiChatCameraUploadFailed => 'The photo could not be uploaded.';
+
+  @override
+  String get aiChatCameraTooManyAttachments =>
+      'This conversation already has the maximum number of attachments.';
+
+  @override
   String get aiChatSendMessage => 'Send message';
 
   @override
@@ -56684,44 +56746,6 @@ class AppLocalizationsCkb extends AppLocalizations {
       'The design has an invalid structure. The saved design has been preserved.';
 
   @override
-  String get docStudioDesignTab => 'Design';
-
-  @override
-  String get docStudioHtmlTab => 'HTML code';
-
-  @override
-  String get docStudioVisualSource => 'Visual design';
-
-  @override
-  String get docStudioCustomHtml => 'Custom HTML';
-
-  @override
-  String get docStudioCopyHtml => 'Copy all code';
-
-  @override
-  String get docStudioHtmlCopyFailed =>
-      'Automatic copying failed. Select and copy the code.';
-
-  @override
-  String get docStudioHtmlFromVisual => 'Use visual output';
-
-  @override
-  String get docStudioHtmlReplaceQuestion =>
-      'Replace the custom HTML with the visual output?';
-
-  @override
-  String get docStudioVisualHtmlHint =>
-      'Edit the code for this design, then choose Apply or return to Design. Variables appear inside double curly braces.';
-
-  @override
-  String get docStudioCustomHtmlHint =>
-      'Write HTML and inline CSS here. View the result in Design. Template variables, scripts, external resources and PDF are unavailable in this mode.';
-
-  @override
-  String get docStudioEmptyHtml =>
-      'Enter code in the HTML code tab to see the design.';
-
-  @override
   String get aiExecSovereign => 'خۆسەر';
 
   @override
@@ -56798,4 +56822,42 @@ class AppLocalizationsCkb extends AppLocalizations {
   @override
   String get aSystemConfigurationPageShowMessengerLinkPromptHint =>
       'کاتێک چالاکە، ئەو بەکارهێنەرانەی بە تێلێگرام و بەڵە نەبەستراون لە هەر کردنەوەیەکی ئەپدا دیالۆگ دەبینن. هەر بەکارهێنەر دەتوانێت ئەم بیرخستنەوەیە بۆ خۆی بکوژێنێتەوە.';
+
+  @override
+  String get docStudioDesignTab => 'Design';
+
+  @override
+  String get docStudioHtmlTab => 'HTML code';
+
+  @override
+  String get docStudioVisualSource => 'Visual design';
+
+  @override
+  String get docStudioCustomHtml => 'Custom HTML';
+
+  @override
+  String get docStudioCopyHtml => 'Copy all code';
+
+  @override
+  String get docStudioHtmlCopyFailed =>
+      'Automatic copying failed. Select and copy the code.';
+
+  @override
+  String get docStudioHtmlFromVisual => 'Use visual output';
+
+  @override
+  String get docStudioHtmlReplaceQuestion =>
+      'Replace the custom HTML with the visual output?';
+
+  @override
+  String get docStudioVisualHtmlHint =>
+      'Edit the code for this design, then choose Apply or return to Design. Variables appear inside double curly braces.';
+
+  @override
+  String get docStudioCustomHtmlHint =>
+      'Write HTML and inline CSS here. View the result in Design. Template variables, scripts, external resources and PDF are unavailable in this mode.';
+
+  @override
+  String get docStudioEmptyHtml =>
+      'Enter code in the HTML code tab to see the design.';
 }

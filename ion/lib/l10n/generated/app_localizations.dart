@@ -1193,6 +1193,114 @@ abstract class AppLocalizations {
   /// **'پیوست فایل'**
   String get attachFile;
 
+  /// No description provided for @takePhoto.
+  ///
+  /// In fa, this message translates to:
+  /// **'گرفتن عکس'**
+  String get takePhoto;
+
+  /// No description provided for @cameraClose.
+  ///
+  /// In fa, this message translates to:
+  /// **'بستن دوربین'**
+  String get cameraClose;
+
+  /// No description provided for @cameraShutter.
+  ///
+  /// In fa, this message translates to:
+  /// **'عکس گرفتن'**
+  String get cameraShutter;
+
+  /// No description provided for @cameraSwitch.
+  ///
+  /// In fa, this message translates to:
+  /// **'تعویض دوربین جلو و عقب'**
+  String get cameraSwitch;
+
+  /// No description provided for @cameraFlashOn.
+  ///
+  /// In fa, this message translates to:
+  /// **'روشن کردن فلش'**
+  String get cameraFlashOn;
+
+  /// No description provided for @cameraFlashOff.
+  ///
+  /// In fa, this message translates to:
+  /// **'خاموش کردن فلش'**
+  String get cameraFlashOff;
+
+  /// No description provided for @cameraFlashUnavailable.
+  ///
+  /// In fa, this message translates to:
+  /// **'فلش این دوربین در دسترس نیست'**
+  String get cameraFlashUnavailable;
+
+  /// No description provided for @cameraConfirmPhoto.
+  ///
+  /// In fa, this message translates to:
+  /// **'تأیید عکس'**
+  String get cameraConfirmPhoto;
+
+  /// No description provided for @cameraRejectPhoto.
+  ///
+  /// In fa, this message translates to:
+  /// **'رد عکس'**
+  String get cameraRejectPhoto;
+
+  /// No description provided for @takeAnotherPhotoTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'عکس دیگری هم می‌گیرید؟'**
+  String get takeAnotherPhotoTitle;
+
+  /// No description provided for @takeAnotherPhotoBody.
+  ///
+  /// In fa, this message translates to:
+  /// **'می‌توانید چند عکس را پشت‌سرهم پیوست کنید.'**
+  String get takeAnotherPhotoBody;
+
+  /// No description provided for @takeAnotherPhotoYes.
+  ///
+  /// In fa, this message translates to:
+  /// **'عکس بعدی'**
+  String get takeAnotherPhotoYes;
+
+  /// No description provided for @takeAnotherPhotoNo.
+  ///
+  /// In fa, this message translates to:
+  /// **'تمام'**
+  String get takeAnotherPhotoNo;
+
+  /// No description provided for @cameraPermissionDenied.
+  ///
+  /// In fa, this message translates to:
+  /// **'دسترسی به دوربین داده نشد. مجوز دوربین را در تنظیمات دستگاه بررسی کنید.'**
+  String get cameraPermissionDenied;
+
+  /// No description provided for @cameraNotFound.
+  ///
+  /// In fa, this message translates to:
+  /// **'دوربینی پیدا نشد.'**
+  String get cameraNotFound;
+
+  /// No description provided for @cameraUnavailable.
+  ///
+  /// In fa, this message translates to:
+  /// **'دوربین در دسترس نیست. برنامه‌های دیگری را که از آن استفاده می‌کنند ببندید و دوباره تلاش کنید.'**
+  String get cameraUnavailable;
+
+  /// No description provided for @cameraCaptureFailed.
+  ///
+  /// In fa, this message translates to:
+  /// **'گرفتن عکس انجام نشد. دوباره تلاش کنید.'**
+  String get cameraCaptureFailed;
+
+  /// No description provided for @cameraTooManyAttachments.
+  ///
+  /// In fa, this message translates to:
+  /// **'سقف پیوست این گفتگو پر است.'**
+  String get cameraTooManyAttachments;
+
   /// No description provided for @uploadingFile.
   ///
   /// In fa, this message translates to:

@@ -246,7 +246,11 @@ class FakeWorkspaceApi implements WorkspaceApi {
     final uploaded = IonAttachment(
       id: attachmentsResult.length + 1,
       filename: filename,
-      kind: filename.toLowerCase().endsWith('.png') ? 'image' : 'text',
+      kind: filename.toLowerCase().endsWith('.png') ||
+              filename.toLowerCase().endsWith('.jpg') ||
+              filename.toLowerCase().endsWith('.jpeg')
+          ? 'image'
+          : 'text',
       previewBytes: bytes,
     );
     attachmentsResult = [...attachmentsResult, uploaded];

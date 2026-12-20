@@ -578,6 +578,63 @@ class AppLocalizationsFa extends AppLocalizations {
   String get attachFile => 'پیوست فایل';
 
   @override
+  String get takePhoto => 'گرفتن عکس';
+
+  @override
+  String get cameraClose => 'بستن دوربین';
+
+  @override
+  String get cameraShutter => 'عکس گرفتن';
+
+  @override
+  String get cameraSwitch => 'تعویض دوربین جلو و عقب';
+
+  @override
+  String get cameraFlashOn => 'روشن کردن فلش';
+
+  @override
+  String get cameraFlashOff => 'خاموش کردن فلش';
+
+  @override
+  String get cameraFlashUnavailable => 'فلش این دوربین در دسترس نیست';
+
+  @override
+  String get cameraConfirmPhoto => 'تأیید عکس';
+
+  @override
+  String get cameraRejectPhoto => 'رد عکس';
+
+  @override
+  String get takeAnotherPhotoTitle => 'عکس دیگری هم می‌گیرید؟';
+
+  @override
+  String get takeAnotherPhotoBody =>
+      'می‌توانید چند عکس را پشت‌سرهم پیوست کنید.';
+
+  @override
+  String get takeAnotherPhotoYes => 'عکس بعدی';
+
+  @override
+  String get takeAnotherPhotoNo => 'تمام';
+
+  @override
+  String get cameraPermissionDenied =>
+      'دسترسی به دوربین داده نشد. مجوز دوربین را در تنظیمات دستگاه بررسی کنید.';
+
+  @override
+  String get cameraNotFound => 'دوربینی پیدا نشد.';
+
+  @override
+  String get cameraUnavailable =>
+      'دوربین در دسترس نیست. برنامه‌های دیگری را که از آن استفاده می‌کنند ببندید و دوباره تلاش کنید.';
+
+  @override
+  String get cameraCaptureFailed => 'گرفتن عکس انجام نشد. دوباره تلاش کنید.';
+
+  @override
+  String get cameraTooManyAttachments => 'سقف پیوست این گفتگو پر است.';
+
+  @override
   String uploadingFile(String name) {
     return 'در حال آپلود $name';
   }
