@@ -125,7 +125,15 @@ void main() {
       payload: payload('sale-request-0004'),
       postActions: const {},
     );
-    final sent = <String>[];
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    await box.enqueue(
+      businessId: 2,
+      userId: 1,
+      requestId: 'sale-request-0006',
+      payload: payload('sale-request-0006'),
+      postActions: const {},
+    );
+    final attempted = <String>[];
     final sync = QuickSalesOfflineSync();
     final events = await sync.flush(
       outbox: box,
@@ -133,7 +141,7 @@ void main() {
       userId: 1,
       enqueue: (body) async {
         final requestId = (body['extra_info'] as Map)['quick_sale_request_id'];
-        sent.add('$requestId');
+        attempted.add('$requestId');
         if (requestId == 'sale-request-0003') {
           return {
             'status': 'completed',
@@ -148,7 +156,7 @@ void main() {
         );
       },
     );
-    expect(sent, ['sale-request-0003']);
+    expect(attempted, ['sale-request-0003', 'sale-request-0004']);
     expect(events.single.kind, QuickSalesOfflineFlushKind.synced);
     expect(events.single.sale.invoiceCode, 'F-21');
     final pending = await box.list(
@@ -156,7 +164,10 @@ void main() {
       userId: 1,
       statuses: {QuickSalesOfflineStatus.pending},
     );
-    expect(pending.single.requestId, 'sale-request-0004');
+    expect(
+      pending.map((sale) => sale.requestId).toList(),
+      ['sale-request-0004', 'sale-request-0006'],
+    );
   });
 
   test('a rejected sale stays for review and is not posted again', () async {
