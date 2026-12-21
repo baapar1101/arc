@@ -18,6 +18,7 @@ logger = logging.getLogger(__name__)
 
 MAX_ATTEMPTS = 5
 JOB_LEASE = timedelta(minutes=10)
+FAILED_JOB_VISIBLE_FOR = timedelta(days=1)
 STOCK_SHORTAGE_CODES = frozenset({"INSUFFICIENT_STOCK", "VARIANT_INSUFFICIENT_STOCK"})
 
 
@@ -35,7 +36,7 @@ def find_quick_sale_invoice(db: Session, business_id: int, request_id: str) -> O
 
 
 def serialize_quick_sale_job(job: QuickSaleInvoiceJob) -> dict[str, Any]:
-	return {
+	data: dict[str, Any] = {
 		"job_id": int(job.id),
 		"request_id": job.request_id,
 		"status": job.status,
@@ -48,6 +49,9 @@ def serialize_quick_sale_job(job: QuickSaleInvoiceJob) -> dict[str, Any]:
 		"created_at": job.created_at.isoformat() if job.created_at else None,
 		"finished_at": job.finished_at.isoformat() if job.finished_at else None,
 	}
+	if job.status in ("failed", "queued", "processing") and isinstance(job.payload, dict):
+		data["payload"] = job.payload
+	return data
 
 
 def enqueue_quick_sale_invoice(
@@ -169,15 +173,27 @@ def list_quick_sale_invoice_jobs(
 	limit: int = 20,
 ) -> list[QuickSaleInvoiceJob]:
 	now = datetime.utcnow()
+	cap = max(1, min(int(limit), 50))
 	active_stmt = (
 		select(QuickSaleInvoiceJob)
 		.where(
 			QuickSaleInvoiceJob.business_id == int(business_id),
 			QuickSaleInvoiceJob.user_id == int(user_id),
-			QuickSaleInvoiceJob.status.in_(("queued", "processing", "failed")),
+			QuickSaleInvoiceJob.status.in_(("queued", "processing")),
 		)
 		.order_by(QuickSaleInvoiceJob.created_at.desc(), QuickSaleInvoiceJob.id.desc())
-		.limit(max(1, min(int(limit), 50)))
+		.limit(cap)
+	)
+	failed_stmt = (
+		select(QuickSaleInvoiceJob)
+		.where(
+			QuickSaleInvoiceJob.business_id == int(business_id),
+			QuickSaleInvoiceJob.user_id == int(user_id),
+			QuickSaleInvoiceJob.status == "failed",
+			QuickSaleInvoiceJob.created_at >= now - FAILED_JOB_VISIBLE_FOR,
+		)
+		.order_by(QuickSaleInvoiceJob.created_at.desc(), QuickSaleInvoiceJob.id.desc())
+		.limit(cap)
 	)
 	completed_stmt = (
 		select(QuickSaleInvoiceJob)
@@ -188,13 +204,38 @@ def list_quick_sale_invoice_jobs(
 			QuickSaleInvoiceJob.created_at >= now - timedelta(days=1),
 		)
 		.order_by(QuickSaleInvoiceJob.created_at.desc(), QuickSaleInvoiceJob.id.desc())
-		.limit(max(1, min(int(limit), 50)))
+		.limit(cap)
 	)
 	jobs = [
 		*db.execute(active_stmt).scalars().all(),
+		*db.execute(failed_stmt).scalars().all(),
 		*db.execute(completed_stmt).scalars().all(),
 	]
 	return sorted(jobs, key=lambda job: (job.created_at, job.id), reverse=True)
+
+
+def dismiss_quick_sale_invoice_job(
+	db: Session,
+	*,
+	business_id: int,
+	user_id: int,
+	request_id: str,
+) -> QuickSaleInvoiceJob:
+	job = get_quick_sale_invoice_job(
+		db,
+		business_id=business_id,
+		user_id=user_id,
+		request_id=request_id,
+	)
+	if job is None:
+		raise ApiError("QUICK_SALE_JOB_NOT_FOUND", "QUICK_SALE_JOB_NOT_FOUND", http_status=404)
+	if job.status != "failed":
+		raise ApiError("QUICK_SALE_JOB_NOT_FAILED", "QUICK_SALE_JOB_NOT_FAILED", http_status=409)
+	job.status = "dismissed"
+	job.finished_at = datetime.utcnow()
+	db.commit()
+	db.refresh(job)
+	return job
 
 
 def _claim_one_job() -> Optional[int]:

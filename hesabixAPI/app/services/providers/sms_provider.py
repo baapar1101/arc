@@ -113,9 +113,14 @@ class SmsProvider:
 			return False, None, f"فرمت شماره موبایل نامعتبر: {str(e)}"
 		
 		# سقف نرخ به‌ازای شماره مقصد (دیتابیس — مستقل از IP و Redis)
-		from app.services.sms_destination_rate_limit import check_and_record_destination_sms
-		dest_err = check_and_record_destination_sms(normalized_phone)
+		from app.services.sms_destination_rate_limit import (
+			check_destination_sms_rate,
+			record_destination_sms_send,
+		)
+		dest_err = check_destination_sms_rate(normalized_phone)
 		if dest_err:
+			import structlog
+			structlog.get_logger().error("sms_send_failed", error=dest_err, phone=normalized_phone)
 			return False, None, dest_err
 		
 		# بررسی متن پیامک
@@ -130,7 +135,9 @@ class SmsProvider:
 					text=text,
 					is_flash=self.is_flash
 				)
-				if not success and error_msg:
+				if success:
+					record_destination_sms_send(normalized_phone)
+				elif error_msg:
 					import structlog
 					logger = structlog.get_logger()
 					logger.error("sms_send_failed", error=error_msg, phone=normalized_phone)

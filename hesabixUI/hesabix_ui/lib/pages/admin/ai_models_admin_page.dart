@@ -97,6 +97,12 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
     final refOutCtrl = TextEditingController(
       text: model?.pricing?['reference_output']?.toString() ?? '',
     );
+    final creditInCtrl = TextEditingController(
+      text: (model?.inputCreditPer1k ?? 1).toString(),
+    );
+    final creditOutCtrl = TextEditingController(
+      text: (model?.outputCreditPer1k ?? 1).toString(),
+    );
 
     String provider = model?.provider ?? 'openai';
     bool supportsTools = model?.supportsTools ?? true;
@@ -193,6 +199,24 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
                         ),
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: creditInCtrl,
+                        decoration: const InputDecoration(
+                          isDense: true,
+                          labelText: 'Input credits / 1k tokens',
+                        ),
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: creditOutCtrl,
+                        decoration: const InputDecoration(
+                          isDense: true,
+                          labelText: 'Output credits / 1k tokens',
+                        ),
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      ),
                       SwitchListTile(
                         title: Text(appL10n().aAiModelsAdminPageToolSupport),
                         value: supportsTools,
@@ -264,6 +288,10 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
                     if (refOutCtrl.text.trim().isNotEmpty)
                       'reference_output_cost_per_1k':
                           double.tryParse(refOutCtrl.text.replaceAll(',', '')),
+                    'input_credit_per_1k':
+                        double.tryParse(creditInCtrl.text.replaceAll(',', '')) ?? 1,
+                    'output_credit_per_1k':
+                        double.tryParse(creditOutCtrl.text.replaceAll(',', '')) ?? 1,
                   };
                   try {
                     if (isEdit) {

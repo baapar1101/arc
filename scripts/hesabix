@@ -31,6 +31,7 @@ usage() {
   cat <<'USAGE'
 Usage:
   hesabix -update [-source REPO_URL] [-branch BRANCH] [-y]
+  hesabix -sync-support-src
   hesabix -services {start|stop|restart|status|show}
   hesabix -domains {show|set|apply} [options]
   hesabix -ssl {status|enable|renew} [options]
@@ -84,6 +85,8 @@ Usage:
                     Android: ./build_android.sh (same .deploy_env; does not run from this command)
 
   -cli reload       Reload /usr/local/bin/hesabix from the deployed repo
+  -sync-support-src Refresh /opt/hesabix/support-src to the deployed app commit
+                    (also runs automatically during hesabix -update and API prestart)
 USAGE
 }
 
@@ -135,6 +138,29 @@ ensure_api_journalctl_env() {
 Environment=HESABIX_ALLOW_SUDO_JOURNALCTL=1
 EOF
   systemctl daemon-reload
+}
+
+ensure_support_src_api_env() {
+  local dropin_dir="/etc/systemd/system/hesabix-api.service.d"
+  local dropin_file="${dropin_dir}/45-support-src.conf"
+  local support_src="${HESABIX_SUPPORT_SRC_DIR:-${APP_ROOT}/support-src}"
+  mkdir -p "${dropin_dir}"
+  cat > "${dropin_file}" <<EOF
+[Service]
+Environment=HESABIX_SUPPORT_SRC_DIR=${support_src}
+EOF
+  systemctl daemon-reload
+}
+
+run_sync_support_src() {
+  local src="${APP_ROOT}/app/scripts/sync_support_src.sh"
+  if [[ ! -f "${src}" ]]; then
+    echo "Support source sync script not found: ${src}" >&2
+    return 1
+  fi
+  chmod +x "${src}" 2>/dev/null || true
+  ensure_support_src_api_env
+  APP_ROOT="${APP_ROOT}" bash "${src}"
 }
 
 hesabix_unit_loaded() {
@@ -198,6 +224,7 @@ run_hesabix_services() {
       ;;
     restart)
       ensure_api_journalctl_env
+      ensure_support_src_api_env
       systemctl daemon-reload
       for u in "${units[@]}"; do systemctl restart "${u}.service"; done
       echo "Restarted: ${units[*]}"
@@ -263,6 +290,7 @@ run_branding_command() {
 }
 
 UPDATE_MODE=""
+SYNC_SUPPORT_SRC_MODE=""
 SERVICES_ACTION=""
 CLI_ACTION=""
 DOMAINS_ACTION=""
@@ -280,6 +308,7 @@ BRANDING_ARGS=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -update) UPDATE_MODE=1; shift ;;
+    -sync-support-src) SYNC_SUPPORT_SRC_MODE=1; shift ;;
     -y|--yes|--skip-mirrors)
       SKIP_MIRROR_PROMPT=1
       shift
@@ -369,7 +398,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ -n "${CLI_ACTION}" ]]; then
-  if [[ -n "${UPDATE_MODE}" || -n "${SERVICES_ACTION}" || -n "${DOMAINS_ACTION}" || -n "${SSL_ACTION}" || -n "${MIRRORS_ACTION}" || -n "${BRANDING_ACTION}" ]]; then
+  if [[ -n "${UPDATE_MODE}" || -n "${SYNC_SUPPORT_SRC_MODE}" || -n "${SERVICES_ACTION}" || -n "${DOMAINS_ACTION}" || -n "${SSL_ACTION}" || -n "${MIRRORS_ACTION}" || -n "${BRANDING_ACTION}" ]]; then
     echo "Use -cli alone." >&2
     exit 1
   fi
@@ -381,7 +410,7 @@ if [[ -n "${CLI_ACTION}" ]]; then
 fi
 
 if [[ -n "${DOMAINS_ACTION}" ]]; then
-  if [[ -n "${UPDATE_MODE}" || -n "${SERVICES_ACTION}" || -n "${SSL_ACTION}" || -n "${MIRRORS_ACTION}" || -n "${BRANDING_ACTION}" ]]; then
+  if [[ -n "${UPDATE_MODE}" || -n "${SYNC_SUPPORT_SRC_MODE}" || -n "${SERVICES_ACTION}" || -n "${SSL_ACTION}" || -n "${MIRRORS_ACTION}" || -n "${BRANDING_ACTION}" ]]; then
     echo "Use -domains alone." >&2
     exit 1
   fi
@@ -394,7 +423,7 @@ if [[ -n "${DOMAINS_ACTION}" ]]; then
 fi
 
 if [[ -n "${MIRRORS_ACTION}" ]]; then
-  if [[ -n "${UPDATE_MODE}" || -n "${SERVICES_ACTION}" || -n "${DOMAINS_ACTION}" || -n "${SSL_ACTION}" || -n "${BRANDING_ACTION}" ]]; then
+  if [[ -n "${UPDATE_MODE}" || -n "${SYNC_SUPPORT_SRC_MODE}" || -n "${SERVICES_ACTION}" || -n "${DOMAINS_ACTION}" || -n "${SSL_ACTION}" || -n "${BRANDING_ACTION}" ]]; then
     echo "Use -mirrors alone." >&2
     exit 1
   fi
@@ -437,6 +466,15 @@ if [[ ! -f "${APP_ROOT}/.deploy_env" ]]; then
   exit 1
 fi
 
+if [[ -n "${SYNC_SUPPORT_SRC_MODE}" ]]; then
+  if [[ -n "${UPDATE_MODE}" || -n "${SERVICES_ACTION}" || -n "${DOMAINS_ACTION}" || -n "${SSL_ACTION}" || -n "${MIRRORS_ACTION}" || -n "${BRANDING_ACTION}" ]]; then
+    echo "Use -sync-support-src alone." >&2
+    exit 1
+  fi
+  run_sync_support_src
+  exit $?
+fi
+
 if [[ -n "${UPDATE_MODE}" && -n "${SERVICES_ACTION}" ]]; then
   echo "Use either -update or -services, not both." >&2
   exit 1
@@ -457,6 +495,7 @@ if [[ -z "${UPDATE_MODE}" ]]; then
 fi
 
 ensure_api_journalctl_env
+ensure_support_src_api_env
 
 set -a
 # shellcheck source=/dev/null

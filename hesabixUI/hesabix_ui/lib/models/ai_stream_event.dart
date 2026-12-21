@@ -1,3 +1,4 @@
+import 'package:hesabix_ui/models/ai_ui_coach_plan.dart';
 import 'package:hesabix_ui/utils/ai_content_sanitize.dart';
 
 /// کلید ذخیره trace در function_results (بک‌اند).
@@ -121,6 +122,7 @@ class AIStreamChunk {
   final String? citationsContext;
   final String? executionMode;
   final String? runId;
+  final String? userSteer;
   final int? sseId;
   final bool? canContinue;
   final String? finalContent;
@@ -151,6 +153,7 @@ class AIStreamChunk {
     this.citationsContext,
     this.executionMode,
     this.runId,
+    this.userSteer,
     this.sseId,
     this.canContinue,
     this.finalContent,
@@ -187,6 +190,7 @@ class AIStreamChunk {
       citationsContext: citationsContext,
       executionMode: executionMode,
       runId: runId ?? this.runId,
+      userSteer: userSteer,
       sseId: sseId ?? this.sseId,
       canContinue: canContinue ?? this.canContinue,
       finalContent: finalContent,
@@ -526,6 +530,7 @@ class AIStreamToolEvent {
   final bool? success;
   final bool approvalRequired;
   final Map<String, dynamic>? approvalDetail;
+  final AiUiCoachPlan? uiCoach;
 
   const AIStreamToolEvent({
     required this.type,
@@ -535,6 +540,7 @@ class AIStreamToolEvent {
     this.success,
     this.approvalRequired = false,
     this.approvalDetail,
+    this.uiCoach,
   });
 
   bool get isStart => type == 'tool_start';

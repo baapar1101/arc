@@ -16,6 +16,7 @@ import '../../utils/snackbar_helper.dart';
 import 'package:hesabix_ui/services/bytes_export/bytes_export_service.dart';
 import 'package:hesabix_ui/core/hesabix_back.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:hesabix_ui/widgets/ai/desktop/ai_ui_registry.dart';
 
 class PnlPeriodReportPage extends StatefulWidget {
   final int businessId;
@@ -38,6 +39,7 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
   int? _selectedCurrencyId;
   int? _selectedProjectId;
   bool _includeZeroBalance = false;
+  bool _excludeYearEndClosing = false;
   bool _includeBaseEquivalent = false;
   String? _compareMode;
 
@@ -110,6 +112,7 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
       'include_base_equivalent': true,
     if (_selectedProjectId != null) 'project_id': _selectedProjectId,
     'include_zero_balance': _includeZeroBalance,
+    'exclude_year_end_closing': _excludeYearEndClosing,
     if (_compareMode != null) 'compare_mode': _compareMode,
     'compare_prior_period': _compareMode != null,
   };
@@ -240,19 +243,22 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
       backgroundColor: cs.surface,
       appBar: AppBar(
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(t.reportsPnlPeriodTitle, style: TextStyle(fontSize: 18)),
-            Text(
-              t.reportsPnlPeriodSubtitle,
-              style: TextStyle(
-                fontSize: 12,
-                color: cs.onSurface.withValues(alpha: 0.65),
-                fontWeight: FontWeight.w400,
+        title: AiUiAnchor(
+          id: 'report.pnl_period',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(t.reportsPnlPeriodTitle, style: TextStyle(fontSize: 18)),
+              Text(
+                t.reportsPnlPeriodSubtitle,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: cs.onSurface.withValues(alpha: 0.65),
+                  fontWeight: FontWeight.w400,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         actions: [
           PopupMenuButton<String>(
@@ -331,6 +337,7 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
                           businessId: widget.businessId,
                           calendarController: widget.calendarController,
                           includeZeroBalance: _includeZeroBalance,
+                          excludeYearEndClosing: _excludeYearEndClosing,
                           includeBaseEquivalent: _includeBaseEquivalent,
                           compareMode: _compareMode,
                           onFiscalYearChanged: (v) {
@@ -362,6 +369,10 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
                           },
                           onIncludeZeroBalanceChanged: (v) {
                             setState(() => _includeZeroBalance = v);
+                            _fetchData();
+                          },
+                          onExcludeYearEndClosingChanged: (v) {
+                            setState(() => _excludeYearEndClosing = v);
                             _fetchData();
                           },
                           onCompareModeChanged: (v) {

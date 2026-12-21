@@ -33,6 +33,8 @@ class _AISettingsPageState extends State<AISettingsPage> {
   final _temperatureController = TextEditingController(text: '0.7');
   bool _isActive = false;
   bool _functionCallingEnabled = true;
+  bool _petEnabled = true;
+  bool _adminUnlimitedAccess = false;
 
   @override
   void initState() {
@@ -58,6 +60,8 @@ class _AISettingsPageState extends State<AISettingsPage> {
         _temperatureController.text = config.temperature.toString();
         _isActive = config.isActive;
         _functionCallingEnabled = config.functionCallingEnabled;
+        _petEnabled = config.petEnabled;
+        _adminUnlimitedAccess = config.adminUnlimitedAccess;
         _loading = false;
       });
     } catch (e) {
@@ -82,6 +86,8 @@ class _AISettingsPageState extends State<AISettingsPage> {
         'temperature': double.parse(_temperatureController.text),
         'is_active': _isActive,
         'function_calling_enabled': _functionCallingEnabled,
+        'pet_enabled': _petEnabled,
+        'admin_unlimited_access': _adminUnlimitedAccess,
       };
 
       await _aiService.updateAIConfig(data);
@@ -307,6 +313,26 @@ class _AISettingsPageState extends State<AISettingsPage> {
                         ),
                         value: _functionCallingEnabled,
                         onChanged: (v) => setState(() => _functionCallingEnabled = v),
+                      ),
+                      SwitchListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(appL10n().aAiSettingsPagePetEnabled),
+                        subtitle: Text(
+                          appL10n().aAiSettingsPagePetEnabledHint,
+                        ),
+                        value: _petEnabled,
+                        onChanged: (v) => setState(() => _petEnabled = v),
+                      ),
+                      SwitchListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(appL10n().aAiSettingsPageAdminUnlimitedAccess),
+                        subtitle: Text(
+                          appL10n().aAiSettingsPageAdminUnlimitedAccessHint,
+                        ),
+                        value: _adminUnlimitedAccess,
+                        onChanged: (v) => setState(() => _adminUnlimitedAccess = v),
                       ),
                     ],
                   ),

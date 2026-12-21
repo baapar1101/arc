@@ -15,7 +15,7 @@ class TicketCsatDialog extends StatefulWidget {
   static Future<bool?> show(BuildContext context, int ticketId) {
     return showGlassDialog<bool>(
       context: context,
-      barrierDismissible: false,
+      barrierDismissible: true,
       builder: (_) => TicketCsatDialog(ticketId: ticketId),
     );
   }
@@ -90,7 +90,7 @@ class _TicketCsatDialogState extends State<TicketCsatDialog> {
             TextField(
               controller: _comment,
               decoration: InputDecoration(
-                labelText: appL10n().aiVoiceFeedbackCommentLabel,
+                labelText: appL10n().tktCsatCommentOptional,
                 border: OutlineInputBorder(),
               ),
               maxLines: 3,
@@ -99,7 +99,7 @@ class _TicketCsatDialogState extends State<TicketCsatDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: _submitting ? null : () => Navigator.pop(context, false), child: Text(appL10n().verificationLater)),
+        TextButton(onPressed: _submitting ? null : () => Navigator.pop(context, false), child: Text(appL10n().tktCsatLater)),
         FilledButton(
           onPressed: _submitting || _rating < 1 ? null : _submit,
           child: _submitting

@@ -75,6 +75,11 @@ class Settings(BaseSettings):
 		"www.cursor.com",
 		"cursor.sh",
 	]
+	# Exact native-app redirect URIs. Cursor / Grok Build DCR sends this
+	# custom scheme together with the https and loopback callbacks.
+	mcp_oauth_trusted_native_redirect_uris: list[str] = [
+		"cursor://anysphere.cursor-mcp/oauth/callback",
+	]
 
 	# CORS — پذیرش هر Origin (API باز برای کلاینت‌های وب/موبایل/ابزارها)
 	# نکته: با allow_origins=["*"] در Starlette باید allow_credentials=False بماند (در app/main.py).
@@ -88,6 +93,9 @@ class Settings(BaseSettings):
 	telegram_proxy_enabled: bool | None = None
 	telegram_proxy_base_url: str | None = None
 	telegram_proxy_api_key: str | None = None
+	# intermediary | local_proxy | direct — خالی یعنی از پرچم قدیمی proxy استنباط شود
+	telegram_outbound_mode: str | None = None
+	telegram_local_proxy_url: str | None = None
 	# Bale messenger (optional)
 	bale_bot_token: str | None = None
 	bale_bot_username: str | None = None  # for deep-link to bot
@@ -111,6 +119,9 @@ class Settings(BaseSettings):
 	share_link_secret: str = "change_me_share_link"
 	share_link_public_app_url: str = "https://app.hesabix.com/public"
 	wallet_webhook_secret: str | None = None
+	marketplace_revenue_accounting_enabled: bool = False
+	marketplace_revenue_accounting_recipient_ids: list[int] = []
+	marketplace_revenue_accounting_worker_enabled: bool = False
 
 	# Tax system (Moadian) integration
 	# پیش‌فرض روی حالت واقعی است؛ برای محیط‌های توسعه در env روی true ست شود
@@ -131,6 +142,9 @@ class Settings(BaseSettings):
 	redis_port: int = 6379
 	redis_db: int = 0
 	redis_password: str | None = None
+
+	# Read-only source checkout for Grok Build ticket replies (not the live app tree).
+	hesabix_support_src_dir: str = "/opt/hesabix/support-src"
 
 	# Softphone Media Edge
 	# api = workerهای عمومی (بدون media_hub زنده)
@@ -189,6 +203,10 @@ class Settings(BaseSettings):
 	voice_data_collection_enabled: bool = False
 	voice_data_collection_dir: str = Field(default_factory=lambda: str(voice_data_dir()))
 	voice_max_concurrent_sessions_per_user: int = 2
+	# خروج Realtime. خالی یعنی از system_settings و بعد HTTPS_PROXY.
+	voice_openai_proxy: str = ""
+	voice_openai_rewrite_host: str = ""
+	voice_openai_upstream_host: str = ""
 	voice_stt_max_seconds: int = 30
 
 	@property

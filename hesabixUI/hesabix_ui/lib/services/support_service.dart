@@ -80,6 +80,17 @@ class SupportService {
     }
   }
 
+  Future<SupportTicket> requestHuman(int ticketId) async {
+    try {
+      final response = await _apiClient.post<Map<String, dynamic>>(
+        '/api/v1/support/$ticketId/request-human',
+      );
+      return SupportTicket.fromJson(response.data!['data']);
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
+  }
+
   Future<SupportTicket> closeTicket(int ticketId) async {
     try {
       final response = await _apiClient.put<Map<String, dynamic>>('/api/v1/support/$ticketId/close');
@@ -98,13 +109,17 @@ class SupportService {
     }
   }
 
-  Future<SupportMessage> sendMessage(int ticketId, CreateMessageRequest request) async {
+  Future<SupportSendResult> sendMessage(int ticketId, CreateMessageRequest request) async {
     try {
       final response = await _apiClient.post<Map<String, dynamic>>(
         '/api/v1/support/$ticketId/messages',
         data: request.toJson(),
       );
-      return SupportMessage.fromJson(response.data!['data']);
+      final data = Map<String, dynamic>.from(response.data!['data'] as Map);
+      return SupportSendResult(
+        message: SupportMessage.fromJson(data),
+        autoReplyPending: data['auto_reply_pending'] == true,
+      );
     } on DioException catch (e) {
       throw _handleError(e);
     }
@@ -447,6 +462,121 @@ class SupportService {
     await _apiClient.post<Map<String, dynamic>>('/api/v1/support/operator/tickets/$ticketId/read');
   }
 
+  Future<List<Map<String, dynamic>>> listGuestEmailThreads({String status = 'open'}) async {
+    final response = await _apiClient.get<Map<String, dynamic>>(
+      '/api/v1/support/operator/email/threads',
+      query: {'status': status},
+    );
+    final data = response.data?['data'];
+    if (data is! List) return [];
+    return data.map((item) => Map<String, dynamic>.from(item as Map)).toList();
+  }
+
+  Future<Map<String, dynamic>> getEmailThread(int threadId) async {
+    final response = await _apiClient.get<Map<String, dynamic>>(
+      '/api/v1/support/operator/email/threads/$threadId',
+    );
+    return Map<String, dynamic>.from(response.data?['data'] as Map);
+  }
+
+  Future<Map<String, dynamic>> replyGuestEmailThread(int threadId, String content) async {
+    final response = await _apiClient.post<Map<String, dynamic>>(
+      '/api/v1/support/operator/email/threads/$threadId/reply',
+      data: {'content': content},
+    );
+    return Map<String, dynamic>.from(response.data?['data'] as Map);
+  }
+
+  Future<void> handoffGuestEmailThread(int threadId) async {
+    await _apiClient.post<Map<String, dynamic>>(
+      '/api/v1/support/operator/email/threads/$threadId/handoff',
+    );
+  }
+
+  Future<void> markGuestEmailThreadSpam(int threadId) async {
+    await _apiClient.post<Map<String, dynamic>>(
+      '/api/v1/support/operator/email/threads/$threadId/mark-spam',
+    );
+  }
+
+  Future<void> allowGuestEmailSender(int threadId) async {
+    await _apiClient.post<Map<String, dynamic>>(
+      '/api/v1/support/operator/email/threads/$threadId/allow-sender',
+    );
+  }
+
+  Future<SupportTicketBusinessAccess> getTicketBusinessAccess(int ticketId, {required bool isOperator}) async {
+    try {
+      final path = isOperator
+          ? '/api/v1/support/operator/tickets/$ticketId/business-access'
+          : '/api/v1/support/$ticketId/business-access';
+      final response = await _apiClient.get<Map<String, dynamic>>(path);
+      return SupportTicketBusinessAccess.fromJson(
+        Map<String, dynamic>.from(response.data!['data'] as Map),
+      );
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
+  }
+
+  Future<SupportTicketBusinessAccess> approveTicketBusinessAccess(int ticketId, {int? grantId}) async {
+    try {
+      final response = await _apiClient.post<Map<String, dynamic>>(
+        '/api/v1/support/$ticketId/business-access/approve',
+        data: {if (grantId != null) 'grant_id': grantId},
+      );
+      return SupportTicketBusinessAccess.fromJson(
+        Map<String, dynamic>.from(response.data!['data'] as Map),
+      );
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
+  }
+
+  Future<SupportTicketBusinessAccess> denyTicketBusinessAccess(int ticketId, {int? grantId}) async {
+    try {
+      final response = await _apiClient.post<Map<String, dynamic>>(
+        '/api/v1/support/$ticketId/business-access/deny',
+        data: {if (grantId != null) 'grant_id': grantId},
+      );
+      return SupportTicketBusinessAccess.fromJson(
+        Map<String, dynamic>.from(response.data!['data'] as Map),
+      );
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
+  }
+
+  Future<SupportTicketBusinessAccess> revokeTicketBusinessAccess(int ticketId) async {
+    try {
+      final response = await _apiClient.post<Map<String, dynamic>>(
+        '/api/v1/support/$ticketId/business-access/revoke',
+      );
+      return SupportTicketBusinessAccess.fromJson(
+        Map<String, dynamic>.from(response.data!['data'] as Map),
+      );
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
+  }
+
+  Future<SupportTicketBusinessAccess> requestTicketBusinessAccess(
+    int ticketId, {
+    int? businessId,
+  }) async {
+    try {
+      final response = await _apiClient.post<Map<String, dynamic>>(
+        '/api/v1/support/operator/tickets/$ticketId/business-access/request',
+        data: {if (businessId != null) 'business_id': businessId},
+      );
+      return SupportTicketBusinessAccess.fromJson(
+        Map<String, dynamic>.from(response.data!['data'] as Map),
+      );
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
+  }
+
   Future<SupportTicket> submitTicketCsat(int ticketId, {required int rating, String? comment}) async {
     final response = await _apiClient.post<Map<String, dynamic>>(
       '/api/v1/support/$ticketId/csat',
@@ -465,4 +595,14 @@ class SupportService {
     }
     return Exception(e.message ?? 'خطای نامشخص');
   }
+}
+
+class SupportSendResult {
+  final SupportMessage message;
+  final bool autoReplyPending;
+
+  const SupportSendResult({
+    required this.message,
+    this.autoReplyPending = false,
+  });
 }

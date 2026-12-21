@@ -234,7 +234,9 @@ class _NotificationBellButtonState extends State<NotificationBellButton> {
                                     await AnnouncementNavigation.handleTap(
                                       context,
                                       it,
-                                      onBeforeNavigate: () => Navigator.of(context).pop(),
+                                      onBeforeNavigate: () {
+                                        if (context.mounted) Navigator.of(context).pop();
+                                      },
                                       onMarkedRead: (id) {
                                         _hub.markLocallyRead(id);
                                         dialogSetState(() {});

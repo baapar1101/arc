@@ -29,7 +29,7 @@ class _FakeAI:
         for chunk in self._chunks:
             yield chunk
 
-    def check_quota_and_charge(self, input_tokens, output_tokens):
+    def check_quota_and_charge(self, input_tokens, output_tokens, **kwargs):
         self.charged = True
         return {"cost": 0, "payment_method": "free"}
 

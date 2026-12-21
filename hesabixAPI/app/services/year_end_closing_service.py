@@ -30,7 +30,13 @@ from adapters.db.models.person import Person
 from adapters.db.models.product import Product
 from adapters.db.models.warehouse import Warehouse
 from adapters.db.models.warehouse_document import WarehouseDocument
+from app.core.i18n import get_translator
 from app.core.responses import ApiError
+from app.services.marketplace_revenue_posting_service import (
+    SOURCE as MARKETPLACE_REVENUE_SOURCE,
+    assert_marketplace_revenue_ready_to_close,
+    closing_posting_summary,
+)
 from app.services.opening_balance_service import post_opening_balance, upsert_opening_balance
 from app.services.pnl_account_classification import (
     is_pnl_expense_account,
@@ -95,11 +101,32 @@ def _resolve_closing_period_end(
     return original_end, closing_fiscal_end_date
 
 
+def _resolve_new_fiscal_year_dates(
+    effective_end: date,
+    new_fiscal_year_start_date: Optional[date],
+    new_fiscal_year_end_date: Optional[date],
+) -> Tuple[date, date]:
+    """تاریخ سال جدید را قبل از صدور سند اختتامیه اعتبارسنجی می‌کند."""
+    if new_fiscal_year_start_date and new_fiscal_year_end_date:
+        if new_fiscal_year_start_date >= new_fiscal_year_end_date:
+            raise ApiError("INVALID_DATE_RANGE", "INVALID_DATE_RANGE", http_status=400)
+        if new_fiscal_year_start_date <= effective_end:
+            raise ApiError("INVALID_START_DATE", "INVALID_START_DATE", http_status=400)
+        return new_fiscal_year_start_date, new_fiscal_year_end_date
+    new_start_date = effective_end + timedelta(days=1)
+    new_end_date = _fiscal_year_end_inclusive_from_start_gregorian(new_start_date)
+    return new_start_date, new_end_date
+
+
 def _post_cutoff_document_predicate(effective_end: date, document_relocation_basis: str):
     """شرط «سند بعد از پایان دورهٔ بستن» برای انتقال به سال جدید."""
     basis = _normalize_relocation_basis(document_relocation_basis)
     if basis == "registered_at":
-        return cast(Document.registered_at, SQLADate) > effective_end
+        is_marketplace_revenue = func.coalesce(Document.extra_info["source"].as_string(), "") == MARKETPLACE_REVENUE_SOURCE
+        return or_(
+            and_(is_marketplace_revenue, Document.document_date > effective_end),
+            and_(~is_marketplace_revenue, cast(Document.registered_at, SQLADate) > effective_end),
+        )
     return Document.document_date > effective_end
 
 
@@ -136,6 +163,7 @@ def _dump_business_data(db: Session, business_id: int) -> Dict[str, Any]:
     from adapters.db.models.business import Business
     from app.services.business_backup_financial_policy import (
         build_backup_metadata,
+        fetch_scoped_table_rows_for_backup,
         is_backup_excluded_table,
     )
 
@@ -149,16 +177,9 @@ def _dump_business_data(db: Session, business_id: int) -> Dict[str, Any]:
     for table_name, meta in tables.items():
         if is_backup_excluded_table(table_name):
             continue
-        if table_name == "businesses":
-            stmt = text(f"SELECT * FROM {table_name} WHERE id = :bid")
-            rows = [dict(r._mapping) for r in db.execute(stmt, {"bid": business_id}).all()]
-        else:
-            stmt = text(f"SELECT * FROM {table_name} WHERE business_id = :bid")
-            try:
-                rows = [dict(r._mapping) for r in db.execute(stmt, {"bid": business_id}).all()]
-            except Exception:
-                rows = []
-        data_out[table_name] = rows
+        data_out[table_name] = fetch_scoped_table_rows_for_backup(
+            db, table_name, business_id
+        )
 
     metadata = build_backup_metadata(
         business_id=int(business_id),
@@ -615,6 +636,9 @@ def preview_year_end_closing(
             'document_relocation_basis': basis,
             'post_cutoff_documents_to_relocate': documents_to_relocate,
             'post_cutoff_warehouse_documents_to_relocate': warehouse_docs_to_relocate,
+            'marketplace_revenue_pending': closing_posting_summary(
+                db, business_id, fiscal_year.start_date, effective_end
+            ),
         },
         'revenue_accounts': revenue_items,
         'expense_accounts': expense_items,
@@ -696,6 +720,12 @@ async def close_fiscal_year(
         raise ApiError("FISCAL_YEAR_NOT_FOUND", "FISCAL_YEAR_NOT_FOUND", http_status=404)
 
     original_fy_calendar_end, effective_end = _resolve_closing_period_end(fiscal_year, closing_fiscal_end_date)
+    new_start_date, new_end_date = _resolve_new_fiscal_year_dates(
+        effective_end,
+        new_fiscal_year_start_date,
+        new_fiscal_year_end_date,
+    )
+    assert_marketplace_revenue_ready_to_close(db, business_id, fiscal_year.start_date, effective_end)
 
     preview_data = preview_year_end_closing(
         db,
@@ -1038,40 +1068,50 @@ async def close_fiscal_year(
             http_status=400,
         )
 
-    closing_document = doc_repo.create_document(closing_document_payload)
+    closing_document = doc_repo.create_document(closing_document_payload, auto_commit=False)
     
     # ایجاد سند توازن اشخاص (در صورت نیاز)
     person_balance_document = None
     if auto_issue_person_balance_document:
         try:
-            person_balance_document = _create_person_balance_document(
-                db=db,
-                business_id=business_id,
-                fiscal_year_id=fiscal_year_id,
-                user_id=user_id,
-                currency_id=currency_id,
-                fiscal_year_end_date=effective_end,
-            )
+            with db.begin_nested():
+                person_balance_document = _create_person_balance_document(
+                    db=db,
+                    business_id=business_id,
+                    fiscal_year_id=fiscal_year_id,
+                    user_id=user_id,
+                    currency_id=currency_id,
+                    fiscal_year_end_date=effective_end,
+                )
         except Exception as e:
             # در صورت خطا، فقط log می‌کنیم و ادامه می‌دهیم
             import logging
             logging.error(f"خطا در ایجاد سند توازن اشخاص: {str(e)}")
     
-    # ایجاد سال مالی جدید
-    if new_fiscal_year_start_date and new_fiscal_year_end_date:
-        new_start_date = new_fiscal_year_start_date
-        new_end_date = new_fiscal_year_end_date
-        # بررسی اعتبار تاریخ‌ها
-        if new_start_date >= new_end_date:
-            raise ApiError("INVALID_DATE_RANGE", "INVALID_DATE_RANGE", http_status=400)
-        if new_start_date <= effective_end:
-            raise ApiError("INVALID_START_DATE", "INVALID_START_DATE", http_status=400)
-    else:
-        # استفاده از منطق خودکار در صورت عدم ارسال تاریخ
-        new_start_date = effective_end + timedelta(days=1)
-        new_end_date = _fiscal_year_end_inclusive_from_start_gregorian(new_start_date)
-    
+    # A posted marketplace receipt cannot be left outside the closed year or moved
+    # into a successor that does not cover its payment date.
+    outside_successor = (
+        or_(Document.document_date < new_start_date, Document.document_date > new_end_date)
+        if move_post_cutoff_documents_to_new_fiscal_year else True
+    )
+    if db.scalar(select(Document.id).where(
+        Document.business_id == business_id,
+        Document.fiscal_year_id == fiscal_year_id,
+        Document.extra_info["source"].as_string() == MARKETPLACE_REVENUE_SOURCE,
+        Document.document_date > effective_end,
+        outside_successor,
+    ).limit(1)) is not None:
+        raise ApiError(
+            "MARKETPLACE_REVENUE_CLOSING_DATE_CONFLICT",
+            get_translator("fa").t(
+                "MARKETPLACE_REVENUE_CLOSING_DATE_CONFLICT",
+                "برای بستن سال، انتقال اسناد فروش افزونه را فعال کنید و بازهٔ سال بعد را طوری تعیین کنید که تاریخ پرداخت را پوشش دهد.",
+            ),
+            http_status=409,
+        )
+
     # به‌روزرسانی پایان تقویمی سال جاری به پایان دورهٔ بستن؛ سپس غیرفعال کردن به‌عنوان سال جاری
+    assert_marketplace_revenue_ready_to_close(db, business_id, fiscal_year.start_date, effective_end, final=True)
     fiscal_year.end_date = effective_end
     fiscal_year.is_last = False
     db.commit()
@@ -1286,7 +1326,7 @@ def _create_person_balance_document(
         'lines': person_lines,
     }
     
-    person_balance_document = doc_repo.create_document(person_balance_doc_payload)
+    person_balance_document = doc_repo.create_document(person_balance_doc_payload, auto_commit=False)
     
     return person_balance_document
 

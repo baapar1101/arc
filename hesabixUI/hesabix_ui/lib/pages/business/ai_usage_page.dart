@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/config/brand_config.dart';
 import 'package:hesabix_ui/core/api_client.dart';
+import 'package:hesabix_ui/core/business_route_paths.dart';
 import 'package:hesabix_ui/services/ai_service.dart';
 import 'package:hesabix_ui/models/ai_models.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
@@ -39,7 +42,11 @@ class _AIUsagePageState extends State<AIUsagePage> {
   String? _error;
   AIUsageStats? _stats;
   Map<String, dynamic>? _feedbackAnalytics;
+  Map<String, dynamic>? _credits;
   int _selectedTab = 0;
+  Timer? _refreshTimer;
+
+  bool get _onFreePlan => _credits?['source']?.toString() == 'free';
 
   @override
   void initState() {
@@ -50,14 +57,21 @@ class _AIUsagePageState extends State<AIUsagePage> {
     _logDateFormat = DateFormat('yyyy/MM/dd HH:mm', 'fa');
     _dailyDateFormat = DateFormat('yyyy/MM/dd', 'fa');
     _load();
+    _refreshTimer = Timer.periodic(const Duration(seconds: 20), (_) => _load(silent: true));
   }
 
-  Future<void> _load() async {
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _load({bool silent = false}) async {
     debugPrint('[AIUsagePage] شروع بارگذاری داده‌ها...');
     debugPrint('[AIUsagePage] businessId: ${widget.businessId}');
     
     setState(() {
-      _loading = true;
+      if (!silent) _loading = true;
       _error = null;
     });
     
@@ -66,6 +80,9 @@ class _AIUsagePageState extends State<AIUsagePage> {
       final stats = await _aiService.getUsageStats(
         businessId: widget.businessId,
       );
+      try {
+        _credits = await _aiService.getAICredits(businessId: widget.businessId);
+      } catch (_) {}
       Map<String, dynamic>? feedback;
       if (widget.businessId != null) {
         try {
@@ -217,6 +234,28 @@ class _AIUsagePageState extends State<AIUsagePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (_credits != null) ...[
+            _CreditWindowsCard(credits: _credits!),
+            const SizedBox(height: 16),
+            if (_onFreePlan) ...[
+              _FreePlanUpgradeCard(
+                onUpgrade: widget.businessId == null
+                    ? null
+                    : () {
+                        final bid = widget.businessId!;
+                        try {
+                          final prefix = BusinessRoutePaths.prefixFromRouterState(
+                            GoRouter.of(context).state,
+                          );
+                          context.go('$prefix/ai/subscription');
+                        } catch (_) {
+                          context.go('/business/$bid/tab0/ai/subscription');
+                        }
+                      },
+              ),
+              const SizedBox(height: 16),
+            ],
+          ],
           // Summary Cards
           Row(
             children: [
@@ -661,6 +700,104 @@ class _AIUsagePageState extends State<AIUsagePage> {
     } catch (_) {
       return date.toString();
     }
+  }
+}
+
+class _FreePlanUpgradeCard extends StatelessWidget {
+  const _FreePlanUpgradeCard({this.onUpgrade});
+
+  final VoidCallback? onUpgrade;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      color: theme.colorScheme.primaryContainer.withValues(alpha: 0.45),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              appL10n().aiSubUpgradeForHigherUsage,
+              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Text(appL10n().aiSubUpgradeForHigherUsageBody),
+            if (onUpgrade != null) ...[
+              const SizedBox(height: 12),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FilledButton(
+                  onPressed: onUpgrade,
+                  child: Text(appL10n().aiChatUpgradePlan),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CreditWindowsCard extends StatelessWidget {
+  const _CreditWindowsCard({required this.credits});
+
+  final Map<String, dynamic> credits;
+
+  @override
+  Widget build(BuildContext context) {
+    final payload = credits['credits'] is Map
+        ? Map<String, dynamic>.from(credits['credits'] as Map)
+        : credits;
+    final windows = payload['windows'] is Map
+        ? Map<String, dynamic>.from(payload['windows'] as Map)
+        : const <String, dynamic>{};
+    final fa = Localizations.localeOf(context).languageCode == 'fa';
+    Widget bar(String key, String faLabel, String enLabel) {
+      final raw = windows[key];
+      final window = raw is Map ? Map<String, dynamic>.from(raw) : const <String, dynamic>{};
+      final used = (window['used'] as num?)?.toDouble() ?? 0;
+      final limit = (window['limit'] as num?)?.toDouble();
+      final capped = window['capped'] == true && limit != null && limit > 0;
+      final percent = capped ? (used / limit).clamp(0.0, 1.0) : 0.0;
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text(fa ? faLabel : enLabel)),
+                Text(capped ? '${used.toStringAsFixed(0)} / ${limit.toStringAsFixed(0)}' : used.toStringAsFixed(0)),
+              ],
+            ),
+            const SizedBox(height: 6),
+            LinearProgressIndicator(value: capped ? percent : 0),
+          ],
+        ),
+      );
+    }
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              fa ? 'پلن و مصرف کردیت' : 'Plan and credit usage',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            bar('daily', 'روزانه', 'Daily'),
+            bar('weekly', 'هفتگی', 'Weekly'),
+            bar('monthly', 'ماهانه', 'Monthly'),
+          ],
+        ),
+      ),
+    );
   }
 }
 

@@ -17,7 +17,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
 
-version: 70.20.300+70020300
+version: 70.20.302+70020302
 
 environment:
   sdk: ^3.9.2
@@ -60,6 +60,9 @@ dependencies:
   reorderables: ^0.6.0
   fl_chart: ^1.1.1
   web: ^1.1.1
+  html: ^0.15.8
+  csslib: ^1.0.2
+  crypto: ^3.0.7
   qr_flutter: ^4.1.0
   printing: ^5.14.2
   pdf: ^3.11.3
@@ -158,6 +161,9 @@ flutter:
         - asset: assets/fonts/NotoColorEmoji-Regular.ttf
   assets:
     - assets/images/
+    - assets/images/pet/
+    - assets/fonts/Roboto-Regular.ttf
+    - assets/fonts/Roboto-Bold.ttf
     - assets/fonts/Vazirmatn-Regular.ttf
     - assets/fonts/YekanBakhFaNum-Regular.ttf
     - assets/fonts/YekanBakhFaNum-Bold.ttf

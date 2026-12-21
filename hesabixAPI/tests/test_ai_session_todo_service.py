@@ -8,14 +8,17 @@ from sqlalchemy.orm import Session, sessionmaker
 from adapters.db.models.ai_session_todo import AISessionTodo, AISessionTodoStatus
 from adapters.db.session import Base
 from app.services.ai.ai_session_todo_events import drain_session_todo_sse, reset_session_todo_sse_buffer
+from app.services.ai.ai_function_extensions_session_todos import apply_session_todo_update
 from app.services.ai.ai_session_todo_service import (
     create_session_plan,
     format_session_todos_for_prompt,
     list_session_todos,
     apply_user_todo_status,
     required_plan_tool_choice,
+    resolve_todo_public_id,
     session_plan_tools_prompt_block,
     should_expose_session_plan_tools,
+    todo_id_from_args,
     tools_include_name,
     update_session_todo,
 )
@@ -184,6 +187,52 @@ def test_replace_existing_plan_clears_open_items(db: Session) -> None:
     rows = list_session_todos(db, 10)
     assert len(rows) == 1
     assert rows[0].title == "جدید"
+
+
+def test_todo_id_from_args_accepts_aliases() -> None:
+    assert todo_id_from_args({"todo_id": "abc"}) == "abc"
+    assert todo_id_from_args({"id": "xyz"}) == "xyz"
+    assert todo_id_from_args({"item_id": "  n1  "}) == "n1"
+    assert todo_id_from_args({"todos": [{"title": "a"}]}) == ""
+    assert todo_id_from_args({}) == ""
+
+
+def test_apply_session_todo_update_by_title_without_id(db: Session) -> None:
+    create_session_plan(db, 10, [{"title": "جمع‌آوری داده"}, {"title": "تحلیل"}])
+    db.commit()
+    missing = apply_session_todo_update(db, 10, {"status": "in_progress"})
+    assert missing["error"] == "INVALID_ARGUMENTS"
+    assert missing["items"]
+    updated = apply_session_todo_update(
+        db, 10, {"title": "تحلیل", "status": "in_progress"}
+    )
+    assert updated["success"] is True
+    assert updated["item"]["status"] == "in_progress"
+    merged = apply_session_todo_update(
+        db,
+        10,
+        {
+            "todos": [
+                {"content": "جمع‌آوری داده", "status": "completed"},
+                {"content": "تحلیل", "status": "in_progress"},
+            ]
+        },
+    )
+    assert merged["success"] is True
+    assert merged["merged"] is True
+
+
+def test_resolve_todo_public_id_by_title_and_index(db: Session) -> None:
+    rows = create_session_plan(
+        db,
+        10,
+        [{"title": "جمع‌آوری داده"}, {"title": "تحلیل"}],
+    )
+    db.commit()
+    assert resolve_todo_public_id(db, 10, todo_id=rows[0].public_id) == rows[0].public_id
+    assert resolve_todo_public_id(db, 10, title="تحلیل") == rows[1].public_id
+    assert resolve_todo_public_id(db, 10, todo_id="2") == rows[1].public_id
+    assert resolve_todo_public_id(db, 10, todo_id="") == ""
 
 
 def test_apply_user_todo_status_skip_and_reject_closed(db: Session) -> None:

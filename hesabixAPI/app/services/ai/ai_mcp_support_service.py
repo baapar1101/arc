@@ -24,7 +24,9 @@ SERVER_VERSION = "1.0.0"
 SUPPORT_MCP_INSTRUCTIONS = (
     "You are connected to the Hesabix support desk. "
     "Tools operate on platform support tickets for the authenticated operator or superadmin. "
-    "They are not bound to a customer business and must not invent accounting data. "
+    "They are not bound to a customer business unless that ticket has an active user grant. "
+    "Without an active grant, do not invent accounting data. "
+    "With an active grant, use only ticket-prefixed read tools (search_ticket_invoices and similar) for that ticket_id. "
     "Read hesabix://mcp/capabilities for the live tool list. "
     "Use only those tool names and parameters. "
     "Public replies are sent to the end user; internal notes are not. "
@@ -45,11 +47,17 @@ _PROMPT_CATALOG = {
 }
 
 
-def prepare_support_mcp_tool_arguments(arguments: Dict[str, Any]) -> Dict[str, Any]:
+def prepare_support_mcp_tool_arguments(
+    arguments: Dict[str, Any],
+    tool_name: str = "",
+) -> Dict[str, Any]:
     cleaned = dict(arguments or {})
     if cleaned.get("ticket_user_id") is None and cleaned.get("user_id") is not None:
         cleaned["ticket_user_id"] = cleaned["user_id"]
-    for key in ("_approve_writes", "approve_writes", "user_id", "business_id", "confirmation_id"):
+    strip = ["_approve_writes", "approve_writes", "user_id", "confirmation_id"]
+    if tool_name != "request_ticket_business_access":
+        strip.append("business_id")
+    for key in strip:
         cleaned.pop(key, None)
     return cleaned
 
@@ -317,7 +325,7 @@ async def handle_support_mcp_request(
         available = {str((item.get("function") or {}).get("name")): item for item in definitions}
         if name not in available:
             return _jsonrpc_error(req_id, -32602, "Tool not found or not permitted")
-        safe_arguments = prepare_support_mcp_tool_arguments(arguments)
+        safe_arguments = prepare_support_mcp_tool_arguments(arguments, name)
         tool_schema = (available[name].get("function") or {}).get("parameters") or {"type": "object"}
         schema_error = _validate_tool_arguments(safe_arguments, tool_schema)
         if schema_error:

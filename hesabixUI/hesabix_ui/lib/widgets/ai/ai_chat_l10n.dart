@@ -171,10 +171,18 @@ String aiToolLabel(AppLocalizations l10n, String toolName, {String? toolKey}) {
       return l10n.aiToolListBasalamProductConflicts;
     case 'aiToolSpawnSubagent':
       return l10n.aiToolSpawnSubagent;
+    case 'aiToolListChatAttachments':
+      return l10n.aiToolListChatAttachments;
+    case 'aiToolSendChatFile':
+      return l10n.aiToolSendChatFile;
     case 'aiToolAwaitSubagent':
       return l10n.aiToolAwaitSubagent;
     case 'aiToolCancelSubagent':
       return l10n.aiToolCancelSubagent;
+    case 'aiToolWebSearch':
+      return l10n.aiToolWebSearch;
+    case 'aiToolWebFetch':
+      return l10n.aiToolWebFetch;
     default:
       return _extraToolLabel(l10n, toolName) ?? l10n.aiToolGeneric;
   }
@@ -308,8 +316,16 @@ String _toolNameToKey(String name) {
     'recalculate_customer_club_rfm': 'aiToolRecalculateCustomerClubRfm',
     'update_customer_club_settings': 'aiToolUpdateCustomerClubSettings',
     'spawn_subagent': 'aiToolSpawnSubagent',
+    'list_chat_attachments': 'aiToolListChatAttachments',
+    'send_chat_file': 'aiToolSendChatFile',
     'await_subagent': 'aiToolAwaitSubagent',
     'cancel_subagent': 'aiToolCancelSubagent',
+    'webSearch': 'aiToolWebSearch',
+    'webFetch': 'aiToolWebFetch',
+    'web_search': 'aiToolWebSearch',
+    'web_fetch': 'aiToolWebFetch',
+    'web_search_tool_call': 'aiToolWebSearch',
+    'web_fetch_tool_call': 'aiToolWebFetch',
     'get_user_memory': 'aiToolGeneric',
     'update_user_memory': 'aiToolGeneric',
     'list_memory_items': 'aiToolGeneric',
@@ -424,8 +440,10 @@ String? _extraToolLabel(AppLocalizations l10n, String toolName) {
       return l10n.aiToolReadMemory;
     case 'search_business_knowledge':
       return l10n.aiToolSearchBusinessKnowledge;
-    case 'search_business_knowledge':
-      return l10n.aiToolSearchBusinessKnowledge;
+    case 'search_ui_locations':
+      return l10n.aiToolSearchUiLocations;
+    case 'guide_user':
+      return l10n.aiToolGuideUser;
     case 'upsert_memory_entry':
       return l10n.aiToolUpsertMemoryEntry;
     case 'delete_memory_entry':

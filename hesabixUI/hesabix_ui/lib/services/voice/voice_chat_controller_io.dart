@@ -28,6 +28,7 @@ class VoiceChatController {
     required this.onError,
     this.modelCode,
     this.executionMode,
+    this.webSearchEnabled,
     this.sttCode,
     this.ttsCode,
   });
@@ -38,6 +39,7 @@ class VoiceChatController {
   final void Function(String message) onError;
   final String? modelCode;
   final String? executionMode;
+  final bool? webSearchEnabled;
   final String? sttCode;
   final String? ttsCode;
 
@@ -93,6 +95,7 @@ class VoiceChatController {
       if (modelCode != null && modelCode!.isNotEmpty) 'model_code': modelCode,
       if (executionMode != null && executionMode!.isNotEmpty)
         'execution_mode': executionMode,
+      if (webSearchEnabled != null) 'web_search_enabled': webSearchEnabled,
       if (sttCode != null && sttCode!.isNotEmpty) 'stt_code': sttCode,
       if (ttsCode != null && ttsCode!.isNotEmpty) 'tts_code': ttsCode,
     };

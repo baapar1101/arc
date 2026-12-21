@@ -610,6 +610,14 @@ def get_support_ticket_handler(args, context):
         for event in events
     ]
     payload["event_count"] = TicketEventService(db).count_for_ticket(ticket.id)
+    try:
+        from app.services.support.ticket_business_grant_service import TicketBusinessGrantService
+
+        payload["business_access"] = TicketBusinessGrantService(db).describe(
+            ticket, include_candidates=True
+        )
+    except Exception:
+        payload["business_access"] = None
     return mcp_jsonable(payload)
 
 
@@ -996,13 +1004,29 @@ def suggest_support_ticket_reply_handler(args, context):
         {"role": "user", "content": user_prompt},
     ]
 
+    from app.services.ai.ticket_business_ai_access import resolve_ticket_suggest_business_tools
+
     async def _complete():
         ai_service = AIService(db, actor)
+        tools, owner_ctx, grant_business_id, grant_prompt = resolve_ticket_suggest_business_tools(
+            db,
+            ticket,
+            actor,
+            use_business_info=True,
+            ai_service=ai_service,
+        )
+        if grant_prompt:
+            ai_messages[0]["content"] = f"{ai_messages[0].get('content') or ''}{grant_prompt}"
         return await ai_service.chat_completion(
             ai_messages,
-            use_function_calling=False,
+            tools=tools,
+            use_function_calling=bool(tools),
+            execution_mode="analyzer",
             approve_writes=False,
             user_query=ticket.title or "",
+            session_business_id=grant_business_id,
+            channel="ticket",
+            tool_user_context=owner_ctx,
         )
 
     response = mcp_await(_complete())

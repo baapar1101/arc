@@ -27,6 +27,10 @@ from app.core.permissions import (
     require_business_access_dep,
 )
 from app.core.cache import get_cache
+from app.services.business_from_description import (
+    BusinessFromDescriptionRequest,
+    create_business_from_description,
+)
 from app.services.business_service import (
     create_business,
     get_businesses_by_owner,
@@ -99,6 +103,24 @@ def create_new_business(
     """ایجاد کسب و کار جدید"""
     owner_id = ctx.get_user_id()
     business = create_business(db, business_data, owner_id)
+    formatted_data = format_datetime_fields(business, request)
+    return success_response(formatted_data, request)
+
+
+@router.post(
+    "/from-description",
+    summary="ایجاد کسب‌وکار از توضیح زبان طبیعی",
+    description="توضیح کاربر را می‌خواند، نام و نوع کسب‌وکار را استخراج می‌کند و کسب‌وکار را می‌سازد. نشست کسب‌وکار لازم نیست.",
+    response_model=SuccessResponse,
+)
+def create_business_from_natural_language(
+    request: Request,
+    payload: BusinessFromDescriptionRequest,
+    ctx: AuthContext = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict:
+    owner_id = ctx.get_user_id()
+    business = create_business_from_description(db, payload.description, owner_id)
     formatted_data = format_datetime_fields(business, request)
     return success_response(formatted_data, request)
 
@@ -413,7 +435,9 @@ async def import_business_from_backup(
                         )
 
                         jm.update(job_id, 90, "Resetting financial state")
-                        finalize_financial_state_after_restore(db, new_business_id)
+                        finalize_financial_state_after_restore(
+                            db, new_business_id, import_mode="new_business"
+                        )
                         register_backup_import(
                             db,
                             user_id=ctx.get_user_id(),

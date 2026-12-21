@@ -35,10 +35,6 @@ from app.services.product_catalog_profile_service import (
     normalize_catalog_specifications,
     validate_catalog_profile_for_publish,
 )
-from app.services.product_inventory_tracking_sync import (
-    product_has_stale_inventory_tracking_lines,
-    sync_product_inventory_tracking_change,
-)
 from app.services.product_supplier_service import (
     load_product_suppliers,
     upsert_product_suppliers,
@@ -574,6 +570,7 @@ def create_product(
                 is_active=payload.is_active if payload.is_active is not None else True,  # پیش‌فرض True
                 general_barcodes=stored_gb_create,
                 is_public_catalog=bool(payload.is_public_catalog),
+                woocommerce_sync_enabled=bool(getattr(payload, "woocommerce_sync_enabled", True)),
                 catalog_public_uuid=str(uuid_module.uuid4()) if payload.is_public_catalog else None,
                 **_catalog_profile_create_kwargs(payload),
             )
@@ -846,8 +843,8 @@ def update_product(
     _validate_item_type_inventory(payload, existing_item_type=item_type)
     # برای default_warehouse_id، بررسی می‌کنیم که آیا در fields_set است یا نه
     default_warehouse_id_updated = 'default_warehouse_id' in fields_set
-    # اگر default_warehouse_id در fields_set است، مقدار آن را استفاده می‌کنیم (حتی اگر null باشد)
-    # در غیر این صورت، مقدار قبلی را نگه می‌داریم
+    # JSON از تب اطلاعات کلی اغلب default_warehouse_id=null می‌فرستد؛
+    # برای کالای غیرخدمت انبار قبلی را نگه می‌داریم مگر مقدار مثبت ارسال شود.
     # Validate and clean unit strings
     main_unit_val = (_validate_unit_string(payload.main_unit) if 'main_unit' in fields_set else obj.main_unit)
     secondary_unit_val = (_validate_unit_string(payload.secondary_unit) if 'secondary_unit' in fields_set else obj.secondary_unit)
@@ -876,18 +873,7 @@ def update_product(
     # اگر code در fields_set نیست یا None است، مقدار قبلی را نگه می‌داریم
     code_to_update = code_value if 'code' in fields_set else None
 
-    old_track_inventory = bool(obj.track_inventory)
     old_track_expiry = bool(getattr(obj, "track_expiry", False))
-    new_track_inventory = (
-        bool(payload.track_inventory)
-        if 'track_inventory' in fields_set and payload.track_inventory is not None
-        else old_track_inventory
-    )
-    track_inventory_changed = (
-        'track_inventory' in fields_set
-        and payload.track_inventory is not None
-        and old_track_inventory != new_track_inventory
-    )
 
     # بررسی تغییر inventory_mode از bulk به unique
     old_inventory_mode = obj.inventory_mode or "bulk"
@@ -1011,10 +997,14 @@ def update_product(
         is_public_catalog=(
             payload.is_public_catalog if payload.is_public_catalog is not None else False
         ) if 'is_public_catalog' in fields_set else None,
+        woocommerce_sync_enabled=(
+            payload.woocommerce_sync_enabled if payload.woocommerce_sync_enabled is not None else True
+        ) if 'woocommerce_sync_enabled' in fields_set else None,
         default_warehouse_id=(
             None if item_type == ProductItemType.SERVICE.value
             else (
-                payload.default_warehouse_id if default_warehouse_id_updated
+                payload.default_warehouse_id
+                if default_warehouse_id_updated and payload.default_warehouse_id is not None
                 else obj.default_warehouse_id
             )
         ),
@@ -1047,23 +1037,9 @@ def update_product(
     if "suppliers" in fields_set:
         upsert_product_suppliers(db, product_id, business_id, payload.suppliers, auto_commit=False)
 
-    if track_inventory_changed or (
-        new_track_inventory
-        and product_has_stale_inventory_tracking_lines(
-            db,
-            business_id=business_id,
-            product_id=product_id,
-            expected_tracked=True,
-        )
-    ):
-        sync_product_inventory_tracking_change(
-            db,
-            business_id=business_id,
-            product_id=product_id,
-            old_track_inventory=old_track_inventory,
-            new_track_inventory=new_track_inventory,
-            user_id=user_id,
-        )
+    # کارت کالا دادهٔ اصلی است. فاکتور/حوالهٔ قطعی را اینجا بازنویسی نمی‌کنیم؛
+    # وگرنه خطای انبار یا لات کالای دیگر همان فاکتور، ذخیره را متوقف می‌کند
+    # و موجودی سال‌های قبل جابه‌جا می‌شود.
 
     if auto_commit:
         try:
@@ -1515,7 +1491,8 @@ def _to_dict(obj: Product, db: Optional[Session] = None) -> Dict[str, Any]:
     if db is not None:
         links = db.query(ProductAttributeLink).filter(ProductAttributeLink.product_id == obj.id).all()
         attribute_ids = [link.attribute_id for link in links]
-    
+    variant_dimensions = _variant_dimensions_payload(db, obj) if db is not None else []
+
     return {
         "id": obj.id,
         "business_id": obj.business_id,
@@ -1546,7 +1523,8 @@ def _to_dict(obj: Product, db: Optional[Session] = None) -> Dict[str, Any]:
         "lead_time_days": obj.lead_time_days,
         "inventory_mode": obj.inventory_mode or "bulk",
         "variant_mode": getattr(obj, "variant_mode", None) or "none",
-        "variant_dimensions": _variant_dimensions_payload(db, obj) if db is not None else [],
+        "variant_dimensions": variant_dimensions,
+        "has_variant_dimensions": bool(variant_dimensions),
         "track_serial": obj.track_serial,
         "track_barcode": obj.track_barcode,
         "track_expiry": bool(getattr(obj, "track_expiry", False)),
@@ -1575,6 +1553,7 @@ def _to_dict(obj: Product, db: Optional[Session] = None) -> Dict[str, Any]:
         "barcode": _legacy_barcode_field_from_general_csv(getattr(obj, "general_barcodes", None)),
         "is_active": obj.is_active if hasattr(obj, 'is_active') else True,  # مقدار پیش‌فرض True در صورت عدم وجود فیلد
         "is_public_catalog": bool(getattr(obj, "is_public_catalog", False)),
+        "woocommerce_sync_enabled": bool(getattr(obj, "woocommerce_sync_enabled", True)),
         "catalog_public_uuid": getattr(obj, "catalog_public_uuid", None),
         **catalog_profile_from_product(obj),
         "suppliers": load_product_suppliers(db, obj.id) if db is not None else [],
@@ -1777,6 +1756,12 @@ def get_item_movements_report(
             
             qty = Decimal(str(mv.get("quantity") or 0))
             movement = mv.get("movement")
+            if str(mv.get("document_type") or "") == "opening_balance":
+                if movement == "in":
+                    opening_balance += qty
+                elif movement == "out":
+                    opening_balance -= qty
+                continue
             
             if movement == "in":
                 total_in += qty

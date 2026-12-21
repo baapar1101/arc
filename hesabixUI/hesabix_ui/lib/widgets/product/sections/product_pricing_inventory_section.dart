@@ -292,6 +292,13 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
           title: Text(t.inventoryControl),
           subtitle: Text(t.inventoryControlHelpSubtitle),
         ),
+        SwitchListTile(
+          value: widget.formData.woocommerceSyncEnabled,
+          onChanged: (value) =>
+              _updateFormData(widget.formData.copyWith(woocommerceSyncEnabled: value)),
+          title: Text(t.productWoocommerceSyncTitle),
+          subtitle: Text(t.productWoocommerceSyncSubtitle),
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
           child: Text(

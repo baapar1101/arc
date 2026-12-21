@@ -17,6 +17,9 @@ from app.services.ai.ai_function_extensions_mcp_support import (
     reply_support_ticket_handler,
     search_support_tickets_handler,
 )
+from app.services.ai.ai_function_extensions_mcp_support_business import (
+    TICKET_READ_WRAPPER_NAMES,
+)
 from app.services.ai.ai_mcp_discovery import (
     AGENT_TOOL_NAME,
     mcp_support_visible_definitions,
@@ -60,6 +63,8 @@ SUPPORT_READ_TOOLS = (
     "list_support_ticket_attachments",
     "get_support_ticket_attachment",
     "suggest_support_ticket_reply",
+    "get_ticket_business_access",
+    *TICKET_READ_WRAPPER_NAMES,
 )
 SUPPORT_WRITE_TOOLS = (
     "upload_support_ticket_attachment",
@@ -74,6 +79,7 @@ SUPPORT_WRITE_TOOLS = (
     "mark_support_ticket_read",
     "bulk_assign_support_tickets",
     "bulk_update_support_ticket_status",
+    "request_ticket_business_access",
 )
 SUPPORT_TOOLS = SUPPORT_READ_TOOLS + SUPPORT_WRITE_TOOLS
 
@@ -105,6 +111,13 @@ def _run(ctx, body):
 
 def _tool_names(definitions):
     return {str((item.get("function") or {}).get("name")) for item in definitions}
+
+
+def test_ticket_read_wrappers_cover_channel_allowlist():
+    from app.services.ai.ai_channel_policy import CHANNEL_TICKET_READ_TOOLS
+    from app.services.ai.ai_function_extensions_mcp_support_business import TICKET_WRAPPER_TO_INNER
+
+    assert set(TICKET_WRAPPER_TO_INNER.values()) == set(CHANNEL_TICKET_READ_TOOLS)
 
 
 def test_support_tools_are_registered_with_strict_isolation_metadata():
@@ -178,6 +191,7 @@ def test_support_mcp_includes_all_tools_for_operator_and_superadmin():
         names = _tool_names(definitions)
         assert set(SUPPORT_TOOLS) <= names
         assert "search_invoices" not in names
+        assert "search_ticket_invoices" in names
         assert "create_invoice" not in names
         assert AGENT_TOOL_NAME not in names
         assert all(
@@ -231,6 +245,33 @@ def test_prepare_support_arguments_remap_customer_user_and_strip_identity():
     assert "confirmation_id" not in cleaned
     assert cleaned["ticket_id"] == 12
     assert cleaned["content"] == "پاسخ"
+
+
+def test_prepare_support_arguments_keeps_business_id_only_for_grant_request():
+    kept = prepare_support_mcp_tool_arguments(
+        {"ticket_id": 3, "business_id": 88},
+        "request_ticket_business_access",
+    )
+    assert kept["business_id"] == 88
+    stripped = prepare_support_mcp_tool_arguments(
+        {"ticket_id": 3, "business_id": 88},
+        "search_ticket_invoices",
+    )
+    assert "business_id" not in stripped
+
+
+def test_ticket_invoice_wrapper_is_ticket_scoped_not_tenant_catalog():
+    from app.services.ai.function_registry import registry
+
+    fn = registry.get_function("search_ticket_invoices")
+    schema = fn.parameters_schema
+    assert schema["additionalProperties"] is False
+    assert "ticket_id" in schema["properties"]
+    assert "business_id" not in schema["properties"]
+    assert "ticket_id" in schema["required"]
+    inner = registry.get_function("search_invoices")
+    assert inner is not None
+    assert inner.category != "support"
 
 
 def test_support_initialize_and_tools_list_include_writes_without_write_scope():

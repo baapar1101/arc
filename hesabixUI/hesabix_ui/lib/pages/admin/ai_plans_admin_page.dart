@@ -198,6 +198,9 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
     final monthlyTokensLimitController = TextEditingController(
       text: plan?.monthlyTokensLimit?.toString() ?? '',
     );
+    final dailyCreditsController = TextEditingController(text: plan?.dailyCredits?.toString() ?? '');
+    final weeklyCreditsController = TextEditingController(text: plan?.weeklyCredits?.toString() ?? '');
+    final monthlyCreditsController = TextEditingController(text: plan?.monthlyCredits?.toString() ?? '');
 
     final monthlyPriceController = TextEditingController();
     final yearlyPriceController = TextEditingController();
@@ -592,6 +595,33 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                               ),
                               keyboardType: TextInputType.number,
                             ),
+                            const SizedBox(height: 16),
+                            TextFormField(
+                              controller: dailyCreditsController,
+                              decoration: const InputDecoration(
+                                isDense: true,
+                                labelText: 'Daily credits',
+                              ),
+                              keyboardType: TextInputType.number,
+                            ),
+                            const SizedBox(height: 16),
+                            TextFormField(
+                              controller: weeklyCreditsController,
+                              decoration: const InputDecoration(
+                                isDense: true,
+                                labelText: 'Weekly credits',
+                              ),
+                              keyboardType: TextInputType.number,
+                            ),
+                            const SizedBox(height: 16),
+                            TextFormField(
+                              controller: monthlyCreditsController,
+                              decoration: const InputDecoration(
+                                isDense: true,
+                                labelText: 'Monthly credits',
+                              ),
+                              keyboardType: TextInputType.number,
+                            ),
                             ],
                             const SizedBox(height: 16),
                             TextFormField(
@@ -658,13 +688,23 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                               };
                               final tl = _parseOptionalInt(tokensLimitController.text);
                               final mtl = _parseOptionalInt(monthlyTokensLimitController.text);
+                              final daily = _parseOptionalInt(dailyCreditsController.text);
+                              final weekly = _parseOptionalInt(weeklyCreditsController.text);
+                              final monthly = _parseOptionalInt(monthlyCreditsController.text);
                               if (isEdit) {
                                 data['tokens_limit'] = tl;
                                 data['monthly_tokens_limit'] = mtl;
+                                data['daily_credits'] = daily;
+                                data['weekly_credits'] = weekly;
+                                data['monthly_credits'] = monthly;
                               } else {
                                 if (tl != null) data['tokens_limit'] = tl;
                                 if (mtl != null) data['monthly_tokens_limit'] = mtl;
+                                if (daily != null) data['daily_credits'] = daily;
+                                if (weekly != null) data['weekly_credits'] = weekly;
+                                if (monthly != null) data['monthly_credits'] = monthly;
                               }
+                              data['price'] = _parseDecimal(monthlyPriceController.text);
                               if (isEdit) {
                                 await _aiService.updateAIPlan(plan.id!, data);
                               } else {
@@ -697,6 +737,9 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
       descriptionController.dispose();
       tokensLimitController.dispose();
       monthlyTokensLimitController.dispose();
+      dailyCreditsController.dispose();
+      weeklyCreditsController.dispose();
+      monthlyCreditsController.dispose();
       monthlyPriceController.dispose();
       yearlyPriceController.dispose();
       payInput1kController.dispose();

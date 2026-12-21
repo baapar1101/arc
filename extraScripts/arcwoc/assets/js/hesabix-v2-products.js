@@ -301,6 +301,50 @@
 			});
 		});
 
+		function runExclusion(exclude) {
+			var ids = getSelectedProductIds();
+			if (!ids.length) {
+				window.alert(window.hesabix_v2_products.strings.noSelection || '');
+				return;
+			}
+			var confirmMsg = exclude
+				? window.hesabix_v2_products.strings.confirmExclude
+				: window.hesabix_v2_products.strings.confirmInclude;
+			if (!window.confirm(confirmMsg || '')) {
+				return;
+			}
+			clearFeedback();
+			$.post(window.hesabix_v2_products.ajax_url, {
+				action: 'hesabix_v2_products_set_exclusion',
+				nonce: window.hesabix_v2_products.nonce,
+				product_ids: ids,
+				exclude: exclude ? 1 : 0,
+			})
+				.done(function (res) {
+					var msg =
+						res && res.data && res.data.message
+							? res.data.message
+							: window.hesabix_v2_products.strings.genericError || '';
+					var cls = res && res.success ? 'notice-success' : 'notice-error';
+					appendFeedback('<div class="notice ' + cls + ' inline"><p>' + msg + '</p></div>');
+					window.location.reload();
+				})
+				.fail(function () {
+					appendFeedback(
+						'<div class="notice notice-error inline"><p>' +
+							(window.hesabix_v2_products.strings.requestFailed || '') +
+							'</p></div>'
+					);
+				});
+		}
+
+		$('#hesabix-v2-products-bulk-exclude').on('click', function () {
+			runExclusion(true);
+		});
+		$('#hesabix-v2-products-bulk-include').on('click', function () {
+			runExclusion(false);
+		});
+
 		$('#hesabix-v2-orphans-select-all').on('change', function () {
 			var on = $(this).is(':checked');
 			$('#hesabix-v2-orphans-table tbody input.hesabix-v2-orphan-cb:not(:disabled)').prop('checked', on);

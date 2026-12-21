@@ -44,6 +44,12 @@ import '../../utils/warehouse_invoice_lines.dart';
 import '../../services/business_menu_preferences_service.dart';
 import '../../widgets/ai/ai_chat_dialog.dart';
 import '../../widgets/ai/ai_quick_start.dart';
+import '../../widgets/ai/desktop/ai_chat_host.dart';
+import '../../widgets/ai/desktop/ai_chat_host_overlay.dart';
+import '../../widgets/ai/desktop/ai_desktop_coach_overlay.dart';
+import '../../widgets/ai/desktop/ai_desktop_session.dart';
+import '../../widgets/ai/desktop/ai_ui_registry.dart';
+import '../../widgets/ai/pet/ai_pet_overlay.dart';
 import '../../widgets/calculator/calculator_dialog.dart';
 import '../../widgets/business/business_shell_glyphs.dart';
 import '../../widgets/telephony/telephony_phone_bar.dart';
@@ -68,6 +74,7 @@ import 'loan_facilities_page.dart';
 import 'business_shell_side_nav_scope.dart';
 import 'pay_page_send_link_dialog.dart';
 import '../../services/business_pay_page_service.dart';
+import '../../widgets/unverified_contact_reminder_banner.dart';
 
 class BusinessShell extends StatefulWidget {
   final int businessId;
@@ -125,6 +132,7 @@ class _BusinessShellState extends State<BusinessShell> {
 
   /// فقط زمانی که `NavigationRail`/ریل کناری برای دسکتاپ نشان داده می‌شود؛ موبایل از drawer استفاده می‌کند.
   bool _desktopRailVisible = true;
+  List<_MenuItem> _lastMenuRoot = const [];
 
   void _onBusinessPanelUiChanged() {
     if (!mounted) return;
@@ -914,6 +922,11 @@ class _BusinessShellState extends State<BusinessShell> {
     _loadBusinessPlugins();
     _loadPayPageEnabled();
     _loadMenuPreferences();
+    AiChatHostController.instance.shellAttached = true;
+    AiDesktopSession.instance.bindShell(
+      navigate: _desktopNavigate,
+      openMenu: _desktopOpenMenu,
+    );
     // به‌روزرسانی خودکار ساعت در نوار بالا هر دقیقه
     _dateTimeUpdateTimer = Timer.periodic(const Duration(minutes: 1), (_) {
       if (mounted) setState(() {});
@@ -922,9 +935,46 @@ class _BusinessShellState extends State<BusinessShell> {
 
   @override
   void dispose() {
+    AiChatHostController.instance.shellAttached = false;
+    AiDesktopSession.instance.unbindShell();
     BusinessPanelUiStore.instance.removeListener(_onBusinessPanelUiChanged);
     _dateTimeUpdateTimer?.cancel();
     super.dispose();
+  }
+
+  Future<void> _desktopNavigate(String relativePath) async {
+    if (!mounted) return;
+    context.go(_bu(relativePath));
+    await WidgetsBinding.instance.endOfFrame;
+  }
+
+  Future<void> _desktopOpenMenu(String targetId) async {
+    if (!mounted) return;
+    var key = targetId.trim();
+    if (key.startsWith('menu.')) key = key.substring(5);
+    setState(() {
+      void walk(List<_MenuItem> items) {
+        for (final item in items) {
+          if (item.key == key && item.type == _MenuItemType.expandable) {
+            _setExpandableMenuOpen(item, true);
+          }
+          final children = item.children;
+          if (children == null) continue;
+          if (children.any((c) => c.key == key)) {
+            _setExpandableMenuOpen(item, true);
+          }
+          walk(children);
+        }
+      }
+
+      walk(_lastMenuRoot);
+    });
+  }
+
+  Widget _aiAnchorMenu(_MenuItem item, Widget child) {
+    final key = item.key;
+    if (key == null || key.startsWith('sep_')) return child;
+    return AiUiAnchor(id: 'menu.$key', child: child);
   }
 
   @override
@@ -934,6 +984,8 @@ class _BusinessShellState extends State<BusinessShell> {
       _pluginsLoaded = false;
       _pluginsLoadedForBusinessId = null;
       _payPageLoadedForBusinessId = null;
+      unawaited(AiDesktopSession.instance.stopByUser());
+      AiChatHostController.instance.forceUnmount();
       unawaited(FiscalYearController.load(widget.businessId));
       _loadBusinessPlugins(force: true);
       _loadPayPageEnabled(force: true);
@@ -2411,6 +2463,7 @@ class _BusinessShellState extends State<BusinessShell> {
         type: _MenuItemType.simple,
       ),
     ];
+    _lastMenuRoot = allMenuItems;
 
     // فیلتر کردن منو بر اساس دسترسی‌ها
     final menuItems = _applyMenuPreferences(_getFilteredMenuItems(allMenuItems));
@@ -2459,6 +2512,11 @@ class _BusinessShellState extends State<BusinessShell> {
         syncPath,
         isDesktop: useRail,
       );
+      final host = AiChatHostController.instance;
+      final onAiChat = syncPath.contains('/ai/chat');
+      if (!onAiChat && host.presentation == AiChatHostPresentation.page) {
+        host.leavePageSurface();
+      }
     });
 
     Future<void> onSelect(int index, {bool longPress = false}) async {
@@ -3100,7 +3158,7 @@ class _BusinessShellState extends State<BusinessShell> {
 
     // Overlayهای تلفن وقتی غیرفعال‌اند SizedBox.shrink برمی‌گردانند (غیر Positioned).
     // Stack با fit پیش‌فرض در قید شل، خودش را به همان صفر جمع می‌کند و ناوبری دیده نمی‌شود.
-    final content = ColoredBox(
+    final pageContent = ColoredBox(
       color: scheme.surface,
       child: SafeArea(
         top: false,
@@ -3122,6 +3180,13 @@ class _BusinessShellState extends State<BusinessShell> {
         ),
       ),
     );
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const UnverifiedContactReminderBanner(),
+        Expanded(child: pageContent),
+      ],
+    );
 
     // Side colors and styles
     final nav = context.shellNav;
@@ -3140,7 +3205,11 @@ class _BusinessShellState extends State<BusinessShell> {
         setDesktopRailVisible: (visible) => setState(() => _desktopRailVisible = visible),
         child: Scaffold(
         appBar: preferredAppBar,
-        body: Row(
+        body: _shellWithPetOverlay(
+        sidebarExtent: _desktopRailVisible
+            ? nav.widthFor(extended: railExtended)
+            : 0,
+        Row(
           children: [
             if (_desktopRailVisible) ...[
             Container(
@@ -3206,7 +3275,9 @@ class _BusinessShellState extends State<BusinessShell> {
                             : activeBg)
                         : Colors.transparent;
                     
-                    return AnimatedContainer(
+                    return _aiAnchorMenu(
+                      child,
+                      AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
                       curve: Curves.easeInOut,
                       child: MouseRegion(
@@ -3271,6 +3342,7 @@ class _BusinessShellState extends State<BusinessShell> {
                           ),
                         ),
                       ),
+                    ),
                     );
                   } else {
                     // آیتم اصلی (ساده، بازشونده، یا جداکننده)
@@ -3445,7 +3517,7 @@ class _BusinessShellState extends State<BusinessShell> {
                         );
                       }
                       
-                      return menuItemWidget;
+                      return _aiAnchorMenu(item, menuItemWidget);
                     }
                   }
                 },
@@ -3455,6 +3527,7 @@ class _BusinessShellState extends State<BusinessShell> {
             ],
             Expanded(child: content),
           ],
+        ),
         ),
       ),
       );
@@ -3531,7 +3604,9 @@ class _BusinessShellState extends State<BusinessShell> {
                       fallbackFg: active ? activeFg : sideFg,
                       fallbackBg: active ? activeBg : Colors.transparent,
                     );
-                    return ListTile(
+                    return _aiAnchorMenu(
+                      item,
+                      ListTile(
                       leading: _buildSidebarMenuIcon(
                         item,
                         color: chrome.fg,
@@ -3567,11 +3642,15 @@ class _BusinessShellState extends State<BusinessShell> {
                         context.pop();
                         onSelect(i);
                       },
+                    ),
                     );
                   } else if (item.type == _MenuItemType.expandable) {
                     // فیلتر کردن زیرآیتم‌ها بر اساس دسترسی
                     final visibleChildren = (item.children ?? []).where((child) => _hasAccessToMenuItem(child)).toList();
-                    return ExpansionTile(
+                    return _aiAnchorMenu(
+                      item,
+                      ExpansionTile(
+                      key: ValueKey('ai-exp-${item.key}-${isExpanded(item)}'),
                       dense: true,
                       visualDensity: VisualDensity.compact,
                       tilePadding: nav.parentPaddingExtended,
@@ -3594,7 +3673,9 @@ class _BusinessShellState extends State<BusinessShell> {
                       },
                       children: visibleChildren.map((child) {
                         final childCanAdd = child.hasAddButton && _canShowMenuAddButton(child);
-                        return ListTile(
+                        return _aiAnchorMenu(
+                          child,
+                          ListTile(
                         leading: SizedBox(width: nav.childIconExtended),
                         title: Text(
                           child.label,
@@ -3615,8 +3696,10 @@ class _BusinessShellState extends State<BusinessShell> {
                           context.pop();
                           onSelectChild(i, item.children!.indexOf(child));
                         },
+                        ),
                         );
                       }).toList(),
+                    ),
                     );
                   }
                   return const SizedBox.shrink();
@@ -3633,7 +3716,7 @@ class _BusinessShellState extends State<BusinessShell> {
           ),
         ),
       ),
-      body: content,
+      body: _shellWithPetOverlay(content),
     ),
       );
   }
@@ -3739,6 +3822,32 @@ class _BusinessShellState extends State<BusinessShell> {
   void _toggleExpandableMenu(_MenuItem item) {
     final key = _expandableMenuKey(item);
     _expandedMenuByKey[key] = !(_expandedMenuByKey[key] ?? false);
+  }
+
+  Widget _shellWithPetOverlay(Widget body, {double sidebarExtent = 0}) {
+    final host = AiChatHostController.instance;
+    if ((host.sidebarExtent - sidebarExtent).abs() >= 0.5) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        AiChatHostController.instance.setSidebarExtent(sidebarExtent);
+      });
+    }
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        body,
+        AiChatHostOverlay(
+          businessId: widget.businessId,
+          authStore: widget.authStore,
+          calendarController: widget.calendarController,
+        ),
+        AiPetOverlay(
+          businessId: widget.businessId,
+          authStore: widget.authStore,
+        ),
+        const AiDesktopCoachOverlay(),
+      ],
+    );
   }
 
   Widget _sidebarAddAffordance({

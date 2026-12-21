@@ -395,6 +395,7 @@ def _apply_product_list_filters(stmt, filters: Any, *, business_id: int):
             "is_sales_taxable",
             "is_purchase_taxable",
             "is_public_catalog",
+            "woocommerce_sync_enabled",
             "auto_update_base_from_fx",
         }:
             col = getattr(Product, field, None)

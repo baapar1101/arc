@@ -8,6 +8,8 @@
 # Requires: API_DOMAIN, UI_DOMAIN, BRANCH, REPO_URL in env or in ${APP_ROOT}/.deploy_env
 # Web build API URL: https if /etc/letsencrypt/live/<API_DOMAIN> exists; else http unless API_PUBLIC_SCHEME is set in env (custom TLS).
 # Telemetry: after success, optional POST to hesabix.ir (HESABIX_TELEMETRY=0 to disable); see scripts/hesabix_telemetry.sh.
+# Support source clone: after git pull, scripts/sync_support_src.sh refreshes /opt/hesabix/support-src
+# to this commit for Grok Build ticket replies (also from API prestart).
 set -euo pipefail
 
 APP_ROOT="${APP_ROOT:-/opt/hesabix}"
@@ -165,6 +167,48 @@ EOF
   log_info "Ensured systemd env: HESABIX_ALLOW_SUDO_JOURNALCTL=1 for hesabix-api."
 }
 
+ensure_support_src_api_env() {
+  local dropin_dir="/etc/systemd/system/hesabix-api.service.d"
+  local dropin_file="${dropin_dir}/45-support-src.conf"
+  local support_src="${HESABIX_SUPPORT_SRC_DIR:-${APP_ROOT}/support-src}"
+  mkdir -p "${dropin_dir}"
+  cat > "${dropin_file}" <<EOF
+[Service]
+Environment=HESABIX_SUPPORT_SRC_DIR=${support_src}
+EOF
+  systemctl daemon-reload
+  log_info "Ensured systemd env: HESABIX_SUPPORT_SRC_DIR=${support_src} for hesabix-api."
+}
+
+ensure_api_resilience() {
+  local installer="${APP_ROOT}/app/hesabixAPI/deployment/systemd/install-api-resilience.sh"
+  if [[ ! -f "${installer}" ]]; then
+    log_info "install-api-resilience.sh not found; skipped."
+    return 0
+  fi
+  chmod +x "${installer}" 2>/dev/null || true
+  if bash "${installer}"; then
+    log_info "Ensured API listen hardening, MemoryMax, and healthcheck timer."
+  else
+    log_info "API resilience installer failed (non-fatal)."
+  fi
+}
+
+ensure_nginx_localhost_connect_timeout() {
+  local conf="$1"
+  [[ -f "$conf" ]] || return 0
+  python3 - "$conf" <<'PY'
+from pathlib import Path
+import sys
+path = Path(sys.argv[1])
+text = path.read_text()
+updated = text.replace("proxy_connect_timeout 60;", "proxy_connect_timeout 5;")
+updated = updated.replace("proxy_connect_timeout 60s;", "proxy_connect_timeout 5s;")
+if updated != text:
+    path.write_text(updated)
+PY
+}
+
 if [[ $EUID -ne 0 ]]; then
   log_err "Please run as root (e.g. sudo hesabix -update)"
   exit 1
@@ -237,10 +281,25 @@ else
 fi
 log_ok "Source updated."
 
+# Keep the ticket-reply source checkout on the same commit as the live app.
+sync_support="${APP_ROOT}/app/scripts/sync_support_src.sh"
+if [[ -f "${sync_support}" ]]; then
+  log_info "Syncing read-only support source clone for ticket replies..."
+  chmod +x "${sync_support}" 2>/dev/null || true
+  if APP_ROOT="${APP_ROOT}" bash "${sync_support}"; then
+    log_ok "Support source clone matches the deployed commit."
+  else
+    log_info "Support source clone sync failed (non-fatal)."
+  fi
+else
+  log_info "scripts/sync_support_src.sh not found; skipped."
+fi
+
 # --- 2. Backend: pip, migrations, restart services ---
 log_info "Step 2: Backend – install deps, migrations, restart services..."
 configure_pip_hesabix_mirror
 ensure_api_journalctl_env
+ensure_support_src_api_env
 api_dir="${APP_ROOT}/app/hesabixAPI"
 if [[ ! -d "${api_dir}/.venv" ]]; then
   log_err "Backend venv not found. Run full deploy first."
@@ -352,9 +411,20 @@ if [[ -f "${ensure_secrets}" ]]; then
   fi
 fi
 chown -R www-data:www-data "${api_dir}"
+ensure_api_resilience
 systemctl daemon-reload
 # Softphone Media Edge holds media_hub in-memory (workers=1); restart with API when installed.
 _hesabix_restart_units=(hesabix-api hesabix-rq-worker hesabix-notification-moderation)
+if [[ -f "${api_dir}/deployment/systemd/hesabix-support-mail.service" ]]; then
+  sed "s|/var/www/arc/hesabixAPI|${api_dir}|g" \
+    "${api_dir}/deployment/systemd/hesabix-support-mail.service" \
+    > /etc/systemd/system/hesabix-support-mail.service
+  systemctl daemon-reload
+  systemctl enable hesabix-support-mail >/dev/null 2>&1 || true
+  _hesabix_restart_units+=(hesabix-support-mail)
+elif [[ "$(systemctl show hesabix-support-mail.service -p LoadState --value 2>/dev/null)" == "loaded" ]]; then
+  _hesabix_restart_units+=(hesabix-support-mail)
+fi
 if [[ "$(systemctl show hesabix-api-media.service -p LoadState --value 2>/dev/null)" == "loaded" ]]; then
   _hesabix_restart_units+=(hesabix-api-media)
 fi
@@ -588,6 +658,47 @@ ensure_ai_chat_sse_location /etc/nginx/sites-available/hesabix-ui.conf
 log_info "Ensured AI chat SSE nginx location (no proxy buffering)."
 ensure_public_pay_u_location /etc/nginx/sites-available/hesabix-api.conf
 ensure_public_pay_u_location /etc/nginx/sites-available/hesabix-ui.conf
+ensure_ai_payment_result_location() {
+  local conf="$1"
+  [[ -f "$conf" ]] || return 0
+  if grep -q 'location = /user/profile/ai-subscription' "$conf"; then
+    return 0
+  fi
+  python3 - "$conf" <<'PY'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+text = path.read_text()
+if "location = /user/profile/ai-subscription" in text:
+    raise SystemExit(0)
+needle = "  location /u/ {"
+if needle not in text:
+    needle = "  location /i/ {"
+if needle not in text:
+    raise SystemExit(0)
+block = """
+  # Public AI plan payment result: bank/ION return, no Flutter login
+  location = /user/profile/ai-subscription {
+    proxy_pass http://127.0.0.1:8000/user/profile/ai-subscription;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Host $host;
+    proxy_set_header X-Forwarded-Port $server_port;
+    proxy_read_timeout 30;
+    proxy_connect_timeout 10;
+    proxy_send_timeout 30;
+  }
+
+"""
+path.write_text(text.replace(needle, block + needle, 1))
+PY
+}
+ensure_ai_payment_result_location /etc/nginx/sites-available/hesabix-api.conf
+ensure_ai_payment_result_location /etc/nginx/sites-available/hesabix-ui.conf
 log_info "Ensured public pay-page nginx location (/u/ -> backend HTML)."
 ensure_api_prefix_wins_static /etc/nginx/sites-available/hesabix-api.conf
 ensure_api_prefix_wins_static /etc/nginx/sites-available/hesabix-ui.conf
@@ -632,6 +743,9 @@ PY
 ensure_voice_ws_nginx /etc/nginx/sites-available/hesabix-api.conf
 ensure_voice_ws_nginx /etc/nginx/sites-available/hesabix-ui.conf
 log_info "Ensured WebSocket nginx location (/ws/ai/voice)."
+ensure_nginx_localhost_connect_timeout /etc/nginx/sites-available/hesabix-api.conf
+ensure_nginx_localhost_connect_timeout /etc/nginx/sites-available/hesabix-ui.conf
+log_info "Ensured nginx localhost upstream connect timeout is 5s."
 # UI: version.json، service worker، flutter_bootstrap.js و main.dart.js بدون کش یک‌سالهٔ immutable
 # اگر هر دو location ورودی JS از قبل باشد، اسکریپت بلافاصله خارج می‌شود و فایل nginx را دست نمی‌زند.
 ensure_ui_nginx="${app_dir}/scripts/ensure_nginx_ui_version_probe.sh"

@@ -10,19 +10,15 @@ class ProductService {
   ProductService({ApiClient? apiClient}) : _api = apiClient ?? ApiClient();
 
   /// فیلدهای لیستی/ساختاریافته باید به JSON تبدیل شوند؛ در غیر این صورت
-  /// `.toString()` در Dart خروجی نامعتبر مثل `[uuid]` تولید می‌کند.
+  /// `.toString()` در Dart خروجی نامعتبر مثل `[uuid]` یا `{quantity: 1}` تولید می‌کند.
   static Map<String, dynamic> _prepareMultipartPayload(Map<String, dynamic> payload) {
     final prepared = Map<String, dynamic>.from(payload);
-    for (final key in const [
-      'attribute_ids',
-      'catalog_gallery_file_ids',
-      'catalog_specifications',
-    ]) {
-      final value = prepared[key];
+    prepared.updateAll((key, value) {
       if (value is List || value is Map) {
-        prepared[key] = jsonEncode(value);
+        return jsonEncode(value);
       }
-    }
+      return value;
+    });
     return prepared;
   }
 

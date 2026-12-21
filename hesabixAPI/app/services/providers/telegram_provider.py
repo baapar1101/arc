@@ -9,6 +9,47 @@ from app.core.settings import get_settings
 
 logger = structlog.get_logger()
 
+# مسیر خروجی Bot API. وب‌هوک ورودی جداست: Xray محلی فقط خروجی است.
+TELEGRAM_OUTBOUND_INTERMEDIARY = "intermediary"
+TELEGRAM_OUTBOUND_LOCAL_PROXY = "local_proxy"
+TELEGRAM_OUTBOUND_DIRECT = "direct"
+TELEGRAM_OUTBOUND_MODES = frozenset({
+	TELEGRAM_OUTBOUND_INTERMEDIARY,
+	TELEGRAM_OUTBOUND_LOCAL_PROXY,
+	TELEGRAM_OUTBOUND_DIRECT,
+})
+DEFAULT_TELEGRAM_LOCAL_PROXY = "http://127.0.0.1:10809"
+
+
+def resolve_telegram_outbound_mode(proxy_config: Dict[str, Any] | None) -> str:
+	"""حالت صریح بر پرچم قدیمی enabled اولویت دارد."""
+	cfg = proxy_config or {}
+	mode = str(cfg.get("mode") or "").strip().lower()
+	if mode in TELEGRAM_OUTBOUND_MODES:
+		return mode
+	if cfg.get("enabled") and str(cfg.get("base_url") or "").strip():
+		return TELEGRAM_OUTBOUND_INTERMEDIARY
+	return TELEGRAM_OUTBOUND_DIRECT
+
+
+def webhook_uses_intermediary(proxy_config: Dict[str, Any] | None) -> bool:
+	"""پیام ورودی تلگرام به سرور ایران نمی‌رسد. واسط و پروکسی محلی وب‌هوک را روی سرور واسط نگه می‌دارند."""
+	cfg = proxy_config or {}
+	if not str(cfg.get("base_url") or "").strip():
+		return False
+	return resolve_telegram_outbound_mode(cfg) in {
+		TELEGRAM_OUTBOUND_INTERMEDIARY,
+		TELEGRAM_OUTBOUND_LOCAL_PROXY,
+	}
+
+
+def normalize_local_proxy_url(value: str | None) -> str:
+	raw = (value or "").strip() or DEFAULT_TELEGRAM_LOCAL_PROXY
+	parsed = parse.urlparse(raw)
+	if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+		raise ValueError("invalid local proxy url")
+	return raw
+
 
 class TelegramProvider:
 	def __init__(self, *, bot_token: str | None = None, proxy_config: Dict[str, Any] | None = None) -> None:
@@ -22,8 +63,66 @@ class TelegramProvider:
 	def is_configured(self) -> bool:
 		return bool(self.bot_token)
 
+	def outbound_mode(self) -> str:
+		return resolve_telegram_outbound_mode(self.proxy_config)
+
 	def _proxy_enabled(self) -> bool:
-		return bool(self.proxy_config.get("enabled") and self.proxy_config.get("base_url"))
+		if self.outbound_mode() != TELEGRAM_OUTBOUND_INTERMEDIARY:
+			return False
+		return bool(str(self.proxy_config.get("base_url") or "").strip())
+
+	def _local_proxy_url(self) -> str:
+		try:
+			return normalize_local_proxy_url(self.proxy_config.get("local_proxy_url"))
+		except ValueError:
+			return DEFAULT_TELEGRAM_LOCAL_PROXY
+
+	def _local_proxy_map(self) -> Dict[str, str]:
+		local_url = self._local_proxy_url()
+		return {"http": local_url, "https": local_url}
+
+	def _open_url(self, req, timeout: int, *, proxies: Dict[str, str] | None):
+		opener = request.build_opener(request.ProxyHandler(proxies or {}))
+		return opener.open(req, timeout=timeout)
+
+	def _urlopen(self, req, timeout: int = 10):
+		"""direct و سرور واسط پروکسی محیطی را نادیده می‌گیرند تا با حالت پروکسی محلی قاطی نشوند."""
+		mode = self.outbound_mode()
+		proxies: Dict[str, str] = {}
+		if mode == TELEGRAM_OUTBOUND_LOCAL_PROXY:
+			proxies = self._local_proxy_map()
+		logger.info(
+			"telegram_outbound_open",
+			mode=mode,
+			local_proxy=bool(proxies),
+		)
+		return self._open_url(req, timeout, proxies=proxies)
+
+	def _read_http_bytes(
+		self,
+		req,
+		timeout: int,
+		*,
+		proxies: Dict[str, str] | None,
+		event: str,
+	) -> bytes:
+		try:
+			with self._open_url(req, timeout, proxies=proxies) as resp:
+				status = getattr(resp, "status", None)
+				if status is None and hasattr(resp, "getcode"):
+					status = resp.getcode()
+				if status not in (None, 200):
+					logger.error(event, status=status)
+					return b""
+				return resp.read() or b""
+		except Exception as exc:
+			logger.error(event, error=str(exc))
+			return b""
+
+	def _telegram_cdn_url(self, path: str) -> str:
+		token = self.bot_token
+		assert token
+		return f"https://api.telegram.org/file/bot{token}/{path}"
 
 	def _proxy_request(self, method: str, payload: Dict[str, Any]) -> tuple[bool, str | None]:
 		if not self._proxy_enabled():
@@ -48,7 +147,7 @@ class TelegramProvider:
 			req.add_header("X-Proxy-Key", str(api_key))
 		
 		try:
-			with request.urlopen(req, timeout=10) as resp:
+			with self._urlopen(req, timeout=10) as resp:
 				raw = resp.read().decode("utf-8")
 				http_code = resp.getcode()
 				
@@ -116,7 +215,7 @@ class TelegramProvider:
 		req = request.Request(url, data=body, method="POST")
 		req.add_header("Content-Type", "application/json")
 		try:
-			with request.urlopen(req, timeout=10) as resp:
+			with self._urlopen(req, timeout=10) as resp:
 				raw = resp.read().decode("utf-8")
 				j = json.loads(raw)
 				return bool(j.get("ok"))
@@ -161,13 +260,86 @@ class TelegramProvider:
 		req = request.Request(url, data=body, method="POST")
 		req.add_header("Content-Type", "application/json")
 		try:
-			with request.urlopen(req, timeout=10) as resp:
+			with self._urlopen(req, timeout=10) as resp:
 				if resp.status != 200:
 					return False
 				raw = resp.read().decode("utf-8")
 				j = json.loads(raw)
 				return bool(j.get("ok"))
 		except Exception:
+			return False
+
+	def send_document(
+		self,
+		chat_id: int,
+		file_bytes: bytes,
+		filename: str,
+		caption: str | None = None,
+		*,
+		as_photo: bool = False,
+	) -> bool:
+		"""ارسال فایل یا تصویر به چت تلگرام."""
+		if not self.is_configured() or not file_bytes:
+			return False
+		method = "sendPhoto" if as_photo else "sendDocument"
+		field = "photo" if as_photo else "document"
+		caption_text = str(caption).strip()[:1024] if caption and str(caption).strip() else None
+		safe_name = (filename or "file.bin").replace('"', "")
+		if self._proxy_enabled():
+			import base64
+
+			payload: Dict[str, Any] = {
+				"chat_id": int(chat_id),
+				"filename": safe_name,
+				"document_base64": base64.b64encode(file_bytes).decode("ascii"),
+			}
+			if caption_text:
+				payload["caption"] = caption_text
+			ok, _ = self._proxy_request(method, payload)
+			if ok:
+				return True
+			logger.warning("telegram_send_document_proxy_fallback", method=method)
+		return self._send_multipart_file(
+			chat_id=int(chat_id),
+			method=method,
+			field=field,
+			file_bytes=file_bytes,
+			filename=safe_name,
+			caption=caption_text,
+		)
+
+	def _send_multipart_file(
+		self,
+		*,
+		chat_id: int,
+		method: str,
+		field: str,
+		file_bytes: bytes,
+		filename: str,
+		caption: str | None,
+	) -> bool:
+		token = self.bot_token
+		assert token
+		url = f"https://api.telegram.org/bot{token}/{method}"
+		try:
+			import httpx
+
+			data: Dict[str, Any] = {"chat_id": str(chat_id)}
+			if caption:
+				data["caption"] = caption
+			files = {field: (filename, file_bytes, "application/octet-stream")}
+			proxies = None
+			if self.outbound_mode() == TELEGRAM_OUTBOUND_LOCAL_PROXY or self._proxy_enabled():
+				proxy_url = self._local_proxy_url()
+				proxies = {"http://": proxy_url, "https://": proxy_url}
+			with httpx.Client(timeout=120.0, proxy=None if not proxies else proxies.get("https://")) as client:
+				resp = client.post(url, data=data, files=files)
+			if resp.status_code != 200:
+				logger.warning("telegram_send_document_http", status=resp.status_code, body=resp.text[:400])
+				return False
+			return bool(resp.json().get("ok"))
+		except Exception as exc:
+			logger.error("telegram_send_document_exception", error=str(exc))
 			return False
 
 	def send_chat_action(self, chat_id: int, action: str = "typing") -> bool:
@@ -190,7 +362,7 @@ class TelegramProvider:
 		req = request.Request(url, data=body, method="POST")
 		req.add_header("Content-Type", "application/json")
 		try:
-			with request.urlopen(req, timeout=5) as resp:
+			with self._urlopen(req, timeout=5) as resp:
 				if resp.status != 200:
 					return False
 				raw = resp.read().decode("utf-8")
@@ -238,7 +410,7 @@ class TelegramProvider:
 		req = request.Request(url, data=body, method="POST")
 		req.add_header("Content-Type", "application/json")
 		try:
-			with request.urlopen(req, timeout=10) as resp:
+			with self._urlopen(req, timeout=10) as resp:
 				if resp.status != 200:
 					return False
 				raw = resp.read().decode("utf-8")
@@ -279,7 +451,7 @@ class TelegramProvider:
 		req = request.Request(url, data=body, method="POST")
 		req.add_header("Content-Type", "application/json")
 		try:
-			with request.urlopen(req, timeout=10) as resp:
+			with self._urlopen(req, timeout=10) as resp:
 				if resp.status != 200:
 					return False
 				raw = resp.read().decode("utf-8")
@@ -322,7 +494,7 @@ class TelegramProvider:
 		req = request.Request(url, data=body, method="POST")
 		req.add_header("Content-Type", "application/json")
 		try:
-			with request.urlopen(req, timeout=10) as resp:
+			with self._urlopen(req, timeout=10) as resp:
 				if resp.status != 200:
 					return False
 				raw = resp.read().decode("utf-8")
@@ -347,6 +519,7 @@ class TelegramProvider:
 			webhook_url=url,
 			has_secret_token=bool(secret_token),
 			drop_pending_updates=drop_pending_updates,
+			outbound_mode=self.outbound_mode(),
 			proxy_enabled=self._proxy_enabled()
 		)
 		
@@ -366,7 +539,7 @@ class TelegramProvider:
 		req.add_header("Content-Type", "application/json")
 		
 		try:
-			with request.urlopen(req, timeout=10) as resp:
+			with self._urlopen(req, timeout=10) as resp:
 				http_code = resp.getcode()
 				raw = resp.read().decode("utf-8")
 				
@@ -406,4 +579,92 @@ class TelegramProvider:
 			)
 			return False, str(exc)
 
+	def _proxy_headers(self) -> dict[str, str]:
+		headers = {"Content-Type": "application/json"}
+		api_key = self.proxy_config.get("api_key")
+		if api_key:
+			headers["X-Proxy-Key"] = str(api_key)
+		return headers
 
+	def _call_bot_api(self, method: str, payload: Dict[str, Any], *, timeout: int = 15) -> Dict[str, Any]:
+		if not self.is_configured():
+			return {"ok": False, "description": "bot_not_configured"}
+		if self._proxy_enabled():
+			base_url = str(self.proxy_config.get("base_url")).rstrip("/")
+			url = f"{base_url}/telegram/send"
+			body = json.dumps({"method": method, "payload": payload}, ensure_ascii=False).encode("utf-8")
+			req = request.Request(url, data=body, method="POST")
+			for key, value in self._proxy_headers().items():
+				req.add_header(key, value)
+			try:
+				with self._urlopen(req, timeout=timeout) as resp:
+					raw = resp.read().decode("utf-8")
+					return json.loads(raw)
+			except Exception as exc:
+				logger.error("telegram_bot_api_proxy_exception", method=method, error=str(exc))
+				return {"ok": False, "description": str(exc)}
+		token = self.bot_token
+		assert token
+		url = f"https://api.telegram.org/bot{token}/{method}"
+		body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+		req = request.Request(url, data=body, method="POST")
+		req.add_header("Content-Type", "application/json")
+		try:
+			with self._urlopen(req, timeout=timeout) as resp:
+				return json.loads(resp.read().decode("utf-8"))
+		except Exception as exc:
+			logger.error("telegram_bot_api_exception", method=method, error=str(exc))
+			return {"ok": False, "description": str(exc)}
+
+	def get_file(self, file_id: str) -> Dict[str, Any]:
+		"""متادیتای فایل تلگرام (file_path برای دانلود)."""
+		j = self._call_bot_api("getFile", {"file_id": str(file_id)})
+		if not j.get("ok"):
+			logger.error("telegram_get_file_failed", file_id=file_id, response=j)
+			return {}
+		result = j.get("result") or {}
+		return result if isinstance(result, dict) else {}
+
+	def download_file(self, file_path: str) -> bytes:
+		"""دانلود بایت فایل از file_path خروجی getFile."""
+		path = str(file_path or "").lstrip("/")
+		if not path or ".." in path:
+			return b""
+		if self._proxy_enabled():
+			base_url = str(self.proxy_config.get("base_url")).rstrip("/")
+			url = f"{base_url}/telegram/file"
+			body = json.dumps({"file_path": path}, ensure_ascii=False).encode("utf-8")
+			req = request.Request(url, data=body, method="POST")
+			for key, value in self._proxy_headers().items():
+				req.add_header(key, value)
+			data = self._read_http_bytes(
+				req,
+				30,
+				proxies={},
+				event="telegram_download_proxy_exception",
+			)
+			if data:
+				return data
+			# هاست واسط ممکن است /telegram/file را rewrite نکرده باشد؛ از Xray محلی به CDN تلگرام می‌رویم.
+			logger.warning("telegram_download_fallback_local_proxy")
+			cdn_req = request.Request(self._telegram_cdn_url(path), method="GET")
+			return self._read_http_bytes(
+				cdn_req,
+				30,
+				proxies=self._local_proxy_map(),
+				event="telegram_download_local_proxy_exception",
+			)
+		cdn_req = request.Request(self._telegram_cdn_url(path), method="GET")
+		if self.outbound_mode() == TELEGRAM_OUTBOUND_LOCAL_PROXY:
+			return self._read_http_bytes(
+				cdn_req,
+				30,
+				proxies=self._local_proxy_map(),
+				event="telegram_download_local_proxy_exception",
+			)
+		return self._read_http_bytes(
+			cdn_req,
+			30,
+			proxies={},
+			event="telegram_download_exception",
+		)

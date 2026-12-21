@@ -138,7 +138,12 @@ class OpenAIProvider(AIProviderBase):
             raise ApiError("RATE_LIMIT_EXCEEDED", "RATE_LIMIT_EXCEEDED",
                 http_status=429,
             ) from e
-        if "debtor" in el or "insufficient" in el and "balance" in el:
+        if (
+            "debtor" in el
+            or ("insufficient" in el and "balance" in el)
+            or ("account" in el and "balance" in el)
+            or ("check your" in el and "balance" in el)
+        ):
             raise ApiError("AI_PROVIDER_BILLING", "AI_PROVIDER_BILLING"
                 "لطفاً حساب را شارژ کنید یا مدل/ارائه‌دهنده دیگری تنظیم کنید.",
                 http_status=402,
@@ -175,11 +180,13 @@ class OpenAIProvider(AIProviderBase):
 
         from app.services.ai.chat_message_builder import repair_llm_tool_messages
 
-        api_messages = repair_llm_tool_messages(
-            [
-                {k: v for k, v in msg.items() if not str(k).startswith("_")}
-                for msg in messages
-            ]
+        api_messages = flatten_file_parts_for_chat(
+            repair_llm_tool_messages(
+                [
+                    {k: v for k, v in msg.items() if not str(k).startswith("_")}
+                    for msg in messages
+                ]
+            )
         )
         cache_policy = extract_prompt_cache_policy(provider_extra)
         if cache_policy:
@@ -487,6 +494,63 @@ def _parse_tool_arguments(raw: Any) -> Dict[str, Any]:
     return {}
 
 
+def flatten_file_parts_for_chat(messages: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """قطعه‌های type=file داخلی را برای Chat Completions به متن تبدیل می‌کند."""
+    flattened: List[Dict[str, Any]] = []
+    for msg in messages:
+        content = msg.get("content")
+        if not isinstance(content, list):
+            flattened.append(msg)
+            continue
+        parts: List[Any] = []
+        for item in content:
+            if isinstance(item, dict) and item.get("type") == "file":
+                info = item.get("file") if isinstance(item.get("file"), dict) else {}
+                name = str(info.get("filename") or "file")
+                parts.append({"type": "text", "text": f"[فایل پیوست‌شده: {name}]"})
+            else:
+                parts.append(item)
+        cloned = dict(msg)
+        cloned["content"] = parts
+        flattened.append(cloned)
+    return flattened
+
+
+def _anthropic_user_content(content: Any) -> Any:
+    if not isinstance(content, list):
+        return content or ""
+    blocks: List[Dict[str, Any]] = []
+    for item in content:
+        if isinstance(item, str) and item.strip():
+            blocks.append({"type": "text", "text": item})
+            continue
+        if not isinstance(item, dict):
+            continue
+        kind = item.get("type")
+        if kind == "text":
+            text = str(item.get("text") or "")
+            if text:
+                blocks.append({"type": "text", "text": text})
+        elif kind == "image_url":
+            raw = item.get("image_url")
+            url = raw.get("url") if isinstance(raw, dict) else raw
+            url = str(url or "")
+            if url.startswith("data:") and ";base64," in url:
+                header, data = url.split(";base64,", 1)
+                mime = header[5:] or "image/jpeg"
+                blocks.append(
+                    {
+                        "type": "image",
+                        "source": {"type": "base64", "media_type": mime, "data": data},
+                    }
+                )
+        elif kind == "file":
+            info = item.get("file") if isinstance(item.get("file"), dict) else {}
+            name = str(info.get("filename") or "file")
+            blocks.append({"type": "text", "text": f"[فایل پیوست‌شده: {name}]"})
+    return blocks or ""
+
+
 def _openai_messages_to_anthropic(
     messages: List[Dict[str, Any]],
 ) -> tuple[Optional[str], List[Dict[str, Any]]]:
@@ -502,7 +566,7 @@ def _openai_messages_to_anthropic(
         msg = non_system[i]
         role = msg.get("role")
         if role == "user":
-            body.append({"role": "user", "content": msg.get("content") or ""})
+            body.append({"role": "user", "content": _anthropic_user_content(msg.get("content"))})
             i += 1
         elif role == "assistant":
             if msg.get("tool_calls"):
@@ -966,13 +1030,119 @@ class LocalProvider(AIProviderBase):
             raise
 
 
+class GrokBuildProvider(AIProviderBase):
+    """پاسخ متنی از طریق Grok Build (Cursor SDK). ابزار حسابیکس به این مسیر داده نمی‌شود.
+
+    اگر کلون فقط‌خواندنی سورس (`HESABIX_SUPPORT_SRC_DIR`) موجود باشد، ایجنت
+    می‌تواند با read/grep مسیر منو و دکمه را از روی کد پیدا کند. شل و ویرایش فایل ممنوع است.
+    """
+
+    def chat_completion(
+        self,
+        messages: List[Dict[str, Any]],
+        model: str,
+        max_tokens: int,
+        temperature: float,
+        tools: Optional[List[Dict[str, Any]]] = None,
+        reasoning_effort: Optional[str] = None,
+        provider_extra: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        import shutil
+        import tempfile
+
+        from app.services.ai.grok_build_login import apply_grok_runtime_env
+        from app.services.ai.grok_build_support_src import (
+            SUPPORT_SRC_ALLOWED_TOOLS,
+            SUPPORT_SRC_DISALLOWED_TOOLS,
+            SUPPORT_SRC_INSTRUCTIONS,
+            resolve_support_src_dir,
+        )
+
+        apply_grok_runtime_env()
+        try:
+            from cursor_sdk import Agent, AgentOptions, LocalAgentOptions
+        except ImportError as exc:
+            raise RuntimeError(
+                "cursor-sdk is not installed. Install it in the API environment to use Grok Build."
+            ) from exc
+
+        lines = []
+        for message in messages:
+            role = str(message.get("role") or "user")
+            content = str(message.get("content") or "").strip()
+            if content:
+                lines.append(f"{role}:\n{content}")
+        prompt = "\n\n".join(lines) or "Reply briefly."
+        chosen = (model or "").strip() or "composer-2.5"
+        source_root = resolve_support_src_dir()
+        cleanup_workspace = False
+        if source_root is not None:
+            workspace = str(source_root)
+            agent_tools = list(SUPPORT_SRC_ALLOWED_TOOLS)
+            prompt = f"{SUPPORT_SRC_INSTRUCTIONS.strip()}\n\n{prompt}"
+            logger.info("Grok Build ticket reply using support source at %s", workspace)
+        else:
+            workspace = tempfile.mkdtemp(prefix="hesabix-grok-")
+            cleanup_workspace = True
+            agent_tools = []
+            logger.warning(
+                "Grok Build ticket reply has no support source checkout; "
+                "UI paths will be guessed. Run scripts/sync_support_src.sh."
+            )
+        try:
+            result = Agent.prompt(
+                prompt,
+                AgentOptions(
+                    api_key=self.api_key,
+                    model=chosen,
+                    name="hesabix-ticket-reply",
+                    tools=agent_tools,
+                    disallowed_tools=list(SUPPORT_SRC_DISALLOWED_TOOLS),
+                    local=LocalAgentOptions(cwd=workspace, setting_sources=[]),
+                ),
+            )
+        finally:
+            if cleanup_workspace:
+                shutil.rmtree(workspace, ignore_errors=True)
+        status = getattr(result, "status", None)
+        text = (getattr(result, "result", None) or "").strip()
+        if status not in (None, "finished") or not text:
+            detail = getattr(result, "error_message", None) or status or "empty"
+            raise RuntimeError(f"Grok Build reply failed: {detail}")
+        return {
+            "message": {"role": "assistant", "content": text, "function_calls": None},
+            "usage": {},
+        }
+
+    def estimate_tokens(self, text: str) -> int:
+        return max(1, len(text or "") // 4)
+
+    async def chat_completion_stream(
+        self,
+        messages: List[Dict[str, Any]],
+        model: str,
+        max_tokens: int,
+        temperature: float,
+        tools: Optional[List[Dict[str, Any]]] = None,
+        reasoning_effort: Optional[str] = None,
+        tool_choice: Optional[Any] = None,
+    ) -> AsyncGenerator[Dict[str, Any], None]:
+        completed = self.chat_completion(
+            messages, model, max_tokens, temperature, tools, reasoning_effort
+        )
+        content = (completed.get("message") or {}).get("content") or ""
+        if content:
+            yield {"delta": {"content": content}, "done": False}
+        yield {"delta": {"content": ""}, "usage": completed.get("usage") or {}, "done": True}
+
+
 def create_provider(
     provider_type: str,
     api_key: str,
     api_base_url: Optional[str] = None
 ) -> AIProviderBase:
     """ایجاد provider بر اساس نوع"""
-    if provider_type == "openai":
+    if provider_type in ("openai", "custom"):
         return OpenAIProvider(api_key, api_base_url)
     elif provider_type == "anthropic":
         return AnthropicProvider(api_key, api_base_url)
@@ -980,6 +1150,8 @@ def create_provider(
         if not api_base_url:
             raise ValueError("api_base_url is required for local provider")
         return LocalProvider(api_key, api_base_url)
+    elif provider_type == "grok_build":
+        return GrokBuildProvider(api_key, api_base_url)
     else:
         raise ValueError(f"Unknown provider type: {provider_type}")
 

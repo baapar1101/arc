@@ -1,7 +1,7 @@
 # Removed __future__ annotations to fix OpenAPI schema generation
 
-from typing import List
-from fastapi import APIRouter, Depends, HTTPException, status, Request
+from typing import List, Optional
+from fastapi import APIRouter, Depends, HTTPException, status, Request, Body
 from adapters.api.v1.support.dependencies import require_end_user_support_open
 from sqlalchemy.orm import Session
 
@@ -15,6 +15,7 @@ from adapters.api.v1.support.schemas import (
     TicketResponse,
     MessageResponse,
     SubmitCsatRequest,
+    TicketBusinessGrantDecideRequest,
 )
 from app.core.auth_dependency import get_current_user, AuthContext
 from app.services.support.support_attachment_service import SupportAttachmentService
@@ -123,7 +124,24 @@ async def create_ticket(
         "is_internal": False
     }
     
+    grant_service = None
+    grant_business_id = ticket_request.grant_business_id
+    if grant_business_id:
+        from app.services.support.ticket_business_grant_service import TicketBusinessGrantService
+
+        grant_service = TicketBusinessGrantService(db)
+        grant_service.assert_owner_can_use_business(
+            current_user.get_user_id(),
+            int(grant_business_id),
+        )
+
     ticket = ticket_repo.create(ticket_data)
+    if grant_service is not None and grant_business_id:
+        grant_service.grant_on_create(
+            ticket,
+            current_user.get_user_id(),
+            int(grant_business_id),
+        )
     increment_hybrid_quota_if_needed(db, current_user.get_user_id(), entitlement)
     try:
         db.commit()
@@ -187,10 +205,16 @@ async def create_ticket(
         broadcast_ticket_created(db, ticket)
     except Exception:
         pass
+
+    from app.services.support.ticket_auto_reply_service import schedule_ticket_auto_reply
+    from app.services.system_settings_service import is_support_ticket_auto_reply_enabled
+
+    schedule_ticket_auto_reply(ticket.id)
     
     # Format datetime fields based on calendar type
     ticket_data = ticket_response_dict(ticket_with_details, db)
     formatted_data = format_datetime_fields(ticket_data, request)
+    formatted_data["auto_reply_pending"] = bool(is_support_ticket_auto_reply_enabled(db))
     
     return success_response(formatted_data, request)
 
@@ -217,6 +241,25 @@ async def get_ticket(
     ticket_data = ticket_response_dict(ticket, db)
     formatted_data = format_datetime_fields(ticket_data, request)
     
+    return success_response(formatted_data, request)
+
+
+@router.post("/{ticket_id}/request-human", response_model=SuccessResponse)
+async def request_human_support(
+    request: Request,
+    ticket_id: int,
+    _require_support: None = Depends(require_end_user_support_open),
+    current_user: AuthContext = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """سپردن ادامهٔ تیکت به پشتیبان انسانی و توقف پاسخ خودکار."""
+    from app.services.support.ticket_auto_reply_service import TicketAutoReplyService
+
+    TicketAutoReplyService(db).handoff(ticket_id, current_user.get_user_id())
+    ticket_repo = TicketRepository(db)
+    ticket = ticket_repo.get_ticket_with_details(ticket_id, current_user.get_user_id())
+    ticket_data = ticket_response_dict(ticket, db)
+    formatted_data = format_datetime_fields(ticket_data, request)
     return success_response(formatted_data, request)
 
 
@@ -251,6 +294,86 @@ async def reopen_ticket(
     ticket_data = ticket_response_dict(ticket, db)
     formatted_data = format_datetime_fields(ticket_data, request)
     return success_response(formatted_data, request)
+
+
+@router.get("/{ticket_id}/business-access", response_model=SuccessResponse)
+async def get_ticket_business_access(
+    request: Request,
+    ticket_id: int,
+    _require_support: None = Depends(require_end_user_support_open),
+    current_user: AuthContext = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    from app.services.support.ticket_business_grant_service import TicketBusinessGrantService
+
+    access = TicketAccessService(db)
+    ticket = access.get_user_ticket(ticket_id, current_user.get_user_id())
+    data = TicketBusinessGrantService(db).describe(ticket, include_candidates=True)
+    return success_response(format_datetime_fields(data, request), request)
+
+
+@router.post("/{ticket_id}/business-access/approve", response_model=SuccessResponse)
+async def approve_ticket_business_access(
+    request: Request,
+    ticket_id: int,
+    body: Optional[TicketBusinessGrantDecideRequest] = Body(default=None),
+    _require_support: None = Depends(require_end_user_support_open),
+    current_user: AuthContext = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    from app.services.support.ticket_business_grant_service import TicketBusinessGrantService
+
+    service = TicketBusinessGrantService(db)
+    grant = service.approve(
+        ticket_id,
+        current_user.get_user_id(),
+        body.grant_id if body else None,
+    )
+    ticket = service.access.get_user_ticket(ticket_id, current_user.get_user_id())
+    data = service.describe(ticket, include_candidates=True)
+    data["grant_id"] = grant.id
+    return success_response(format_datetime_fields(data, request), request)
+
+
+@router.post("/{ticket_id}/business-access/deny", response_model=SuccessResponse)
+async def deny_ticket_business_access(
+    request: Request,
+    ticket_id: int,
+    body: Optional[TicketBusinessGrantDecideRequest] = Body(default=None),
+    _require_support: None = Depends(require_end_user_support_open),
+    current_user: AuthContext = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    from app.services.support.ticket_business_grant_service import TicketBusinessGrantService
+
+    service = TicketBusinessGrantService(db)
+    grant = service.deny(
+        ticket_id,
+        current_user.get_user_id(),
+        body.grant_id if body else None,
+    )
+    ticket = service.access.get_user_ticket(ticket_id, current_user.get_user_id())
+    data = service.describe(ticket, include_candidates=True)
+    data["grant_id"] = grant.id
+    return success_response(format_datetime_fields(data, request), request)
+
+
+@router.post("/{ticket_id}/business-access/revoke", response_model=SuccessResponse)
+async def revoke_ticket_business_access(
+    request: Request,
+    ticket_id: int,
+    _require_support: None = Depends(require_end_user_support_open),
+    current_user: AuthContext = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    from app.services.support.ticket_business_grant_service import TicketBusinessGrantService
+
+    service = TicketBusinessGrantService(db)
+    grant = service.revoke(ticket_id, current_user.get_user_id())
+    ticket = service.access.get_user_ticket(ticket_id, current_user.get_user_id())
+    data = service.describe(ticket, include_candidates=True)
+    data["grant_id"] = grant.id
+    return success_response(format_datetime_fields(data, request), request)
 
 
 @router.get("/{ticket_id}/events", response_model=SuccessResponse)
@@ -369,6 +492,16 @@ async def send_message(
     attachment_repo = AttachmentRepository(db)
     message_data = serialize_message(message, attachment_repo)
     formatted_data = format_datetime_fields(message_data, request)
+
+    from app.services.support.ticket_auto_reply_service import schedule_ticket_auto_reply
+    from app.services.system_settings_service import is_support_ticket_auto_reply_enabled
+
+    schedule_ticket_auto_reply(ticket.id)
+    formatted_data["auto_reply_pending"] = bool(
+        is_support_ticket_auto_reply_enabled(db)
+        and not bool(getattr(ticket, "human_requested", False))
+        and not (ticket.status and ticket.status.is_final)
+    )
     
     return success_response(formatted_data, request)
 

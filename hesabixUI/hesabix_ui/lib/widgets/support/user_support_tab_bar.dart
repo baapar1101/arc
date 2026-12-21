@@ -15,9 +15,9 @@ class UserSupportTabBar extends StatelessWidget {
   });
 
   static get _tabs => <(UserSupportTab, String, IconData)>[
-    (UserSupportTab.all, appL10n().expiryReportAllStatuses, Icons.inbox_rounded),
+    (UserSupportTab.all, appL10n().supportTabAll, Icons.inbox_rounded),
     (UserSupportTab.open, appL10n().open, Icons.lock_open_rounded),
-    (UserSupportTab.unread, appL10n().payPageAbuseStatusNew, Icons.mark_email_unread_rounded),
+    (UserSupportTab.unread, appL10n().supportTabUnread, Icons.mark_email_unread_rounded),
     (UserSupportTab.waiting, appL10n().usrSupAwaitingReply, Icons.schedule_rounded),
     (UserSupportTab.resolved, appL10n().oaClosed, Icons.check_circle_outline_rounded),
   ];

@@ -3,6 +3,7 @@ import 'package:hesabix_ui/models/product_form_data.dart';
 import 'package:hesabix_ui/models/product_supplier_item.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/controllers/product_form_controller.dart';
 import 'package:hesabix_ui/utils/product_form_validator.dart';
 
 void main() {
@@ -267,6 +268,19 @@ void main() {
       expect(payload['shelf_life_days'], 30);
       expect(payload['expired_sale_policy'], 'manager_confirm');
       expect(payload['min_remaining_shelf_life_days'], 2);
+    });
+  });
+
+  group('parseProductFormId', () {
+    test('returns null when only a preset name is provided', () {
+      expect(parseProductFormId(null), isNull);
+      expect(parseProductFormId({'name': 'کالای جدید'}['id']), isNull);
+    });
+
+    test('reads int, num, and numeric string ids', () {
+      expect(parseProductFormId(12), 12);
+      expect(parseProductFormId(12.0), 12);
+      expect(parseProductFormId('15'), 15);
     });
   });
 }

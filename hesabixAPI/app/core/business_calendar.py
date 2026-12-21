@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 from zoneinfo import ZoneInfo
+
+if TYPE_CHECKING:
+	from sqlalchemy.orm import Session
 
 DEFAULT_BUSINESS_TIMEZONE = "Asia/Tehran"
 
@@ -22,6 +25,34 @@ def business_timezone_name(business_id: Optional[int] = None) -> str:
 
 def business_today(business_id: Optional[int] = None) -> date:
 	return datetime.now(ZoneInfo(business_timezone_name(business_id))).date()
+
+
+def clamp_to_fiscal_year(day: date, start: Optional[date], end: Optional[date]) -> date:
+	"""اگر امروز بیرون از سال مالی جاری باشد، موجودی را روی مرز همان سال بخوان."""
+	if start is not None and day < start:
+		return start
+	if end is not None and day > end:
+		return end
+	return day
+
+
+def effective_stock_as_of(
+	db: Optional["Session"],
+	business_id: Optional[int],
+	explicit: Optional[date] = None,
+) -> date:
+	"""تاریخ مؤثر موجودی: تاریخ صریح، وگرنه امروز محدود به سال مالی جاری کسب‌وکار."""
+	if explicit is not None:
+		return explicit
+	today = business_today(business_id)
+	if db is None or business_id is None:
+		return today
+	from adapters.db.repositories.fiscal_year_repo import FiscalYearRepository
+
+	fy = FiscalYearRepository(db).get_current_for_business(int(business_id))
+	if fy is None:
+		return today
+	return clamp_to_fiscal_year(today, fy.start_date, fy.end_date)
 
 
 def business_now(business_id: Optional[int] = None) -> datetime:

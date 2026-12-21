@@ -1,0 +1,10 @@
+# یک زبان تازه: فایل lib/l10n/app_<code>.arb را از روی app_fa.arb کپی کنید،
+# کلیدها را ترجمه کنید و @@locale را بگذارید. ثبت دیگری لازم نیست.
+arb-dir: lib/l10n
+template-arb-file: app_fa.arb
+output-dir: lib/l10n/generated
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false
+preferred-supported-locales:
+  - fa

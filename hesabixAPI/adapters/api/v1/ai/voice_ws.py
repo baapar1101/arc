@@ -25,6 +25,8 @@ from app.core.responses import ApiError
 from app.core.settings import get_settings
 import time
 
+from app.services.voice.voice_handoff import offer_sentence, save_handoff
+from app.services.voice.voice_speak import voice_utterance
 from app.services.voice.vad import VadEndpointing, VadConfig
 from app.services.voice.tts import TTSConfig, TextChunker, StreamingTTS
 from app.services.voice.webm_decode import WebmOpusStreamDecoder, webm_opus_available
@@ -111,7 +113,7 @@ async def _forward_agent_chunk(chunk: dict[str, Any], send_event) -> bool:
 		elif phase == "planning_tools":
 			await send_event({"type": "voice_status", "phase": "planning_tools"})
 		elif phase == "writing":
-			await send_event({"type": "voice_status", "phase": "writing"})
+			await send_event({"type": "voice_status", "phase": "thinking"})
 		elif phase == "awaiting_approval":
 			await send_event({"type": "voice_status", "phase": "awaiting_approval"})
 			await send_event({"type": "approval_required", "phase": "awaiting_approval"})
@@ -211,21 +213,8 @@ async def ai_voice_ws(websocket: WebSocket):
 		await close_ws_safe(websocket, 4429)
 		return
 
-	deps_error = _voice_deps_ready()
-	if deps_error:
-		await session_guard.release()
-		await websocket.send_text(
-			json.dumps(
-				{
-					"type": "error",
-					"error": deps_error,
-					"message": tr.t("VOICE_DEPS_NOT_INSTALLED", default="Voice server dependencies are not installed."),
-				},
-				ensure_ascii=False,
-			)
-		)
-		await close_ws_safe(websocket, 4503)
-		return
+	# Realtime به VAD محلی نیاز ندارد. اگر اینجا سوکت را ببندیم، کلاینت فقط «اتصال قطع شد» می‌بیند.
+	deps_missing = _voice_deps_ready()
 
 	# State
 	session_id = None  # type: Optional[int]
@@ -243,6 +232,9 @@ async def ai_voice_ws(websocket: WebSocket):
 	ACTIVITY_TIMEOUT_SECONDS = 300  # 5 minutes inactivity timeout
 	request_model: Optional[str] = None
 	execution_mode: Optional[str] = None
+	web_search_enabled: bool = True
+	realtime_lane = None
+	not_started_sent = False
 	stt = None
 	tts = None
 	resolved_stt_code = ""
@@ -286,6 +278,31 @@ async def ai_voice_ws(websocket: WebSocket):
 			)
 			_schedule_utterance(vad_event.utterance_pcm)
 
+	async def _ingest_audio(frame: bytes) -> None:
+		nonlocal realtime_lane
+		if realtime_lane is not None:
+			try:
+				await realtime_lane.append_client_pcm(frame)
+			except Exception as exc:
+				logger.warning("voice_realtime_audio_failed err=%s", exc)
+				lane = realtime_lane
+				realtime_lane = None
+				await lane.close()
+				await send_event(
+					{
+						"type": "error",
+						"error": "REALTIME_CLOSED",
+						"message": tr.t(
+							"VOICE_REALTIME_CLOSED",
+							default="Live voice closed. The previous speech path will be used.",
+						),
+					}
+				)
+			return
+		if deps_missing:
+			return
+		_process_audio_frame(frame)
+
 	async def _send_audio_frame(pcm_frame: bytes, capture: bytearray | None) -> None:
 		if capture is not None:
 			capture.extend(pcm_frame)
@@ -293,6 +310,43 @@ async def ai_voice_ws(websocket: WebSocket):
 			await send_event({"type": "assistant_audio", "audio_b64": base64.b64encode(pcm_frame).decode("ascii")})
 		else:
 			await websocket.send_bytes(pcm_frame)
+
+	async def _speak_pipeline_text(spoken: str) -> None:
+		"""پاسخ کوتاه مسیر جایگزین، بدون یک دور تازهٔ عامل."""
+		body = (spoken or "").strip()
+		if not body or tts is None:
+			return
+		text_chunker.reset()
+		cancel_event.clear()
+		await send_event({"type": "voice_status", "phase": "speaking"})
+		pieces = text_chunker.push(body)
+		tail = text_chunker.flush()
+		if tail:
+			pieces.append(tail)
+		try:
+			for piece in pieces:
+				async for pcm_frame in tts.synthesize_stream_pcm16(
+					text=piece, cancel_event=cancel_event
+				):
+					await _send_audio_frame(pcm_frame, None)
+		except Exception:
+			logger.exception("voice_short_reply_failed")
+		if session_id is not None:
+			try:
+				with get_db_session() as db_short:
+					db_short.add(
+						AIChatMessage(
+							session_id=int(session_id),
+							role=MessageRole.ASSISTANT.value,
+							content=body,
+							tokens_used=0,
+						)
+					)
+					db_short.commit()
+			except Exception:
+				logger.exception("voice_short_reply_persist_failed")
+		await send_event({"type": "voice_status", "phase": "listening"})
+		await send_event({"type": "assistant_done", "text": body})
 
 	async def _handle_utterance(utterance_pcm: bytes) -> None:
 		nonlocal currently_speaking, last_activity_time
@@ -346,7 +400,16 @@ async def ai_voice_ws(websocket: WebSocket):
 			await send_event({"type": "error", "error": "EMPTY_TRANSCRIPT", "message": tr.t("VOICE_EMPTY_TRANSCRIPT", default="No speech could be recognized")})
 			return
 
+		from app.services.voice.realtime_agent import _linked_for, _pending_reply
+
+		if session_id is not None:
+			pending_voice = _pending_reply(user=user, session_id=int(session_id), text=text)
+			if pending_voice is not None:
+				await _speak_pipeline_text(pending_voice["speak"])
+				return
+
 		messages: list[dict[str, Any]]
+		first_turn = False
 		with get_db_session() as db_utterance:
 			ctx = AuthContext(user=user, api_key_id=api_key_id or 0, language=locale, db=db_utterance)
 			ai_service = AIService(db_utterance, ctx, business_id)
@@ -378,6 +441,17 @@ async def ai_voice_ws(websocket: WebSocket):
 			)
 			db_utterance.add(user_message)
 			db_utterance.commit()
+			first_turn = len(prev) == 0
+
+		if first_turn:
+			from adapters.api.v1.ai.chat import schedule_opening_chat_title
+
+			schedule_opening_chat_title(
+				int(session_id),
+				text,
+				AuthContext(user=user, api_key_id=api_key_id or 0, language=locale),
+				business_id,
+			)
 
 		await send_event({"type": "voice_status", "phase": "thinking"})
 
@@ -387,10 +461,11 @@ async def ai_voice_ws(websocket: WebSocket):
 		text_chunker.reset()
 
 		accumulated_text = ""
+		voice_stop_reason = ""
+		voice_citations: list[dict[str, Any]] = []
 		final_usage: dict[str, Any] | None = None
 		assistant_audio_capture: bytearray | None = bytearray() if collect_data_opt_in else None
 		assistant_message_id: int | None = None
-		speaking_status_sent = False
 		first_audio_logged = False
 		ttfa_origin = time.time()
 
@@ -406,8 +481,12 @@ async def ai_voice_ws(websocket: WebSocket):
 					session_id=session_id,
 					request_model=request_model,
 					execution_mode=execution_mode,
+					web_search_enabled=web_search_enabled,
 					user_query=text,
 					approve_writes=False,
+					channel="voice",
+					exploration_mode="off",
+					iteration_cap=2,
 				):
 					if cancel_event.is_set():
 						await send_event({"type": "cancelled"})
@@ -419,38 +498,76 @@ async def ai_voice_ws(websocket: WebSocket):
 					delta = chunk.get("delta", {})
 					delta_text = delta.get("content", "") or ""
 					if delta_text:
-						if not speaking_status_sent:
-							await send_event({"type": "voice_status", "phase": "speaking"})
-							speaking_status_sent = True
 						accumulated_text += delta_text
-						await send_event({"type": "assistant_text_delta", "text": delta_text})
-
-						for speak_text in text_chunker.push(delta_text):
-							async for pcm_frame in tts.synthesize_stream_pcm16(text=speak_text, cancel_event=cancel_event):
-								if cancel_event.is_set():
-									break
-								if not first_audio_logged:
-									first_audio_logged = True
-									log_ai_event(
-										"voice_ttfa_ms",
-										business_id=business_id,
-										user_id=user.id if user else None,
-										session_id=session_id,
-										extra={"ms": int((time.time() - ttfa_origin) * 1000), "tts_code": resolved_tts_code},
-									)
-								await _send_audio_frame(pcm_frame, assistant_audio_capture)
 
 					if chunk.get("usage"):
 						final_usage = chunk["usage"]
 					if chunk.get("done", False):
+						raw_cites = chunk.get("citations")
+						if isinstance(raw_cites, list):
+							voice_citations = [
+								item for item in raw_cites if isinstance(item, dict)
+							]
+						budget = chunk.get("agent_budget")
+						if isinstance(budget, dict) and budget.get("stop_reason"):
+							voice_stop_reason = str(budget.get("stop_reason") or "")
 						break
 
-				if not cancel_event.is_set():
-					remaining = text_chunker.flush()
-					if remaining:
-						async for pcm_frame in tts.synthesize_stream_pcm16(text=remaining, cancel_event=cancel_event):
+				uttered = voice_utterance(accumulated_text)
+				speak_text = uttered.speak
+				display_text = uttered.display or speak_text
+				incomplete = voice_stop_reason in {
+					"wall_clock",
+					"max_iterations",
+					"diminishing_returns",
+					"token_budget",
+				}
+				if session_id is not None and (uttered.offer_delivery or incomplete):
+					sentence = offer_sentence(_linked_for(user))
+					if sentence:
+						save_handoff(
+							int(session_id),
+							{
+								"user_id": int(user.id),
+								"business_id": int(business_id),
+								"session_id": int(session_id),
+								"request_text": text,
+								"full_text": display_text,
+								"summary": speak_text,
+								"incomplete": incomplete,
+								"locale": locale,
+								"execution_mode": execution_mode,
+								"request_model": request_model,
+								"api_key_id": int(api_key_id or 0),
+							},
+						)
+						speak_text = f"{speak_text} {sentence}".strip()
+						display_text = f"{display_text}\n\n{sentence}".strip()
+				accumulated_text = display_text
+				if not cancel_event.is_set() and speak_text:
+					await send_event({"type": "voice_status", "phase": "speaking"})
+					pieces = text_chunker.push(speak_text)
+					tail = text_chunker.flush()
+					if tail:
+						pieces.append(tail)
+					for speak_text in pieces:
+						async for pcm_frame in tts.synthesize_stream_pcm16(
+							text=speak_text, cancel_event=cancel_event
+						):
 							if cancel_event.is_set():
 								break
+							if not first_audio_logged:
+								first_audio_logged = True
+								log_ai_event(
+									"voice_ttfa_ms",
+									business_id=business_id,
+									user_id=user.id if user else None,
+									session_id=session_id,
+									extra={
+										"ms": int((time.time() - ttfa_origin) * 1000),
+										"tts_code": resolved_tts_code,
+									},
+								)
 							await _send_audio_frame(pcm_frame, assistant_audio_capture)
 
 		except ApiError as exc:
@@ -483,11 +600,17 @@ async def ai_voice_ws(websocket: WebSocket):
 					from app.services.ai.ai_content_sanitize import sanitize_assistant_content
 
 					accumulated_text = sanitize_assistant_content(accumulated_text or "")
+					results_json = None
+					if voice_citations:
+						results_json = json.dumps(
+							{"_citations": voice_citations}, ensure_ascii=False
+						)
 
 					assistant_message = AIChatMessage(
 						session_id=session_id,
 						role=MessageRole.ASSISTANT.value,
 						content=accumulated_text,
+						function_results=results_json,
 						tokens_used=input_tokens + output_tokens,
 					)
 					db_commit.add(assistant_message)
@@ -581,15 +704,16 @@ async def ai_voice_ws(websocket: WebSocket):
 			logger.exception("voice interaction record failed")
 
 		await send_event({"type": "voice_status", "phase": "listening"})
-		await send_event(
-			{
-				"type": "assistant_done",
-				"text": accumulated_text,
-				"usage": final_usage,
-				"message_id": assistant_message_id,
-				"interaction_id": interaction_id,
-			}
-		)
+		done_event: dict[str, Any] = {
+			"type": "assistant_done",
+			"text": accumulated_text,
+			"usage": final_usage,
+			"message_id": assistant_message_id,
+			"interaction_id": interaction_id,
+		}
+		if voice_citations:
+			done_event["function_results"] = {"_citations": voice_citations}
+		await send_event(done_event)
 
 	await send_event(
 		{
@@ -659,7 +783,7 @@ async def ai_voice_ws(websocket: WebSocket):
 					if session_id is None or business_id is None:
 						await send_event({"type": "error", "error": "NOT_STARTED", "message": tr.t("VOICE_SEND_START_FIRST", default="Send the start message first")})
 						continue
-					_process_audio_frame(frame)
+					await _ingest_audio(frame)
 					continue
 
 				if action == "audio_webm":
@@ -683,7 +807,7 @@ async def ai_voice_ws(websocket: WebSocket):
 						chunk = base64.b64decode(b64)
 						pcm = webm_decoder.feed(chunk)
 						if pcm:
-							_process_audio_frame(pcm)
+							await _ingest_audio(pcm)
 					except Exception as exc:
 						logger.warning("audio_webm decode failed: %s", exc)
 					continue
@@ -764,15 +888,137 @@ async def ai_voice_ws(websocket: WebSocket):
 							if payload.get("execution_mode")
 							else None
 						)
-						try:
-							stack = resolve_voice_stack(
-								db2,
-								VoiceResolveRequest(
-									business_id=int(business_id),
-									stt_code=str(payload.get("stt_code")).strip() if payload.get("stt_code") else None,
-									tts_code=str(payload.get("tts_code")).strip() if payload.get("tts_code") else None,
+						if "web_search_enabled" in payload:
+							web_search_enabled = bool(payload.get("web_search_enabled"))
+							ai_session.web_search_enabled = web_search_enabled
+							db2.commit()
+						else:
+							stored = getattr(ai_session, "web_search_enabled", None)
+							web_search_enabled = True if stored is None else bool(stored)
+						requested_language = str(payload.get("language") or "").strip()
+						if requested_language:
+							locale = negotiate_locale(requested_language)
+							tr = get_translator(locale)
+						from app.services.voice.realtime_plan import plan_realtime
+
+						plan = plan_realtime(db2, int(business_id))
+						stack = None
+						# گفت‌وگوی زنده از نشست ChatGPT است و به کلید STT/TTS ابری نیاز ندارد.
+						if not plan.choice.uses_realtime:
+							try:
+								stack = resolve_voice_stack(
+									db2,
+									VoiceResolveRequest(
+										business_id=int(business_id),
+										stt_code=str(payload.get("stt_code")).strip() if payload.get("stt_code") else None,
+										tts_code=str(payload.get("tts_code")).strip() if payload.get("tts_code") else None,
+										language=locale,
+									),
+								)
+							except ApiError as exc:
+								await send_event(
+									{"type": "error", "error": exc.error_code, "message": exc.message}
+								)
+								session_id = None
+								business_id = None
+								continue
+						if stack is not None:
+							stt = stack.stt
+							tts = StreamingTTS(
+								TTSConfig(
+									engine=stack.tts_provider,
+									language=stack.language,
+									output_sample_rate_hz=int(settings.voice_tts_output_sample_rate_hz),
+									frame_ms=int(settings.voice_tts_frame_ms),
 								),
+								stack.tts_engine,
 							)
+							resolved_stt_code = stack.stt_code
+							resolved_tts_code = stack.tts_code
+							tts_engine = stack.tts_provider
+							dummy_tts = stack.dummy_tts
+						else:
+							stt = None
+							tts = None
+							resolved_stt_code = ""
+							resolved_tts_code = ""
+							tts_engine = "realtime"
+							dummy_tts = False
+
+					cancel_event.clear()
+					vad.reset()
+					voice_engine = "pipeline"
+					realtime_provider = None
+					realtime_model = None
+					realtime_fallback = None
+					if realtime_lane is not None:
+						await realtime_lane.close()
+						realtime_lane = None
+					try:
+						from app.services.voice.realtime_agent import speak_with_agent
+						from app.services.voice.realtime_lane import open_realtime_lane
+
+						if plan.choice.uses_realtime:
+							async def _on_tool(request_text: str) -> dict:
+								return await speak_with_agent(
+									user=user,
+									api_key_id=api_key_id or 0,
+									locale=locale,
+									business_id=int(business_id),
+									session_id=int(session_id),
+									request_text=request_text,
+									request_model=request_model,
+									execution_mode=execution_mode,
+									web_search_enabled=web_search_enabled,
+									send_event=send_event,
+									tr=tr,
+								)
+
+							realtime_lane = await open_realtime_lane(
+								plan,
+								safety_id=f"user-{user.id}",
+								client_rate=audio_sample_rate,
+								on_tool=_on_tool,
+								send_event=send_event,
+								send_pcm=lambda pcm: _send_audio_frame(pcm, None),
+								language=locale,
+							)
+							voice_engine = "realtime"
+							realtime_provider = plan.choice.provider
+							realtime_model = plan.choice.model
+					except Exception as exc:
+						logger.warning("voice_realtime_fallback err=%s", exc)
+						realtime_fallback = str(exc)
+						if realtime_lane is not None:
+							await realtime_lane.close()
+							realtime_lane = None
+						voice_engine = "pipeline"
+					if voice_engine != "realtime" and stack is None:
+						try:
+							with get_db_session() as db_stack:
+								stack = resolve_voice_stack(
+									db_stack,
+									VoiceResolveRequest(
+										business_id=int(business_id),
+										stt_code=str(payload.get("stt_code")).strip() if payload.get("stt_code") else None,
+										tts_code=str(payload.get("tts_code")).strip() if payload.get("tts_code") else None,
+										language=locale,
+									),
+								)
+							stt = stack.stt
+							tts = StreamingTTS(
+								TTSConfig(
+									engine=stack.tts_provider,
+									language=stack.language,
+									output_sample_rate_hz=int(settings.voice_tts_output_sample_rate_hz),
+									frame_ms=int(settings.voice_tts_frame_ms),
+								),
+								stack.tts_engine,
+							)
+							resolved_stt_code = stack.stt_code
+							resolved_tts_code = stack.tts_code
+							tts_engine = stack.tts_provider
+							dummy_tts = stack.dummy_tts
 						except ApiError as exc:
 							await send_event(
 								{"type": "error", "error": exc.error_code, "message": exc.message}
@@ -780,28 +1026,30 @@ async def ai_voice_ws(websocket: WebSocket):
 							session_id = None
 							business_id = None
 							continue
-						stt = stack.stt
-						tts = StreamingTTS(
-							TTSConfig(
-								engine=stack.tts_provider,
-								language=stack.language,
-								output_sample_rate_hz=int(settings.voice_tts_output_sample_rate_hz),
-								frame_ms=int(settings.voice_tts_frame_ms),
-							),
-							stack.tts_engine,
+					if voice_engine != "realtime" and deps_missing:
+						await send_event(
+							{
+								"type": "error",
+								"error": deps_missing,
+								"message": tr.t(
+									"VOICE_DEPS_NOT_INSTALLED",
+									default="Voice server dependencies are not installed.",
+								),
+							}
 						)
-						resolved_stt_code = stack.stt_code
-						resolved_tts_code = stack.tts_code
-						tts_engine = stack.tts_provider
-						dummy_tts = stack.dummy_tts
-
-					cancel_event.clear()
-					vad.reset()
+						session_id = None
+						business_id = None
+						continue
+					not_started_sent = False
 					await send_event(
 						{
 							"type": "started",
 							"session_id": session_id,
 							"business_id": business_id,
+							"engine": voice_engine,
+							"realtime_provider": realtime_provider,
+							"realtime_model": realtime_model,
+							"realtime_fallback": realtime_fallback,
 							"audio_transport": audio_transport,
 							"data_collection": {
 								"enabled": bool(settings.voice_data_collection_enabled),
@@ -823,10 +1071,15 @@ async def ai_voice_ws(websocket: WebSocket):
 
 				if action == "barge_in":
 					cancel_event.set()
+					if realtime_lane is not None:
+						await realtime_lane.barge_in()
 					await send_event({"type": "barge_in_ack"})
 					continue
 
 				if action == "stop":
+					if realtime_lane is not None:
+						await realtime_lane.close()
+						realtime_lane = None
 					await send_event({"type": "stopped"})
 					break
 
@@ -836,12 +1089,15 @@ async def ai_voice_ws(websocket: WebSocket):
 			# audio frames — حتی اگر کلاینت webm اعلام کرده، PCM باینری را هم بپذیر
 			if msg_type == "websocket.receive" and message.get("bytes") is not None:
 				if session_id is None or business_id is None:
-					await send_event({"type": "error", "error": "NOT_STARTED", "message": tr.t("VOICE_SEND_START_FIRST", default="Send the start message first")})
+					if not not_started_sent:
+						not_started_sent = True
+						await send_event({"type": "error", "error": "NOT_STARTED", "message": tr.t("VOICE_SEND_START_FIRST", default="Send the start message first")})
 					continue
+				not_started_sent = False
 
 				frame = message["bytes"]
 				last_activity_time = time.time()
-				_process_audio_frame(frame)
+				await _ingest_audio(frame)
 				continue
 
 			if msg_type == "websocket.disconnect":
@@ -850,6 +1106,11 @@ async def ai_voice_ws(websocket: WebSocket):
 	except WebSocketDisconnect:
 		pass
 	finally:
+		try:
+			if realtime_lane is not None:
+				await realtime_lane.close()
+		except Exception:
+			pass
 		try:
 			await session_guard.release()
 		except Exception:

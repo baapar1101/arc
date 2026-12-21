@@ -89,6 +89,7 @@ from adapters.api.v1.business_fx_global_rates import router as business_fx_globa
 from adapters.api.v1.business_fx_auto_sync import router as business_fx_auto_sync_router
 from adapters.api.v1.period_end_fx_revaluation import router as period_end_fx_revaluation_router
 from adapters.api.v1.report_templates import router as report_templates_router
+from adapters.api.v1.document_studio_designs import preserves_document_studio_text
 from adapters.api.v1.wallet import router as wallet_router
 from adapters.api.v1.zohal import router as zohal_router
 from adapters.api.v1.wallet_webhook import router as wallet_webhook_router
@@ -111,6 +112,7 @@ from adapters.api.v1.business_notifications import router as business_notificati
 from adapters.api.v1.ping_pong import router as ping_pong_router
 from adapters.api.v1.integrations.telegram import router as telegram_integration_router
 from adapters.api.v1.integrations.bale import router as bale_integration_router
+from adapters.api.v1.integrations.messengers import router as messengers_integration_router
 from adapters.api.v1.basalam_integration import router as basalam_integration_router
 from adapters.api.v1.sepidar_import import router as sepidar_import_router
 from adapters.api.v1.advanced_plugins import router as advanced_plugins_router
@@ -877,6 +879,8 @@ def create_app() -> FastAPI:
         # Streaming/SSE: BaseHTTPMiddleware اگر body را replay کند،
         # listen_for_disconnect پیام http.request می‌بیند و ExceptionGroup می‌سازد.
         path = request.url.path
+        if preserves_document_studio_text(path, settings.api_v1_prefix):
+            return await call_next(request)
         if path.startswith("/api/v1/ai/chat/") and (
             request.query_params.get("stream") == "true"
             or path.endswith("/events")
@@ -1135,6 +1139,7 @@ def create_app() -> FastAPI:
     # Integrations
     application.include_router(telegram_integration_router, prefix=settings.api_v1_prefix)
     application.include_router(bale_integration_router, prefix=settings.api_v1_prefix)
+    application.include_router(messengers_integration_router, prefix=settings.api_v1_prefix)
     application.include_router(basalam_integration_router, prefix=settings.api_v1_prefix)
     application.include_router(sepidar_import_router, prefix=settings.api_v1_prefix)
     application.include_router(advanced_plugins_router, prefix=settings.api_v1_prefix)
@@ -1184,6 +1189,8 @@ def create_app() -> FastAPI:
     application.include_router(support_tickets_router, prefix=f"{settings.api_v1_prefix}/support")
     application.include_router(support_attachments_user_router, prefix=f"{settings.api_v1_prefix}/support")
     application.include_router(support_operator_router, prefix=f"{settings.api_v1_prefix}/support/operator")
+    from adapters.api.v1.support.email_threads import router as support_email_threads_router
+    application.include_router(support_email_threads_router, prefix=f"{settings.api_v1_prefix}/support/operator")
     application.include_router(support_attachments_operator_router, prefix=f"{settings.api_v1_prefix}/support/operator")
     from adapters.api.v1.support.ai_tickets import router as support_ai_router
     application.include_router(support_ai_router, prefix=settings.api_v1_prefix)
@@ -1264,6 +1271,12 @@ def create_app() -> FastAPI:
     application.include_router(ai_skills_router, prefix=settings.api_v1_prefix)
     application.include_router(ai_crm_router, prefix=settings.api_v1_prefix)
     application.include_router(ai_subscription_router, prefix=settings.api_v1_prefix)
+    from adapters.api.v1.ai.payment_callbacks import (
+        result_router as ai_payment_result_router,
+        router as ai_payment_callbacks_router,
+    )
+    application.include_router(ai_payment_callbacks_router, prefix=settings.api_v1_prefix)
+    application.include_router(ai_payment_result_router)
     application.include_router(ai_prompts_router, prefix=settings.api_v1_prefix)
     application.include_router(ai_usage_router, prefix=settings.api_v1_prefix)
     application.include_router(ai_voice_feedback_router, prefix=settings.api_v1_prefix)
@@ -1313,6 +1326,9 @@ def create_app() -> FastAPI:
         # process restarts and ensures only one worker claims a queued sale.
         from app.services.quick_sale_invoice_job_service import quick_sale_invoice_outbox_loop
         asyncio.create_task(quick_sale_invoice_outbox_loop(0.5))
+        if settings.marketplace_revenue_accounting_worker_enabled:
+            from app.services.marketplace_revenue_posting_service import marketplace_revenue_posting_loop
+            asyncio.create_task(marketplace_revenue_posting_loop())
         # Storage cleanup: هر 24 ساعت یکبار
         asyncio.create_task(storage_cleanup_loop(24))
         # Subscription check: هر 6 ساعت یکبار

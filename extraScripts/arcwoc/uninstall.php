@@ -47,10 +47,16 @@ if ($delete_data) {
 		'_hesabix_v2_invoice_total_sales',
 		'_hesabix_v2_invoice_profit_currency',
 		'_hesabix_v2_invoice_profit_currency_title',
+		'_hesabix_v2_exclude_catalog',
+		'_hesabix_v2_exclude_invoice',
 	);
 	$placeholders = implode(',', array_fill(0, count($meta_keys), '%s'));
 	// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 	$wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->postmeta} WHERE meta_key IN ($placeholders)", ...$meta_keys));
+	if (!empty($wpdb->termmeta)) {
+		// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+		$wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->termmeta} WHERE meta_key IN ($placeholders)", ...$meta_keys));
+	}
 	$orders_meta = $wpdb->prefix . 'wc_orders_meta';
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $orders_meta)) === $orders_meta) {

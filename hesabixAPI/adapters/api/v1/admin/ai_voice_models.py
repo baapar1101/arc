@@ -64,7 +64,14 @@ async def get_voice_policy(
 ) -> Dict[str, Any]:
 	_require_admin(ctx)
 	policy = AIVoicePolicyRepository(db).get_or_create()
-	return success_response(serialize_policy(policy), request)
+	body = serialize_policy(policy)
+	from app.services.voice.chatgpt_voice_store import public_chatgpt_status
+	from app.services.voice.realtime_plan import admin_voice_runtime_status
+	body.update(admin_voice_runtime_status(db))
+	body["chatgpt"] = public_chatgpt_status(db)
+	from app.services.voice.voice_proxy import load_voice_proxy
+	body.update(load_voice_proxy(db).public_dict())
+	return success_response(body, request)
 
 
 @router.put("/policy", summary="ویرایش سیاست سراسری صوت")
@@ -82,10 +89,101 @@ async def update_voice_policy(
 		policy.default_stt_code = payload.get("default_stt_code") or None
 	if "default_tts_code" in payload:
 		policy.default_tts_code = payload.get("default_tts_code") or None
+	from app.services.voice.conversation_mode import (
+		normalize_conversation_mode,
+		normalize_realtime_model,
+		normalize_realtime_upstream,
+	)
+	if "conversation_mode" in payload:
+		policy.conversation_mode = normalize_conversation_mode(payload.get("conversation_mode"))
+	if "realtime_upstream" in payload:
+		policy.realtime_upstream = normalize_realtime_upstream(payload.get("realtime_upstream"))
+	if "realtime_model_code" in payload:
+		raw_model = payload.get("realtime_model_code")
+		policy.realtime_model_code = normalize_realtime_model(raw_model) if raw_model else None
 	policy.updated_at = datetime.utcnow()
 	db.commit()
 	db.refresh(policy)
-	return success_response(serialize_policy(policy), request, "VOICE_POLICY_SAVED")
+	body = serialize_policy(policy)
+	from app.services.voice.chatgpt_voice_store import public_chatgpt_status
+	from app.services.voice.realtime_plan import admin_voice_runtime_status
+	from app.services.voice.voice_proxy import save_voice_proxy
+	if any(key in payload for key in ("voice_openai_proxy", "voice_openai_rewrite_host", "voice_openai_upstream_host")):
+		save_voice_proxy(
+			db,
+			proxy_url=payload.get("voice_openai_proxy") if "voice_openai_proxy" in payload else None,
+			rewrite_host=payload.get("voice_openai_rewrite_host") if "voice_openai_rewrite_host" in payload else None,
+			upstream_host=payload.get("voice_openai_upstream_host") if "voice_openai_upstream_host" in payload else None,
+		)
+		db.commit()
+	body.update(admin_voice_runtime_status(db))
+	body["chatgpt"] = public_chatgpt_status(db)
+	from app.services.voice.voice_proxy import load_voice_proxy
+	body.update(load_voice_proxy(db).public_dict())
+	return success_response(body, request, "VOICE_POLICY_SAVED")
+
+
+@router.put("/chatgpt-session", summary="ذخیرهٔ نشست ChatGPT برای صوت Realtime")
+async def save_chatgpt_voice_session(
+	request: Request,
+	payload: Dict[str, Any] = Body(...),
+	db: Session = Depends(get_db),
+	ctx: AuthContext = Depends(get_current_user),
+) -> Dict[str, Any]:
+	_require_admin(ctx)
+	from app.services.voice.chatgpt_voice_store import (
+		clear_chatgpt_session,
+		public_chatgpt_status,
+		save_chatgpt_access_token,
+		save_chatgpt_cookie,
+	)
+	from app.services.voice.realtime_connect import (
+		RealtimeConnectError,
+		bearer_web_session,
+		fetch_chatgpt_access_token,
+	)
+
+	cookie = str(payload.get("cookie") or "").strip()
+	access_token = str(payload.get("access_token") or "").strip()
+	if not cookie and not access_token:
+		clear_chatgpt_session(db)
+		db.commit()
+		return success_response(public_chatgpt_status(db), request, "CHATGPT_SESSION_CLEARED")
+	if access_token and not cookie:
+		web = bearer_web_session(access_token)
+		if not web.get("account_id"):
+			raise ApiError("CHATGPT_SESSION_INVALID", "CHATGPT_SESSION_INVALID", http_status=400)
+		save_chatgpt_access_token(
+			db,
+			access_token,
+			{
+				"ok": True,
+				"email": None,
+				"plan_type": web.get("plan_type"),
+				"account_id": web.get("account_id"),
+				"source": "access_token",
+				"error": None,
+			},
+		)
+		db.commit()
+		return success_response(public_chatgpt_status(db), request, "CHATGPT_SESSION_SAVED")
+	try:
+		web = await fetch_chatgpt_access_token(cookie)
+	except RealtimeConnectError as exc:
+		raise ApiError("CHATGPT_SESSION_INVALID", str(exc), http_status=400) from exc
+	meta = {
+		"ok": True,
+		"email": web.get("email"),
+		"plan_type": web.get("plan_type"),
+		"account_id": web.get("account_id"),
+		"source": "cookie",
+		"error": None,
+	}
+	save_chatgpt_cookie(db, cookie, meta)
+	if web.get("access_token"):
+		save_chatgpt_access_token(db, str(web["access_token"]))
+	db.commit()
+	return success_response(public_chatgpt_status(db), request, "CHATGPT_SESSION_SAVED")
 
 
 @router.post("/seed-from-env", summary="ایجاد خودکار مدل‌های صوت از تنظیمات سرور")

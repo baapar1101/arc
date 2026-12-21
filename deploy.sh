@@ -1792,6 +1792,16 @@ clone_repo() {
   log_success "Repository ready at ${APP_ROOT}/app (branch: ${actual_branch})"
   # Standalone curl installs: switch script root from /tmp to the cloned tree.
   hesabix_bind_deploy_script_dir_to_repo
+  local sync_support="${APP_ROOT}/app/scripts/sync_support_src.sh"
+  if [[ -f "${sync_support}" ]]; then
+    log_info "Creating read-only support source clone for ticket replies..."
+    chmod +x "${sync_support}" 2>/dev/null || true
+    if APP_ROOT="${APP_ROOT}" bash "${sync_support}"; then
+      log_success "Support source clone is ready."
+    else
+      log_warning "Support source clone sync failed (non-fatal)."
+    fi
+  fi
 }
 
 setup_db() {
@@ -2523,6 +2533,7 @@ Wants=postgresql.service
 [Service]
 Type=simple
 TimeoutStartSec=300
+TimeoutStopSec=25
 User=www-data
 Group=www-data
 WorkingDirectory=${api_dir}
@@ -2533,7 +2544,8 @@ Environment=TZ=UTC
 ExecStartPre=!${api_dir}/deployment/systemd/hesabix-api-prestart.sh
 # Before start/restart: run migrations; prestart auto-merges multiple Alembic heads first
 ExecStartPre=${api_dir}/.venv/bin/python -m alembic -c ${api_dir}/alembic.ini upgrade head
-ExecStart=${api_dir}/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers ${UVICORN_WORKERS}
+ExecStart=${api_dir}/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers ${UVICORN_WORKERS} --limit-concurrency 500 --backlog 512 --timeout-graceful-shutdown 15
+LimitNOFILE=65535
 Restart=always
 RestartSec=10
 StandardOutput=journal
@@ -2552,6 +2564,10 @@ UNIT
 
   systemctl enable hesabix-api
   systemctl start hesabix-api
+  if [[ -f "${api_dir}/deployment/systemd/install-api-resilience.sh" ]]; then
+    chmod +x "${api_dir}/deployment/systemd/install-api-resilience.sh" 2>/dev/null || true
+    bash "${api_dir}/deployment/systemd/install-api-resilience.sh" || log_warning "API resilience installer skipped."
+  fi
 
   # Wait for service to become active (startup with WeasyPrint can take 30-90s)
   log_info "Waiting for hesabix-api to become active (up to 120s)..."
@@ -2668,6 +2684,50 @@ UNIT
     log_success "Notification Moderation Worker started (service: hesabix-notification-moderation)."
   else
     log_warning "Notification Moderation Worker failed to start. Check logs: journalctl -u hesabix-notification-moderation"
+  fi
+
+  # Support mailbox IMAP worker (one inbox; ticket AI is the only generator)
+  cat > /etc/systemd/system/hesabix-support-mail.service <<UNIT
+[Unit]
+Description=Hesabix Support Mail IMAP Worker
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=${api_dir}
+Environment=PATH=${api_dir}/.venv/bin
+Environment=PYTHONUNBUFFERED=1
+Environment=TZ=UTC
+Environment=PYTHONPATH=${api_dir}
+ExecStart=${api_dir}/.venv/bin/python -m app.workers.support_mail_worker
+Restart=always
+RestartSec=10
+StartLimitInterval=5min
+StartLimitBurst=3
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=hesabix-support-mail
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+  systemctl daemon-reload
+  if check_service hesabix-support-mail; then
+    systemctl stop hesabix-support-mail
+  fi
+  systemctl enable hesabix-support-mail
+  systemctl start hesabix-support-mail
+  sleep 2
+  if check_service hesabix-support-mail; then
+    log_success "Support Mail Worker started (service: hesabix-support-mail)."
+  else
+    log_warning "Support Mail Worker failed to start. Check logs: journalctl -u hesabix-support-mail"
   fi
 }
 
@@ -3150,6 +3210,21 @@ server {
     proxy_send_timeout 30;
   }
 
+  # Public AI plan payment result: bank/ION return, no Flutter login
+  location = /user/profile/ai-subscription {
+    proxy_pass http://127.0.0.1:8000/user/profile/ai-subscription;
+    proxy_http_version 1.1;
+    proxy_set_header Host \$host;
+    proxy_set_header X-Real-IP \$remote_addr;
+    proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto \$scheme;
+    proxy_set_header X-Forwarded-Host \$host;
+    proxy_set_header X-Forwarded-Port \$server_port;
+    proxy_read_timeout 30;
+    proxy_connect_timeout 10;
+    proxy_send_timeout 30;
+  }
+
   # Public business pay page: /u/{username} → backend HTML (no Flutter)
   location /u/ {
     proxy_pass http://127.0.0.1:8000/u/;
@@ -3436,6 +3511,21 @@ server {
   # Invoice share link: /i/{code} → backend (307 redirect)
   location /i/ {
     proxy_pass http://127.0.0.1:8000/i/;
+    proxy_http_version 1.1;
+    proxy_set_header Host \$host;
+    proxy_set_header X-Real-IP \$remote_addr;
+    proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto \$scheme;
+    proxy_set_header X-Forwarded-Host \$host;
+    proxy_set_header X-Forwarded-Port \$server_port;
+    proxy_read_timeout 30;
+    proxy_connect_timeout 10;
+    proxy_send_timeout 30;
+  }
+
+  # Public AI plan payment result: bank/ION return, no Flutter login
+  location = /user/profile/ai-subscription {
+    proxy_pass http://127.0.0.1:8000/user/profile/ai-subscription;
     proxy_http_version 1.1;
     proxy_set_header Host \$host;
     proxy_set_header X-Real-IP \$remote_addr;
@@ -4234,6 +4324,7 @@ main() {
   echo "  journalctl -u hesabix-api -f                       # View API logs"
   echo "  systemctl status hesabix-rq-worker                 # RQ Worker status"
   echo "  systemctl status hesabix-notification-moderation   # Notification Moderation Worker status"
+  echo "  systemctl status hesabix-support-mail              # Support mailbox IMAP worker"
   echo "  systemctl status nginx                             # Nginx status"
   echo
   log_info "Deployment log file:"

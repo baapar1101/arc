@@ -32,6 +32,12 @@ class User(Base):
 	# Bale messenger linking
 	bale_chat_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True, index=True)
 	bale_connected_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+	# زبان انتخاب‌شده در ربات تلگرام/بله (fa, en, …)
+	messenger_locale: Mapped[str | None] = mapped_column(String(16), nullable=True)
+	# اگر True باشد دیالوگ اتصال تلگرام/بله بعد از باز شدن برنامه نشان داده نمی‌شود
+	messenger_link_prompt_dismissed: Mapped[bool] = mapped_column(
+		Boolean, default=False, nullable=False, server_default="false"
+	)
 	created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
 	updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 	# آخرین فعالیت اپ (ضربان از کلاینت؛ برای نمایش آنلاین/اخیر بدون Redis)

@@ -20,6 +20,7 @@ import '../../widgets/report_template/embedded_pdf_iframe.dart';
 
 import '../../core/business_named_route_locations.dart';
 import '../../widgets/business_subpage_back_leading.dart';
+import '../../widgets/document_studio/document_studio_page.dart';
 import 'report_template_html_editor_page.dart';
 import 'package:hesabix_ui/services/bytes_export/bytes_export_service.dart';
 
@@ -1505,6 +1506,16 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
         leading: businessSubpageBackLeading(context, widget.businessId),
         actions: [
           if (_canWrite) ...[
+            if (kIsWeb)
+              IconButton(
+                tooltip: t.docStudioOpen,
+                icon: const Icon(Icons.dashboard_customize_outlined),
+                onPressed: () => Navigator.of(context, rootNavigator: true).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => DocumentStudioPage(businessId: widget.businessId),
+                  ),
+                ),
+              ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: FilledButton.icon(

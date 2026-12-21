@@ -34,6 +34,7 @@ class _CategoryTreeDialogState extends State<CategoryTreeDialog> {
   bool _loadingProducts = false;
   bool _includeSubcategories = true;
   List<Map<String, dynamic>> _categoryProducts = const <Map<String, dynamic>>[];
+  int _productsLoadToken = 0;
 
   @override
   void initState() {
@@ -674,6 +675,7 @@ class _CategoryTreeDialogState extends State<CategoryTreeDialog> {
   Future<void> _loadCategoryProducts(int? categoryId) async {
     if (categoryId == null) return;
 
+    final requestToken = ++_productsLoadToken;
     setState(() {
       _selectedCategoryForProducts = categoryId;
       _loadingProducts = true;
@@ -682,43 +684,52 @@ class _CategoryTreeDialogState extends State<CategoryTreeDialog> {
 
     try {
       final node = findNode(_tree, categoryId);
-      final categoryIds = <int>[categoryId];
+      final categoryIds = <int>{categoryId};
       if (_includeSubcategories && node != null) {
-        final allDescendantIds = _collectAllDescendantIds(node);
-        categoryIds.addAll(allDescendantIds);
+        categoryIds.addAll(_collectAllDescendantIds(node));
+      }
+      final ids = categoryIds.toList();
+
+      // سقف جستجو ۱۰۰ است. take=1000 کل بدنه (از جمله فیلتر دسته) را نامعتبر می‌کرد
+      // و برای هر دسته همان صفحهٔ بدون فیلتر برمی‌گشت.
+      const pageSize = 100;
+      const maxItems = 1000;
+      final products = <Map<String, dynamic>>[];
+      var skip = 0;
+      while (products.length < maxItems) {
+        final page = await _productService.searchProductsRaw(
+          businessId: widget.businessId,
+          categoryIds: ids,
+          limit: pageSize,
+          skip: skip,
+        );
+        if (!mounted || requestToken != _productsLoadToken) return;
+        final rawItems = page['items'];
+        final batch = rawItems is List
+            ? rawItems.map((e) => Map<String, dynamic>.from(e as Map)).toList()
+            : <Map<String, dynamic>>[];
+        if (batch.isEmpty) break;
+        products.addAll(batch);
+        final hasMore = page['has_more'] == true;
+        if (!hasMore || batch.length < pageSize) break;
+        skip += batch.length;
       }
 
-      final filters = [
-        {
-          'property': 'category_id',
-          'operator': 'in',
-          'value': categoryIds.map((id) => id.toString()).toList(),
-        },
-      ];
-
-      final products = await _productService.searchProducts(
-        businessId: widget.businessId,
-        filters: filters,
-        limit: 1000,
-        skip: 0,
-      );
-
-      if (mounted) {
+      if (mounted && requestToken == _productsLoadToken) {
         setState(() {
-          _categoryProducts = products;
+          _categoryProducts = products.length > maxItems ? products.sublist(0, maxItems) : products;
           _loadingProducts = false;
         });
       }
     } catch (e) {
-      if (mounted) {
-        final loc = appL10n();
-        setState(() {
-          _loadingProducts = false;
-          _error = loc.categoryLoadProductsError(
-            ErrorExtractor.userMessage(e),
-          );
-        });
-      }
+      if (!mounted || requestToken != _productsLoadToken) return;
+      final loc = appL10n();
+      setState(() {
+        _loadingProducts = false;
+        _error = loc.categoryLoadProductsError(
+          ErrorExtractor.userMessage(e),
+        );
+      });
     }
   }
 

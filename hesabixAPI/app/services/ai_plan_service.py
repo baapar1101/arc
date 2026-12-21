@@ -80,6 +80,14 @@ def create_plan(
     monthly_tokens_limit: Optional[int] = None,
     auto_renew: bool = False,
     is_active: bool = True,
+    daily_credits: Optional[int] = None,
+    weekly_credits: Optional[int] = None,
+    monthly_credits: Optional[int] = None,
+    price: Optional[float] = None,
+    purchasable: Optional[bool] = None,
+    is_system_free: Optional[bool] = None,
+    scope: Optional[str] = None,
+    period_months: Optional[int] = None,
 ) -> AIPlan:
     """ایجاد پلن جدید"""
     repo = AIPlanRepository(db)
@@ -100,6 +108,14 @@ def create_plan(
         features=json.dumps(features or {}, ensure_ascii=False),
         tokens_limit=tokens_limit,
         monthly_tokens_limit=monthly_tokens_limit,
+        daily_credits=daily_credits,
+        weekly_credits=weekly_credits,
+        monthly_credits=monthly_credits,
+        price=price,
+        purchasable=False if plan_type in ("free", "byok") else (True if purchasable is None else bool(purchasable)),
+        is_system_free=bool(is_system_free) if is_system_free is not None else plan_type == "free",
+        scope=scope or ("business" if plan_type == "byok" else "user"),
+        period_months=int(period_months or 1),
         is_active=is_active,
         auto_renew=auto_renew,
     )
@@ -147,6 +163,27 @@ def update_plan(db: Session, plan_id: int, **kwargs: Any) -> AIPlan:
 
     if "auto_renew" in kwargs:
         plan.auto_renew = bool(kwargs["auto_renew"])
+
+    for field in (
+        "daily_credits",
+        "weekly_credits",
+        "monthly_credits",
+        "price",
+        "period_months",
+        "scope",
+    ):
+        if field in kwargs:
+            setattr(plan, field, kwargs[field])
+    if "purchasable" in kwargs:
+        plan.purchasable = bool(kwargs["purchasable"])
+    if "is_system_free" in kwargs:
+        plan.is_system_free = bool(kwargs["is_system_free"])
+    if plan.plan_type in ("free", "byok"):
+        plan.purchasable = False
+    if plan.plan_type == "byok":
+        plan.scope = "business"
+    elif not plan.scope:
+        plan.scope = "user"
 
     if any(k in kwargs for k in ("tokens_limit", "monthly_tokens_limit")):
         _sync_usage_limits_monthly_tokens_from_columns(plan)
@@ -469,3 +506,246 @@ def renew_ai_subscription(
         "invoice_id": invoice.id,
         "payment": payment_info,
     }
+
+
+def _checkout_payload(
+    *,
+    status: str,
+    plan: AIPlan,
+    amount: Decimal,
+    shortfall: Decimal,
+    available: Decimal,
+    subscription_id: Optional[int] = None,
+    payment_url: Optional[str] = None,
+    transaction_id: Optional[int] = None,
+    currency: Optional[str] = None,
+) -> Dict[str, Any]:
+    return {
+        "status": status,
+        "plan_id": plan.id,
+        "plan_name": plan.name,
+        "subscription_id": subscription_id,
+        "amount": float(amount),
+        "shortfall": float(shortfall),
+        "available_balance": float(available),
+        "payment_url": payment_url,
+        "transaction_id": transaction_id,
+        "currency": currency,
+    }
+
+
+def checkout_ai_plan(
+    db: Session,
+    user_id: int,
+    business_id: int,
+    plan_id: int,
+    period: str = "monthly",
+    gateway_id: Optional[int] = None,
+) -> Dict[str, Any]:
+    """خرید پکیج. اگر کیف پول کم باشد فقط مابه‌التفاوت شارژ می‌شود و بعد از پرداخت پکیج فعال می‌شود."""
+    period = "yearly" if period == "yearly" else "monthly"
+    plan_repo = AIPlanRepository(db)
+    plan = plan_repo.get_by_id(plan_id)
+    if not plan or not plan.is_active:
+        raise ApiError("PLAN_NOT_FOUND", "PLAN_NOT_FOUND", http_status=404)
+
+    from app.services.wallet_service import create_top_up_request, get_wallet_overview
+
+    overview = get_wallet_overview(db, int(business_id))
+    available = Decimal(str(overview.get("available_balance") or 0))
+    currency = overview.get("base_currency_symbol") or overview.get("base_currency_code")
+    amount = get_renewal_amount(plan, period)
+    if amount < 0:
+        amount = Decimal("0")
+
+    sub_repo = AISubscriptionRepository(db)
+    existing = sub_repo.get_active_subscription(user_id, business_id)
+    if existing and int(existing.plan_id) == int(plan_id):
+        same_period = detect_billing_period(existing) == period
+        free_like = plan.plan_type in (AIPlanType.FREE.value, AIPlanType.PAY_AS_GO.value)
+        if same_period or free_like or amount <= 0:
+            return _checkout_payload(
+                status="active",
+                plan=plan,
+                amount=amount,
+                shortfall=Decimal("0"),
+                available=available,
+                subscription_id=existing.id,
+                currency=currency,
+            )
+
+    open_tx = _find_open_ai_checkout(db, business_id, plan_id, period)
+    if open_tx is not None and (open_tx.status or "").lower() == "succeeded":
+        completed = complete_ai_checkout(db, int(open_tx.id))
+        if completed and completed.get("status") == "active":
+            overview = get_wallet_overview(db, int(business_id))
+            return _checkout_payload(
+                status="active",
+                plan=plan,
+                amount=amount,
+                shortfall=Decimal("0"),
+                available=Decimal(str(overview.get("available_balance") or 0)),
+                subscription_id=completed.get("subscription_id"),
+                transaction_id=int(open_tx.id),
+                currency=currency,
+            )
+    if open_tx is not None and (open_tx.status or "").lower() == "pending":
+        try:
+            pending_extra = json.loads(open_tx.extra_info or "{}") if open_tx.extra_info else {}
+        except Exception:
+            pending_extra = {}
+        return _checkout_payload(
+            status="payment_required",
+            plan=plan,
+            amount=amount,
+            shortfall=Decimal(str(open_tx.amount or 0)),
+            available=available,
+            payment_url=pending_extra.get("payment_url"),
+            transaction_id=int(open_tx.id),
+            currency=currency,
+        )
+
+    if amount <= 0 or available >= amount:
+        result = subscribe_to_plan(
+            db=db,
+            user_id=user_id,
+            business_id=business_id,
+            plan_id=plan_id,
+            period=period,
+        )
+        subscription = result["subscription"]
+        return _checkout_payload(
+            status="active",
+            plan=plan,
+            amount=amount,
+            shortfall=Decimal("0"),
+            available=available,
+            subscription_id=subscription.id,
+            currency=currency,
+        )
+
+    shortfall = amount - available
+    if gateway_id is None:
+        return _checkout_payload(
+            status="payment_required",
+            plan=plan,
+            amount=amount,
+            shortfall=shortfall,
+            available=available,
+            currency=currency,
+        )
+
+    topup = create_top_up_request(
+        db,
+        int(business_id),
+        int(user_id),
+        {
+            "amount": float(shortfall),
+            "gateway_id": int(gateway_id),
+            "description": f"خرید {plan.name}",
+            "source": "ai_checkout",
+            "ai_checkout": {
+                "plan_id": int(plan_id),
+                "period": period,
+                "user_id": int(user_id),
+                "business_id": int(business_id),
+            },
+        },
+    )
+    return _checkout_payload(
+        status="payment_required",
+        plan=plan,
+        amount=amount,
+        shortfall=shortfall,
+        available=available,
+        payment_url=topup.get("payment_url"),
+        transaction_id=topup.get("transaction_id"),
+        currency=currency,
+    )
+
+
+def _find_open_ai_checkout(db: Session, business_id: int, plan_id: int, period: str):
+    from adapters.db.models.wallet import WalletTransaction
+
+    rows = (
+        db.query(WalletTransaction)
+        .filter(
+            WalletTransaction.business_id == int(business_id),
+            WalletTransaction.type == "top_up",
+            WalletTransaction.status.in_(("succeeded", "pending")),
+        )
+        .order_by(WalletTransaction.id.desc())
+        .limit(8)
+        .all()
+    )
+    for tx in rows:
+        try:
+            extra = json.loads(tx.extra_info or "{}") if tx.extra_info else {}
+        except Exception:
+            continue
+        checkout = extra.get("ai_checkout")
+        if not isinstance(checkout, dict) or extra.get("ai_checkout_done"):
+            continue
+        if int(checkout.get("plan_id") or 0) != int(plan_id):
+            continue
+        if str(checkout.get("period") or "monthly") != period:
+            continue
+        return tx
+    return None
+
+
+def complete_ai_checkout(db: Session, tx_id: int) -> Optional[Dict[str, Any]]:
+    """اگر شارژ این تراکنش نشسته باشد، پکیجِ داخل extra_info را یک بار می‌خرد."""
+    from adapters.db.models.wallet import WalletTransaction
+
+    tx = (
+        db.query(WalletTransaction)
+        .filter(WalletTransaction.id == int(tx_id))
+        .with_for_update()
+        .first()
+    )
+    if not tx or (tx.status or "").lower() != "succeeded":
+        return None
+    try:
+        extra = json.loads(tx.extra_info or "{}") if tx.extra_info else {}
+    except Exception:
+        extra = {}
+    if extra.get("ai_checkout_done"):
+        return {
+            "status": "active",
+            "subscription_id": extra.get("ai_subscription_id"),
+        }
+    checkout = extra.get("ai_checkout")
+    if not isinstance(checkout, dict) or not checkout.get("plan_id"):
+        return None
+    user_id = int(checkout["user_id"])
+    business_id = int(checkout.get("business_id") or tx.business_id)
+    plan_id = int(checkout["plan_id"])
+    period = "yearly" if str(checkout.get("period") or "") == "yearly" else "monthly"
+
+    sub_repo = AISubscriptionRepository(db)
+    existing = sub_repo.get_active_subscription(user_id, business_id)
+    if existing and int(existing.plan_id) == int(plan_id) and detect_billing_period(existing) == period:
+        extra["ai_checkout_done"] = True
+        extra["ai_subscription_id"] = existing.id
+        tx.extra_info = json.dumps(extra, ensure_ascii=False)
+        db.commit()
+        return {"status": "active", "subscription_id": existing.id}
+
+    try:
+        result = subscribe_to_plan(
+            db=db,
+            user_id=user_id,
+            business_id=business_id,
+            plan_id=plan_id,
+            period=period,
+        )
+    except Exception:
+        db.rollback()
+        raise
+    subscription = result["subscription"]
+    extra["ai_checkout_done"] = True
+    extra["ai_subscription_id"] = subscription.id
+    tx.extra_info = json.dumps(extra, ensure_ascii=False)
+    db.commit()
+    return {"status": "active", "subscription_id": subscription.id}

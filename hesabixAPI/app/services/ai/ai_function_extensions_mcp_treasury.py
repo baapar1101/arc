@@ -140,11 +140,37 @@ OPENING_BALANCE_WRITE_SCHEMA = _schema(
         "inventory_account_id": {"type": ["integer", "null"], "minimum": 1},
         "auto_balance_to_equity": {"type": "boolean"},
         "equity_account_id": {"type": ["integer", "null"], "minimum": 1},
+        "sync_warehouse_documents": {
+            "type": "boolean",
+            "description": "اگر true باشد رسید/حواله انبار کالاهای افتتاحیه ساخته یا به‌روز می‌شود",
+        },
+        "warehouse_documents_status": {
+            "type": "string",
+            "enum": ["draft", "posted"],
+            "description": "وضعیت اسناد انبار: پیش‌نویس یا قطعی. پیش‌فرض posted",
+        },
     },
     ["currency_id"],
 )
 OPENING_BALANCE_FY_SCHEMA = _schema(
     {"fiscal_year_id": {"type": "integer", "minimum": 1}},
+    [],
+)
+OPENING_BALANCE_REPAIR_SCHEMA = _schema(
+    {
+        "fiscal_year_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "اگر خالی باشد سال مالی جاری استفاده می‌شود",
+        },
+        "product_ids": {
+            "type": "array",
+            "items": {"type": "integer", "minimum": 1},
+            "uniqueItems": True,
+            "maxItems": 2000,
+            "description": "اگر خالی باشد فقط کالاهای بدون رسید دستی/تعدیل انتخاب می‌شوند",
+        },
+    },
     [],
 )
 
@@ -193,7 +219,7 @@ def _opening_payload(args: Dict[str, Any]) -> Dict[str, Any]:
                 "extra_info": info,
             }
         )
-    return {
+    payload = {
         "fiscal_year_id": args.get("fiscal_year_id"),
         "document_date": args.get("document_date"),
         "currency_id": args.get("currency_id"),
@@ -204,6 +230,11 @@ def _opening_payload(args: Dict[str, Any]) -> Dict[str, Any]:
         "auto_balance_to_equity": bool(args.get("auto_balance_to_equity", False)),
         "equity_account_id": args.get("equity_account_id"),
     }
+    if "sync_warehouse_documents" in args:
+        payload["sync_warehouse_documents"] = bool(args.get("sync_warehouse_documents"))
+    if args.get("warehouse_documents_status"):
+        payload["warehouse_documents_status"] = args.get("warehouse_documents_status")
+    return payload
 
 
 def get_bank_account_handler(args: Dict[str, Any], context: Dict[str, Any]) -> Any:
@@ -446,6 +477,37 @@ def unpost_opening_balance_handler(args: Dict[str, Any], context: Dict[str, Any]
         _raise_service(exc)
 
 
+def preview_missing_opening_warehouse_receipts_handler(args: Dict[str, Any], context: Dict[str, Any]) -> Any:
+    from app.services.opening_balance_service import preview_missing_opening_warehouse_receipts
+
+    try:
+        return preview_missing_opening_warehouse_receipts(
+            context["db"],
+            int(context["business_id"]),
+            args.get("fiscal_year_id"),
+        )
+    except Exception as exc:
+        _raise_service(exc)
+
+
+def apply_missing_opening_warehouse_receipts_handler(args: Dict[str, Any], context: Dict[str, Any]) -> Any:
+    from app.services.opening_balance_service import apply_missing_opening_warehouse_receipts
+
+    product_ids = args.get("product_ids")
+    if product_ids is not None:
+        product_ids = _unique_ids(list(product_ids), field="product_ids")
+    try:
+        return apply_missing_opening_warehouse_receipts(
+            context["db"],
+            int(context["business_id"]),
+            int(context["user_context"].get_user_id()),
+            args.get("fiscal_year_id"),
+            product_ids,
+        )
+    except Exception as exc:
+        _raise_service(exc)
+
+
 def register_mcp_treasury_functions(registry) -> None:
     from app.services.ai.function_registry import AIFunction, AIRole
 
@@ -590,8 +652,36 @@ def register_mcp_treasury_functions(registry) -> None:
     ))
     registry.register(AIFunction(
         name="unpost_opening_balance",
-        description="لغو نهایی‌سازی تراز افتتاحیه فقط اگر در همان سال مالی سند دیگری ثبت نشده باشد. نیازمند تأیید.",
+        description="لغو نهایی‌سازی تراز افتتاحیه فقط اگر در همان سال مالی سند عملیاتی ثبت نشده باشد. شارژ کیف‌پول و خرید افزونه مانع نیست. نیازمند تأیید.",
         parameters_schema=OPENING_BALANCE_FY_SCHEMA, handler=unpost_opening_balance_handler, allowed_roles=roles,
         required_permissions=["opening_balance.edit"], category="accounting",
         requires_approval=True, risk_level="high", is_readonly=False,
+    ))
+    registry.register(AIFunction(
+        name="preview_missing_opening_warehouse_receipts",
+        description=(
+            "پیش‌نمایش کالاهایی که در تراز افتتاحیه تعداد دارند ولی رسید انبار متصل به همان تراز ندارند. "
+            "حواله فروش مانع نیست. مانده حسابداری عوض نمی‌شود."
+        ),
+        parameters_schema=OPENING_BALANCE_FY_SCHEMA,
+        handler=preview_missing_opening_warehouse_receipts_handler,
+        allowed_roles=roles,
+        required_permissions=["opening_balance.view"],
+        category="accounting",
+        is_readonly=True,
+    ))
+    registry.register(AIFunction(
+        name="apply_missing_opening_warehouse_receipts",
+        description=(
+            "برای تراز نهایی‌شده، رسید ورود انبار قطعی به تعداد جاماندهٔ تراز می‌سازد. "
+            "تراز و فاکتور را تغییر نمی‌دهد. کالاهایی که رسید دستی دارند فقط اگر product_ids داده شود ثبت می‌شوند. نیازمند تأیید."
+        ),
+        parameters_schema=OPENING_BALANCE_REPAIR_SCHEMA,
+        handler=apply_missing_opening_warehouse_receipts_handler,
+        allowed_roles=roles,
+        required_permissions=["opening_balance.edit"],
+        category="accounting",
+        requires_approval=True,
+        risk_level="high",
+        is_readonly=False,
     ))

@@ -217,6 +217,47 @@ class EmailService {
     }
   }
 
+  Future<TestConnectionResponse> testImapEmailConfig(int configId) async {
+    _ensureApiClientInitialized();
+    try {
+      final response = await _apiClient.post<Map<String, dynamic>>(
+        '/api/v1/admin/email/configs/$configId/test-imap',
+      );
+      return TestConnectionResponse.fromJson(response.data!);
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> pollSupportMailbox() async {
+    _ensureApiClientInitialized();
+    try {
+      final response = await _apiClient.post<Map<String, dynamic>>(
+        '/api/v1/admin/email/support/poll',
+      );
+      return (response.data?['data'] as Map<String, dynamic>?) ?? {};
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
+  }
+
+  Future<List<SupportEmailActivityItem>> getSupportEmailActivity() async {
+    _ensureApiClientInitialized();
+    try {
+      final response = await _apiClient.get<Map<String, dynamic>>(
+        '/api/v1/admin/email/support/activity',
+      );
+      final data = response.data?['data'];
+      if (data is! List) return [];
+      return data
+          .whereType<Map>()
+          .map((item) => SupportEmailActivityItem.fromJson(Map<String, dynamic>.from(item)))
+          .toList();
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
+  }
+
   /// Activate email configuration
   Future<void> activateEmailConfig(int configId) async {
     _ensureApiClientInitialized();

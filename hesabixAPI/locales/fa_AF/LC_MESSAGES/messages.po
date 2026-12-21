@@ -140,6 +140,18 @@ msgstr "پیکربندی ایمیل موفقانه حذف شد"
 msgid "Email configuration not found"
 msgstr "پیکربندی ایمیل پیدا نشد"
 
+msgid "IMAP host is required for support mailbox"
+msgstr "برای صندوق پشتیبانی باید میزبان IMAP مشخص شود"
+
+msgid "SMTP password is required"
+msgstr "رمز SMTP الزامی است"
+
+msgid "THREAD_NOT_FOUND"
+msgstr "رشته ایمیل پیدا نشد"
+
+msgid "USE_TICKET_REPLY"
+msgstr "این فرستنده عضو است؛ روی تیکت پاسخ دهید"
+
 msgid "Configuration name already exists"
 msgstr "نام پیکربندی قبلاً استفاده شده است"
 
@@ -3195,7 +3207,7 @@ msgid "GATEWAY_DISABLED"
 msgstr "درگاه پرداخت غیرفعال است"
 
 msgid "GATEWAY_INIT_FAILED"
-msgstr "امکان ایجاد تراکنش در زرین‌پال نیست"
+msgstr "امکان ایجاد تراکنش در درگاه پرداخت نیست"
 
 msgid "GATEWAY_NOT_CONFIGURED"
 msgstr "برای فعال‌سازی، انتخاب درگاه ضروری است"
@@ -4387,6 +4399,9 @@ msgstr "ایجاد سند تراز افتتاحیه ناکام بود"
 
 msgid "OPENING_BALANCE_DATE_OUTSIDE_FISCAL_YEAR"
 msgstr "تاریخ سند تراز افتتاحیه باید در بازهٔ سال مالی (از تاریخ شروع تا پایان) باشد"
+
+msgid "OPENING_BALANCE_TEMPORARY_ACCOUNT"
+msgstr "حساب‌های موقت درآمد و هزینه در تراز افتتاحیه مجاز نیستند"
 
 msgid "OPENING_BALANCE_NOT_FOR_SERVICE"
 msgstr "ثبت تعداد اولیه فقط برای جنس مجاز است"
@@ -5937,7 +5952,7 @@ msgid "QUICK_SALE_CHANGE_ALLOCATION_INVALID"
 msgstr "ردیف برگشت {detail} نامعتبر است"
 
 msgid "QUOTA_EXCEEDED"
-msgstr "سهمیه رایگان تمام شده است. باقیمانده: {detail} توکن"
+msgstr "سهمیه این پلن تمام شده است. باقی‌مانده: {credits_remaining} کردیت. تا ریست سهمیه صبر کنید یا پلن را ارتقا دهید."
 
 msgid "RUN_NOT_EDITABLE"
 msgstr "اجرای حقوق در وضعیت {detail} قابل ویرایش نیست."
@@ -7892,7 +7907,7 @@ msgstr "❌ ابتدا بله را از داخل برنامه متصل کنید.
 msgid "BALE_LINK_INVALID"
 msgstr "⛔ لینک اتصال نامعتبر یا منقضی است. لطفاً از داخل برنامه، لینک جدید بسازید."
 msgid "BALE_LINKED_OK"
-msgstr "✅ اتصال بله شما موفقانه برقرار شد."
+msgstr "✅ اتصال بله شما موفقانه برقرار شد.\n\n👋 خوش آمدید! من دستیار هوش مصنوعی شما هستم.\n\nبرای شروع از منوی اصلی استفاده کنید:"
 msgid "BALE_USER_NOT_FOUND_UNLINK"
 msgstr "کاربری با این اتصال پیدا نشد."
 msgid "BALE_UNLINKED"
@@ -9612,3 +9627,48 @@ msgstr "فیلتر '{prop}' برای entity '{entity}' مجاز نیست. برا
 
 msgid "AI_VE_b7e41c90a2d5"
 msgstr "عبارت جستجوی دانشنامه ضروری است"
+
+msgid "PET_PHASE_GATHER_CONTEXT"
+msgstr "در حال خواندن حساب‌ها"
+
+msgid "PET_PHASE_AGENT_LOOP"
+msgstr "در حال کار"
+
+msgid "PET_PHASE_SYNTHESIZE"
+msgstr "در حال نوشتن پاسخ"
+
+msgid "PET_PHASE_PERSIST"
+msgstr "در حال ذخیره"
+
+msgid "PET_PHASE_DONE"
+msgstr "تمام شد"
+
+msgid "PET_PHASE_ERROR"
+msgstr "متوقف شد"
+
+msgid "PET_PHASE_INTERRUPTED"
+msgstr "متوقف شد"
+
+msgid "PET_ALERT_NO_SALES_TODAY_TITLE"
+msgstr "امروز هنوز فاکتور فروشی ثبت نشده"
+
+msgid "PET_ALERT_NO_SALES_TODAY_MSG"
+msgstr "در ۷ روز اخیر فروش داشته‌اید؛ وضعیت امروز را بررسی کنید."
+
+msgid "PET_ALERT_HIGH_RECEIVABLES_TITLE"
+msgstr "بدهی مشتریان بالا است"
+
+msgid "PET_ALERT_HIGH_RECEIVABLES_MSG"
+msgstr "مجموع بدهی: {amount}"
+
+msgid "PET_ALERT_CRITICAL_STOCK_TITLE"
+msgstr "{count} کالا نیاز به تأمین دارد"
+
+msgid "PET_ALERT_CRITICAL_STOCK_MSG"
+msgstr "موجودی چند کالا به نقطه سفارش رسیده یا تمام شده."
+
+msgid "PET_ALERT_SALES_SURGE_TITLE"
+msgstr "رشد قوی فروش هفتگی"
+
+msgid "PET_ALERT_SALES_SURGE_MSG"
+msgstr "فروش هفتگی {percent}% نسبت به هفته قبل رشد کرده."

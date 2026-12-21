@@ -3,6 +3,8 @@ import io
 import re
 from datetime import datetime
 from typing import Optional
+
+from app.core.http_headers import content_disposition
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Body
@@ -38,6 +40,11 @@ from app.services.public_invoice_share_payment_service import start_public_invoi
 
 
 router = APIRouter(tags=["public-share-links"])
+
+
+def _inline_content_disposition(filename: str) -> str:
+	"""Build an inline filename header that supports Persian/Unicode filenames."""
+	return content_disposition(filename or "logo", disposition="inline")
 
 
 def _strip_trailing_public_segment(url: str) -> str:
@@ -107,7 +114,7 @@ async def get_public_person_share_business_logo(
 	return StreamingResponse(
 		io.BytesIO(content),
 		media_type=file_data.get("mime_type") or "image/png",
-		headers={"Content-Disposition": f'inline; filename="{filename}"'},
+		headers={"Content-Disposition": _inline_content_disposition(filename)},
 	)
 
 
@@ -226,7 +233,7 @@ async def get_public_invoice_share_business_logo(
 	return StreamingResponse(
 		io.BytesIO(content),
 		media_type=file_data.get("mime_type") or "image/png",
-		headers={"Content-Disposition": f'inline; filename="{filename}"'},
+		headers={"Content-Disposition": _inline_content_disposition(filename)},
 	)
 
 

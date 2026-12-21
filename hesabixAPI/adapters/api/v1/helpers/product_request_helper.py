@@ -2,6 +2,7 @@
 Helper functions for processing product requests (multipart/form-data and JSON)
 """
 import json
+import logging
 import os
 from decimal import Decimal
 from typing import Dict, Any, Optional
@@ -11,11 +12,17 @@ from adapters.api.v1.helpers.storage_upload_errors import raise_if_storage_uploa
 from app.core.responses import ApiError
 from app.core.product_measurements import MEASUREMENT_FIELDS
 
+logger = logging.getLogger(__name__)
+
 _ALLOWED_IMAGE_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp'}
 
 _STRING_FORM_FIELDS = frozenset({
 	'code', 'name', 'description', 'main_unit', 'secondary_unit',
 	'base_sales_note', 'base_purchase_note', 'tax_code', 'image_file_id',
+	'item_type', 'general_barcodes', 'barcode', 'inventory_mode',
+	'lot_policy', 'expired_sale_policy',
+	'catalog_short_description', 'catalog_expert_review', 'catalog_brand',
+	'catalog_model', 'catalog_country_of_origin', 'catalog_video_url',
 })
 
 
@@ -51,6 +58,7 @@ async def process_product_request(
 			else:
 				payload = ProductCreateRequest(**product_data)
 		except Exception as e:
+			logger.warning("Invalid product multipart payload: %s", e)
 			raise ApiError("INVALID_PAYLOAD", "INVALID_PAYLOAD", http_status=400)
 
 		if "file" in form_data:
@@ -161,23 +169,29 @@ def _parse_form_data(form_data) -> Dict[str, Any]:
 			product_data[key] = value
 			continue
 		if isinstance(value, str):
-			try:
-				parsed = json.loads(value)
-				product_data[key] = parsed
-			except (json.JSONDecodeError, ValueError):
-				value_lower = value.strip().lower()
-				if value_lower in ('true', 'false'):
-					product_data[key] = value_lower == 'true'
-				elif value_lower == 'null' or value_lower == '':
-					product_data[key] = None
-				elif key in _STRING_FORM_FIELDS:
-					product_data[key] = value
-				elif value.isdigit() or (value.startswith('-') and value[1:].isdigit()):
-					product_data[key] = int(value)
-				elif value.replace('.', '', 1).replace('-', '', 1).isdigit():
-					product_data[key] = float(value)
-				else:
-					product_data[key] = value
+			value_stripped = value.strip()
+			value_lower = value_stripped.lower()
+			if key in _STRING_FORM_FIELDS:
+				# Keep codes, barcodes, and names as text. json.loads("1001") would
+				# otherwise turn them into ints and fail schema validation.
+				product_data[key] = None if value_lower in ('', 'null') else value
+				continue
+			if value_stripped[:1] in '{[':
+				try:
+					product_data[key] = json.loads(value)
+					continue
+				except (json.JSONDecodeError, ValueError):
+					pass
+			if value_lower in ('true', 'false'):
+				product_data[key] = value_lower == 'true'
+			elif value_lower == 'null' or value_lower == '':
+				product_data[key] = None
+			elif value.isdigit() or (value.startswith('-') and value[1:].isdigit()):
+				product_data[key] = int(value)
+			elif value.replace('.', '', 1).replace('-', '', 1).isdigit():
+				product_data[key] = float(value)
+			else:
+				product_data[key] = value
 		else:
 			product_data[key] = value
 	return product_data

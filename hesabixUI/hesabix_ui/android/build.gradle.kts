@@ -47,8 +47,6 @@ subprojects {
     }
 }
 subprojects {
-    project.evaluationDependsOn(":app")
-
     buildscript {
         repositories {
             maven { url = uri("https://maven.aliyun.com/repository/google") }

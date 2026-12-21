@@ -11,6 +11,22 @@ from app.services.ai.ai_language_prompt import (
 )
 
 
+def test_visible_speech_hides_tool_names_and_ids():
+    from app.services.ai.ai_language_prompt import (
+        USER_VISIBLE_SPEECH_BLOCK,
+        build_business_anchor,
+    )
+
+    assert "search_persons" in USER_VISIBLE_SPEECH_BLOCK
+    assert "لیست اشخاص را می‌گیرم" in USER_VISIBLE_SPEECH_BLOCK
+    assert "نام مستعار" in USER_VISIBLE_SPEECH_BLOCK
+    assert "شمارهٔ سند" in USER_VISIBLE_SPEECH_BLOCK
+    anchor = build_business_anchor("حسابیکس")
+    assert "حسابیکس" in anchor
+    assert "شناسه 6262" not in anchor
+    assert "نیاید" in anchor
+
+
 def test_normalize_language_code():
     assert normalize_language_code("fa-IR") == "fa"
     assert normalize_language_code("en-US") == "en"

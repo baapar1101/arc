@@ -2,7 +2,10 @@
 from __future__ import annotations
 
 from app.core.responses import ApiError
+from app.services.ai.ai_cache_billing import billed_input_tokens
 from app.services.ai.ai_usage_accumulate import (
+    LoopUsageAccumulator,
+    apply_loop_cache,
     empty_usage,
     estimate_chat_tokens,
     heuristic_chat_title,
@@ -18,6 +21,68 @@ def test_merge_usage_sums_rounds():
     assert merged["input_tokens"] == 300
     assert merged["output_tokens"] == 130
     assert merged["total_tokens"] == 430
+
+
+def test_loop_cache_openai_second_round_marks_overlap():
+    second = apply_loop_cache(
+        {"input_tokens": 1400, "output_tokens": 40, "total_tokens": 1440},
+        prev_prompt_tokens=1000,
+        cache_included_in_input=True,
+    )
+    assert second is not None
+    assert second["input_tokens"] == 1400
+    assert second["cache_read_input_tokens"] == 1000
+    assert billed_input_tokens(
+        second["input_tokens"],
+        cache_read_tokens=second["cache_read_input_tokens"],
+        cached_included_in_input=True,
+    ) == 500
+
+
+def test_loop_cache_grok_second_round_moves_overlap_to_cache():
+    second = apply_loop_cache(
+        {"input_tokens": 1400, "output_tokens": 40, "total_tokens": 1440},
+        prev_prompt_tokens=1000,
+        cache_included_in_input=False,
+    )
+    assert second is not None
+    assert second["input_tokens"] == 400
+    assert second["cache_read_input_tokens"] == 1000
+    assert billed_input_tokens(
+        second["input_tokens"],
+        cache_read_tokens=second["cache_read_input_tokens"],
+        cached_included_in_input=False,
+    ) == 500
+
+
+def test_loop_accumulator_keeps_provider_cache():
+    acc = LoopUsageAccumulator(cache_included_in_input=False)
+    acc.add({"input_tokens": 800, "output_tokens": 20, "cache_read_input_tokens": 0})
+    acc.add({"input_tokens": 120, "output_tokens": 30, "cache_read_input_tokens": 800})
+    assert acc.rounds == 2
+    assert acc.usage["input_tokens"] == 920
+    assert acc.usage["cache_read_input_tokens"] == 800
+    assert billed_input_tokens(
+        acc.usage["input_tokens"],
+        cache_read_tokens=acc.usage["cache_read_input_tokens"],
+        cached_included_in_input=False,
+    ) == 1000
+
+
+def test_loop_accumulator_synthesizes_cache_across_rounds():
+    acc = LoopUsageAccumulator(cache_included_in_input=False)
+    acc.add({"input_tokens": 1000, "output_tokens": 50})
+    acc.add({"input_tokens": 1300, "output_tokens": 40})
+    acc.add({"input_tokens": 1500, "output_tokens": 20})
+    # round1 full 1000; round2 new 300 + cache 1000; round3 new 200 + cache 1300
+    assert acc.usage["input_tokens"] == 1500
+    assert acc.usage["cache_read_input_tokens"] == 2300
+    billed = billed_input_tokens(
+        acc.usage["input_tokens"],
+        cache_read_tokens=acc.usage["cache_read_input_tokens"],
+        cached_included_in_input=False,
+    )
+    assert billed == 1730
 
 
 def test_merge_usage_with_none():
@@ -43,6 +108,15 @@ def test_heuristic_chat_title():
     assert heuristic_chat_title("") is None
     long = "الف" * 100
     assert len(heuristic_chat_title(long) or "") == 60
+
+
+def test_plain_chat_title_drops_markdown():
+    from app.services.ai.ai_usage_accumulate import plain_chat_title
+
+    assert plain_chat_title("** عنوان گفتگو **") == "عنوان گفتگو"
+    assert plain_chat_title("*مانده اشخاص*") == "مانده اشخاص"
+    assert plain_chat_title("`فاکتور` فروش") == "فاکتور فروش"
+    assert "*" not in plain_chat_title("**لیست اشخاص**")
 
 
 def test_availability_raise_contract():

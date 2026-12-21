@@ -75,6 +75,20 @@ void main() {
     expect(ready.content, 'فروش');
   });
 
+  test('planChatSend allows empty content when attachments are present', () {
+    final plan = planChatSend(
+      voiceActive: false,
+      sending: false,
+      rawContent: '   ',
+      approveWrites: false,
+      requireExistingSession: false,
+      sessionId: 1,
+      hasAttachments: true,
+    );
+    expect(plan.canSend, isTrue);
+    expect(plan.content, isEmpty);
+  });
+
   test('planChatSend allows empty content when approving writes', () {
     final plan = planChatSend(
       voiceActive: false,

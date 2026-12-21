@@ -29,6 +29,14 @@ class TicketEventTimeline extends StatelessWidget {
         return appL10n().tktEvClosed;
       case 'reopened':
         return appL10n().tktEvReopened;
+      case 'business_grant.requested':
+        return appL10n().tktEvBusinessGrantRequested;
+      case 'business_grant.approved':
+        return appL10n().tktEvBusinessGrantApproved;
+      case 'business_grant.denied':
+        return appL10n().tktEvBusinessGrantDenied;
+      case 'business_grant.revoked':
+        return appL10n().tktEvBusinessGrantRevoked;
       default:
         return event.eventType;
     }

@@ -13,9 +13,12 @@ String? sendBlockReason({
   required bool approveWrites,
   required bool requireExistingSession,
   required int? sessionId,
+  bool hasAttachments = false,
 }) {
   if (sending) return 'sending';
-  if (content.trim().isEmpty && !approveWrites) return 'emptyContent';
+  if (content.trim().isEmpty && !approveWrites && !hasAttachments) {
+    return 'emptyContent';
+  }
   if ((approveWrites || requireExistingSession) && sessionId == null) {
     return 'approvalNeedsSession';
   }
@@ -39,6 +42,7 @@ AIChatSendPlan planChatSend({
   required bool approveWrites,
   required bool requireExistingSession,
   required int? sessionId,
+  bool hasAttachments = false,
 }) {
   final content = rawContent.trim();
   return AIChatSendPlan(
@@ -50,6 +54,7 @@ AIChatSendPlan planChatSend({
       approveWrites: approveWrites,
       requireExistingSession: requireExistingSession,
       sessionId: sessionId,
+      hasAttachments: hasAttachments,
     ),
   );
 }

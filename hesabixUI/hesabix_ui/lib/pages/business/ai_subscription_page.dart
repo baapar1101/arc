@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/business_route_paths.dart';
@@ -41,6 +44,7 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
   bool _actionInProgress = false;
   String _billingPeriod = 'monthly';
   String _walletCurrencyLabel = '';
+  Timer? _refreshTimer;
 
   @override
   void initState() {
@@ -49,6 +53,15 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
     _aiService = AIService(api);
     _walletService = WalletService(api);
     _load();
+    _refreshTimer = Timer.periodic(const Duration(seconds: 20), (_) {
+      if (!_actionInProgress) _load(silent: true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    super.dispose();
   }
 
   String _currencyLabelFromWallet(Map<String, dynamic> wallet) {
@@ -61,10 +74,10 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
     return '';
   }
 
-  Future<void> _load() async {
+  Future<void> _load({bool silent = false}) async {
     if (_isRefreshing) return;
     setState(() {
-      _loading = true;
+      if (!silent) _loading = true;
       _isRefreshing = true;
       _loadError = null;
     });
@@ -182,17 +195,51 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
   }
 
   Future<void> _subscribeToPlan(AIPlan plan) async {
+    await _checkoutPlan(plan, isUpgrade: false);
+  }
+
+  Future<void> _upgradeSubscription(AIPlan newPlan) async {
+    await _checkoutPlan(newPlan, isUpgrade: true);
+  }
+
+  Future<void> _checkoutPlan(AIPlan plan, {required bool isUpgrade}) async {
     if (_actionInProgress) return;
-    if (!await _confirmPlanAction(plan, isUpgrade: false)) return;
+    if (!await _confirmPlanAction(plan, isUpgrade: isUpgrade)) return;
     setState(() => _actionInProgress = true);
     try {
-      await _aiService.subscribeToPlan(
+      final gateways = await _aiService.listAIGateways();
+      final gatewayId = gateways.isEmpty ? null : (gateways.first['id'] as num?)?.toInt();
+      final checkout = await _aiService.checkoutAIPlan(
         planId: plan.id!,
-        businessId: widget.businessId,
         period: _billingPeriod,
+        gatewayId: gatewayId,
       );
+      final paymentUrl = checkout['payment_url']?.toString() ?? '';
+      final status = checkout['status']?.toString() ?? '';
+      final requiresPayment = checkout['requires_payment'] == true;
+      if (paymentUrl.isNotEmpty) {
+        final uri = Uri.tryParse(paymentUrl);
+        if (uri != null) {
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
+        }
+      } else if (requiresPayment && status != 'active') {
+        if (mounted) {
+          SnackBarHelper.showError(
+            context,
+            message: appL10n().walletTopUpNoPaymentLink,
+          );
+        }
+        return;
+      }
       if (mounted) {
-        SnackBarHelper.show(context, message: appL10n().aiSubSubscriptionActivated);
+        SnackBarHelper.show(
+          context,
+          message: status == 'active'
+              ? (isUpgrade
+                  ? appL10n().aiSubSubscriptionUpgraded
+                  : appL10n().aiSubSubscriptionActivated)
+              : appL10n().pluginMarketplaceConfirmPay,
+        );
         _load();
         if (plan.planType == AIPlanType.byok) {
           final go = await showGlassDialog<bool>(
@@ -221,33 +268,6 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
             );
           }
         }
-      }
-    } catch (e) {
-      if (mounted) {
-        final t = appL10n();
-        SnackBarHelper.showError(
-          context,
-          message: ErrorExtractor.extractErrorMessage(e, t),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _actionInProgress = false);
-    }
-  }
-
-  Future<void> _upgradeSubscription(AIPlan newPlan) async {
-    if (_actionInProgress) return;
-    if (!await _confirmPlanAction(newPlan, isUpgrade: true)) return;
-    setState(() => _actionInProgress = true);
-    try {
-      await _aiService.upgradeSubscription(
-        newPlanId: newPlan.id!,
-        businessId: widget.businessId,
-        period: _billingPeriod,
-      );
-      if (mounted) {
-        SnackBarHelper.show(context, message: appL10n().aiSubSubscriptionUpgraded);
-        _load();
       }
     } catch (e) {
       if (mounted) {
@@ -297,6 +317,13 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
         }
       }
     }
+  }
+
+  bool get _onFreePlan {
+    final subscription = _currentSubscription;
+    if (subscription == null) return false;
+    if (subscription.source == 'free') return true;
+    return subscription.plan?.planType == AIPlanType.free;
   }
 
   @override
@@ -397,6 +424,13 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
                 ),
               ),
             ),
+            if (_onFreePlan)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+                  child: _FreePlanUpgradeCard(),
+                ),
+              ),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -542,15 +576,16 @@ class _SubscriptionHero extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: theme.colorScheme.onPrimary,
-                  side: BorderSide(color: theme.colorScheme.onPrimary.withValues(alpha: 0.6)),
-                ),
-                onPressed: onCancel,
-                icon: const Icon(Icons.power_settings_new, size: 18),
-                label: Text(appL10n().productVariantDeactivate),
-              )
+              if (subscription!.source != 'free' && planType != AIPlanType.free)
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: theme.colorScheme.onPrimary,
+                    side: BorderSide(color: theme.colorScheme.onPrimary.withValues(alpha: 0.6)),
+                  ),
+                  onPressed: onCancel,
+                  icon: const Icon(Icons.power_settings_new, size: 18),
+                  label: Text(appL10n().productVariantDeactivate),
+                )
             ],
           ),
           const SizedBox(height: 18),
@@ -614,6 +649,37 @@ class _SubscriptionHero extends StatelessWidget {
   }
 }
 
+class _FreePlanUpgradeCard extends StatelessWidget {
+  const _FreePlanUpgradeCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      elevation: 0,
+      color: theme.colorScheme.primaryContainer.withValues(alpha: 0.45),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              appL10n().aiSubUpgradeForHigherUsage,
+              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              appL10n().aiSubUpgradeForHigherUsageBody,
+              style: theme.textTheme.bodyMedium,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _UsageSummary extends StatelessWidget {
   final UserAISubscription? subscription;
   final Map<String, dynamic> usageStats;
@@ -633,10 +699,17 @@ class _UsageSummary extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final hasCap = subscription!.hasTokenCap;
-    final tokensLimit = subscription!.tokensLimit;
-    final tokensUsed = subscription!.tokensUsed;
-    final remaining = subscription!.remainingTokens;
+    final credits = subscription!.credits;
+    final windows = credits?['windows'] is Map
+        ? Map<String, dynamic>.from(credits!['windows'] as Map)
+        : const <String, dynamic>{};
+    final monthly = windows['monthly'] is Map
+        ? Map<String, dynamic>.from(windows['monthly'] as Map)
+        : const <String, dynamic>{};
+    final hasCap = monthly['capped'] == true;
+    final tokensLimit = (monthly['limit'] as num?)?.toInt();
+    final tokensUsed = (monthly['used'] as num?)?.toInt() ?? 0;
+    final remaining = (monthly['remaining'] as num?)?.toInt();
     final usageRatio = hasCap && (tokensLimit ?? 0) > 0
         ? (tokensUsed / (tokensLimit!)).clamp(0.0, 1.0)
         : 0.0;

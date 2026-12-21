@@ -15,6 +15,8 @@ from app.services.opening_balance_service import (
     post_opening_balance,
     preview_opening_balance,
     unpost_opening_balance,
+    preview_missing_opening_warehouse_receipts,
+    apply_missing_opening_warehouse_receipts,
 )
 from app.services.person_opening_balance_service import get_person_opening_balance_eligibility
 from app.services.product_opening_balance_service import get_product_opening_balance_eligibility
@@ -104,7 +106,7 @@ async def get_product_opening_balance_eligibility_endpoint(
 @router.put(
     "/businesses/{business_id}/opening-balance",
     summary="ذخیره/به‌روزرسانی تراز افتتاحیه",
-    description="ایجاد یا بروزرسانی سند تراز افتتاحیه. ابزار MCP: `upsert_opening_balance` (نیازمند تأیید).",
+    description="ایجاد یا بروزرسانی سند تراز افتتاحیه. با `sync_warehouse_documents` می‌توان رسید/حواله انبار کالاها را هم ساخت یا به‌روز کرد (`warehouse_documents_status`: draft یا posted). ابزار MCP: `upsert_opening_balance` (نیازمند تأیید).",
 )
 async def upsert_opening_balance_endpoint(
     request: Request,
@@ -155,7 +157,7 @@ async def post_opening_balance_endpoint(
 @router.post(
     "/businesses/{business_id}/opening-balance/unpost",
     summary="لغو نهایی‌سازی تراز افتتاحیه",
-    description="فقط اگر در همان سال مالی سندی جز افتتاحیه نباشد. ابزار MCP: `unpost_opening_balance` (نیازمند تأیید).",
+    description="فقط اگر در همان سال مالی سند عملیاتی (فاکتور، دریافت، پرداخت، سند دستی و مشابه) نباشد. شارژ کیف‌پول و خرید افزونه مانع نیست. ابزار MCP: `unpost_opening_balance` (نیازمند تأیید).",
 )
 async def unpost_opening_balance_endpoint(
     request: Request,
@@ -167,5 +169,66 @@ async def unpost_opening_balance_endpoint(
 ):
     data = unpost_opening_balance(db, business_id, ctx.get_user_id(), fiscal_year_id, request=request)
     return success_response(data=format_datetime_fields(data, request), request=request, message="OPENING_BALANCE_UNPOSTED")
+
+
+@router.get(
+    "/businesses/{business_id}/opening-balance/missing-warehouse-receipts",
+    summary="پیش‌نمایش رسیدهای جامانده انبار افتتاحیه",
+    description=(
+        "کالاهایی که در تراز افتتاحیه تعداد دارند ولی رسید انبار متصل به همان تراز ندارند. "
+        "حواله فروش مانع پیش‌نمایش نیست. ابزار MCP: `preview_missing_opening_warehouse_receipts`."
+    ),
+)
+async def preview_missing_opening_warehouse_receipts_endpoint(
+    request: Request,
+    business_id: int,
+    fiscal_year_id: Optional[int] = Query(None, description="شناسه سال مالی (در غیر این صورت سال جاری)"),
+    db: Session = Depends(get_db),
+    ctx: AuthContext = Depends(get_current_user),
+    _: None = Depends(require_business_permission_dep("opening_balance", "view")),
+):
+    data = preview_missing_opening_warehouse_receipts(db, business_id, fiscal_year_id)
+    return success_response(
+        data=format_datetime_fields(data, request),
+        request=request,
+        message="OPENING_BALANCE_MISSING_WAREHOUSE_RECEIPTS",
+    )
+
+
+@router.post(
+    "/businesses/{business_id}/opening-balance/missing-warehouse-receipts",
+    summary="ثبت رسیدهای جامانده انبار افتتاحیه",
+    description=(
+        "برای تراز نهایی‌شده، رسید ورود قطعی به تعداد جاماندهٔ هر کالا می‌سازد و پست می‌کند. "
+        "تراز و فاکتورها تغییر نمی‌کنند. اگر `product_ids` خالی باشد فقط کالاهای بدون رسید دستی انتخاب می‌شوند. "
+        "ابزار MCP: `apply_missing_opening_warehouse_receipts` (نیازمند تأیید)."
+    ),
+)
+async def apply_missing_opening_warehouse_receipts_endpoint(
+    request: Request,
+    business_id: int,
+    body: Dict[str, Any] = Body(default_factory=dict),
+    db: Session = Depends(get_db),
+    ctx: AuthContext = Depends(get_current_user),
+    _: None = Depends(require_business_permission_dep("opening_balance", "edit")),
+):
+    raw_ids = body.get("product_ids") if isinstance(body, dict) else None
+    product_ids = None
+    if raw_ids is not None:
+        product_ids = [int(pid) for pid in raw_ids]
+    fiscal_year_id = body.get("fiscal_year_id") if isinstance(body, dict) else None
+    data = apply_missing_opening_warehouse_receipts(
+        db,
+        business_id,
+        ctx.get_user_id(),
+        fiscal_year_id,
+        product_ids,
+        request=request,
+    )
+    return success_response(
+        data=format_datetime_fields(data, request),
+        request=request,
+        message="OPENING_BALANCE_MISSING_WAREHOUSE_RECEIPTS_APPLIED",
+    )
 
 

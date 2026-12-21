@@ -224,7 +224,7 @@ class ProductRepository(BaseRepository[Product]):
                     explicit_as_of = date_type.fromisoformat(date_str)
                 except Exception:
                     pass
-            as_of_date_obj = business_as_of(business_id, explicit_as_of)
+            as_of_date_obj = business_as_of(business_id, explicit_as_of, db=self.db)
             
             # موجودی حسابداری و انبارداری برای همهٔ کالاهای با track_inventory
             all_tracked_product_ids = [p.id for p in rows if p.track_inventory]
@@ -278,6 +278,7 @@ class ProductRepository(BaseRepository[Product]):
 
         # Bulk-load attribute links (avoid N+1 for large list/export)
         attr_ids_by_product: dict[int, list[int]] = {}
+        products_with_variant_dims: set[int] = set()
         if rows:
             row_ids = [p.id for p in rows]
             try:
@@ -290,6 +291,12 @@ class ProductRepository(BaseRepository[Product]):
                     attr_ids_by_product.setdefault(int(product_id), []).append(int(attribute_id))
             except Exception:
                 attr_ids_by_product = {}
+            try:
+                from app.services.product_variant_service import product_ids_having_variant_dimensions
+
+                products_with_variant_dims = product_ids_having_variant_dimensions(self.db, row_ids)
+            except Exception:
+                products_with_variant_dims = set()
 
         def _to_dict(p: Product) -> dict[str, Any]:
             attribute_ids = attr_ids_by_product.get(p.id, [])
@@ -328,6 +335,7 @@ class ProductRepository(BaseRepository[Product]):
                 "lead_time_days": p.lead_time_days,
                 "inventory_mode": getattr(p, 'inventory_mode', None) or "bulk",
                 "variant_mode": getattr(p, "variant_mode", None) or "none",
+                "has_variant_dimensions": int(p.id) in products_with_variant_dims,
                 "track_serial": p.track_serial,
                 "track_barcode": p.track_barcode,
                 "track_expiry": bool(getattr(p, "track_expiry", False)),
@@ -358,6 +366,7 @@ class ProductRepository(BaseRepository[Product]):
                 "default_warehouse_code": (p.default_warehouse.code if hasattr(p.default_warehouse, 'code') else None) if p.default_warehouse else None,
                 "is_active": getattr(p, 'is_active', True),  # اضافه کردن فیلد is_active
                 "is_public_catalog": bool(getattr(p, "is_public_catalog", False)),
+                "woocommerce_sync_enabled": bool(getattr(p, "woocommerce_sync_enabled", True)),
                 "catalog_public_uuid": getattr(p, "catalog_public_uuid", None),
                 **catalog_profile_from_product(p),
                 "created_at": p.created_at,
@@ -444,7 +453,7 @@ class ProductRepository(BaseRepository[Product]):
             "catalog_gallery_file_ids",
         }
         # فیلدهای بولی NOT NULL: فقط با مقدار bool واقعی به‌روزرسانی شوند (None = بدون تغییر)
-        boolean_fields = {"is_public_catalog", "is_active", "track_inventory", "track_serial", "track_barcode", "is_sales_taxable", "is_purchase_taxable"}
+        boolean_fields = {"is_public_catalog", "woocommerce_sync_enabled", "is_active", "track_inventory", "track_serial", "track_barcode", "is_sales_taxable", "is_purchase_taxable"}
         for k, v in data.items():
             if hasattr(obj, k):
                 if k in boolean_fields:

@@ -10,19 +10,22 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * لینک‌های ستون «دسترسی سریع» (همان عناوین پیش‌فرض footer.php)
+ * لینک‌های ستون «محصول»
  *
  * @return array<int, array{label: string, url: string, external?: bool}>
  */
 function hesabix2_footer_quick_links() {
     $home = home_url('/');
-    $blog = get_option('page_for_posts') ? get_permalink(get_option('page_for_posts')) : $home;
     $compare = function_exists('hesabix2_versions_compare_url')
         ? hesabix2_versions_compare_url()
         : home_url('/arc-shadoman/');
     $mod = function_exists('hesabix2_module_page_url') ? 'hesabix2_module_page_url' : null;
 
     $links = array(
+        array(
+            'label' => 'آیون — نسخهٔ اولیه',
+            'url'   => function_exists('hesabix2_ion_page_url') ? hesabix2_ion_page_url() : home_url('/ion/'),
+        ),
         array(
             'label' => 'امکانات پلتفرم',
             'url'   => $mod ? $mod('platform') : $home . '#features',
@@ -32,18 +35,6 @@ function hesabix2_footer_quick_links() {
             'label'    => 'ورود به شادمان',
             'url'      => function_exists('hesabix2_fp_shad_url') ? hesabix2_fp_shad_url() : 'https://app.hesabix.ir',
             'external' => true,
-        ),
-        array(
-            'label' => 'یک تن باشیم',
-            'url'   => function_exists('hesabix2_hamdeli_page_url') ? hesabix2_hamdeli_page_url() : home_url('/hamdeli/'),
-        ),
-        array(
-            'label' => 'داستان حسابیکس',
-            'url'   => function_exists('hesabix2_about_page_url') ? hesabix2_about_page_url() : home_url('/about/'),
-        ),
-        array(
-            'label' => 'دستورالعمل برند',
-            'url'   => function_exists('hesabix2_brand_page_url') ? hesabix2_brand_page_url() : home_url('/brand/'),
         ),
         array(
             'label' => 'اپلیکیشن اندروید',
@@ -58,36 +49,9 @@ function hesabix2_footer_quick_links() {
             'url'   => function_exists('hesabix2_helo_page_url') ? hesabix2_helo_page_url() : home_url('/helo/'),
         ),
         array(
-            'label' => 'کسب‌وکار آنلاین',
-            'url'   => $mod ? $mod('online-business') : $home . '#online-business',
+            'label' => 'کاتالوگ',
+            'url'   => function_exists('hesabix2_catalog_page_url') ? hesabix2_catalog_page_url() : home_url('/catalog/'),
         ),
-        array(
-            'label' => 'کارخانه و تولید',
-            'url'   => $mod ? $mod('for-factory') : $home,
-        ),
-        array(
-            'label' => 'پخش مویرگی',
-            'url'   => $mod ? $mod('for-pakhsh') : $home,
-        ),
-        array(
-            'label' => 'انرژی و پتروشیمی',
-            'url'   => $mod ? $mod('for-energy') : $home,
-        ),
-        array(
-            'label' => 'ایجنت و MCP',
-            'url'   => $mod ? $mod('agents') : $home,
-        ),
-        array(
-            'label' => 'راهنمای جامع',
-            'url'   => $mod ? $mod('guide') : $home . '#guide',
-        ),
-        array('label' => 'پشتیبانی سازمانی', 'url' => home_url('/pishibani-sazmani/')),
-        array('label' => 'وبلاگ', 'url' => $blog),
-        array(
-            'label' => 'حامیان',
-            'url'   => function_exists('hesabix2_sponsors_page_url') ? hesabix2_sponsors_page_url() : home_url('/sponsors/'),
-        ),
-        array('label' => 'تماس با ما', 'url' => home_url('/contact/')),
     );
 
     return apply_filters('hesabix2_footer_quick_links', $links);
@@ -108,26 +72,18 @@ function hesabix2_footer_resources_links() {
         : home_url('/development/');
 
     $links = array(
+        array('label' => 'دانشنامه', 'url' => $wiki),
+        array(
+            'label' => 'راهنمای جامع',
+            'url'   => function_exists('hesabix2_module_page_url') ? hesabix2_module_page_url('guide') : $home . '#guide',
+        ),
+        array('label' => 'مرجع API', 'url' => $api),
         array(
             'label'    => 'مخازن کد',
             'url'      => 'https://source.hesabix.ir',
             'external' => true,
         ),
         array('label' => 'وضعیت توسعه', 'url' => $dev),
-        array('label' => 'دانشنامه', 'url' => $wiki),
-        array(
-            'label' => 'داستان حسابیکس',
-            'url'   => function_exists('hesabix2_about_page_url') ? hesabix2_about_page_url() : home_url('/about/'),
-        ),
-        array(
-            'label' => 'دستورالعمل برند',
-            'url'   => function_exists('hesabix2_brand_page_url') ? hesabix2_brand_page_url() : home_url('/brand/'),
-        ),
-        array('label' => 'مرجع API', 'url' => $api),
-        array(
-            'label' => 'انجمن پرسش و پاسخ',
-            'url'   => function_exists('hesabix2_anspress_base_url') ? hesabix2_anspress_base_url() : home_url('/'),
-        ),
         array(
             'label' => 'پرسش‌های متداول',
             'url'   => function_exists('hesabix2_module_page_url') ? hesabix2_module_page_url('faq') : $home . '#faq',
@@ -135,6 +91,57 @@ function hesabix2_footer_resources_links() {
     );
 
     return apply_filters('hesabix2_footer_resources_links', $links);
+}
+
+/**
+ * لینک‌های حقوقی نوار پایین فوتر
+ *
+ * @return array<int, array{label: string, url: string}>
+ */
+function hesabix2_footer_legal_links() {
+    $links = array(
+        array(
+            'label' => 'قوانین ارائه خدمات',
+            'url'   => home_url('/terms/'),
+        ),
+        array(
+            'label' => 'حریم خصوصی',
+            'url'   => home_url('/privacy/'),
+        ),
+        array(
+            'label' => 'دستورالعمل برند',
+            'url'   => function_exists('hesabix2_brand_page_url') ? hesabix2_brand_page_url() : home_url('/brand/'),
+        ),
+    );
+
+    return apply_filters('hesabix2_footer_legal_links', $links);
+}
+
+/**
+ * لینک‌های کوتاه ستون تماس
+ *
+ * @return array<int, array{label: string, url: string}>
+ */
+function hesabix2_footer_company_links() {
+    $home = home_url('/');
+    $blog = get_option('page_for_posts') ? get_permalink(get_option('page_for_posts')) : $home;
+    $links = array(
+        array(
+            'label' => 'داستان حسابیکس',
+            'url'   => function_exists('hesabix2_about_page_url') ? hesabix2_about_page_url() : home_url('/about/'),
+        ),
+        array('label' => 'وبلاگ', 'url' => $blog),
+        array(
+            'label' => 'حامیان',
+            'url'   => function_exists('hesabix2_sponsors_page_url') ? hesabix2_sponsors_page_url() : home_url('/sponsors/'),
+        ),
+        array(
+            'label' => 'پشتیبانی سازمانی',
+            'url'   => function_exists('hesabix2_enterprise_support_url') ? hesabix2_enterprise_support_url() : home_url('/professional-support/'),
+        ),
+    );
+
+    return apply_filters('hesabix2_footer_company_links', $links);
 }
 
 /**
@@ -185,7 +192,7 @@ function hesabix2_render_footer_brand_column() {
         </a>
         <?php if (get_bloginfo('description')) : ?>
             <p class="footer-brand__tagline">
-                <?php echo esc_html(get_bloginfo('description')); ?>
+                <?php echo esc_html(preg_replace('/،(?=\S)/u', '، ', get_bloginfo('description'))); ?>
             </p>
         <?php else : ?>
             <p class="footer-brand__tagline">
@@ -224,8 +231,8 @@ function hesabix2_render_footer_quick_column() {
     }
     ?>
     <div class="footer-col footer-col--quick">
-        <nav aria-label="<?php esc_attr_e('دسترسی سریع', 'hesabix2'); ?>">
-            <h4 class="footer-heading">دسترسی سریع</h4>
+        <nav aria-label="<?php esc_attr_e('محصول', 'hesabix2'); ?>">
+            <h4 class="footer-heading">محصول</h4>
             <?php if (has_nav_menu('footer')) : ?>
                 <?php
                 wp_nav_menu(
@@ -292,6 +299,9 @@ function hesabix2_render_footer_contact_column() {
         <a href="<?php echo esc_url(home_url('/contact/')); ?>" class="footer-cta footer-cta--support">
             تماس با پشتیبانی
         </a>
+        <nav class="footer-contact__more" aria-label="<?php esc_attr_e('حسابیکس', 'hesabix2'); ?>">
+            <?php hesabix2_render_footer_link_list(hesabix2_footer_company_links()); ?>
+        </nav>
     </div>
     <?php
 }

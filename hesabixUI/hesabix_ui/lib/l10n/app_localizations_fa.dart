@@ -7339,7 +7339,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get notificationsProxySectionSubtitle =>
-      'در صورت قرار داشتن سرورها در ایران، با فعال کردن پروکسی درخواست‌های تلگرام از مسیر امن بیرونی عبور می‌کند.';
+      'مسیر خروجی ربات را انتخاب کنید: سرور واسط، پروکسی نصب‌شده روی همین سرور، یا اتصال مستقیم.';
 
   @override
   String get notificationsProxyEnableLabel => 'فعال‌سازی پروکسی تلگرام';
@@ -7349,6 +7349,41 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get notificationsFieldTelegramProxyApiKey => 'کلید دسترسی پروکسی';
+
+  @override
+  String get notificationsTelegramOutboundLabel => 'مسیر ارتباط با تلگرام';
+
+  @override
+  String get notificationsTelegramOutboundIntermediary => 'سرور واسط';
+
+  @override
+  String get notificationsTelegramOutboundIntermediaryHint =>
+      'درخواست‌های ربات اول به سرور واسط می‌رود و از آنجا به تلگرام ارسال می‌شود.';
+
+  @override
+  String get notificationsTelegramOutboundLocalProxy => 'پروکسی روی همین سرور';
+
+  @override
+  String get notificationsTelegramOutboundLocalProxyHint =>
+      'درخواست‌های ربات از پروکسی محلی مستقیم به api.telegram.org می‌رود.';
+
+  @override
+  String get notificationsTelegramOutboundDirect => 'ارتباط مستقیم';
+
+  @override
+  String get notificationsTelegramOutboundDirectHint =>
+      'برنامه بدون پروکسی به api.telegram.org وصل می‌شود. جایی که تلگرام در دسترس نیست این مسیر کار نمی‌کند.';
+
+  @override
+  String get notificationsFieldTelegramLocalProxyUrl => 'آدرس پروکسی محلی';
+
+  @override
+  String get notificationsTelegramLocalProxyWebhookNote =>
+      'اگر آدرس سرور واسط پر باشد، پیام‌های ورودی همچنان از همان‌جا می‌رسند. پروکسی محلی فقط پاسخ‌های خروجی را سریع‌تر می‌کند.';
+
+  @override
+  String get notificationsTelegramDirectWebhookNote =>
+      'در حالت مستقیم، وب‌هوک روی آدرس عمومی همین سرور ثبت می‌شود و تلگرام باید به آن دسترسی داشته باشد.';
 
   @override
   String get notificationsAdvancedRestartHint =>
@@ -7762,6 +7797,16 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get walletOpenGatewayDialogInstructions =>
       'برای ادامه پرداخت، لینک زیر را باز کنید:';
+
+  @override
+  String get aiPaymentResultTitle => 'نتیجه پرداخت پلن هوش مصنوعی';
+
+  @override
+  String get aiPaymentReturnToIon =>
+      'می‌توانید به آیون برگردید. پلن خریداری‌شده به حساب کاربری شما تعلق دارد.';
+
+  @override
+  String get aiPaymentBackToDashboard => 'بازگشت به داشبورد';
 
   @override
   String get walletPaymentResultTitle => 'نتیجه پرداخت کیف‌پول';
@@ -9324,6 +9369,122 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get supportTicketsDisabledNoticeHint =>
       'خالی بگذارید تا پیام پیش‌فرض سیستم استفاده شود.';
+
+  @override
+  String get supportTicketAutoReplyLabel => 'پاسخ خودکار به تیکت‌های جدید';
+
+  @override
+  String get supportTicketAutoReplyDescription =>
+      'با روشن بودن این گزینه، تیکت جدید و پیام بعدی کاربر با منبع انتخاب‌شده جواب داده می‌شود. هوش مصنوعی چت اصلی عوض نمی‌شود. هزینهٔ گراک بیلد روی کلید خودش است.';
+
+  @override
+  String get supportTicketReplySourceLabel => 'منبع پاسخ';
+
+  @override
+  String get supportTicketReplySourceActive => 'همان هوش مصنوعی فعال چت';
+
+  @override
+  String get supportTicketReplyModelLabel => 'مدل (خالی یعنی پیش‌فرض)';
+
+  @override
+  String get supportTicketReplyModelHint =>
+      'برای گراک بیلد پیش‌فرض composer-2.5 است';
+
+  @override
+  String get supportTicketReplyTest => 'آزمایش پاسخ';
+
+  @override
+  String get supportTicketRequestHuman => 'گفتگو با پشتیبان انسانی';
+
+  @override
+  String get supportTicketRequestHumanDone =>
+      'ادامهٔ این تیکت به پشتیبان انسانی سپرده شد.';
+
+  @override
+  String get supportMessageFromAi => 'پشتیبانی هوشمند';
+
+  @override
+  String get supportMessageFromHuman => 'پشتیبان';
+
+  @override
+  String supportMessageFromNamedHuman(String name) {
+    return 'پشتیبان — $name';
+  }
+
+  @override
+  String get supportTabAll => 'همه';
+
+  @override
+  String get supportTabUnread => 'خوانده‌نشده';
+
+  @override
+  String get supportInitialRequest => 'درخواست شما';
+
+  @override
+  String get supportWaitingForAi => 'پشتیبانی هوشمند در حال نوشتن است…';
+
+  @override
+  String get supportHumanRequestedBanner =>
+      'ادامهٔ این گفتگو با پشتیبان انسانی است. پاسخ خودکار متوقف شد.';
+
+  @override
+  String get supportRequestHumanConfirmTitle => 'گفتگو با پشتیبان انسانی؟';
+
+  @override
+  String get supportRequestHumanConfirmBody =>
+      'پاسخ خودکار این تیکت قطع می‌شود و یک پشتیبان انسانی ادامه می‌دهد.';
+
+  @override
+  String get supportAttachFile => 'پیوست فایل';
+
+  @override
+  String get supportCloseTicketConfirm => 'این تیکت بسته شود؟';
+
+  @override
+  String get supportCloseTicketConfirmBody =>
+      'اگر باز هم کمک لازم داشتید می‌توانید بعداً بازش کنید.';
+
+  @override
+  String get supportReopenToContinue =>
+      'برای ادامهٔ گفتگو تیکت را دوباره باز کنید.';
+
+  @override
+  String get tktCsatLater => 'بعداً';
+
+  @override
+  String get tktCsatCommentOptional => 'نظر (اختیاری)';
+
+  @override
+  String get supportFilterAllCategories => 'همه دسته‌ها';
+
+  @override
+  String get supportFilterAllPriorities => 'همه اولویت‌ها';
+
+  @override
+  String get supportFilterAllStatuses => 'همه وضعیت‌ها';
+
+  @override
+  String get grokBuildLoginTitle => 'ورود به گراک بیلد';
+
+  @override
+  String get grokBuildLoginHelp =>
+      'این لینک را باز کنید و ورود را تمام کنید. کلید همین‌جا ذخیره می‌شود و برای هر تیکت دوباره پرسیده نمی‌شود.';
+
+  @override
+  String get grokBuildLoginWaiting => 'منتظر تکمیل ورود هستیم…';
+
+  @override
+  String get grokBuildLoginCopy => 'کپی لینک';
+
+  @override
+  String get grokBuildLoginCopied => 'لینک کپی شد';
+
+  @override
+  String get grokBuildSessionKept =>
+      'نشست گراک بیلد ذخیره شده است. تا وقتی خودِ نشست معتبر باشد خودکار تمدید می‌شود و برای هر تیکت دوباره ورود نمی‌خواهد.';
+
+  @override
+  String get grokBuildLoginAgain => 'ورود دوباره';
 
   @override
   String get supportTicketsUnavailableBody =>
@@ -11298,6 +11459,67 @@ class AppLocalizationsFa extends AppLocalizations {
   String get aiChatAttachFile => 'پیوست فایل';
 
   @override
+  String get aiChatTakePhoto => 'گرفتن عکس';
+
+  @override
+  String get aiChatCameraClose => 'بستن دوربین';
+
+  @override
+  String get aiChatCameraShutter => 'عکس گرفتن';
+
+  @override
+  String get aiChatCameraSwitch => 'تعویض دوربین جلو و عقب';
+
+  @override
+  String get aiChatCameraFlashOn => 'روشن کردن فلش';
+
+  @override
+  String get aiChatCameraFlashOff => 'خاموش کردن فلش';
+
+  @override
+  String get aiChatCameraFlashUnavailable => 'فلش این دوربین در دسترس نیست';
+
+  @override
+  String get aiChatCameraConfirmPhoto => 'تأیید عکس';
+
+  @override
+  String get aiChatCameraRejectPhoto => 'رد عکس';
+
+  @override
+  String get aiChatTakeAnotherPhotoTitle => 'عکس دیگری هم می‌گیرید؟';
+
+  @override
+  String get aiChatTakeAnotherPhotoBody =>
+      'می‌توانید چند عکس را پشت‌سرهم پیوست کنید.';
+
+  @override
+  String get aiChatTakeAnotherPhotoYes => 'عکس بعدی';
+
+  @override
+  String get aiChatTakeAnotherPhotoNo => 'تمام';
+
+  @override
+  String get aiChatCameraPermissionDenied =>
+      'دسترسی به دوربین داده نشد. مجوز دوربین را در تنظیمات دستگاه بررسی کنید.';
+
+  @override
+  String get aiChatCameraNotFound => 'دوربینی پیدا نشد.';
+
+  @override
+  String get aiChatCameraUnavailable =>
+      'دوربین در دسترس نیست. برنامه‌های دیگری را که از آن استفاده می‌کنند ببندید و دوباره تلاش کنید.';
+
+  @override
+  String get aiChatCameraCaptureFailed =>
+      'گرفتن عکس انجام نشد. دوباره تلاش کنید.';
+
+  @override
+  String get aiChatCameraUploadFailed => 'آپلود عکس انجام نشد.';
+
+  @override
+  String get aiChatCameraTooManyAttachments => 'سقف پیوست این گفتگو پر است.';
+
+  @override
   String get aiChatSendMessage => 'ارسال پیام';
 
   @override
@@ -11368,6 +11590,17 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get aiChatAttachmentAdded => 'پیوست اضافه شد';
+
+  @override
+  String get aiChatDownloadFile => 'دانلود فایل';
+
+  @override
+  String get aiChatDownloadFileFailed => 'دانلود فایل انجام نشد';
+
+  @override
+  String aiChatUploadingAttachment(String name) {
+    return 'در حال آپلود $name';
+  }
 
   @override
   String aiChatAttachmentUploadFailed(String error) {
@@ -11901,10 +12134,22 @@ class AppLocalizationsFa extends AppLocalizations {
   String get aiToolSpawnSubagent => 'ساخت زیر-ایجنت';
 
   @override
+  String get aiToolListChatAttachments => 'پیوست‌های گفت‌وگو';
+
+  @override
+  String get aiToolSendChatFile => 'ارسال فایل گفت‌وگو';
+
+  @override
   String get aiToolAwaitSubagent => 'انتظار زیر-ایجنت';
 
   @override
   String get aiToolCancelSubagent => 'قطع زیر-ایجنت';
+
+  @override
+  String get aiToolWebSearch => 'جستجوی وب';
+
+  @override
+  String get aiToolWebFetch => 'خواندن صفحه وب';
 
   @override
   String get aiSubagentLabel => 'زیر-ایجنت';
@@ -19211,6 +19456,10 @@ class AppLocalizationsFa extends AppLocalizations {
       'نیاز به پل فعال و تنظیم «پذیرش پوش» در افزونه دارد. منبع حقیقت فروشگاه باید حسابیکس باشد.';
 
   @override
+  String get woocommerceSettingsDefaultProjectHelp =>
+      'فاکتورهای ووکامرس با این پروژه (شعبه فروش سایت) ثبت می‌شوند.';
+
+  @override
   String woocommerceControlQueueProcessDone(String delta) {
     return 'یک مرحله از صف اجرا شد؛ حدود $delta ردیف کمتر در وضعیت «در انتظار».';
   }
@@ -20698,6 +20947,25 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get frequentDescriptionsUseInField => 'درج در فیلد شرح';
+
+  @override
+  String get productWoocommerceSyncTitle => 'همگام‌سازی با فروشگاه ووکامرس';
+
+  @override
+  String get productWoocommerceSyncSubtitle =>
+      'اگر خاموش باشد این کالا در ووکامرس ساخته یا به‌روز نمی‌شود و موجودی‌اش به سایت پوش نمی‌گردد. واردات از حسابیکس هم آن را رد می‌کند.';
+
+  @override
+  String get woocommerceColumnExcludeCatalog => 'همگام کاتالوگ';
+
+  @override
+  String get woocommerceColumnExcludeInvoice => 'همگام فاکتور';
+
+  @override
+  String get woocommerceExcludedYes => 'مستثنی';
+
+  @override
+  String get woocommerceExcludedNo => 'مشمول';
 
   @override
   String get productPublicCatalogTitle => 'شبکهٔ تأمین کالا';
@@ -29561,6 +29829,88 @@ class AppLocalizationsFa extends AppLocalizations {
       'درخواست فروش برای ثبت ارسال شد؛ می‌توانید فروش بعدی را شروع کنید.';
 
   @override
+  String qsOfflineQueued(String receipt) {
+    return 'روی این دستگاه با شماره $receipt ماند. با برگشتن اینترنت به سرور فرستاده می‌شود.';
+  }
+
+  @override
+  String get qsOfflineQueueTooltip => 'فروش‌های در انتظار ارسال';
+
+  @override
+  String get qsOfflineQueueTitle => 'فروش‌های روی این دستگاه';
+
+  @override
+  String get qsOfflineQueueEmpty => 'فروشی روی این دستگاه در انتظار نیست.';
+
+  @override
+  String get qsOfflinePending => 'در انتظار اینترنت';
+
+  @override
+  String get qsOfflineAccepted => 'سرور فروش را گرفته است';
+
+  @override
+  String get qsOfflineNeedsReview => 'نیازمند بررسی';
+
+  @override
+  String qsOfflineSyncedLine(String receipt, String code) {
+    return '$receipt ← $code';
+  }
+
+  @override
+  String get qsOfflineReview => 'بررسی';
+
+  @override
+  String get qsOfflineSendNow => 'ارسال';
+
+  @override
+  String get qsOfflinePrintTemporary => 'چاپ رسید موقت';
+
+  @override
+  String qsOfflineBanner(String count) {
+    return '$count فروش روی این دستگاه منتظر ارسال است';
+  }
+
+  @override
+  String get qsOfflineUsingSavedData =>
+      'اینترنت قطع است. فروش سریع از کالا، مشتری و تنظیماتی که روی این دستگاه ذخیره شده استفاده می‌کند.';
+
+  @override
+  String get qsOfflineSettingsMissing =>
+      'تنظیمات فروش سریع هنوز روی این دستگاه ذخیره نشده. یک‌بار وصل شوید تا اگر اینترنت قطع شد فروش ادامه پیدا کند.';
+
+  @override
+  String get qsOfflineReceiptTitle => 'رسید موقت';
+
+  @override
+  String get qsOfflineReceiptNote =>
+      'این شماره فقط روی همین دستگاه است. شماره رسمی فاکتور بعد از رسیدن فروش به سرور صادر می‌شود.';
+
+  @override
+  String get qsOfflineReceiptLocalNo => 'شماره دستگاه';
+
+  @override
+  String qsOfflineOfficialReady(String receipt, String code) {
+    return '$receipt با شماره فاکتور $code ثبت شد.';
+  }
+
+  @override
+  String qsOfflineSeveralSynced(String count) {
+    return '$count فروش روی سرور ثبت شد.';
+  }
+
+  @override
+  String get qsOfflineCouldNotStore => 'فروش روی این دستگاه ذخیره نشد.';
+
+  @override
+  String get qsOfflineCustomer => 'مشتری';
+
+  @override
+  String get qsOfflineTotal => 'جمع';
+
+  @override
+  String get qsOfflineDate => 'تاریخ';
+
+  @override
   String get qsTheInvoiceWasSavedButThe =>
       'فاکتور ثبت شد اما شناسه فاکتور برای چاپ در دسترس نیست';
 
@@ -32784,6 +33134,21 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get aAiSettingsPageLeaveOnForOpenaiOrVllm =>
       'برای OpenAI یا vLLM با tool parser روشن بماند. اگر درگاه خطای tool choice می‌دهد، خاموش کنید.';
+
+  @override
+  String get aAiSettingsPagePetEnabled => 'نمایش همراه هوشمند در پنل کسب‌وکار';
+
+  @override
+  String get aAiSettingsPagePetEnabledHint =>
+      'اگر روشن باشد، کاربران می‌توانند گربه هوشمند را از تنظیمات گفتگوی هوش مصنوعی نمایش دهند. به‌صورت پیش‌فرض مخفی است.';
+
+  @override
+  String get aAiSettingsPageAdminUnlimitedAccess =>
+      'معافیت سقف کردیت برای مدیر سیستم';
+
+  @override
+  String get aAiSettingsPageAdminUnlimitedAccessHint =>
+      'اگر خاموش باشد، مدیر سیستم و اپراتور پشتیبانی مثل بقیه کاربران از سقف روزانه، هفتگی و ماهانه کم می‌شوند. اگر روشن باشد، مصرف آن‌ها نامحدود و بدون کسر کردیت است.';
 
   @override
   String aAiSkillsAdminPageP0OfficialSkillsAdded(String p0) {
@@ -36324,6 +36689,138 @@ class AppLocalizationsFa extends AppLocalizations {
       'برای ثبت موجودی، انتخاب انبار الزامی است';
 
   @override
+  String get openingBalWarehouseDocsTitle => 'اسناد انبار';
+
+  @override
+  String get openingBalWarehouseDocsQuestion =>
+      'آیا برای کالاهای تراز افتتاحیه اسناد انبار نیز ثبت یا به‌روزرسانی شود؟';
+
+  @override
+  String get openingBalWarehouseDocsDraft => 'پیش‌نویس';
+
+  @override
+  String get openingBalWarehouseDocsPosted => 'قطعی';
+
+  @override
+  String get openingBalWarehouseDocsSkip => 'خیر';
+
+  @override
+  String get openingBalWarehouseDocsConfirm => 'بله، ثبت شود';
+
+  @override
+  String get openingBalRepairWarehouseButton => 'ثبت رسیدهای جامانده انبار';
+
+  @override
+  String get openingBalRepairWarehouseTooltip =>
+      'برای کالاهایی که در تراز تعداد دارند ولی رسید انبار افتتاحیه ندارند، رسید ورود قطعی می‌سازد. خود تراز و فاکتورها تغییر نمی‌کنند.';
+
+  @override
+  String get openingBalRepairWarehouseTitle =>
+      'ثبت رسیدهای جامانده انبار افتتاحیه';
+
+  @override
+  String get openingBalRepairWarehouseIntro =>
+      'تراز افتتاحیه ماندهٔ حسابداری کالا را ثبت می‌کند. موجودی انبار فقط وقتی عوض می‌شود که رسید انبار پست شود. اگر هنگام ذخیره تراز گزینهٔ اسناد انبار انتخاب نشده باشد، یا تراز قبل از این قابلیت نهایی شده باشد، حسابداری عدد دارد و انبار صفر یا منفی می‌ماند.';
+
+  @override
+  String get openingBalRepairWarehouseDoes =>
+      'این اقدام تراز را لغو نهایی نمی‌کند و فاکتور فروش یا حوالهٔ خروج موجود را عوض نمی‌کند. فقط رسید ورود قطعی به همان تعداد و انبار ردیف تراز می‌سازد و به همین سند وصل می‌کند.';
+
+  @override
+  String get openingBalRepairWarehouseDoesNot =>
+      'خرید، انبارگردانی یا موجودی واقعی قفسه را ثبت نمی‌کند. یک‌بار اجرا کنید؛ اگر رسید افتتاحیه از قبل باشد، بار دوم چیزی ساخته نمی‌شود.';
+
+  @override
+  String openingBalRepairWarehouseWillCreate(String p0) {
+    return 'رسیدهایی که ثبت می‌شوند ($p0)';
+  }
+
+  @override
+  String openingBalRepairWarehouseManualOverlap(String p0) {
+    return 'از قبل رسید دستی یا تعدیل دارند ($p0) — برای جلوگیری از دوبل‌شدن موجودی پیش‌فرض انتخاب نشده‌اند';
+  }
+
+  @override
+  String openingBalRepairWarehouseAlreadySynced(String p0) {
+    return 'رسید افتتاحیه از قبل دارند ($p0)';
+  }
+
+  @override
+  String openingBalRepairWarehouseSkipped(String p0) {
+    return 'کنار گذاشته‌شده ($p0)';
+  }
+
+  @override
+  String openingBalRepairWarehouseQtyP0P1(String p0, String p1) {
+    return 'تراز $p0 · کمبود رسید انبار $p1';
+  }
+
+  @override
+  String get openingBalRepairWarehouseHasSales =>
+      'حوالهٔ فروش یا سند انبار دیگری دارد؛ این مانع ثبت رسید افتتاحیه نیست.';
+
+  @override
+  String get openingBalRepairWarehouseNothing =>
+      'برای همهٔ کالاهای این تراز، رسید انبار افتتاحیه از قبل وجود دارد. کاری لازم نیست.';
+
+  @override
+  String get openingBalRepairWarehouseConfirm => 'ثبت رسیدهای انتخاب‌شده';
+
+  @override
+  String get openingBalRepairWarehouseCancel => 'انصراف';
+
+  @override
+  String get openingBalRepairWarehouseSelectNone =>
+      'دست‌کم یک کالا را برای ثبت رسید انتخاب کنید.';
+
+  @override
+  String openingBalRepairWarehouseSuccessP0(String p0) {
+    return 'رسید افتتاحیه انبار برای $p0 کالا ثبت و قطعی شد. موجودی انبارداری این کالاها به‌روز شد؛ موجودی حسابداری تغییر نکرد.';
+  }
+
+  @override
+  String get openingBalRepairWarehouseSuccessNone =>
+      'رسیدی ثبت نشد. کالاهای انتخاب‌شده از قبل رسید افتتاحیه داشتند.';
+
+  @override
+  String openingBalRepairWarehouseFailedP0(String p0) {
+    return 'ثبت رسیدهای جامانده انبار انجام نشد: $p0';
+  }
+
+  @override
+  String get openingBalRepairWarehousePostedHint =>
+      'موجودی حسابداری از این تراز می‌آید؛ موجودی انبار فقط از حواله‌های پست‌شده. اگر این دو یکی نیستند، از «ثبت رسیدهای جامانده انبار» استفاده کنید.';
+
+  @override
+  String get openingBalRepairWarehouseOverlapConfirm =>
+      'کالاهای انتخاب‌شده از قبل رسید دستی یا تعدیل قطعی دارند. ثبت رسید افتتاحیه موجودی انبار را دوباره اضافه می‌کند. فقط اگر آن رسیدها برای جبران همین کمبود ساخته نشده باشند ادامه دهید.';
+
+  @override
+  String get openingBalRepairWarehouseSkipReasonNoTrack =>
+      'کنترل موجودی برای این کالا خاموش است';
+
+  @override
+  String get openingBalRepairWarehouseSkipReasonUnique =>
+      'کالای یونیک با این تعمیر پر نمی‌شود';
+
+  @override
+  String get openingBalRepairWarehouseSkipReasonExceeds =>
+      'رسید افتتاحیهٔ موجود بیشتر از تعداد تراز است';
+
+  @override
+  String get openingBalRepairWarehouseSkipReasonOther =>
+      'برای این کالا نمی‌توان رسید افتتاحیه ساخت';
+
+  @override
+  String get openingBalSavedWithWarehouseDocs =>
+      'ذخیره شد و اسناد انبار به‌روز شد';
+
+  @override
+  String openingBalSavedWithWarehouseSkippedP0(String p0) {
+    return 'ذخیره شد؛ $p0 کالا به‌خاطر گردش انبار قبلی از سند انبار افتتاحیه کنار گذاشته شد';
+  }
+
+  @override
   String get openingBalSaved => 'ذخیره شد';
 
   @override
@@ -36345,7 +36842,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get openingBalAllowedOnlyIfNoOtherAccounting =>
-      'فقط در صورتی مجاز است که در همین سال مالی به‌جز سند افتتاحیه، سند حسابداری دیگری ثبت نشده باشد. ';
+      'فقط در صورتی مجاز است که در همین سال مالی فاکتور، دریافت، پرداخت یا سند دستی ثبت نشده باشد. شارژ کیف‌پول و خرید افزونه مانع نیست. ';
 
   @override
   String get openingBalOtherwiseTheSystemShowsAnError =>
@@ -41908,6 +42405,25 @@ class AppLocalizationsFa extends AppLocalizations {
   String get stCntStartNew => 'شروع جدید';
 
   @override
+  String get invDraftUnfinishedInvoice => 'فاکتور ناتمام';
+
+  @override
+  String get invDraftYouCanContinueTheSameInvoice =>
+      'می‌توانید همان فاکتور را ادامه دهید یا از نو شروع کنید.';
+
+  @override
+  String invDraftLastAutosaveP0YouCanContinue(String p0) {
+    return 'آخرین ذخیرهٔ خودکار: $p0\nمی‌توانید همان فاکتور را ادامه دهید یا از نو شروع کنید.';
+  }
+
+  @override
+  String get invDraftStartNew => 'شروع جدید';
+
+  @override
+  String get rptExcludeYearEndClosingDocuments =>
+      'نادیده گرفتن اسناد بستن حساب';
+
+  @override
   String get stCntPleaseSelectTheCountDate =>
       'لطفاً تاریخ شمارش را انتخاب کنید';
 
@@ -42357,6 +42873,13 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get aiSubUpgrade => 'ارتقا';
+
+  @override
+  String get aiSubUpgradeForHigherUsage => 'برای مصرف بیشتر، پلن را ارتقا دهید';
+
+  @override
+  String get aiSubUpgradeForHigherUsageBody =>
+      'الان روی پلن پایه هستید. با ارتقا، سقف روزانه، هفتگی و ماهانه بیشتر می‌شود.';
 
   @override
   String aiSubP0P1FeeMonth(String p0, String p1) {
@@ -43713,6 +44236,10 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get qsSetSelectTheWarehouseForQuickSales =>
       'انتخاب انبار برای فروش سریع';
+
+  @override
+  String get qsSetSelectTheProjectForQuickSales =>
+      'فاکتورهای این فروش سریع با این پروژه (شعبه فروش) ثبت می‌شوند.';
 
   @override
   String get qsSetDefaultCashBox => 'صندوق پیش‌فرض';
@@ -46267,6 +46794,18 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get aiChatUpgradePlan => 'ارتقا پلن';
+
+  @override
+  String get aiChatUpgradeForHigherUsage =>
+      'برای مصرف بیشتر، پلن را ارتقا دهید';
+
+  @override
+  String get aiChatUpgradeNearLimit =>
+      'به سقف مصرف پلن پایه نزدیک شده‌اید. برای مصرف بیشتر ارتقا دهید.';
+
+  @override
+  String get aiChatUpgradeQuotaReached =>
+      'سقف مصرف پلن پایه پر شده است. برای ادامه، پلن را ارتقا دهید.';
 
   @override
   String get aiChatInsufficientWalletBalance => 'موجودی کیف پول ناکافی';
@@ -52849,6 +53388,111 @@ class AppLocalizationsFa extends AppLocalizations {
   String get tktEvReopened => 'بازگشایی شد';
 
   @override
+  String get tktEvBusinessGrantRequested => 'درخواست دسترسی به کسب‌وکار';
+
+  @override
+  String get tktEvBusinessGrantApproved => 'دسترسی به کسب‌وکار تأیید شد';
+
+  @override
+  String get tktEvBusinessGrantDenied => 'دسترسی به کسب‌وکار رد شد';
+
+  @override
+  String get tktEvBusinessGrantRevoked => 'دسترسی به کسب‌وکار لغو شد';
+
+  @override
+  String get supportBusinessAccessTitle =>
+      'داده کسب‌وکار برای هوش مصنوعی پشتیبانی';
+
+  @override
+  String get supportBusinessAccessHint =>
+      'در صورت موافقت، هوش مصنوعی پشتیبانی می‌تواند فاکتور و اسناد کسب‌وکار انتخاب‌شده را بخواند تا راهنمایی دقیق‌تری بدهد. بعداً می‌توانید لغو کنید.';
+
+  @override
+  String get supportBusinessAccessEnable =>
+      'اجازه خواندن این کسب‌وکار توسط هوش مصنوعی';
+
+  @override
+  String get supportBusinessAccessSelect => 'کسب‌وکار';
+
+  @override
+  String get supportBusinessAccessRequired =>
+      'برای اجازه دسترسی یک کسب‌وکار انتخاب کنید';
+
+  @override
+  String get supportBusinessAccessNone => 'دسترسی به کسب‌وکار فعال نیست';
+
+  @override
+  String supportBusinessAccessPending(String business) {
+    return 'در انتظار تأیید شما برای خواندن $business';
+  }
+
+  @override
+  String supportBusinessAccessActive(String business) {
+    return 'هوش مصنوعی می‌تواند $business را بخواند';
+  }
+
+  @override
+  String get supportBusinessAccessApprove => 'اجازه می‌دهم';
+
+  @override
+  String get supportBusinessAccessDeny => 'رد می‌کنم';
+
+  @override
+  String get supportBusinessAccessRevoke => 'لغو دسترسی';
+
+  @override
+  String get supportBusinessAccessRequest => 'درخواست دسترسی به کسب‌وکار';
+
+  @override
+  String get supportBusinessAccessRequestHint =>
+      'از مشتری بخواهید اجازه دهد هوش مصنوعی برای این تیکت کسب‌وکار را بخواند.';
+
+  @override
+  String get supportBusinessAccessNoBusiness =>
+      'این کاربر کسب‌وکاری برای اشتراک ندارد.';
+
+  @override
+  String get supportBusinessAccessRequested =>
+      'درخواست ارسال شد. در انتظار تأیید مشتری.';
+
+  @override
+  String get aiToolGetTicketBusinessAccess => 'وضعیت دسترسی کسب‌وکار تیکت';
+
+  @override
+  String get aiToolRequestTicketBusinessAccess =>
+      'درخواست دسترسی کسب‌وکار تیکت';
+
+  @override
+  String get aiToolGetTicketBusinessInfo => 'اطلاعات کسب‌وکار تیکت';
+
+  @override
+  String get aiToolSearchTicketInvoices => 'جستجوی فاکتور تیکت';
+
+  @override
+  String get aiToolGetTicketInvoiceDetails => 'جزئیات فاکتور تیکت';
+
+  @override
+  String get aiToolGetTicketInvoicesCount => 'شمارش فاکتور تیکت';
+
+  @override
+  String get aiToolSearchTicketPersons => 'جستجوی اشخاص تیکت';
+
+  @override
+  String get aiToolGetTicketCustomerInfo => 'اطلاعات شخص تیکت';
+
+  @override
+  String get aiToolGetTicketPersonBalance => 'مانده شخص تیکت';
+
+  @override
+  String get aiToolGetTicketFinancialSummary => 'خلاصه مالی تیکت';
+
+  @override
+  String get aiToolSearchTicketDocuments => 'جستجوی اسناد تیکت';
+
+  @override
+  String get aiToolGetTicketDocumentDetails => 'جزئیات سند تیکت';
+
+  @override
   String tktEvEventHistoryP0(String p0) {
     return 'تاریخچه رویدادها ($p0)';
   }
@@ -54042,7 +54686,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get bizInvalidNationalIdExample =>
-      'کد ملی نامعتبر است. مثال: 1234567890';
+      'کد/شناسه ملی نامعتبر است. حقیقی ۱۰ رقم، حقوقی ۱۱ رقم.';
 
   @override
   String get supportStatusActive => 'فعال';
@@ -54685,6 +55329,1313 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get quickLinkDefaultTitle => 'لینک';
+
+  @override
+  String get aEmailSettingsPagePurpose => 'نوع صندوق';
+
+  @override
+  String get aEmailSettingsPagePurposeTransactional => 'ایمیل سیستمی (تراکنشی)';
+
+  @override
+  String get aEmailSettingsPagePurposeSupport => 'صندوق پشتیبانی';
+
+  @override
+  String get aEmailSettingsPageImapHost => 'میزبان IMAP';
+
+  @override
+  String get aEmailSettingsPageImapPort => 'پورت IMAP';
+
+  @override
+  String get aEmailSettingsPageImapUsername => 'نام کاربری IMAP';
+
+  @override
+  String get aEmailSettingsPageImapPassword => 'رمز IMAP';
+
+  @override
+  String get aEmailSettingsPageImapFolder => 'پوشه IMAP';
+
+  @override
+  String get aEmailSettingsPageImapUseSsl => 'SSL برای IMAP';
+
+  @override
+  String get aEmailSettingsPageVerifyTls => 'تأیید گواهی TLS';
+
+  @override
+  String get aEmailSettingsPageSupportMailbox =>
+      'این صندوق برای تیکت‌های پشتیبانی استفاده شود';
+
+  @override
+  String get aEmailSettingsPagePollSeconds => 'فاصلهٔ خواندن (ثانیه)';
+
+  @override
+  String get aEmailSettingsPageSkipLocalparts =>
+      'نادیده‌گرفتن local-part فرستنده';
+
+  @override
+  String get aEmailSettingsPageSkipAddresses => 'نادیده‌گرفتن نشانی فرستنده';
+
+  @override
+  String get aEmailSettingsPageMaxAutoReplies =>
+      'حداکثر پاسخ خودکار در هر رشته';
+
+  @override
+  String get aEmailSettingsPageMaxInboundDay =>
+      'حداکثر پیام ورودی هر فرستنده در روز';
+
+  @override
+  String get aEmailSettingsPageTestImap => 'تست IMAP';
+
+  @override
+  String get aEmailSettingsPagePollNow => 'خواندن صندوق همین حالا';
+
+  @override
+  String get aEmailSettingsPageLastPoll => 'آخرین خواندن';
+
+  @override
+  String get aEmailSettingsPageSupportActivity => 'ایمیل‌های اخیر پشتیبانی';
+
+  @override
+  String get aEmailSettingsPagePasswordOptionalOnEdit =>
+      'برای حفظ رمز فعلی خالی بگذارید';
+
+  @override
+  String get opEmailGuestInbox => 'ایمیل مهمان';
+
+  @override
+  String get opEmailNoThreads => 'رشته ایمیل بدون عضو وجود ندارد';
+
+  @override
+  String get opEmailReply => 'ارسال پاسخ ایمیلی';
+
+  @override
+  String get opEmailHandoff => 'نگه‌داشتن برای پشتیبان انسان';
+
+  @override
+  String get opEmailWaitingHuman => 'در انتظار پشتیبان انسان';
+
+  @override
+  String get opEmailSourceEmail => 'ایمیل';
+
+  @override
+  String get opEmailThreadClosedUseTicket =>
+      'این فرستنده عضو است. روی تیکت پاسخ دهید.';
+
+  @override
+  String get opEmailInbox => 'صندوق';
+
+  @override
+  String get opEmailSpam => 'اسپم';
+
+  @override
+  String get opEmailAllowSender => 'خارج کردن از لیست اسپم';
+
+  @override
+  String get opEmailMarkSpam => 'علامت‌گذاری به‌عنوان اسپم';
+
+  @override
+  String get opEmailSuppressedHint =>
+      'پاسخ هوشمند برای این فرستنده خاموش است. ایمیل‌ها برای بررسی ذخیره می‌شوند.';
+
+  @override
+  String get opEmailNoSpam => 'ایمیل اسپمی نیست';
+
+  @override
+  String get aiPetSlashCommand => '/pet';
+
+  @override
+  String get aiPetSlashDescription => 'نمایش یا مخفی‌کردن همراه هوشمند';
+
+  @override
+  String get aiPetName => 'گربهٔ هوشمند';
+
+  @override
+  String get aiPetStatusIdle => 'هر وقت بخواهید آماده‌ام';
+
+  @override
+  String get aiPetStatusRunning => 'در حال کار…';
+
+  @override
+  String get aiPetStatusNeedsInput => 'منتظر تأیید شماست';
+
+  @override
+  String get aiPetStatusReady => 'تمام شد — برای دیدن ضربه بزنید';
+
+  @override
+  String get aiPetStatusBlocked => 'متوقف شد یا نیاز به تلاش دوباره دارد';
+
+  @override
+  String get aiPetHide => 'مخفی‌کردن همراه';
+
+  @override
+  String get aiPetShow => 'نمایش همراه';
+
+  @override
+  String get aiPetWake => 'نمایش همراه هوشمند';
+
+  @override
+  String get aiPetCompose => 'پیام سریع';
+
+  @override
+  String get aiPetActivity => 'فعالیت‌ها';
+
+  @override
+  String get aiPetApprove => 'تأیید نوشتن';
+
+  @override
+  String get aiPetOpenChat => 'باز کردن گفتگو';
+
+  @override
+  String get aiPetSettingsTitle => 'همراه هوشمند';
+
+  @override
+  String get aiPetSize => 'اندازه';
+
+  @override
+  String get aiPetMiniMode => 'حالت کوچک (بدون انیمیشن کاراکتر)';
+
+  @override
+  String get aiPetVisible => 'نمایش همراه هنگام کار در پنل';
+
+  @override
+  String get aiPetVisibleHint =>
+      'گربه تا وقتی این گزینه را روشن نکنید دیده نمی‌شود. بعد از روشن‌کردن در گوشهٔ صفحه می‌ماند و با دکمه بستن مخفی می‌شود.';
+
+  @override
+  String get aiPetNoActivity => 'کار فعالی برای دستیار نیست';
+
+  @override
+  String get aiPetSendHint => 'از دستیار بپرسید…';
+
+  @override
+  String get aiPetSend => 'ارسال';
+
+  @override
+  String get aiPetContinue => 'ادامه';
+
+  @override
+  String get aiPetInsights => 'نبض کسب‌وکار';
+
+  @override
+  String get aiPetWorkingOn => 'در حال انجام درخواست شما';
+
+  @override
+  String get aiPetNeedsApproval => 'منتظر تأیید شماست';
+
+  @override
+  String get aiPetTaskReady => 'تمام شد — برای مشاهده ضربه بزنید';
+
+  @override
+  String get aiPetTaskBlocked => 'مشکلی پیش آمد';
+
+  @override
+  String get aiPetApproveFailed =>
+      'تأیید این عملیات ممکن نشد. گفتگو را باز کنید.';
+
+  @override
+  String get aiPetSendFailed => 'ارسال پیام ممکن نشد.';
+
+  @override
+  String get aiPetTeaserBubble =>
+      'یک طرح هوش مصنوعی فعال کنید تا در حساب‌ها کمکتان کنم.';
+
+  @override
+  String get aiPetTeaserCta => 'امتحان کنید';
+
+  @override
+  String get aiPetTeaserTooltip => 'همراه هوشمند منتظر شماست';
+
+  @override
+  String get aiPetOtherAttention => 'گفتگوی دیگری منتظر شماست';
+
+  @override
+  String get aSystemConfigurationPageShowUnverifiedContactReminder =>
+      'نمایش پیام تأیید نشدن ایمیل و موبایل';
+
+  @override
+  String get aSystemConfigurationPageShowUnverifiedContactReminderHint =>
+      'اگر فعال باشد، کاربرانی که ایمیل یا شماره موبایل خود را تأیید نکرده‌اند در حساب کاربری و پنل کسب‌وکار پیامی می‌بینند. با زدن پیام به صفحه تأیید هدایت می‌شوند.';
+
+  @override
+  String get unverifiedContactBannerBoth =>
+      'ایمیل و شماره موبایل شما تأیید نشده است. برای تأیید اینجا را بزنید.';
+
+  @override
+  String get unverifiedContactBannerEmail =>
+      'ایمیل شما تأیید نشده است. برای تأیید اینجا را بزنید.';
+
+  @override
+  String get unverifiedContactBannerMobile =>
+      'شماره موبایل شما تأیید نشده است. برای تأیید اینجا را بزنید.';
+
+  @override
+  String get aiDesktopWorkingBanner => 'هوش مصنوعی در حال کار با دسکتاپ شماست';
+
+  @override
+  String get aiDesktopStop => 'توقف';
+
+  @override
+  String get aiToolSearchUiLocations => 'جستجوی محل در برنامه';
+
+  @override
+  String get aiToolGuideUser => 'راهنمای روی صفحه';
+
+  @override
+  String get aiPetDismissTeaser => 'مخفی‌کردن این یادآوری';
+
+  @override
+  String get aiPetResetPosition => 'بازگشت به جای پیش‌فرض';
+
+  @override
+  String get aiPetTapHint =>
+      'ضربه برای منوی کارها، کشیدن برای جابه‌جایی، نگه‌داشتن برای تنظیمات. تأیید نوشتن در گفتگو انجام می‌شود.';
+
+  @override
+  String get docStudioTitle => 'استودیوی طراحی سند';
+
+  @override
+  String get docStudioOpen => 'باز کردن استودیوی طراحی سند';
+
+  @override
+  String get docStudioCanvas => 'بوم';
+
+  @override
+  String get docStudioStructure => 'ساختار';
+
+  @override
+  String get docStudioProperties => 'ویژگی‌ها';
+
+  @override
+  String get docStudioElements => 'المان‌ها';
+
+  @override
+  String get docStudioVariables => 'متغیرهای این گزارش';
+
+  @override
+  String get docStudioAddHere => 'افزودن در این نقطه';
+
+  @override
+  String get docStudioSearch => 'جست‌وجوی المان یا فیلد';
+
+  @override
+  String get docStudioRow => 'فلکس سطری';
+
+  @override
+  String get docStudioColumn => 'فلکس ستونی';
+
+  @override
+  String get docStudioGrid => 'شبکه';
+
+  @override
+  String get docStudioText => 'متن';
+
+  @override
+  String get docStudioImage => 'تصویر';
+
+  @override
+  String get docStudioTable => 'جدول';
+
+  @override
+  String get docStudioInsertVariable => 'درج متغیر در محل نشانگر';
+
+  @override
+  String get docStudioUndo => 'واگرد';
+
+  @override
+  String get docStudioRedo => 'بازانجام';
+
+  @override
+  String get docStudioDuplicate => 'تکثیر';
+
+  @override
+  String get docStudioDelete => 'حذف المان';
+
+  @override
+  String get docStudioDrag => 'کشیدن المان';
+
+  @override
+  String get docStudioEditText => 'ویرایش متن روی بوم';
+
+  @override
+  String get docStudioClose => 'بستن';
+
+  @override
+  String get docStudioPreview => 'پیش‌نمایش';
+
+  @override
+  String get docStudioPdf => 'دانلود PDF';
+
+  @override
+  String get docStudioSample => 'دادهٔ نمونه';
+
+  @override
+  String get docStudioSampleLimitations =>
+      'استودیوی آزمایشی از دادهٔ نمونه استفاده می‌کند. طرح هر حوزه تا زمان باز بودن استودیو در همین جلسه می‌ماند. ذخیرهٔ دائمی، دادهٔ واقعی و صفحه‌بندی چندصفحه‌ای در این نسخه در دسترس نیستند.';
+
+  @override
+  String get docStudioDesktop => 'دسکتاپ';
+
+  @override
+  String get docStudioMobile => 'موبایل';
+
+  @override
+  String get docStudioWidth => 'عرض (درصد)';
+
+  @override
+  String get docStudioGap => 'فاصله (پیکسل)';
+
+  @override
+  String get docStudioFont => 'اندازهٔ متن (پیکسل)';
+
+  @override
+  String get docStudioAlignment => 'تراز';
+
+  @override
+  String get docStudioStart => 'ابتدا';
+
+  @override
+  String get docStudioCenter => 'وسط';
+
+  @override
+  String get docStudioEnd => 'انتها';
+
+  @override
+  String get docStudioScope => 'نوع گزارش';
+
+  @override
+  String get docStudioRowFields => 'ردیف جاری';
+
+  @override
+  String get docStudioDocumentFields => 'کل سند یا گزارش';
+
+  @override
+  String get docStudioEmptyProperties =>
+      'برای ویرایش ویژگی‌ها یک المان را انتخاب کنید.';
+
+  @override
+  String get docStudioNoMatches => 'نتیجه‌ای برای این جست‌وجو پیدا نشد.';
+
+  @override
+  String get docStudioDesktopOnly => 'استودیو را در مرورگر دسکتاپ باز کنید.';
+
+  @override
+  String get docStudioRetry => 'تلاش دوباره';
+
+  @override
+  String get docStudioBuyer => 'خریدار';
+
+  @override
+  String get docStudioSeller => 'فروشنده';
+
+  @override
+  String get docStudioInvoice => 'فاکتور';
+
+  @override
+  String get docStudioItems => 'اقلام';
+
+  @override
+  String get docStudioLogo => 'لوگوی کسب‌وکار';
+
+  @override
+  String get docStudioBuyerName => 'نام خریدار';
+
+  @override
+  String get docStudioSellerName => 'نام فروشنده';
+
+  @override
+  String get docStudioInvoiceNumber => 'شمارهٔ فاکتور';
+
+  @override
+  String get docStudioItemName => 'نام کالا';
+
+  @override
+  String get docStudioQuantity => 'تعداد';
+
+  @override
+  String get docStudioLineTotal => 'مبلغ سطر';
+
+  @override
+  String get docStudioAddColumn => 'افزودن ستون جدول';
+
+  @override
+  String get docStudioNoImage => 'یک فیلد تصویر انتخاب کنید.';
+
+  @override
+  String get docStudioNoRows => 'یک فیلد ردیف برای جدول انتخاب کنید.';
+
+  @override
+  String get docStudioEmptyCanvas => 'برای شروع ظرف یا المان اضافه کنید.';
+
+  @override
+  String get docStudioDone => 'پایان';
+
+  @override
+  String get docStudioLayout => 'چیدمان';
+
+  @override
+  String get docStudioToggleStructure => 'باز و بسته کردن پنل ساختار';
+
+  @override
+  String get docStudioToggleProperties => 'باز و بسته کردن پنل ویژگی‌ها';
+
+  @override
+  String get docStudioSuggested => 'درج طرح پیشنهادی';
+
+  @override
+  String get docStudioEmptyStructure =>
+      'المان‌ها پس از افزودن اینجا نمایش داده می‌شوند.';
+
+  @override
+  String get docStudioNewText => 'متن تازه';
+
+  @override
+  String get docStudioChooseImage => 'فیلد تصویر';
+
+  @override
+  String get docStudioCollection => 'مجموعهٔ ردیف';
+
+  @override
+  String get docStudioMoveUp => 'انتقال به قبل';
+
+  @override
+  String get docStudioMoveDown => 'انتقال به بعد';
+
+  @override
+  String get docStudioTablet => 'تبلت';
+
+  @override
+  String get docStudioViewport => 'نمای طراحی';
+
+  @override
+  String docStudioSource(String profile) {
+    return 'از تنظیمات $profile';
+  }
+
+  @override
+  String get docStudioLocalValue => 'تنظیم اختصاصی این نما';
+
+  @override
+  String get docStudioInherit => 'استفاده از مقدار ارثی';
+
+  @override
+  String get docStudioFontFamily => 'نوع قلم';
+
+  @override
+  String get docStudioDefaultFont => 'پیش‌فرض سند';
+
+  @override
+  String get docStudioFontVazirmatn => 'وزیرمتن';
+
+  @override
+  String get docStudioFontYekan => 'یکان بخ';
+
+  @override
+  String get docStudioDropInside => 'داخل ظرف';
+
+  @override
+  String get docStudioDropBefore => 'قبل از المان';
+
+  @override
+  String get docStudioDropAfter => 'بعد از المان';
+
+  @override
+  String get docStudioResizeColumns => 'برای تغییر عرض ستون‌ها بکشید';
+
+  @override
+  String get docStudioEmptyHint =>
+      'با دکمهٔ افزودن، نخستین سکشن، متن، تصویر یا جدول را بگذارید.';
+
+  @override
+  String get studioDesignCopy => 'کپی المان';
+
+  @override
+  String get studioDesignPasteInside => 'جای‌گذاری داخل';
+
+  @override
+  String get studioDesignPasteBefore => 'جای‌گذاری قبل';
+
+  @override
+  String get studioDesignPasteAfter => 'جای‌گذاری بعد';
+
+  @override
+  String get studioDesignPasteStyle => 'جای‌گذاری استایل';
+
+  @override
+  String get studioDesignStyle => 'ظاهر';
+
+  @override
+  String get studioDesignBox => 'اندازه و فاصله';
+
+  @override
+  String get studioDesignBackgroundGroup => 'پس‌زمینه و جلوه‌ها';
+
+  @override
+  String get studioDesignBorderGroup => 'کادر و گوشه‌ها';
+
+  @override
+  String get studioDesignTypography => 'تایپوگرافی';
+
+  @override
+  String get studioDesignSelection => 'متن انتخاب‌شده';
+
+  @override
+  String get studioDesignSelectionHint =>
+      'برای استایل‌دهی، یک کلمه یا متغیر را در بوم انتخاب کنید.';
+
+  @override
+  String get studioDesignClearAppearance => 'پاک کردن استایل';
+
+  @override
+  String get studioDesignDataFormat => 'قالب نمایش داده';
+
+  @override
+  String get studioDesignTableStyle => 'طراحی جدول';
+
+  @override
+  String get studioDesignCommon => 'پیش‌فرض جدول';
+
+  @override
+  String get studioDesignHeader => 'سربرگ جدول';
+
+  @override
+  String get studioDesignBody => 'بدنه';
+
+  @override
+  String get studioDesignStripe => 'ردیف‌های یکی‌درمیان';
+
+  @override
+  String get studioDesignRowRegion => 'ردیف نمونه';
+
+  @override
+  String get studioDesignColumnRegion => 'ستون';
+
+  @override
+  String get studioDesignCellRegion => 'الگوی سلول';
+
+  @override
+  String get studioDesignFooter => 'فوتر جمع';
+
+  @override
+  String get studioDesignFooterLabel => 'عنوان جمع';
+
+  @override
+  String get studioDesignFooterValue => 'مقدار جمع';
+
+  @override
+  String get studioDesignEmpty => 'جدول خالی';
+
+  @override
+  String get studioDesignRegion => 'هدف استایل';
+
+  @override
+  String get studioDesignField => 'متغیر';
+
+  @override
+  String get studioDesignFieldInText => 'متغیر داخل متن';
+
+  @override
+  String get studioDesignFooterField => 'منبع جمع';
+
+  @override
+  String get studioDesignCellPattern => 'متن و متغیرهای سلول';
+
+  @override
+  String get studioDesignCellInsert => 'درج در انتهای الگوی سلول';
+
+  @override
+  String get studioDesignDatePattern => 'قالب تاریخ';
+
+  @override
+  String get studioDesignCalendar => 'تقویم';
+
+  @override
+  String get studioDesignDecimals => 'تعداد اعشار';
+
+  @override
+  String get studioDesignGrouped => 'جداکنندهٔ هزارگان';
+
+  @override
+  String get studioDesignPersianDigits => 'ارقام فارسی';
+
+  @override
+  String get studioDesignCurrency => 'ارز رکورد';
+
+  @override
+  String get studioDesignPrefix => 'پیشوند';
+
+  @override
+  String get studioDesignSuffix => 'پسوند';
+
+  @override
+  String get studioDesignEmptyValue => 'متن مقدار خالی';
+
+  @override
+  String get studioDesignEmptyHide => 'پنهان کردن مقدار خالی';
+
+  @override
+  String get studioDesignTruth => 'متن مقدار درست';
+
+  @override
+  String get studioDesignFalsity => 'متن مقدار نادرست';
+
+  @override
+  String get studioDesignInherit => 'ارثی';
+
+  @override
+  String get studioDesignLocal => 'مقادیر اختصاصی';
+
+  @override
+  String get studioDesignAllSides => 'همهٔ اضلاع';
+
+  @override
+  String get studioDesignAllCorners => 'همهٔ گوشه‌ها';
+
+  @override
+  String get studioDesignHeight => 'ارتفاع';
+
+  @override
+  String get studioDesignMinWidth => 'حداقل عرض';
+
+  @override
+  String get studioDesignMaxWidth => 'حداکثر عرض';
+
+  @override
+  String get studioDesignMinHeight => 'حداقل ارتفاع';
+
+  @override
+  String get studioDesignMaxHeight => 'حداکثر ارتفاع';
+
+  @override
+  String get studioDesignSelf => 'تراز در ظرف';
+
+  @override
+  String get studioDesignJustify => 'توزیع فضا';
+
+  @override
+  String get studioDesignMarginTop => 'فاصلهٔ بیرونی بالا';
+
+  @override
+  String get studioDesignMarginRight => 'فاصلهٔ بیرونی راست';
+
+  @override
+  String get studioDesignMarginBottom => 'فاصلهٔ بیرونی پایین';
+
+  @override
+  String get studioDesignMarginLeft => 'فاصلهٔ بیرونی چپ';
+
+  @override
+  String get studioDesignPaddingTop => 'فاصلهٔ داخلی بالا';
+
+  @override
+  String get studioDesignPaddingRight => 'فاصلهٔ داخلی راست';
+
+  @override
+  String get studioDesignPaddingBottom => 'فاصلهٔ داخلی پایین';
+
+  @override
+  String get studioDesignPaddingLeft => 'فاصلهٔ داخلی چپ';
+
+  @override
+  String get studioDesignBackground => 'رنگ پس‌زمینه';
+
+  @override
+  String get studioDesignBackgroundImage => 'تصویر پس‌زمینه';
+
+  @override
+  String get studioDesignBackgroundSize => 'اندازهٔ تصویر';
+
+  @override
+  String get studioDesignBackgroundPosition => 'موقعیت تصویر';
+
+  @override
+  String get studioDesignBackgroundRepeat => 'تکرار تصویر';
+
+  @override
+  String get studioDesignBorderStyle => 'نوع خط کادر';
+
+  @override
+  String get studioDesignBorderColor => 'رنگ کادر';
+
+  @override
+  String get studioDesignBorderTop => 'ضخامت کادر بالا';
+
+  @override
+  String get studioDesignBorderRight => 'ضخامت کادر راست';
+
+  @override
+  String get studioDesignBorderBottom => 'ضخامت کادر پایین';
+
+  @override
+  String get studioDesignBorderLeft => 'ضخامت کادر چپ';
+
+  @override
+  String get studioDesignRadiusTopLeft => 'گردی بالا چپ';
+
+  @override
+  String get studioDesignRadiusTopRight => 'گردی بالا راست';
+
+  @override
+  String get studioDesignRadiusBottomRight => 'گردی پایین راست';
+
+  @override
+  String get studioDesignRadiusBottomLeft => 'گردی پایین چپ';
+
+  @override
+  String get studioDesignOpacity => 'شفافیت کلی';
+
+  @override
+  String get studioDesignShadow => 'سایهٔ المان';
+
+  @override
+  String get studioDesignFamily => 'خانوادهٔ قلم';
+
+  @override
+  String get studioDesignFallback => 'قلم جایگزین';
+
+  @override
+  String get studioDesignSize => 'اندازهٔ قلم';
+
+  @override
+  String get studioDesignWeight => 'وزن قلم';
+
+  @override
+  String get studioDesignItalic => 'ایتالیک';
+
+  @override
+  String get studioDesignUnderline => 'زیرخط';
+
+  @override
+  String get studioDesignStrike => 'خط‌خورده';
+
+  @override
+  String get studioDesignColor => 'رنگ متن';
+
+  @override
+  String get studioDesignHighlight => 'رنگ پشت متن';
+
+  @override
+  String get studioDesignLineHeight => 'ارتفاع خط';
+
+  @override
+  String get studioDesignLetterSpacing => 'فاصلهٔ حروف';
+
+  @override
+  String get studioDesignWordSpacing => 'فاصلهٔ کلمات';
+
+  @override
+  String get studioDesignParagraphBefore => 'فاصلهٔ پیش از بند';
+
+  @override
+  String get studioDesignParagraphAfter => 'فاصلهٔ پس از بند';
+
+  @override
+  String get studioDesignIndent => 'تورفتگی بند';
+
+  @override
+  String get studioDesignAlign => 'تراز متن';
+
+  @override
+  String get studioDesignDirection => 'جهت متن';
+
+  @override
+  String get studioDesignWrap => 'شکستن خطوط';
+
+  @override
+  String get studioDesignBlock => 'ساختار بند';
+
+  @override
+  String get studioDesignTransform => 'حالت حروف لاتین';
+
+  @override
+  String get studioDesignTextShadow => 'سایهٔ متن';
+
+  @override
+  String get studioDesignImageFit => 'تناسب تصویر';
+
+  @override
+  String get studioDesignTableLayout => 'روش تعیین عرض جدول';
+
+  @override
+  String get studioDesignCollapse => 'ادغام خط‌های مجاور جدول';
+
+  @override
+  String get studioDesignVertical => 'تراز عمودی';
+
+  @override
+  String get studioDesignTabular => 'ارقام هم‌عرض';
+
+  @override
+  String get studioDesignNegative => 'رنگ متن مقدار منفی';
+
+  @override
+  String get studioDesignColumnWidth => 'عرض یا سهم ستون';
+
+  @override
+  String get studioDesignColumnMode => 'واحد عرض ستون';
+
+  @override
+  String get studioDesignPrintShadow =>
+      'سایه‌ها در نمایشگر دیده می‌شوند و موتور فعلی PDF آن‌ها را رندر نمی‌کند.';
+
+  @override
+  String get studioDesignPreviewRegion => 'ناحیهٔ انتخاب‌شدهٔ جدول';
+
+  @override
+  String get studioDesignSource => 'مقدار رکورد';
+
+  @override
+  String get studioDesignJalali => 'هجری شمسی';
+
+  @override
+  String get studioDesignGregorian => 'میلادی';
+
+  @override
+  String get studioDesignSlash => 'سال / ماه / روز';
+
+  @override
+  String get studioDesignIso => 'سال-ماه-روز';
+
+  @override
+  String get studioDesignStart => 'ابتدا';
+
+  @override
+  String get studioDesignCenter => 'وسط';
+
+  @override
+  String get studioDesignEnd => 'انتها';
+
+  @override
+  String get studioDesignStretch => 'کشیده';
+
+  @override
+  String get studioDesignBetween => 'فاصله بین اجزا';
+
+  @override
+  String get studioDesignAround => 'فاصله پیرامون اجزا';
+
+  @override
+  String get studioDesignEvenly => 'فاصلهٔ یکسان';
+
+  @override
+  String get studioDesignLeft => 'چپ';
+
+  @override
+  String get studioDesignRight => 'راست';
+
+  @override
+  String get studioDesignTop => 'بالا';
+
+  @override
+  String get studioDesignMiddle => 'میانه';
+
+  @override
+  String get studioDesignBottom => 'پایین';
+
+  @override
+  String get studioDesignNone => 'بدون استایل';
+
+  @override
+  String get studioDesignAuto => 'خودکار';
+
+  @override
+  String get studioDesignCover => 'پوشش کامل';
+
+  @override
+  String get studioDesignContain => 'حفظ تناسب';
+
+  @override
+  String get studioDesignFill => 'کشیدن تا پر شود';
+
+  @override
+  String get studioDesignNoRepeat => 'بدون تکرار';
+
+  @override
+  String get studioDesignRepeat => 'تکرار در دو جهت';
+
+  @override
+  String get studioDesignRepeatX => 'تکرار افقی';
+
+  @override
+  String get studioDesignRepeatY => 'تکرار عمودی';
+
+  @override
+  String get studioDesignSolid => 'پیوسته';
+
+  @override
+  String get studioDesignDashed => 'خط‌چین';
+
+  @override
+  String get studioDesignDotted => 'نقطه‌چین';
+
+  @override
+  String get studioDesignYekan => 'یکان بخ';
+
+  @override
+  String get studioDesignVazirmatn => 'وزیرمتن';
+
+  @override
+  String get studioDesignLatin => 'پیش‌فرض لاتین';
+
+  @override
+  String get studioDesignRtl => 'راست به چپ';
+
+  @override
+  String get studioDesignLtr => 'چپ به راست';
+
+  @override
+  String get studioDesignJustifyText => 'دوطرفه';
+
+  @override
+  String get studioDesignNormal => 'شکستن طبیعی';
+
+  @override
+  String get studioDesignPreserve => 'حفظ فاصله و خط جدید';
+
+  @override
+  String get studioDesignBreak => 'شکستن واژهٔ بلند';
+
+  @override
+  String get studioDesignSingle => 'تک‌خطی';
+
+  @override
+  String get studioDesignEllipsis => 'تک‌خطی با سه‌نقطه';
+
+  @override
+  String get studioDesignHeading => 'عنوان';
+
+  @override
+  String get studioDesignParagraph => 'بند';
+
+  @override
+  String get studioDesignNumbered => 'فهرست شماره‌دار';
+
+  @override
+  String get studioDesignBulleted => 'فهرست نشانه‌دار';
+
+  @override
+  String get studioDesignUppercase => 'حروف بزرگ لاتین';
+
+  @override
+  String get studioDesignLowercase => 'حروف کوچک لاتین';
+
+  @override
+  String get studioDesignFixed => 'پیکسل ثابت';
+
+  @override
+  String get studioDesignRatio => 'سهم نسبی';
+
+  @override
+  String get studioDesignColorHint => 'کد رنگ هگز';
+
+  @override
+  String get studioDesignNumberHint => 'مقدار معتبر وارد کنید';
+
+  @override
+  String get studioDesignOn => 'روشن';
+
+  @override
+  String get studioDesignOff => 'خاموش';
+
+  @override
+  String get studioDesignMoveEarlier => 'انتقال ستون به قبل';
+
+  @override
+  String get studioDesignMoveLater => 'انتقال ستون به بعد';
+
+  @override
+  String get docStudioPersistenceLimitations =>
+      'استودیو از دادهٔ نمونه استفاده می‌کند. طرح ذخیره‌شده فقط در همین کسب‌وکار و حوزه باز می‌شود. رکورد تجاری، انتخاب برای چاپ پیش‌فرض و صفحه‌بندی چندصفحه‌ای در این نسخه در دسترس نیستند.';
+
+  @override
+  String get docStudioUntitled => 'طرح بی‌نام';
+
+  @override
+  String get docStudioNewDesign => 'طرح جدید';
+
+  @override
+  String get docStudioOpenSaved => 'بازکردن طرح ذخیره‌شده';
+
+  @override
+  String get docStudioSaveDesign => 'ذخیرهٔ طرح';
+
+  @override
+  String get docStudioDesignName => 'نام طرح';
+
+  @override
+  String get docStudioNoSavedDesigns => 'در این حوزه هنوز طرحی ذخیره نشده است.';
+
+  @override
+  String get docStudioUnsaved => 'تغییرات ذخیره‌نشده';
+
+  @override
+  String get docStudioDiscardQuestion =>
+      'تغییرات این طرح هنوز ذخیره نشده است. تغییرات را کنار می‌گذارید؟';
+
+  @override
+  String get docStudioDiscard => 'کنار گذاشتن تغییرات';
+
+  @override
+  String get docStudioSaved => 'طرح ذخیره شد.';
+
+  @override
+  String get docStudioRetryNewerChanges =>
+      'طرح پیدا شد. برای ثبت تغییرات تازه، دوباره ذخیره کنید.';
+
+  @override
+  String get docStudioSaveConflict =>
+      'نسخهٔ جدیدتری از این طرح ذخیره شده است. تغییرات شما در بوم مانده‌اند. برای دیدن نسخهٔ جدید، طرح را دوباره باز کنید.';
+
+  @override
+  String get docStudioSaveForbidden =>
+      'برای دسترسی به طرح‌های استودیو مجوز ویرایش قالب لازم است.';
+
+  @override
+  String get docStudioSaveFailed =>
+      'طرح ذخیره نشد. تغییرات در بوم مانده‌اند. اتصال یا دسترسی را بررسی کنید و دوباره تلاش کنید.';
+
+  @override
+  String get docStudioOpenFailed =>
+      'طرح‌های ذخیره‌شده باز نشدند. طرح فعلی روی بوم باقی مانده است.';
+
+  @override
+  String get docStudioUnsupportedDesign =>
+      'نسخهٔ این طرح در استودیو پشتیبانی نمی‌شود. نسخهٔ ذخیره‌شده حفظ شده است.';
+
+  @override
+  String get docStudioInvalidDesign =>
+      'ساختار طرح معتبر نیست. نسخهٔ ذخیره‌شده حفظ شده است.';
+
+  @override
+  String get aiExecSovereign => 'خودمختار';
+
+  @override
+  String get aiExecSovereignDescription =>
+      'اجرای مستقیم همهٔ تغییرات مجاز، بدون درخواست تأیید';
+
+  @override
+  String get aiChatEnableSovereignMode => 'فعال‌سازی حالت خودمختار';
+
+  @override
+  String get aiChatSovereignModeWarning =>
+      'در این حالت دستیار همهٔ تغییرهای مجاز، از جمله حذف و ارسال، را بدون تأیید شما انجام می‌دهد.\n\nادامه می‌دهید؟';
+
+  @override
+  String get aiThrdSovereignModeIsOn =>
+      'حالت خودمختار فعال است — همهٔ تغییرهای مجاز بدون تأیید اجرا می‌شوند.';
+
+  @override
+  String get aiChatWebSearchOn => 'جستجوی اینترنت روشن است';
+
+  @override
+  String get aiChatWebSearchOff => 'جستجوی اینترنت خاموش است';
+
+  @override
+  String get aiChatBusySendLabel => 'ارسال هنگام کار دستیار';
+
+  @override
+  String get aiChatBusySendQueue => 'صف';
+
+  @override
+  String get aiChatBusySendSteer => 'ارسال وسط کار';
+
+  @override
+  String get aiChatMessageQueued => 'پیام در صف ماند تا کار فعلی تمام شود.';
+
+  @override
+  String get messengerLinkPromptTitle => 'اتصال به تلگرام یا بله';
+
+  @override
+  String get messengerLinkPromptMessage =>
+      'حساب شما هنوز به ربات وصل نشده است. تلگرام یا بله را وصل کنید تا اعلان‌ها و دستیار آنجا در دسترس باشد.';
+
+  @override
+  String get messengerLinkPromptLater => 'بعداً';
+
+  @override
+  String get messengerLinkPromptDontShowAgain => 'دیگر نشان نده';
+
+  @override
+  String get messengerLinkPromptOpenBot => 'باز کردن ربات';
+
+  @override
+  String get messengerLinkPromptWaiting => 'منتظر تکمیل اتصال…';
+
+  @override
+  String get messengerLinkPromptNewLink => 'ساخت لینک تازه';
+
+  @override
+  String get messengerLinkPromptBack => 'بازگشت';
+
+  @override
+  String get messengerLinkPromptSettingTitle => 'یادآوری اتصال تلگرام یا بله';
+
+  @override
+  String get messengerLinkPromptSettingHint =>
+      'اگر روشن باشد و حساب به هیچ‌کدام از تلگرام و بله وصل نباشد، با هر بار باز شدن برنامه دیالوگ اتصال نشان داده می‌شود.';
+
+  @override
+  String get aSystemConfigurationPageShowMessengerLinkPrompt =>
+      'نمایش دیالوگ اتصال پیام‌رسان';
+
+  @override
+  String get aSystemConfigurationPageShowMessengerLinkPromptHint =>
+      'اگر فعال باشد، کاربرانی که به تلگرام و بله وصل نیستند با هر بار باز شدن برنامه دیالوگ اتصال می‌بینند. هر کاربر می‌تواند این یادآوری را برای خودش خاموش کند.';
+
+  @override
+  String get docStudioDesignTab => 'طراحی';
+
+  @override
+  String get docStudioHtmlTab => 'کد HTML';
+
+  @override
+  String get docStudioVisualSource => 'طرح بصری';
+
+  @override
+  String get docStudioCustomHtml => 'HTML سفارشی';
+
+  @override
+  String get docStudioCopyHtml => 'کپی کل کد';
+
+  @override
+  String get docStudioHtmlCopyFailed =>
+      'کپی خودکار انجام نشد. کد را انتخاب و کپی کنید.';
+
+  @override
+  String get docStudioHtmlFromVisual => 'استفاده از خروجی طراحی';
+
+  @override
+  String get docStudioHtmlReplaceQuestion =>
+      'خروجی طرح بصری جایگزین متن HTML سفارشی شود؟';
+
+  @override
+  String get docStudioVisualHtmlHint =>
+      'کد همین طرح را ویرایش کنید و «اعمال» را بزنید یا به تب طراحی برگردید. متغیرها داخل دو جفت آکولاد دیده می‌شوند.';
+
+  @override
+  String get docStudioCustomHtmlHint =>
+      'HTML و CSS درون سند را اینجا بنویسید. تب طراحی نتیجه را نشان می‌دهد. متغیر قالب، اسکریپت، بارگیری منابع خارجی و PDF در این حالت در دسترس نیستند.';
+
+  @override
+  String get docStudioEmptyHtml =>
+      'برای دیدن طرح، در تب کد HTML متن وارد کنید.';
+
+  @override
+  String get studioStyleRowReverse => 'ردیف معکوس';
+
+  @override
+  String get studioStyleColumnReverse => 'ستون معکوس';
+
+  @override
+  String get studioStyleFlexContainer => 'چیدمان ظرف';
+
+  @override
+  String get studioStyleFlexChild => 'چیدمان فرزند';
+
+  @override
+  String get studioStyleAlignItems => 'تراز محور عمود';
+
+  @override
+  String get studioStyleAlignContent => 'تراز خطوط چندگانه';
+
+  @override
+  String get studioStyleFlexWrap => 'شکستن خطوط';
+
+  @override
+  String get studioStyleNowrap => 'یک خط';
+
+  @override
+  String get studioStyleWrapLines => 'چند خط';
+
+  @override
+  String get studioStyleWrapReverse => 'چند خط معکوس';
+
+  @override
+  String get studioStyleRowGap => 'فاصلهٔ سطرها';
+
+  @override
+  String get studioStyleColumnGap => 'فاصلهٔ ستون‌ها';
+
+  @override
+  String get studioStyleFlexBasis => 'اندازهٔ پایه (auto، content، px یا %)';
+
+  @override
+  String get studioStyleFlexGrow => 'ضریب گسترش';
+
+  @override
+  String get studioStyleFlexShrink => 'ضریب جمع‌شدن';
+
+  @override
+  String get studioStyleOrder => 'ترتیب نمایش';
+
+  @override
+  String get studioStyleSizeContent => 'اندازهٔ محتوا';
+
+  @override
+  String get studioStyleSizeFill => 'پرکردن فضای باقی‌مانده';
+
+  @override
+  String get studioStyleSizeManual => 'اندازهٔ دستی';
+
+  @override
+  String get studioStyleFlexSize => 'پیش‌تنظیم اندازه';
+
+  @override
+  String get studioStyleDouble => 'دوتایی';
+
+  @override
+  String get studioStyleLinkEdges => 'پیوند مقدارها';
+
+  @override
+  String get studioStyleUnlinkEdges => 'جدا کردن مقدارها';
+
+  @override
+  String get studioStyleShadowColor => 'رنگ سایه (شفافیت با ‎#RRGGBBAA)';
+
+  @override
+  String get studioStyleShadowX => 'جابجایی افقی سایه';
+
+  @override
+  String get studioStyleShadowY => 'جابجایی عمودی سایه';
+
+  @override
+  String get studioStyleShadowSpread => 'گستردگی سایه';
+
+  @override
+  String get studioStyleRowDivider => 'جداکنندهٔ سطرها';
+
+  @override
+  String get studioStyleHeaderDivider => 'خط زیر سربرگ';
+
+  @override
+  String get studioStyleBorderTopStyle => 'نوع کادر بالا';
+
+  @override
+  String get studioStyleBorderTopColor => 'رنگ کادر بالا';
+
+  @override
+  String get studioStyleBorderRightStyle => 'نوع کادر راست';
+
+  @override
+  String get studioStyleBorderRightColor => 'رنگ کادر راست';
+
+  @override
+  String get studioStyleBorderBottomStyle => 'نوع کادر پایین';
+
+  @override
+  String get studioStyleBorderBottomColor => 'رنگ کادر پایین';
+
+  @override
+  String get studioStyleBorderLeftStyle => 'نوع کادر چپ';
+
+  @override
+  String get studioStyleBorderLeftColor => 'رنگ کادر چپ';
+
+  @override
+  String studioStyleHtmlError(String detail) {
+    return 'بلوک یا ویژگی نامعتبر: $detail';
+  }
+
+  @override
+  String get studioStyleShadowOpacity => 'شفافیت سایه (درصد)';
 }
 
 /// The translations for Persian, as used in Afghanistan (`fa_AF`).
@@ -62018,7 +63969,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get notificationsProxySectionSubtitle =>
-      'در صورت قرار داشتن سرورها در ایران، با فعال کردن پروکسی درخواست‌های تلگرام از مسیر امن بیرونی عبور می‌کند.';
+      'مسیر خروجی ربات را انتخاب کنید: سرور واسط، پروکسی نصب‌شده روی همین سرور، یا اتصال مستقیم.';
 
   @override
   String get notificationsProxyEnableLabel => 'فعال‌سازی پروکسی تلگرام';
@@ -62028,6 +63979,41 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get notificationsFieldTelegramProxyApiKey => 'کلید دسترسی پروکسی';
+
+  @override
+  String get notificationsTelegramOutboundLabel => 'مسیر ارتباط با تلگرام';
+
+  @override
+  String get notificationsTelegramOutboundIntermediary => 'سرور واسط';
+
+  @override
+  String get notificationsTelegramOutboundIntermediaryHint =>
+      'درخواست‌های ربات اول به سرور واسط می‌رود و از آنجا به تلگرام ارسال می‌شود.';
+
+  @override
+  String get notificationsTelegramOutboundLocalProxy => 'پروکسی روی همین سرور';
+
+  @override
+  String get notificationsTelegramOutboundLocalProxyHint =>
+      'درخواست‌های ربات از پروکسی محلی مستقیم به api.telegram.org می‌رود.';
+
+  @override
+  String get notificationsTelegramOutboundDirect => 'ارتباط مستقیم';
+
+  @override
+  String get notificationsTelegramOutboundDirectHint =>
+      'برنامه بدون پروکسی به api.telegram.org وصل می‌شود. جایی که تلگرام در دسترس نیست این مسیر کار نمی‌کند.';
+
+  @override
+  String get notificationsFieldTelegramLocalProxyUrl => 'آدرس پروکسی محلی';
+
+  @override
+  String get notificationsTelegramLocalProxyWebhookNote =>
+      'اگر آدرس سرور واسط پر باشد، پیام‌های ورودی همچنان از همان‌جا می‌رسند. پروکسی محلی فقط پاسخ‌های خروجی را سریع‌تر می‌کند.';
+
+  @override
+  String get notificationsTelegramDirectWebhookNote =>
+      'در حالت مستقیم، وب‌هوک روی آدرس عمومی همین سرور ثبت می‌شود و تلگرام باید به آن دسترسی داشته باشد.';
 
   @override
   String get notificationsAdvancedRestartHint =>
@@ -64002,6 +65988,122 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
       'خالی بگذارید تا پیام پیش‌فرض سیستم استفاده شود.';
 
   @override
+  String get supportTicketAutoReplyLabel => 'پاسخ خودکار به تیکت‌های جدید';
+
+  @override
+  String get supportTicketAutoReplyDescription =>
+      'با روشن بودن این گزینه، تیکت جدید و پیام بعدی کاربر با منبع انتخاب‌شده جواب داده می‌شود. هوش مصنوعی چت اصلی عوض نمی‌شود. هزینهٔ گراک بیلد روی کلید خودش است.';
+
+  @override
+  String get supportTicketReplySourceLabel => 'منبع پاسخ';
+
+  @override
+  String get supportTicketReplySourceActive => 'همان هوش مصنوعی فعال چت';
+
+  @override
+  String get supportTicketReplyModelLabel => 'مدل (خالی یعنی پیش‌فرض)';
+
+  @override
+  String get supportTicketReplyModelHint =>
+      'برای گراک بیلد پیش‌فرض composer-2.5 است';
+
+  @override
+  String get supportTicketReplyTest => 'آزمایش پاسخ';
+
+  @override
+  String get supportTicketRequestHuman => 'گفتگو با پشتیبان انسانی';
+
+  @override
+  String get supportTicketRequestHumanDone =>
+      'ادامهٔ این تیکت به پشتیبان انسانی سپرده شد.';
+
+  @override
+  String get supportMessageFromAi => 'پشتیبانی هوشمند';
+
+  @override
+  String get supportMessageFromHuman => 'پشتیبان';
+
+  @override
+  String supportMessageFromNamedHuman(String name) {
+    return 'پشتیبان — $name';
+  }
+
+  @override
+  String get supportTabAll => 'همه';
+
+  @override
+  String get supportTabUnread => 'خوانده‌نشده';
+
+  @override
+  String get supportInitialRequest => 'درخواست شما';
+
+  @override
+  String get supportWaitingForAi => 'پشتیبانی هوشمند در حال نوشتن است…';
+
+  @override
+  String get supportHumanRequestedBanner =>
+      'ادامهٔ این گفتگو با پشتیبان انسانی است. پاسخ خودکار متوقف شد.';
+
+  @override
+  String get supportRequestHumanConfirmTitle => 'گفتگو با پشتیبان انسانی؟';
+
+  @override
+  String get supportRequestHumanConfirmBody =>
+      'پاسخ خودکار این تیکت قطع می‌شود و یک پشتیبان انسانی ادامه می‌دهد.';
+
+  @override
+  String get supportAttachFile => 'پیوست فایل';
+
+  @override
+  String get supportCloseTicketConfirm => 'این تیکت بسته شود؟';
+
+  @override
+  String get supportCloseTicketConfirmBody =>
+      'اگر باز هم کمک لازم داشتید می‌توانید بعداً بازش کنید.';
+
+  @override
+  String get supportReopenToContinue =>
+      'برای ادامهٔ گفتگو تیکت را دوباره باز کنید.';
+
+  @override
+  String get tktCsatLater => 'بعداً';
+
+  @override
+  String get tktCsatCommentOptional => 'نظر (اختیاری)';
+
+  @override
+  String get supportFilterAllCategories => 'همه دسته‌ها';
+
+  @override
+  String get supportFilterAllPriorities => 'همه اولویت‌ها';
+
+  @override
+  String get supportFilterAllStatuses => 'همه وضعیت‌ها';
+
+  @override
+  String get grokBuildLoginTitle => 'ورود به گراک بیلد';
+
+  @override
+  String get grokBuildLoginHelp =>
+      'این لینک را باز کنید و ورود را تمام کنید. کلید همین‌جا ذخیره می‌شود و برای هر تیکت دوباره پرسیده نمی‌شود.';
+
+  @override
+  String get grokBuildLoginWaiting => 'منتظر تکمیل ورود هستیم…';
+
+  @override
+  String get grokBuildLoginCopy => 'کپی لینک';
+
+  @override
+  String get grokBuildLoginCopied => 'لینک کپی شد';
+
+  @override
+  String get grokBuildSessionKept =>
+      'نشست گراک بیلد ذخیره شده است. تا وقتی خودِ نشست معتبر باشد خودکار تمدید می‌شود و برای هر تیکت دوباره ورود نمی‌خواهد.';
+
+  @override
+  String get grokBuildLoginAgain => 'ورود دوباره';
+
+  @override
   String get supportTicketsUnavailableBody =>
       'بخش تیکت‌های پشتیبانی موقتاً غیرفعال است.';
 
@@ -65974,6 +68076,67 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiChatAttachFile => 'پیوست فایل';
 
   @override
+  String get aiChatTakePhoto => 'گرفتن عکس';
+
+  @override
+  String get aiChatCameraClose => 'بستن دوربین';
+
+  @override
+  String get aiChatCameraShutter => 'عکس گرفتن';
+
+  @override
+  String get aiChatCameraSwitch => 'تعویض دوربین جلو و عقب';
+
+  @override
+  String get aiChatCameraFlashOn => 'روشن کردن فلش';
+
+  @override
+  String get aiChatCameraFlashOff => 'خاموش کردن فلش';
+
+  @override
+  String get aiChatCameraFlashUnavailable => 'فلش این دوربین در دسترس نیست';
+
+  @override
+  String get aiChatCameraConfirmPhoto => 'تأیید عکس';
+
+  @override
+  String get aiChatCameraRejectPhoto => 'رد عکس';
+
+  @override
+  String get aiChatTakeAnotherPhotoTitle => 'عکس دیگری هم می‌گیرید؟';
+
+  @override
+  String get aiChatTakeAnotherPhotoBody =>
+      'می‌توانید چند عکس را پشت‌سرهم پیوست کنید.';
+
+  @override
+  String get aiChatTakeAnotherPhotoYes => 'عکس بعدی';
+
+  @override
+  String get aiChatTakeAnotherPhotoNo => 'تمام';
+
+  @override
+  String get aiChatCameraPermissionDenied =>
+      'دسترسی به دوربین داده نشد. مجوز دوربین را در تنظیمات دستگاه بررسی کنید.';
+
+  @override
+  String get aiChatCameraNotFound => 'دوربینی پیدا نشد.';
+
+  @override
+  String get aiChatCameraUnavailable =>
+      'دوربین در دسترس نیست. برنامه‌های دیگری را که از آن استفاده می‌کنند ببندید و دوباره کوشش کنید.';
+
+  @override
+  String get aiChatCameraCaptureFailed =>
+      'گرفتن عکس انجام نشد. دوباره کوشش کنید.';
+
+  @override
+  String get aiChatCameraUploadFailed => 'آپلود عکس انجام نشد.';
+
+  @override
+  String get aiChatCameraTooManyAttachments => 'سقف پیوست این گفتگو پر است.';
+
+  @override
   String get aiChatSendMessage => 'ارسال پیام';
 
   @override
@@ -66044,6 +68207,17 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get aiChatAttachmentAdded => 'پیوست اضافه شد';
+
+  @override
+  String get aiChatDownloadFile => 'دانلود فایل';
+
+  @override
+  String get aiChatDownloadFileFailed => 'دانلود فایل انجام نشد';
+
+  @override
+  String aiChatUploadingAttachment(String name) {
+    return 'در حال آپلود $name';
+  }
 
   @override
   String aiChatAttachmentUploadFailed(String error) {
@@ -66577,10 +68751,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiToolSpawnSubagent => 'ساخت زیر-ایجنت';
 
   @override
+  String get aiToolListChatAttachments => 'پیوست‌های گفت‌وگو';
+
+  @override
+  String get aiToolSendChatFile => 'ارسال فایل گفت‌وگو';
+
+  @override
   String get aiToolAwaitSubagent => 'انتظار زیر-ایجنت';
 
   @override
   String get aiToolCancelSubagent => 'قطع زیر-ایجنت';
+
+  @override
+  String get aiToolWebSearch => 'جستجوی وب';
+
+  @override
+  String get aiToolWebFetch => 'خواندن صفحه وب';
 
   @override
   String get aiSubagentLabel => 'زیر-ایجنت';
@@ -87434,6 +89620,21 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
       'برای OpenAI یا vLLM با tool parser روشن بماند. اگر درگاه خطای tool choice می‌دهد، خاموش کنید.';
 
   @override
+  String get aAiSettingsPagePetEnabled => 'نمایش همراه هوشمند در پنل کسب‌وکار';
+
+  @override
+  String get aAiSettingsPagePetEnabledHint =>
+      'اگر روشن باشد، کاربران می‌توانند گربه هوشمند را از تنظیمات گفتگوی هوش مصنوعی نمایش دهند. به‌صورت پیش‌فرض مخفی است.';
+
+  @override
+  String get aAiSettingsPageAdminUnlimitedAccess =>
+      'معافیت سقف کردیت برای مدیر سیستم';
+
+  @override
+  String get aAiSettingsPageAdminUnlimitedAccessHint =>
+      'اگر خاموش باشد، مدیر سیستم و اپراتور پشتیبانی مثل بقیه کاربران از سقف روزانه، هفتگی و ماهانه کم می‌شوند. اگر روشن باشد، مصرف آن‌ها نامحدود و بدون کسر کردیت است.';
+
+  @override
   String aAiSkillsAdminPageP0OfficialSkillsAdded(String p0) {
     return '$p0 مهارت رسمی اضافه شد';
   }
@@ -90970,6 +93171,138 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
       'برای ثبت موجودی، انتخاب گدام ضروری است';
 
   @override
+  String get openingBalWarehouseDocsTitle => 'اسناد گدام';
+
+  @override
+  String get openingBalWarehouseDocsQuestion =>
+      'آیا برای کالاهای تراز افتتاحیه اسناد گدام نیز ثبت یا به‌روزرسانی شود؟';
+
+  @override
+  String get openingBalWarehouseDocsDraft => 'پیش‌نویس';
+
+  @override
+  String get openingBalWarehouseDocsPosted => 'قطعی';
+
+  @override
+  String get openingBalWarehouseDocsSkip => 'نخیر';
+
+  @override
+  String get openingBalWarehouseDocsConfirm => 'بله، ثبت شود';
+
+  @override
+  String get openingBalRepairWarehouseButton => 'ثبت رسیدهای جامانده گدام';
+
+  @override
+  String get openingBalRepairWarehouseTooltip =>
+      'برای کالاهایی که در تراز تعداد دارند ولی رسید گدام افتتاحیه ندارند، رسید ورود قطعی می‌سازد. خود تراز و فاکتورها تغییر نمی‌کنند.';
+
+  @override
+  String get openingBalRepairWarehouseTitle =>
+      'ثبت رسیدهای جامانده گدام افتتاحیه';
+
+  @override
+  String get openingBalRepairWarehouseIntro =>
+      'تراز افتتاحیه ماندهٔ حسابداری کالا را ثبت می‌کند. موجودی گدام فقط وقتی عوض می‌شود که رسید گدام پست شود. اگر هنگام ذخیره تراز گزینهٔ اسناد گدام انتخاب نشده باشد، یا تراز قبل از این قابلیت نهایی شده باشد، حسابداری عدد دارد و گدام صفر یا منفی می‌ماند.';
+
+  @override
+  String get openingBalRepairWarehouseDoes =>
+      'این اقدام تراز را لغو نهایی نمی‌کند و فاکتور فروش یا حوالهٔ خروج موجود را عوض نمی‌کند. فقط رسید ورود قطعی به همان تعداد و گدام ردیف تراز می‌سازد و به همین سند وصل می‌کند.';
+
+  @override
+  String get openingBalRepairWarehouseDoesNot =>
+      'خرید، گدامگردانی یا موجودی واقعی قفسه را ثبت نمی‌کند. یک‌بار اجرا کنید؛ اگر رسید افتتاحیه از قبل باشد، بار دوم چیزی ساخته نمی‌شود.';
+
+  @override
+  String openingBalRepairWarehouseWillCreate(String p0) {
+    return 'رسیدهایی که ثبت می‌شوند ($p0)';
+  }
+
+  @override
+  String openingBalRepairWarehouseManualOverlap(String p0) {
+    return 'از قبل رسید دستی یا تعدیل دارند ($p0) — برای جلوگیری از دوبل‌شدن موجودی پیش‌فرض انتخاب نشده‌اند';
+  }
+
+  @override
+  String openingBalRepairWarehouseAlreadySynced(String p0) {
+    return 'رسید افتتاحیه از قبل دارند ($p0)';
+  }
+
+  @override
+  String openingBalRepairWarehouseSkipped(String p0) {
+    return 'کنار گذاشته‌شده ($p0)';
+  }
+
+  @override
+  String openingBalRepairWarehouseQtyP0P1(String p0, String p1) {
+    return 'تراز $p0 · کمبود رسید گدام $p1';
+  }
+
+  @override
+  String get openingBalRepairWarehouseHasSales =>
+      'حوالهٔ فروش یا سند گدام دیگری دارد؛ این مانع ثبت رسید افتتاحیه نیست.';
+
+  @override
+  String get openingBalRepairWarehouseNothing =>
+      'برای همهٔ کالاهای این تراز، رسید گدام افتتاحیه از قبل وجود دارد. کاری لازم نیست.';
+
+  @override
+  String get openingBalRepairWarehouseConfirm => 'ثبت رسیدهای انتخاب‌شده';
+
+  @override
+  String get openingBalRepairWarehouseCancel => 'انصراف';
+
+  @override
+  String get openingBalRepairWarehouseSelectNone =>
+      'دست‌کم یک کالا را برای ثبت رسید انتخاب کنید.';
+
+  @override
+  String openingBalRepairWarehouseSuccessP0(String p0) {
+    return 'رسید افتتاحیه گدام برای $p0 کالا ثبت و قطعی شد. موجودی گدامداری این کالاها به‌روز شد؛ موجودی حسابداری تغییر نکرد.';
+  }
+
+  @override
+  String get openingBalRepairWarehouseSuccessNone =>
+      'رسیدی ثبت نشد. کالاهای انتخاب‌شده از قبل رسید افتتاحیه داشتند.';
+
+  @override
+  String openingBalRepairWarehouseFailedP0(String p0) {
+    return 'ثبت رسیدهای جامانده گدام انجام نشد: $p0';
+  }
+
+  @override
+  String get openingBalRepairWarehousePostedHint =>
+      'موجودی حسابداری از این تراز می‌آید؛ موجودی گدام فقط از حواله‌های پست‌شده. اگر این دو یکی نیستند، از «ثبت رسیدهای جامانده گدام» استفاده کنید.';
+
+  @override
+  String get openingBalRepairWarehouseOverlapConfirm =>
+      'کالاهای انتخاب‌شده از قبل رسید دستی یا تعدیل قطعی دارند. ثبت رسید افتتاحیه موجودی گدام را دوباره اضافه می‌کند. فقط اگر آن رسیدها برای جبران همین کمبود ساخته نشده باشند ادامه دهید.';
+
+  @override
+  String get openingBalRepairWarehouseSkipReasonNoTrack =>
+      'کنترل موجودی برای این کالا خاموش است';
+
+  @override
+  String get openingBalRepairWarehouseSkipReasonUnique =>
+      'کالای یونیک با این تعمیر پر نمی‌شود';
+
+  @override
+  String get openingBalRepairWarehouseSkipReasonExceeds =>
+      'رسید افتتاحیهٔ موجود بیشتر از تعداد تراز است';
+
+  @override
+  String get openingBalRepairWarehouseSkipReasonOther =>
+      'برای این کالا نمی‌توان رسید افتتاحیه ساخت';
+
+  @override
+  String get openingBalSavedWithWarehouseDocs =>
+      'ذخیره شد و اسناد گدام به‌روز شد';
+
+  @override
+  String openingBalSavedWithWarehouseSkippedP0(String p0) {
+    return 'ذخیره شد؛ $p0 کالا به‌خاطر گردش گدام قبلی از سند گدام افتتاحیه کنار گذاشته شد';
+  }
+
+  @override
   String get openingBalSaved => 'ذخیره شد';
 
   @override
@@ -90991,7 +93324,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get openingBalAllowedOnlyIfNoOtherAccounting =>
-      'فقط در صورتی مجاز است که در همین سال مالی به‌جز سند افتتاحیه، سند حسابداری دیگری ثبت نشده باشد. ';
+      'فقط در صورتی مجاز است که در همین سال مالی فاکتور، دریافت، پرداخت یا سند دستی ثبت نشده باشد. شارژ کیف‌پول و خرید افزونه مانع نیست. ';
 
   @override
   String get openingBalOtherwiseTheSystemShowsAnError =>
@@ -96553,6 +98886,25 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get stCntStartNew => 'شروع جدید';
 
   @override
+  String get invDraftUnfinishedInvoice => 'فاکتور ناتمام';
+
+  @override
+  String get invDraftYouCanContinueTheSameInvoice =>
+      'می‌توانید همان فاکتور را ادامه دهید یا از نو شروع کنید.';
+
+  @override
+  String invDraftLastAutosaveP0YouCanContinue(String p0) {
+    return 'آخرین ذخیرهٔ خودکار: $p0\nمی‌توانید همان فاکتور را ادامه دهید یا از نو شروع کنید.';
+  }
+
+  @override
+  String get invDraftStartNew => 'شروع جدید';
+
+  @override
+  String get rptExcludeYearEndClosingDocuments =>
+      'نادیده گرفتن اسناد بستن حساب';
+
+  @override
   String get stCntPleaseSelectTheCountDate =>
       'لطفاً تاریخ شمارش را انتخاب کنید';
 
@@ -97001,6 +99353,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get aiSubUpgrade => 'ارتقا';
+
+  @override
+  String get aiSubUpgradeForHigherUsage => 'برای مصرف بیشتر، پلن را ارتقا دهید';
+
+  @override
+  String get aiSubUpgradeForHigherUsageBody =>
+      'الان روی پلن پایه هستید. با ارتقا، سقف روزانه، هفتگی و ماهانه بیشتر می‌شود.';
 
   @override
   String aiSubP0P1FeeMonth(String p0, String p1) {
@@ -100906,6 +103265,18 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get aiChatUpgradePlan => 'ارتقا پلن';
+
+  @override
+  String get aiChatUpgradeForHigherUsage =>
+      'برای مصرف بیشتر، پلن را ارتقا دهید';
+
+  @override
+  String get aiChatUpgradeNearLimit =>
+      'به سقف مصرف پلن پایه نزدیک شده‌اید. برای مصرف بیشتر ارتقا دهید.';
+
+  @override
+  String get aiChatUpgradeQuotaReached =>
+      'سقف مصرف پلن پایه پر شده است. برای ادامه، پلن را ارتقا دهید.';
 
   @override
   String get aiChatInsufficientWalletBalance => 'موجودی کیف پول ناکافی';
@@ -107478,6 +109849,111 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get tktEvReopened => 'بازگشایی شد';
 
   @override
+  String get tktEvBusinessGrantRequested => 'درخواست دسترسی به کسب‌وکار';
+
+  @override
+  String get tktEvBusinessGrantApproved => 'دسترسی به کسب‌وکار تأیید شد';
+
+  @override
+  String get tktEvBusinessGrantDenied => 'دسترسی به کسب‌وکار رد شد';
+
+  @override
+  String get tktEvBusinessGrantRevoked => 'دسترسی به کسب‌وکار لغو شد';
+
+  @override
+  String get supportBusinessAccessTitle =>
+      'داده کسب‌وکار برای هوش مصنوعی پشتیبانی';
+
+  @override
+  String get supportBusinessAccessHint =>
+      'در صورت موافقت، هوش مصنوعی پشتیبانی می‌تواند فاکتور و اسناد کسب‌وکار انتخاب‌شده را بخواند تا راهنمایی دقیق‌تری بدهد. بعداً می‌توانید لغو کنید.';
+
+  @override
+  String get supportBusinessAccessEnable =>
+      'اجازه خواندن این کسب‌وکار توسط هوش مصنوعی';
+
+  @override
+  String get supportBusinessAccessSelect => 'کسب‌وکار';
+
+  @override
+  String get supportBusinessAccessRequired =>
+      'برای اجازه دسترسی یک کسب‌وکار انتخاب کنید';
+
+  @override
+  String get supportBusinessAccessNone => 'دسترسی به کسب‌وکار فعال نیست';
+
+  @override
+  String supportBusinessAccessPending(String business) {
+    return 'در انتظار تأیید شما برای خواندن $business';
+  }
+
+  @override
+  String supportBusinessAccessActive(String business) {
+    return 'هوش مصنوعی می‌تواند $business را بخواند';
+  }
+
+  @override
+  String get supportBusinessAccessApprove => 'اجازه می‌دهم';
+
+  @override
+  String get supportBusinessAccessDeny => 'رد می‌کنم';
+
+  @override
+  String get supportBusinessAccessRevoke => 'لغو دسترسی';
+
+  @override
+  String get supportBusinessAccessRequest => 'درخواست دسترسی به کسب‌وکار';
+
+  @override
+  String get supportBusinessAccessRequestHint =>
+      'از مشتری بخواهید اجازه دهد هوش مصنوعی برای این تیکت کسب‌وکار را بخواند.';
+
+  @override
+  String get supportBusinessAccessNoBusiness =>
+      'این کاربر کسب‌وکاری برای اشتراک ندارد.';
+
+  @override
+  String get supportBusinessAccessRequested =>
+      'درخواست ارسال شد. در انتظار تأیید مشتری.';
+
+  @override
+  String get aiToolGetTicketBusinessAccess => 'وضعیت دسترسی کسب‌وکار تیکت';
+
+  @override
+  String get aiToolRequestTicketBusinessAccess =>
+      'درخواست دسترسی کسب‌وکار تیکت';
+
+  @override
+  String get aiToolGetTicketBusinessInfo => 'اطلاعات کسب‌وکار تیکت';
+
+  @override
+  String get aiToolSearchTicketInvoices => 'جستجوی بل تیکت';
+
+  @override
+  String get aiToolGetTicketInvoiceDetails => 'جزئیات بل تیکت';
+
+  @override
+  String get aiToolGetTicketInvoicesCount => 'شمارش بل تیکت';
+
+  @override
+  String get aiToolSearchTicketPersons => 'جستجوی اشخاص تیکت';
+
+  @override
+  String get aiToolGetTicketCustomerInfo => 'اطلاعات شخص تیکت';
+
+  @override
+  String get aiToolGetTicketPersonBalance => 'مانده شخص تیکت';
+
+  @override
+  String get aiToolGetTicketFinancialSummary => 'خلاصه مالی تیکت';
+
+  @override
+  String get aiToolSearchTicketDocuments => 'جستجوی اسناد تیکت';
+
+  @override
+  String get aiToolGetTicketDocumentDetails => 'جزئیات سند تیکت';
+
+  @override
   String tktEvEventHistoryP0(String p0) {
     return 'تاریخچه رویدادها ($p0)';
   }
@@ -109308,4 +111784,1273 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get quickLinkDefaultTitle => 'لینک';
+
+  @override
+  String get aEmailSettingsPagePurpose => 'نوع صندوق';
+
+  @override
+  String get aEmailSettingsPagePurposeTransactional => 'ایمیل سیستمی (تراکنشی)';
+
+  @override
+  String get aEmailSettingsPagePurposeSupport => 'صندوق پشتیبانی';
+
+  @override
+  String get aEmailSettingsPageImapHost => 'میزبان IMAP';
+
+  @override
+  String get aEmailSettingsPageImapPort => 'پورت IMAP';
+
+  @override
+  String get aEmailSettingsPageImapUsername => 'نام کاربری IMAP';
+
+  @override
+  String get aEmailSettingsPageImapPassword => 'رمز IMAP';
+
+  @override
+  String get aEmailSettingsPageImapFolder => 'پوشه IMAP';
+
+  @override
+  String get aEmailSettingsPageImapUseSsl => 'SSL برای IMAP';
+
+  @override
+  String get aEmailSettingsPageVerifyTls => 'تأیید گواهی TLS';
+
+  @override
+  String get aEmailSettingsPageSupportMailbox =>
+      'این صندوق برای تیکت‌های پشتیبانی استفاده شود';
+
+  @override
+  String get aEmailSettingsPagePollSeconds => 'فاصلهٔ خواندن (ثانیه)';
+
+  @override
+  String get aEmailSettingsPageSkipLocalparts =>
+      'نادیده‌گرفتن local-part فرستنده';
+
+  @override
+  String get aEmailSettingsPageSkipAddresses => 'نادیده‌گرفتن نشانی فرستنده';
+
+  @override
+  String get aEmailSettingsPageMaxAutoReplies =>
+      'حداکثر پاسخ خودکار در هر رشته';
+
+  @override
+  String get aEmailSettingsPageMaxInboundDay =>
+      'حداکثر پیام ورودی هر فرستنده در روز';
+
+  @override
+  String get aEmailSettingsPageTestImap => 'تست IMAP';
+
+  @override
+  String get aEmailSettingsPagePollNow => 'خواندن صندوق همین حالا';
+
+  @override
+  String get aEmailSettingsPageLastPoll => 'آخرین خواندن';
+
+  @override
+  String get aEmailSettingsPageSupportActivity => 'ایمیل‌های اخیر پشتیبانی';
+
+  @override
+  String get aEmailSettingsPagePasswordOptionalOnEdit =>
+      'برای حفظ رمز فعلی خالی بگذارید';
+
+  @override
+  String get opEmailGuestInbox => 'ایمیل مهمان';
+
+  @override
+  String get opEmailNoThreads => 'رشته ایمیل بدون عضو وجود ندارد';
+
+  @override
+  String get opEmailReply => 'ارسال پاسخ ایمیلی';
+
+  @override
+  String get opEmailHandoff => 'نگه‌داشتن برای پشتیبان انسان';
+
+  @override
+  String get opEmailWaitingHuman => 'در انتظار پشتیبان انسان';
+
+  @override
+  String get opEmailSourceEmail => 'ایمیل';
+
+  @override
+  String get opEmailThreadClosedUseTicket =>
+      'این فرستنده عضو است. روی تیکت پاسخ دهید.';
+
+  @override
+  String get opEmailInbox => 'صندوق';
+
+  @override
+  String get opEmailSpam => 'اسپم';
+
+  @override
+  String get opEmailAllowSender => 'خارج کردن از لیست اسپم';
+
+  @override
+  String get opEmailMarkSpam => 'علامت‌گذاری به‌عنوان اسپم';
+
+  @override
+  String get opEmailSuppressedHint =>
+      'پاسخ هوشمند برای این فرستنده خاموش است. ایمیل‌ها برای بررسی ذخیره می‌شوند.';
+
+  @override
+  String get opEmailNoSpam => 'ایمیل اسپمی نیست';
+
+  @override
+  String get aiPetSlashCommand => '/pet';
+
+  @override
+  String get aiPetSlashDescription => 'نمایش یا مخفی‌کردن همراه هوشمند';
+
+  @override
+  String get aiPetName => 'گربهٔ هوشمند';
+
+  @override
+  String get aiPetStatusIdle => 'هر وقت بخواهید آماده‌ام';
+
+  @override
+  String get aiPetStatusRunning => 'در حال کار…';
+
+  @override
+  String get aiPetStatusNeedsInput => 'منتظر تأیید شماست';
+
+  @override
+  String get aiPetStatusReady => 'تمام شد — برای دیدن ضربه بزنید';
+
+  @override
+  String get aiPetStatusBlocked => 'متوقف شد یا نیاز به تلاش دوباره دارد';
+
+  @override
+  String get aiPetHide => 'مخفی‌کردن همراه';
+
+  @override
+  String get aiPetShow => 'نمایش همراه';
+
+  @override
+  String get aiPetWake => 'نمایش همراه هوشمند';
+
+  @override
+  String get aiPetCompose => 'پیام سریع';
+
+  @override
+  String get aiPetActivity => 'فعالیت‌ها';
+
+  @override
+  String get aiPetApprove => 'تأیید نوشتن';
+
+  @override
+  String get aiPetOpenChat => 'باز کردن گفتگو';
+
+  @override
+  String get aiPetSettingsTitle => 'همراه هوشمند';
+
+  @override
+  String get aiPetSize => 'اندازه';
+
+  @override
+  String get aiPetMiniMode => 'حالت کوچک (بدون انیمیشن کاراکتر)';
+
+  @override
+  String get aiPetVisible => 'نمایش همراه هنگام کار در پنل';
+
+  @override
+  String get aiPetVisibleHint =>
+      'گربه تا وقتی این گزینه را روشن نکنید دیده نمی‌شود. بعد از روشن‌کردن در گوشهٔ صفحه می‌ماند و با دکمه بستن مخفی می‌شود.';
+
+  @override
+  String get aiPetNoActivity => 'کار فعالی برای دستیار نیست';
+
+  @override
+  String get aiPetSendHint => 'از دستیار بپرسید…';
+
+  @override
+  String get aiPetSend => 'ارسال';
+
+  @override
+  String get aiPetContinue => 'ادامه';
+
+  @override
+  String get aiPetInsights => 'نبض کسب‌وکار';
+
+  @override
+  String get aiPetWorkingOn => 'در حال انجام درخواست شما';
+
+  @override
+  String get aiPetNeedsApproval => 'منتظر تأیید شماست';
+
+  @override
+  String get aiPetTaskReady => 'تمام شد — برای مشاهده ضربه بزنید';
+
+  @override
+  String get aiPetTaskBlocked => 'مشکلی پیش آمد';
+
+  @override
+  String get aiPetApproveFailed =>
+      'تأیید این عملیات ممکن نشد. گفتگو را باز کنید.';
+
+  @override
+  String get aiPetSendFailed => 'ارسال پیام ممکن نشد.';
+
+  @override
+  String get aiPetTeaserBubble =>
+      'یک طرح هوش مصنوعی فعال کنید تا در حساب‌ها کمکتان کنم.';
+
+  @override
+  String get aiPetTeaserCta => 'امتحان کنید';
+
+  @override
+  String get aiPetTeaserTooltip => 'همراه هوشمند منتظر شماست';
+
+  @override
+  String get aiPetOtherAttention => 'گفتگوی دیگری منتظر شماست';
+
+  @override
+  String get aSystemConfigurationPageShowUnverifiedContactReminder =>
+      'نمایش پیام تأیید نشدن ایمیل و موبایل';
+
+  @override
+  String get aSystemConfigurationPageShowUnverifiedContactReminderHint =>
+      'اگر فعال باشد، کاربرانی که ایمیل یا نمبر موبایل خود را تأیید نکرده‌اند در حساب کاربری و پنل تجارت پیامی می‌بینند. با زدن پیام به صفحه تأیید هدایت می‌شوند.';
+
+  @override
+  String get unverifiedContactBannerBoth =>
+      'ایمیل و نمبر موبایل شما تأیید نشده است. برای تأیید اینجا را بزنید.';
+
+  @override
+  String get unverifiedContactBannerEmail =>
+      'ایمیل شما تأیید نشده است. برای تأیید اینجا را بزنید.';
+
+  @override
+  String get unverifiedContactBannerMobile =>
+      'نمبر موبایل شما تأیید نشده است. برای تأیید اینجا را بزنید.';
+
+  @override
+  String get aiDesktopWorkingBanner => 'هوش مصنوعی در حال کار با دسکتاپ شماست';
+
+  @override
+  String get aiDesktopStop => 'توقف';
+
+  @override
+  String get aiToolSearchUiLocations => 'جستجوی محل در برنامه';
+
+  @override
+  String get aiToolGuideUser => 'راهنمای روی صفحه';
+
+  @override
+  String get aiPetDismissTeaser => 'مخفی‌کردن این یادآوری';
+
+  @override
+  String get aiPetResetPosition => 'بازگشت به جای پیش‌فرض';
+
+  @override
+  String get aiPetTapHint =>
+      'ضربه برای منوی کارها، کشیدن برای جابه‌جایی، نگه‌داشتن برای تنظیمات. تأیید نوشتن در گفتگو انجام می‌شود.';
+
+  @override
+  String get docStudioTitle => 'Document design studio';
+
+  @override
+  String get docStudioOpen => 'Open document studio';
+
+  @override
+  String get docStudioCanvas => 'Canvas';
+
+  @override
+  String get docStudioStructure => 'Structure';
+
+  @override
+  String get docStudioProperties => 'Properties';
+
+  @override
+  String get docStudioElements => 'Elements';
+
+  @override
+  String get docStudioVariables => 'Variables for this report';
+
+  @override
+  String get docStudioAddHere => 'Add here';
+
+  @override
+  String get docStudioSearch => 'Search elements or fields';
+
+  @override
+  String get docStudioRow => 'Flex row';
+
+  @override
+  String get docStudioColumn => 'Flex column';
+
+  @override
+  String get docStudioGrid => 'Grid';
+
+  @override
+  String get docStudioText => 'Text';
+
+  @override
+  String get docStudioImage => 'Image';
+
+  @override
+  String get docStudioTable => 'Table';
+
+  @override
+  String get docStudioInsertVariable => 'Insert variable at cursor';
+
+  @override
+  String get docStudioUndo => 'Undo';
+
+  @override
+  String get docStudioRedo => 'Redo';
+
+  @override
+  String get docStudioDuplicate => 'Duplicate';
+
+  @override
+  String get docStudioDelete => 'Delete element';
+
+  @override
+  String get docStudioDrag => 'Drag element';
+
+  @override
+  String get docStudioEditText => 'Edit text on canvas';
+
+  @override
+  String get docStudioClose => 'Close';
+
+  @override
+  String get docStudioPreview => 'Preview';
+
+  @override
+  String get docStudioPdf => 'Download PDF';
+
+  @override
+  String get docStudioSample => 'Sample data';
+
+  @override
+  String get docStudioSampleLimitations =>
+      'The experimental studio uses sample data. Each design stays in this session while the studio is open. Permanent saving, live records, and multipage layout are unavailable in this version.';
+
+  @override
+  String get docStudioDesktop => 'Desktop';
+
+  @override
+  String get docStudioMobile => 'Mobile';
+
+  @override
+  String get docStudioWidth => 'Width (%)';
+
+  @override
+  String get docStudioGap => 'Gap (px)';
+
+  @override
+  String get docStudioFont => 'Font size (px)';
+
+  @override
+  String get docStudioAlignment => 'Alignment';
+
+  @override
+  String get docStudioStart => 'Start';
+
+  @override
+  String get docStudioCenter => 'Center';
+
+  @override
+  String get docStudioEnd => 'End';
+
+  @override
+  String get docStudioScope => 'Report type';
+
+  @override
+  String get docStudioRowFields => 'Current row';
+
+  @override
+  String get docStudioDocumentFields => 'Document or report';
+
+  @override
+  String get docStudioEmptyProperties =>
+      'Select an element to edit its properties.';
+
+  @override
+  String get docStudioNoMatches => 'No matching results.';
+
+  @override
+  String get docStudioDesktopOnly => 'Open the studio in a desktop browser.';
+
+  @override
+  String get docStudioRetry => 'Try again';
+
+  @override
+  String get docStudioBuyer => 'Buyer';
+
+  @override
+  String get docStudioSeller => 'Seller';
+
+  @override
+  String get docStudioInvoice => 'Invoice';
+
+  @override
+  String get docStudioItems => 'Items';
+
+  @override
+  String get docStudioLogo => 'Business logo';
+
+  @override
+  String get docStudioBuyerName => 'Buyer name';
+
+  @override
+  String get docStudioSellerName => 'Seller name';
+
+  @override
+  String get docStudioInvoiceNumber => 'Invoice number';
+
+  @override
+  String get docStudioItemName => 'Item name';
+
+  @override
+  String get docStudioQuantity => 'Quantity';
+
+  @override
+  String get docStudioLineTotal => 'Line amount';
+
+  @override
+  String get docStudioAddColumn => 'Add a table column';
+
+  @override
+  String get docStudioNoImage => 'Select an image field.';
+
+  @override
+  String get docStudioNoRows => 'Select a row field for the table.';
+
+  @override
+  String get docStudioEmptyCanvas => 'Add a container or element to start.';
+
+  @override
+  String get docStudioDone => 'Done';
+
+  @override
+  String get docStudioLayout => 'Layout';
+
+  @override
+  String get docStudioToggleStructure => 'Toggle structure panel';
+
+  @override
+  String get docStudioToggleProperties => 'Toggle properties panel';
+
+  @override
+  String get docStudioSuggested => 'Insert suggested layout';
+
+  @override
+  String get docStudioEmptyStructure => 'Elements appear here as you add them.';
+
+  @override
+  String get docStudioNewText => 'New text';
+
+  @override
+  String get docStudioChooseImage => 'Image field';
+
+  @override
+  String get docStudioCollection => 'Row collection';
+
+  @override
+  String get docStudioMoveUp => 'Move earlier';
+
+  @override
+  String get docStudioMoveDown => 'Move later';
+
+  @override
+  String get docStudioTablet => 'Tablet';
+
+  @override
+  String get docStudioViewport => 'Design viewport';
+
+  @override
+  String docStudioSource(String profile) {
+    return 'From $profile';
+  }
+
+  @override
+  String get docStudioLocalValue => 'Set for this viewport';
+
+  @override
+  String get docStudioInherit => 'Use inherited value';
+
+  @override
+  String get docStudioFontFamily => 'Font family';
+
+  @override
+  String get docStudioDefaultFont => 'Document default';
+
+  @override
+  String get docStudioFontVazirmatn => 'Vazirmatn';
+
+  @override
+  String get docStudioFontYekan => 'Yekan Bakh';
+
+  @override
+  String get docStudioDropInside => 'Inside container';
+
+  @override
+  String get docStudioDropBefore => 'Before element';
+
+  @override
+  String get docStudioDropAfter => 'After element';
+
+  @override
+  String get docStudioResizeColumns => 'Drag to resize columns';
+
+  @override
+  String get docStudioEmptyHint =>
+      'Use the plus button to add your first section, text, image, or table.';
+
+  @override
+  String get studioDesignCopy => 'Copy element';
+
+  @override
+  String get studioDesignPasteInside => 'Paste inside';
+
+  @override
+  String get studioDesignPasteBefore => 'Paste before';
+
+  @override
+  String get studioDesignPasteAfter => 'Paste after';
+
+  @override
+  String get studioDesignPasteStyle => 'Paste style';
+
+  @override
+  String get studioDesignStyle => 'Appearance';
+
+  @override
+  String get studioDesignBox => 'Size and spacing';
+
+  @override
+  String get studioDesignBackgroundGroup => 'Background and effects';
+
+  @override
+  String get studioDesignBorderGroup => 'Border and corners';
+
+  @override
+  String get studioDesignTypography => 'Typography';
+
+  @override
+  String get studioDesignSelection => 'Selected text';
+
+  @override
+  String get studioDesignSelectionHint =>
+      'Select a word or a variable in the canvas to style it.';
+
+  @override
+  String get studioDesignClearAppearance => 'Clear appearance';
+
+  @override
+  String get studioDesignDataFormat => 'Data format';
+
+  @override
+  String get studioDesignTableStyle => 'Table design';
+
+  @override
+  String get studioDesignCommon => 'Table defaults';
+
+  @override
+  String get studioDesignHeader => 'Header';
+
+  @override
+  String get studioDesignBody => 'Body';
+
+  @override
+  String get studioDesignStripe => 'Alternate rows';
+
+  @override
+  String get studioDesignRowRegion => 'Sample row';
+
+  @override
+  String get studioDesignColumnRegion => 'Column';
+
+  @override
+  String get studioDesignCellRegion => 'Cell pattern';
+
+  @override
+  String get studioDesignFooter => 'Totals footer';
+
+  @override
+  String get studioDesignFooterLabel => 'Total label';
+
+  @override
+  String get studioDesignFooterValue => 'Total value';
+
+  @override
+  String get studioDesignEmpty => 'Empty table';
+
+  @override
+  String get studioDesignRegion => 'Style target';
+
+  @override
+  String get studioDesignField => 'Variable';
+
+  @override
+  String get studioDesignFieldInText => 'Variable in text';
+
+  @override
+  String get studioDesignFooterField => 'Total source';
+
+  @override
+  String get studioDesignCellPattern => 'Cell text and variables';
+
+  @override
+  String get studioDesignCellInsert => 'Insert at end of cell pattern';
+
+  @override
+  String get studioDesignDatePattern => 'Date format';
+
+  @override
+  String get studioDesignCalendar => 'Calendar';
+
+  @override
+  String get studioDesignDecimals => 'Decimal places';
+
+  @override
+  String get studioDesignGrouped => 'Thousands separator';
+
+  @override
+  String get studioDesignPersianDigits => 'Persian digits';
+
+  @override
+  String get studioDesignCurrency => 'Record currency';
+
+  @override
+  String get studioDesignPrefix => 'Prefix';
+
+  @override
+  String get studioDesignSuffix => 'Suffix';
+
+  @override
+  String get studioDesignEmptyValue => 'Empty value text';
+
+  @override
+  String get studioDesignEmptyHide => 'Hide empty value';
+
+  @override
+  String get studioDesignTruth => 'True text';
+
+  @override
+  String get studioDesignFalsity => 'False text';
+
+  @override
+  String get studioDesignInherit => 'Inherited';
+
+  @override
+  String get studioDesignLocal => 'Custom values';
+
+  @override
+  String get studioDesignAllSides => 'All sides';
+
+  @override
+  String get studioDesignAllCorners => 'All corners';
+
+  @override
+  String get studioDesignHeight => 'Height';
+
+  @override
+  String get studioDesignMinWidth => 'Minimum width';
+
+  @override
+  String get studioDesignMaxWidth => 'Maximum width';
+
+  @override
+  String get studioDesignMinHeight => 'Minimum height';
+
+  @override
+  String get studioDesignMaxHeight => 'Maximum height';
+
+  @override
+  String get studioDesignSelf => 'Alignment in container';
+
+  @override
+  String get studioDesignJustify => 'Space distribution';
+
+  @override
+  String get studioDesignMarginTop => 'Top margin';
+
+  @override
+  String get studioDesignMarginRight => 'Right margin';
+
+  @override
+  String get studioDesignMarginBottom => 'Bottom margin';
+
+  @override
+  String get studioDesignMarginLeft => 'Left margin';
+
+  @override
+  String get studioDesignPaddingTop => 'Top padding';
+
+  @override
+  String get studioDesignPaddingRight => 'Right padding';
+
+  @override
+  String get studioDesignPaddingBottom => 'Bottom padding';
+
+  @override
+  String get studioDesignPaddingLeft => 'Left padding';
+
+  @override
+  String get studioDesignBackground => 'Background color';
+
+  @override
+  String get studioDesignBackgroundImage => 'Background image';
+
+  @override
+  String get studioDesignBackgroundSize => 'Image size';
+
+  @override
+  String get studioDesignBackgroundPosition => 'Image position';
+
+  @override
+  String get studioDesignBackgroundRepeat => 'Image repetition';
+
+  @override
+  String get studioDesignBorderStyle => 'Border type';
+
+  @override
+  String get studioDesignBorderColor => 'Border color';
+
+  @override
+  String get studioDesignBorderTop => 'Top border width';
+
+  @override
+  String get studioDesignBorderRight => 'Right border width';
+
+  @override
+  String get studioDesignBorderBottom => 'Bottom border width';
+
+  @override
+  String get studioDesignBorderLeft => 'Left border width';
+
+  @override
+  String get studioDesignRadiusTopLeft => 'Top-left radius';
+
+  @override
+  String get studioDesignRadiusTopRight => 'Top-right radius';
+
+  @override
+  String get studioDesignRadiusBottomRight => 'Bottom-right radius';
+
+  @override
+  String get studioDesignRadiusBottomLeft => 'Bottom-left radius';
+
+  @override
+  String get studioDesignOpacity => 'Opacity';
+
+  @override
+  String get studioDesignShadow => 'Box shadow';
+
+  @override
+  String get studioDesignFamily => 'Font family';
+
+  @override
+  String get studioDesignFallback => 'Fallback font';
+
+  @override
+  String get studioDesignSize => 'Font size';
+
+  @override
+  String get studioDesignWeight => 'Font weight';
+
+  @override
+  String get studioDesignItalic => 'Italic';
+
+  @override
+  String get studioDesignUnderline => 'Underline';
+
+  @override
+  String get studioDesignStrike => 'Strikethrough';
+
+  @override
+  String get studioDesignColor => 'Text color';
+
+  @override
+  String get studioDesignHighlight => 'Text highlight';
+
+  @override
+  String get studioDesignLineHeight => 'Line height';
+
+  @override
+  String get studioDesignLetterSpacing => 'Letter spacing';
+
+  @override
+  String get studioDesignWordSpacing => 'Word spacing';
+
+  @override
+  String get studioDesignParagraphBefore => 'Space before paragraph';
+
+  @override
+  String get studioDesignParagraphAfter => 'Space after paragraph';
+
+  @override
+  String get studioDesignIndent => 'Paragraph indent';
+
+  @override
+  String get studioDesignAlign => 'Text alignment';
+
+  @override
+  String get studioDesignDirection => 'Text direction';
+
+  @override
+  String get studioDesignWrap => 'Line wrapping';
+
+  @override
+  String get studioDesignBlock => 'Paragraph structure';
+
+  @override
+  String get studioDesignTransform => 'Letter case for Latin text';
+
+  @override
+  String get studioDesignTextShadow => 'Text shadow';
+
+  @override
+  String get studioDesignImageFit => 'Image fit';
+
+  @override
+  String get studioDesignTableLayout => 'Table width algorithm';
+
+  @override
+  String get studioDesignCollapse => 'Merge adjacent grid lines';
+
+  @override
+  String get studioDesignVertical => 'Vertical alignment';
+
+  @override
+  String get studioDesignTabular => 'Equal-width digits';
+
+  @override
+  String get studioDesignNegative => 'Negative text color';
+
+  @override
+  String get studioDesignColumnWidth => 'Column width or share';
+
+  @override
+  String get studioDesignColumnMode => 'Column width unit';
+
+  @override
+  String get studioDesignPrintShadow =>
+      'Shadows are shown on screen. The current PDF engine omits them.';
+
+  @override
+  String get studioDesignPreviewRegion => 'Selected table area';
+
+  @override
+  String get studioDesignSource => 'Record value';
+
+  @override
+  String get studioDesignJalali => 'Solar Hijri';
+
+  @override
+  String get studioDesignGregorian => 'Gregorian';
+
+  @override
+  String get studioDesignSlash => 'Year / month / day';
+
+  @override
+  String get studioDesignIso => 'Year-month-day';
+
+  @override
+  String get studioDesignStart => 'Start';
+
+  @override
+  String get studioDesignCenter => 'Center';
+
+  @override
+  String get studioDesignEnd => 'End';
+
+  @override
+  String get studioDesignStretch => 'Stretch';
+
+  @override
+  String get studioDesignBetween => 'Space between';
+
+  @override
+  String get studioDesignAround => 'Space around';
+
+  @override
+  String get studioDesignEvenly => 'Even spacing';
+
+  @override
+  String get studioDesignLeft => 'Left';
+
+  @override
+  String get studioDesignRight => 'Right';
+
+  @override
+  String get studioDesignTop => 'Top';
+
+  @override
+  String get studioDesignMiddle => 'Middle';
+
+  @override
+  String get studioDesignBottom => 'Bottom';
+
+  @override
+  String get studioDesignNone => 'None';
+
+  @override
+  String get studioDesignAuto => 'Automatic';
+
+  @override
+  String get studioDesignCover => 'Cover';
+
+  @override
+  String get studioDesignContain => 'Contain';
+
+  @override
+  String get studioDesignFill => 'Fill';
+
+  @override
+  String get studioDesignNoRepeat => 'No repeat';
+
+  @override
+  String get studioDesignRepeat => 'Repeat';
+
+  @override
+  String get studioDesignRepeatX => 'Repeat horizontally';
+
+  @override
+  String get studioDesignRepeatY => 'Repeat vertically';
+
+  @override
+  String get studioDesignSolid => 'Solid';
+
+  @override
+  String get studioDesignDashed => 'Dashed';
+
+  @override
+  String get studioDesignDotted => 'Dotted';
+
+  @override
+  String get studioDesignYekan => 'Yekan Bakh';
+
+  @override
+  String get studioDesignVazirmatn => 'Vazirmatn';
+
+  @override
+  String get studioDesignLatin => 'Latin default';
+
+  @override
+  String get studioDesignRtl => 'Right to left';
+
+  @override
+  String get studioDesignLtr => 'Left to right';
+
+  @override
+  String get studioDesignJustifyText => 'Justify';
+
+  @override
+  String get studioDesignNormal => 'Natural wrap';
+
+  @override
+  String get studioDesignPreserve => 'Preserve spaces and lines';
+
+  @override
+  String get studioDesignBreak => 'Wrap long words';
+
+  @override
+  String get studioDesignSingle => 'Single line';
+
+  @override
+  String get studioDesignEllipsis => 'Single line with ellipsis';
+
+  @override
+  String get studioDesignHeading => 'Heading';
+
+  @override
+  String get studioDesignParagraph => 'Paragraph';
+
+  @override
+  String get studioDesignNumbered => 'Numbered list';
+
+  @override
+  String get studioDesignBulleted => 'Bulleted list';
+
+  @override
+  String get studioDesignUppercase => 'Uppercase';
+
+  @override
+  String get studioDesignLowercase => 'Lowercase';
+
+  @override
+  String get studioDesignFixed => 'Fixed pixels';
+
+  @override
+  String get studioDesignRatio => 'Relative share';
+
+  @override
+  String get studioDesignColorHint => 'Hex color';
+
+  @override
+  String get studioDesignNumberHint => 'Enter a valid value';
+
+  @override
+  String get studioDesignOn => 'On';
+
+  @override
+  String get studioDesignOff => 'Off';
+
+  @override
+  String get studioDesignMoveEarlier => 'Move column earlier';
+
+  @override
+  String get studioDesignMoveLater => 'Move column later';
+
+  @override
+  String get docStudioPersistenceLimitations =>
+      'The studio uses sample data. Saved designs open in this business and document type. Live records, default printing, and multipage layout are unavailable in this version.';
+
+  @override
+  String get docStudioUntitled => 'Untitled design';
+
+  @override
+  String get docStudioNewDesign => 'New design';
+
+  @override
+  String get docStudioOpenSaved => 'Open saved design';
+
+  @override
+  String get docStudioSaveDesign => 'Save design';
+
+  @override
+  String get docStudioDesignName => 'Design name';
+
+  @override
+  String get docStudioNoSavedDesigns =>
+      'There are no saved designs for this document type.';
+
+  @override
+  String get docStudioUnsaved => 'Unsaved changes';
+
+  @override
+  String get docStudioDiscardQuestion =>
+      'This design has unsaved changes. Discard them?';
+
+  @override
+  String get docStudioDiscard => 'Discard changes';
+
+  @override
+  String get docStudioSaved => 'Design saved.';
+
+  @override
+  String get docStudioRetryNewerChanges =>
+      'The design was recovered. Save again to store your latest changes.';
+
+  @override
+  String get docStudioSaveConflict =>
+      'A newer version was saved. Your edits are still on the canvas. Open the design again to see the latest version.';
+
+  @override
+  String get docStudioSaveForbidden =>
+      'You need permission to edit report templates to access studio designs.';
+
+  @override
+  String get docStudioSaveFailed =>
+      'The design could not be saved. Your edits are still on the canvas. Check your connection or permissions and try again.';
+
+  @override
+  String get docStudioOpenFailed =>
+      'Saved designs could not be opened. The current design remains on the canvas.';
+
+  @override
+  String get docStudioUnsupportedDesign =>
+      'This design version is unsupported. The saved design has been preserved.';
+
+  @override
+  String get docStudioInvalidDesign =>
+      'The design has an invalid structure. The saved design has been preserved.';
+
+  @override
+  String get aiExecSovereign => 'خودمختار';
+
+  @override
+  String get aiExecSovereignDescription =>
+      'اجرای مستقیم همهٔ تغییرات مجاز، بدون درخواست تأیید';
+
+  @override
+  String get aiChatEnableSovereignMode => 'فعال‌سازی حالت خودمختار';
+
+  @override
+  String get aiChatSovereignModeWarning =>
+      'در این حالت دستیار همهٔ تغییرهای مجاز، از جمله حذف و ارسال، را بدون تأیید شما انجام می‌دهد.\n\nادامه می‌دهید؟';
+
+  @override
+  String get aiThrdSovereignModeIsOn =>
+      'حالت خودمختار فعال است — همهٔ تغییرهای مجاز بدون تأیید اجرا می‌شوند.';
+
+  @override
+  String get aiChatWebSearchOn => 'جستجوی اینترنت روشن است';
+
+  @override
+  String get aiChatWebSearchOff => 'جستجوی اینترنت خاموش است';
+
+  @override
+  String get aiChatBusySendLabel => 'ارسال هنگام کار دستیار';
+
+  @override
+  String get aiChatBusySendQueue => 'صف';
+
+  @override
+  String get aiChatBusySendSteer => 'ارسال وسط کار';
+
+  @override
+  String get aiChatMessageQueued => 'پیام در صف ماند تا کار فعلی تمام شود.';
+
+  @override
+  String get messengerLinkPromptTitle => 'اتصال به تلگرام یا بله';
+
+  @override
+  String get messengerLinkPromptMessage =>
+      'حساب شما هنوز به ربات وصل نشده است. تلگرام یا بله را وصل کنید تا اعلان‌ها و دستیار آنجا در دسترس باشد.';
+
+  @override
+  String get messengerLinkPromptLater => 'بعداً';
+
+  @override
+  String get messengerLinkPromptDontShowAgain => 'دیگر نشان نده';
+
+  @override
+  String get messengerLinkPromptOpenBot => 'باز کردن ربات';
+
+  @override
+  String get messengerLinkPromptWaiting => 'منتظر تکمیل اتصال…';
+
+  @override
+  String get messengerLinkPromptNewLink => 'ساخت لینک تازه';
+
+  @override
+  String get messengerLinkPromptBack => 'بازگشت';
+
+  @override
+  String get messengerLinkPromptSettingTitle => 'یادآوری اتصال تلگرام یا بله';
+
+  @override
+  String get messengerLinkPromptSettingHint =>
+      'اگر روشن باشد و حساب به هیچ‌کدام از تلگرام و بله وصل نباشد، با هر بار باز شدن برنامه دیالوگ اتصال نشان داده می‌شود.';
+
+  @override
+  String get aSystemConfigurationPageShowMessengerLinkPrompt =>
+      'نمایش دیالوگ اتصال پیام‌رسان';
+
+  @override
+  String get aSystemConfigurationPageShowMessengerLinkPromptHint =>
+      'اگر فعال باشد، کاربرانی که به تلگرام و بله وصل نیستند با هر بار باز شدن برنامه دیالوگ اتصال می‌بینند. هر کاربر می‌تواند این یادآوری را برای خودش خاموش کند.';
+
+  @override
+  String get studioStyleRowReverse => 'Reverse row';
+
+  @override
+  String get studioStyleColumnReverse => 'Reverse column';
+
+  @override
+  String get studioStyleFlexContainer => 'Flex container';
+
+  @override
+  String get studioStyleFlexChild => 'Flex item';
+
+  @override
+  String get studioStyleAlignItems => 'Cross-axis alignment';
+
+  @override
+  String get studioStyleAlignContent => 'Wrapped line alignment';
+
+  @override
+  String get studioStyleFlexWrap => 'Wrap';
+
+  @override
+  String get studioStyleNowrap => 'Single line';
+
+  @override
+  String get studioStyleWrapLines => 'Wrap lines';
+
+  @override
+  String get studioStyleWrapReverse => 'Wrap in reverse';
+
+  @override
+  String get studioStyleRowGap => 'Row gap';
+
+  @override
+  String get studioStyleColumnGap => 'Column gap';
+
+  @override
+  String get studioStyleFlexBasis => 'Basis (auto, content, px or %)';
+
+  @override
+  String get studioStyleFlexGrow => 'Grow';
+
+  @override
+  String get studioStyleFlexShrink => 'Shrink';
+
+  @override
+  String get studioStyleOrder => 'Display order';
+
+  @override
+  String get studioStyleSizeContent => 'Content size';
+
+  @override
+  String get studioStyleSizeFill => 'Fill remaining space';
+
+  @override
+  String get studioStyleSizeManual => 'Manual size';
+
+  @override
+  String get studioStyleFlexSize => 'Sizing preset';
+
+  @override
+  String get studioStyleDouble => 'Double';
+
+  @override
+  String get studioStyleLinkEdges => 'Link values';
+
+  @override
+  String get studioStyleUnlinkEdges => 'Unlink values';
+
+  @override
+  String get studioStyleShadowColor => 'Shadow color (#RRGGBBAA for opacity)';
+
+  @override
+  String get studioStyleShadowX => 'Horizontal shadow offset';
+
+  @override
+  String get studioStyleShadowY => 'Vertical shadow offset';
+
+  @override
+  String get studioStyleShadowSpread => 'Shadow spread';
+
+  @override
+  String get studioStyleRowDivider => 'Row divider';
+
+  @override
+  String get studioStyleHeaderDivider => 'Header divider';
+
+  @override
+  String get studioStyleBorderTopStyle => 'Top border style';
+
+  @override
+  String get studioStyleBorderTopColor => 'Top border color';
+
+  @override
+  String get studioStyleBorderRightStyle => 'Right border style';
+
+  @override
+  String get studioStyleBorderRightColor => 'Right border color';
+
+  @override
+  String get studioStyleBorderBottomStyle => 'Bottom border style';
+
+  @override
+  String get studioStyleBorderBottomColor => 'Bottom border color';
+
+  @override
+  String get studioStyleBorderLeftStyle => 'Left border style';
+
+  @override
+  String get studioStyleBorderLeftColor => 'Left border color';
+
+  @override
+  String studioStyleHtmlError(String detail) {
+    return 'Invalid block or property: $detail';
+  }
+
+  @override
+  String get studioStyleShadowOpacity => 'Shadow opacity (%)';
 }

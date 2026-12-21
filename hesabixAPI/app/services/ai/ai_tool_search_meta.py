@@ -215,6 +215,14 @@ TOOL_SEARCH_META: Dict[str, SearchMeta] = {
         "aliases": ("نهایی‌سازی تراز افتتاحیه",),
         "examples": ("تراز افتتاحیه را نهایی کن",),
     },
+    "preview_missing_opening_warehouse_receipts": {
+        "aliases": ("رسید جامانده انبار افتتاحیه", "کمبود رسید انبار افتتاحیه"),
+        "examples": ("کدام کالاهای افتتاحیه رسید انبار ندارند؟",),
+    },
+    "apply_missing_opening_warehouse_receipts": {
+        "aliases": ("ثبت رسید جامانده انبار افتتاحیه", "تعمیر موجودی انبار افتتاحیه"),
+        "examples": ("رسیدهای جامانده انبار افتتاحیه را ثبت کن",),
+    },
     "create_fixed_asset": {
         "aliases": ("ثبت دارایی ثابت", "اموال جدید"),
         "examples": ("یک دارایی ثابت ثبت کن",),
@@ -516,6 +524,16 @@ TOOL_SEARCH_META: Dict[str, SearchMeta] = {
         "examples": ("سیاست مرجوعی چیست؟", "رویه تسویه در دانشنامه"),
         "keywords": ("دانشنامه", "سیاست", "رویه", "راهنما", "policy", "procedure"),
     },
+    "search_ui_locations": {
+        "aliases": ("کجاست", "کجا است", "منو کجاست", "مسیر", "where is", "which menu"),
+        "examples": ("محاسبه سود در کجاست؟", "گزارش بدهکاران کجای منو است"),
+        "keywords": ("کجا", "منو", "مسیر", "صفحه", "گزارش", "سود", "where"),
+    },
+    "guide_user": {
+        "aliases": ("نشان بده", "باز کن منو", "راهنمایی کن", "هایلایت", "show me on screen"),
+        "examples": ("نشان بده محاسبه سود کجاست", "منوی گزارش سود را باز کن"),
+        "keywords": ("نشان", "راهنما", "منو", "کلیک", "هایلایت", "صفحه"),
+    },
     "upsert_memory_entry": {
         "aliases": ("به خاطر بسپار", "ذخیره در حافظه", "remember this", "remember I prefer", "یادت باشه"),
         "examples": ("یادت باشه گزارش‌ها را به تومان بدهی", "remember this: invoices in toman"),
@@ -657,6 +675,18 @@ TOOL_SEARCH_META: Dict[str, SearchMeta] = {
     "update_support_ticket_category": {
         "aliases": ("دسته‌بندی تیکت", "تغییر دسته تیکت"),
         "examples": ("دسته این تیکت را عوض کن",),
+    },
+    "get_ticket_business_access": {
+        "aliases": ("دسترسی کسب‌وکار تیکت", "رضایت کسب‌وکار تیکت"),
+        "examples": ("وضعیت دسترسی کسب‌وکار این تیکت چیست",),
+    },
+    "request_ticket_business_access": {
+        "aliases": ("درخواست دسترسی کسب‌وکار تیکت",),
+        "examples": ("از مشتری برای این تیکت دسترسی کسب‌وکار بخواه",),
+    },
+    "search_ticket_invoices": {
+        "aliases": ("فاکتور تیکت", "فاکتورهای کسب‌وکار تیکت"),
+        "examples": ("فاکتورهای کسب‌وکار این تیکت را پیدا کن",),
     },
 }
 

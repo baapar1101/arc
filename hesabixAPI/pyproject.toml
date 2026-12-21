@@ -28,11 +28,13 @@ dependencies = [
     "weasyprint>=62.3",
     "jinja2>=3.1.0",
     "openpyxl>=3.1.0",
+    "pypdf>=5.0.0",
     "cryptography>=42.0.0",
     "Authlib>=1.3.0,<1.6.0",
     "httpx>=0.27.0",
     "python-multipart>=0.0.6",
     "openai>=1.0.0",
+    "cursor-sdk>=1.0.0",
     "anthropic>=0.39.0",
     "redis>=5.0.0",
     "hiredis>=2.2.0",
@@ -48,6 +50,7 @@ dependencies = [
     "basalam-sdk>=0.1.0",
     "pymssql>=2.3.0",
     "audioop-lts>=0.2.1; python_version>='3.13'",
+    "av>=12.0.0",
 ]
 
 [project.optional-dependencies]

@@ -418,6 +418,9 @@ class SupportTicket {
   final int statusId;
   final int? assignedOperatorId;
   final bool isInternal;
+  final bool humanRequested;
+  final String source;
+  final int? emailThreadId;
   final DateTime? closedAt;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -428,11 +431,14 @@ class SupportTicket {
   final bool slaBreached;
   final bool isUnreadForUser;
   final bool isUnreadForOperator;
+  final String lastMessagePreview;
+  final String? lastMessageSenderType;
   final int? csatRating;
   final String? csatComment;
   final DateTime? csatSubmittedAt;
   final TicketSupportSubscription? supportSubscription;
   final bool isPrioritySubscriber;
+  final SupportTicketBusinessAccess? businessAccess;
   
   // Related objects
   final SupportUser? user;
@@ -452,6 +458,9 @@ class SupportTicket {
     required this.statusId,
     this.assignedOperatorId,
     required this.isInternal,
+    this.humanRequested = false,
+    this.source = 'app',
+    this.emailThreadId,
     this.closedAt,
     required this.createdAt,
     required this.updatedAt,
@@ -462,11 +471,14 @@ class SupportTicket {
     this.slaBreached = false,
     this.isUnreadForUser = false,
     this.isUnreadForOperator = false,
+    this.lastMessagePreview = '',
+    this.lastMessageSenderType,
     this.csatRating,
     this.csatComment,
     this.csatSubmittedAt,
     this.supportSubscription,
     this.isPrioritySubscriber = false,
+    this.businessAccess,
     this.user,
     this.assignedOperator,
     this.category,
@@ -506,6 +518,9 @@ class SupportTicket {
       statusId: json['status_id'],
       assignedOperatorId: json['assigned_operator_id'],
       isInternal: json['is_internal'],
+      humanRequested: json['human_requested'] == true,
+      source: (json['source'] as String?)?.trim().isNotEmpty == true ? json['source'] as String : 'app',
+      emailThreadId: json['email_thread_id'] is int ? json['email_thread_id'] as int : int.tryParse('${json['email_thread_id'] ?? ''}'),
       closedAt: closedAtData != null ? SupportCategory._parseDateTime(closedAtData) : null,
       createdAt: SupportCategory._parseDateTime(createdAtData),
       updatedAt: SupportCategory._parseDateTime(updatedAtData),
@@ -516,6 +531,8 @@ class SupportTicket {
       slaBreached: json['sla_breached'] == true,
       isUnreadForUser: json['is_unread_for_user'] == true,
       isUnreadForOperator: json['is_unread_for_operator'] == true,
+      lastMessagePreview: (json['last_message_preview'] ?? '').toString(),
+      lastMessageSenderType: json['last_message_sender_type']?.toString(),
       csatRating: json['csat_rating'] is int ? json['csat_rating'] as int : int.tryParse('${json['csat_rating']}'),
       csatComment: json['csat_comment'] as String?,
       csatSubmittedAt: parseOpt(json['csat_submitted_at_raw'] ?? json['csat_submitted_at']),
@@ -525,6 +542,11 @@ class SupportTicket {
             )
           : null,
       isPrioritySubscriber: json['is_priority_subscriber'] == true,
+      businessAccess: json['business_access'] is Map
+          ? SupportTicketBusinessAccess.fromJson(
+              Map<String, dynamic>.from(json['business_access'] as Map),
+            )
+          : null,
       user: json['user'] != null ? SupportUser.fromJson(json['user']) : null,
       assignedOperator: json['assigned_operator'] != null ? SupportUser.fromJson(json['assigned_operator']) : null,
       category: json['category'] != null ? SupportCategory.fromJson(json['category']) : null,
@@ -547,6 +569,7 @@ class SupportTicket {
       'status_id': statusId,
       'assigned_operator_id': assignedOperatorId,
       'is_internal': isInternal,
+      'human_requested': humanRequested,
       'closed_at': closedAt?.toIso8601String(),
       'created_at': createdAt.toIso8601String(),
       'updated_at': updatedAt.toIso8601String(),
@@ -559,6 +582,8 @@ class SupportTicket {
       'messages': messages?.map((m) => m.toJson()).toList(),
       'is_unread_for_user': isUnreadForUser,
       'is_unread_for_operator': isUnreadForOperator,
+      'last_message_preview': lastMessagePreview,
+      'last_message_sender_type': lastMessageSenderType,
       'csat_rating': csatRating,
       'csat_comment': csatComment,
       'csat_submitted_at': csatSubmittedAt?.toIso8601String(),
@@ -713,17 +738,80 @@ class SupportOperatorInfo {
 }
 
 // Request models
+class SupportTicketBusinessCandidate {
+  final int id;
+  final String name;
+
+  SupportTicketBusinessCandidate({required this.id, required this.name});
+
+  factory SupportTicketBusinessCandidate.fromJson(Map<String, dynamic> json) {
+    return SupportTicketBusinessCandidate(
+      id: json['id'] is int ? json['id'] as int : int.tryParse('${json['id']}') ?? 0,
+      name: (json['name'] ?? '').toString(),
+    );
+  }
+}
+
+class SupportTicketBusinessAccess {
+  final int? grantId;
+  final String? status;
+  final int? businessId;
+  final String? businessName;
+  final bool canRead;
+  final List<SupportTicketBusinessCandidate> candidates;
+
+  SupportTicketBusinessAccess({
+    this.grantId,
+    this.status,
+    this.businessId,
+    this.businessName,
+    this.canRead = false,
+    this.candidates = const [],
+  });
+
+  factory SupportTicketBusinessAccess.fromJson(Map<String, dynamic> json) {
+    final grant = json['grant'] is Map
+        ? Map<String, dynamic>.from(json['grant'] as Map)
+        : const <String, dynamic>{};
+    final candidatesRaw = json['candidate_businesses'];
+    return SupportTicketBusinessAccess(
+      grantId: grant['id'] is int ? grant['id'] as int : int.tryParse('${grant['id'] ?? ''}'),
+      status: (json['status'] ?? grant['status'])?.toString(),
+      businessId: json['business_id'] is int
+          ? json['business_id'] as int
+          : int.tryParse('${json['business_id'] ?? grant['business_id'] ?? ''}'),
+      businessName: (json['business_name'] ?? grant['business_name'])?.toString(),
+      canRead: json['can_read'] == true,
+      candidates: candidatesRaw is List
+          ? candidatesRaw
+              .whereType<Map>()
+              .map(
+                (item) => SupportTicketBusinessCandidate.fromJson(
+                  Map<String, dynamic>.from(item),
+                ),
+              )
+              .toList()
+          : const [],
+    );
+  }
+
+  bool get isPending => status == 'pending';
+  bool get isActive => status == 'active' || canRead;
+}
+
 class CreateTicketRequest {
   final String title;
   final String description;
   final int categoryId;
   final int priorityId;
+  final int? grantBusinessId;
 
   CreateTicketRequest({
     required this.title,
     required this.description,
     required this.categoryId,
     required this.priorityId,
+    this.grantBusinessId,
   });
 
   Map<String, dynamic> toJson() {
@@ -732,6 +820,7 @@ class CreateTicketRequest {
       'description': description,
       'category_id': categoryId,
       'priority_id': priorityId,
+      if (grantBusinessId != null) 'grant_business_id': grantBusinessId,
     };
   }
 }

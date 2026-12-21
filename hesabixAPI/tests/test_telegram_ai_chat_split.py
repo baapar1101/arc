@@ -2,6 +2,7 @@
 from app.services.telegram_ai_chat_text import (
     TELEGRAM_CALLBACK_DATA_LIMIT,
     TELEGRAM_MESSAGE_LIMIT,
+    split_messenger_text,
     split_telegram_text,
     telegram_approval_inline_rows,
 )
@@ -24,6 +25,7 @@ def test_split_respects_default_limit():
     chunks = split_telegram_text(text)
     assert len(chunks) == 2
     assert len(chunks[0]) <= TELEGRAM_MESSAGE_LIMIT
+    assert split_messenger_text(text) == chunks
 
 
 def test_approval_inline_rows_fit_telegram_callback_limit():

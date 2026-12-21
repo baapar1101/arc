@@ -13,6 +13,15 @@ from adapters.db.models.currency import Currency
 from app.core.responses import ApiError
 from app.core.settings import get_settings
 from app.core.cache import get_cache
+from app.services.providers.telegram_provider import (
+	DEFAULT_TELEGRAM_LOCAL_PROXY,
+	TELEGRAM_OUTBOUND_DIRECT,
+	TELEGRAM_OUTBOUND_INTERMEDIARY,
+	TELEGRAM_OUTBOUND_LOCAL_PROXY,
+	TELEGRAM_OUTBOUND_MODES,
+	normalize_local_proxy_url,
+	resolve_telegram_outbound_mode,
+)
 from app.services.encryption_service import EncryptionService
 
 
@@ -44,6 +53,8 @@ NOTIFY_SMS_IS_FLASH = "sms_is_flash"
 NOTIFY_TG_PROXY_ENABLED = "telegram_proxy_enabled"
 NOTIFY_TG_PROXY_BASE_URL = "telegram_proxy_base_url"
 NOTIFY_TG_PROXY_API_KEY = "telegram_proxy_api_key"
+NOTIFY_TG_OUTBOUND_MODE = "telegram_outbound_mode"
+NOTIFY_TG_LOCAL_PROXY_URL = "telegram_local_proxy_url"
 NOTIFY_BALE_BOT_TOKEN = "bale_bot_token"
 NOTIFY_BALE_BOT_USERNAME = "bale_bot_username"
 NOTIFY_BALE_WEBHOOK_SECRET = "bale_webhook_secret"
@@ -79,8 +90,21 @@ SYSTEM_CONFIG_DEFAULT_THEME_ID = "system_config_default_theme_id"
 SYSTEM_CONFIG_DEFAULT_TIMEZONE = "system_config_default_timezone"
 SYSTEM_CONFIG_ENABLE_REGISTRATION = "system_config_enable_registration"
 SYSTEM_CONFIG_ENABLE_EMAIL_VERIFICATION = "system_config_enable_email_verification"
+SYSTEM_CONFIG_SHOW_UNVERIFIED_CONTACT_REMINDER = "system_config_show_unverified_contact_reminder"
+SYSTEM_CONFIG_SHOW_MESSENGER_LINK_PROMPT = "system_config_show_messenger_link_prompt"
 SYSTEM_CONFIG_ENABLE_MAINTENANCE_MODE = "system_config_enable_maintenance_mode"
 SYSTEM_CONFIG_SUPPORT_TICKETS_ENABLED = "system_config_support_tickets_enabled"
+SYSTEM_CONFIG_SUPPORT_TICKET_AUTO_REPLY = "system_config_support_ticket_auto_reply_enabled"
+SYSTEM_CONFIG_SUPPORT_TICKET_REPLY_SOURCE = "system_config_support_ticket_reply_source"
+SYSTEM_CONFIG_SUPPORT_TICKET_REPLY_MODEL = "system_config_support_ticket_reply_model"
+SUPPORT_TICKET_REPLY_SOURCES = (
+	"active",
+	"openai",
+	"anthropic",
+	"local",
+	"custom",
+	"grok_build",
+)
 SYSTEM_CONFIG_SUPPORT_TICKETS_DISABLED_MESSAGE = "system_config_support_tickets_disabled_message"
 SYSTEM_CONFIG_LEGACY_API_IMPORT_ENABLED = "system_config_legacy_api_import_enabled"
 SYSTEM_CONFIG_LEGACY_API_IMPORT_DISABLED_MESSAGE = "system_config_legacy_api_import_disabled_message"
@@ -143,6 +167,21 @@ def get_support_tickets_disabled_user_message(db: Session) -> str:
 	return _SUPPORT_TICKETS_DISABLED_FALLBACK_MESSAGE_FA
 
 
+def is_support_ticket_auto_reply_enabled(db: Session) -> bool:
+	raw = _get_setting_bool(db, SYSTEM_CONFIG_SUPPORT_TICKET_AUTO_REPLY)
+	return False if raw is None else raw
+
+
+def support_ticket_reply_settings(db: Session) -> Dict[str, str]:
+	source_obj = _get_setting(db, SYSTEM_CONFIG_SUPPORT_TICKET_REPLY_SOURCE)
+	model_obj = _get_setting(db, SYSTEM_CONFIG_SUPPORT_TICKET_REPLY_MODEL)
+	source = (source_obj.value_string if source_obj and source_obj.value_string else "active").strip().lower()
+	if source not in SUPPORT_TICKET_REPLY_SOURCES:
+		source = "active"
+	model = (model_obj.value_string if model_obj and model_obj.value_string else "").strip()
+	return {"source": source, "model": model}
+
+
 def assert_end_user_support_tickets_allowed(db: Session) -> None:
 	if is_support_tickets_enabled_for_users(db):
 		return
@@ -163,9 +202,36 @@ def support_tickets_public_config_dict(db: Session) -> Dict[str, Any]:
 	return {
 		"support_tickets_enabled": enabled,
 		"support_tickets_disabled_message": "" if enabled else get_support_tickets_disabled_user_message(db),
+		"support_ticket_auto_reply_enabled": is_support_ticket_auto_reply_enabled(db) if enabled else False,
 		"support_billing_mode": billing.get("support_billing_mode"),
 		"support_free_quota_per_month": billing.get("support_free_quota_per_month"),
 	}
+
+
+AI_PET_ENABLED_FOR_ALL_KEY = "ai_pet_enabled_for_all_businesses"
+AI_ADMIN_UNLIMITED_ACCESS_KEY = "ai_admin_unlimited_access"
+
+
+def is_ai_pet_enabled_for_all(db: Session) -> bool:
+	"""اجازهٔ نمایش همراه شناور AI در پنل کسب‌وکار؛ پیش‌فرض روشن است ولی کاربر باید آن را از چت فعال کند."""
+	raw = _get_setting_bool(db, AI_PET_ENABLED_FOR_ALL_KEY)
+	return True if raw is None else raw
+
+
+def set_ai_pet_enabled_for_all(db: Session, enabled: bool) -> bool:
+	_upsert_setting_bool(db, AI_PET_ENABLED_FOR_ALL_KEY, bool(enabled))
+	return bool(enabled)
+
+
+def is_ai_admin_unlimited_access(db: Session) -> bool:
+	"""معافیت سقف کردیت برای مدیر سیستم و اپراتور پشتیبانی؛ پیش‌فرض خاموش است."""
+	raw = _get_setting_bool(db, AI_ADMIN_UNLIMITED_ACCESS_KEY)
+	return bool(raw)
+
+
+def set_ai_admin_unlimited_access(db: Session, enabled: bool) -> bool:
+	_upsert_setting_bool(db, AI_ADMIN_UNLIMITED_ACCESS_KEY, bool(enabled))
+	return bool(enabled)
 
 
 def is_legacy_api_import_enabled(db: Session) -> bool:
@@ -336,6 +402,8 @@ def get_notifications_settings(db: Session) -> Dict[str, Any]:
 	tg_proxy_enabled = _get_setting_bool(db, NOTIFY_TG_PROXY_ENABLED)
 	tg_proxy_base = _get_setting(db, NOTIFY_TG_PROXY_BASE_URL)
 	tg_proxy_api_key = _get_setting(db, NOTIFY_TG_PROXY_API_KEY)
+	tg_outbound_mode = _get_setting(db, NOTIFY_TG_OUTBOUND_MODE)
+	tg_local_proxy = _get_setting(db, NOTIFY_TG_LOCAL_PROXY_URL)
 	bale_token = _get_setting(db, NOTIFY_BALE_BOT_TOKEN)
 	bale_username = _get_setting(db, NOTIFY_BALE_BOT_USERNAME)
 	bale_webhook = _get_setting(db, NOTIFY_BALE_WEBHOOK_SECRET)
@@ -357,6 +425,15 @@ def get_notifications_settings(db: Session) -> Dict[str, Any]:
 		"telegram_proxy_enabled": tg_proxy_enabled,
 		"telegram_proxy_base_url": (tg_proxy_base.value_string if tg_proxy_base and tg_proxy_base.value_string else None),
 		"telegram_proxy_api_key": (tg_proxy_api_key.value_string if tg_proxy_api_key and tg_proxy_api_key.value_string else None),
+		"telegram_outbound_mode": (
+			tg_outbound_mode.value_string.strip().lower()
+			if tg_outbound_mode and tg_outbound_mode.value_string
+			and tg_outbound_mode.value_string.strip().lower() in TELEGRAM_OUTBOUND_MODES
+			else None
+		),
+		"telegram_local_proxy_url": (
+			tg_local_proxy.value_string if tg_local_proxy and tg_local_proxy.value_string else None
+		),
 		"bale_bot_token": (bale_token.value_string if bale_token and bale_token.value_string else None),
 		"bale_bot_username": (bale_username.value_string if bale_username and bale_username.value_string else None),
 		"bale_webhook_secret": (bale_webhook.value_string if bale_webhook and bale_webhook.value_string else None),
@@ -382,15 +459,7 @@ def get_effective_notifications_settings(db: Session) -> Dict[str, Any]:
 		"sms_provider_username": db_values.get("sms_provider_username") or getattr(env, 'sms_provider_username', None),
 		"sms_provider_password": db_values.get("sms_provider_password") or getattr(env, 'sms_provider_password', None),
 		"sms_is_flash": db_values.get("sms_is_flash", False),
-		"telegram_proxy": {
-			"enabled": (
-				db_values.get("telegram_proxy_enabled")
-				if db_values.get("telegram_proxy_enabled") is not None
-				else env.telegram_proxy_enabled
-			),
-			"base_url": db_values.get("telegram_proxy_base_url") or env.telegram_proxy_base_url,
-			"api_key": db_values.get("telegram_proxy_api_key") or env.telegram_proxy_api_key,
-		},
+		"telegram_proxy": _effective_telegram_proxy(db_values, env),
 		"bale_bot_token": db_values.get("bale_bot_token") or getattr(env, "bale_bot_token", None),
 		"bale_bot_username": db_values.get("bale_bot_username") or getattr(env, "bale_bot_username", None),
 		"bale_webhook_secret": db_values.get("bale_webhook_secret") or getattr(env, "bale_webhook_secret", None),
@@ -399,6 +468,58 @@ def get_effective_notifications_settings(db: Session) -> Dict[str, Any]:
 		config['sms_api_key'] = db_values.get('sms_payamresan_api_key') or config['sms_api_key']
 		config['sms_sender'] = db_values.get('sms_payamresan_sender') or config['sms_sender']
 	return config
+
+
+def _effective_telegram_proxy(db_values: Dict[str, Any], env: Any) -> Dict[str, Any]:
+	enabled = db_values.get("telegram_proxy_enabled")
+	if enabled is None:
+		enabled = env.telegram_proxy_enabled
+	base_url = db_values.get("telegram_proxy_base_url") or env.telegram_proxy_base_url
+	api_key = db_values.get("telegram_proxy_api_key") or env.telegram_proxy_api_key
+	raw_mode = db_values.get("telegram_outbound_mode") or getattr(env, "telegram_outbound_mode", None)
+	local_url = (
+		db_values.get("telegram_local_proxy_url")
+		or getattr(env, "telegram_local_proxy_url", None)
+		or DEFAULT_TELEGRAM_LOCAL_PROXY
+	)
+	try:
+		local_url = normalize_local_proxy_url(local_url)
+	except ValueError:
+		local_url = DEFAULT_TELEGRAM_LOCAL_PROXY
+	mode = resolve_telegram_outbound_mode({
+		"mode": raw_mode,
+		"enabled": enabled,
+		"base_url": base_url,
+	})
+	return {
+		"enabled": mode == TELEGRAM_OUTBOUND_INTERMEDIARY,
+		"base_url": base_url,
+		"api_key": api_key,
+		"mode": mode,
+		"local_proxy_url": local_url,
+	}
+
+
+def _coerce_telegram_outbound_mode(
+	*,
+	telegram_outbound_mode: str | None,
+	telegram_proxy_enabled: bool | None,
+	telegram_proxy_base_url: str | None,
+) -> str | None:
+	del telegram_proxy_base_url
+	if telegram_outbound_mode is not None:
+		mode = str(telegram_outbound_mode).strip().lower()
+		if mode not in TELEGRAM_OUTBOUND_MODES:
+			raise ApiError(
+				"TELEGRAM_OUTBOUND_MODE_INVALID",
+				"TELEGRAM_OUTBOUND_MODE_INVALID",
+				http_status=400,
+			)
+		return mode
+	if telegram_proxy_enabled is not None:
+		return TELEGRAM_OUTBOUND_INTERMEDIARY if telegram_proxy_enabled else TELEGRAM_OUTBOUND_DIRECT
+	return None
+
 
 def set_notifications_settings(
 	db: Session,
@@ -420,6 +541,8 @@ def set_notifications_settings(
 	telegram_proxy_enabled: bool | None = None,
 	telegram_proxy_base_url: str | None = None,
 	telegram_proxy_api_key: str | None = None,
+	telegram_outbound_mode: str | None = None,
+	telegram_local_proxy_url: str | None = None,
 	inapp_read_retention_enabled: bool | None = None,
 	inapp_read_retention_days: int | None = None,
 ) -> Dict[str, Any]:
@@ -463,12 +586,43 @@ def set_notifications_settings(
 		_upsert_setting_string(db, NOTIFY_SMS_PROVIDER_PASSWORD, sms_provider_password)
 	if sms_is_flash is not None:
 		_upsert_setting_bool(db, NOTIFY_SMS_IS_FLASH, sms_is_flash)
-	if telegram_proxy_enabled is not None:
-		_upsert_setting_bool(db, NOTIFY_TG_PROXY_ENABLED, telegram_proxy_enabled)
 	if telegram_proxy_base_url is not None:
 		_upsert_setting_string(db, NOTIFY_TG_PROXY_BASE_URL, telegram_proxy_base_url)
 	if telegram_proxy_api_key is not None:
 		_upsert_setting_string(db, NOTIFY_TG_PROXY_API_KEY, telegram_proxy_api_key)
+	mode = _coerce_telegram_outbound_mode(
+		telegram_outbound_mode=telegram_outbound_mode,
+		telegram_proxy_enabled=telegram_proxy_enabled,
+		telegram_proxy_base_url=telegram_proxy_base_url,
+	)
+	if mode is not None:
+		if mode == TELEGRAM_OUTBOUND_INTERMEDIARY:
+			base_url = telegram_proxy_base_url
+			if base_url is None:
+				stored = _get_setting(db, NOTIFY_TG_PROXY_BASE_URL)
+				base_url = stored.value_string if stored else None
+			if not str(base_url or "").strip():
+				raise ApiError(
+					"TELEGRAM_PROXY_BASE_URL_REQUIRED",
+					"TELEGRAM_PROXY_BASE_URL_REQUIRED",
+					http_status=400,
+				)
+		_upsert_setting_string(db, NOTIFY_TG_OUTBOUND_MODE, mode)
+		_upsert_setting_bool(db, NOTIFY_TG_PROXY_ENABLED, mode == TELEGRAM_OUTBOUND_INTERMEDIARY)
+	elif telegram_proxy_enabled is not None:
+		_upsert_setting_bool(db, NOTIFY_TG_PROXY_ENABLED, telegram_proxy_enabled)
+	if telegram_local_proxy_url is not None or mode == TELEGRAM_OUTBOUND_LOCAL_PROXY:
+		candidate = telegram_local_proxy_url
+		if mode == TELEGRAM_OUTBOUND_LOCAL_PROXY or str(candidate or "").strip():
+			try:
+				normalized = normalize_local_proxy_url(candidate)
+			except ValueError:
+				raise ApiError(
+					"TELEGRAM_LOCAL_PROXY_URL_INVALID",
+					"TELEGRAM_LOCAL_PROXY_URL_INVALID",
+					http_status=400,
+				) from None
+			_upsert_setting_string(db, NOTIFY_TG_LOCAL_PROXY_URL, normalized)
 	if inapp_read_retention_enabled is not None:
 		_upsert_setting_bool(db, NOTIFY_INAPP_READ_RETENTION_ENABLED, inapp_read_retention_enabled)
 	if inapp_read_retention_days is not None:
@@ -840,6 +994,18 @@ def is_email_verification_enabled(db: Session) -> bool:
 	return (enable_email_verification if enable_email_verification is not None else True)
 
 
+def is_unverified_contact_reminder_enabled(db: Session) -> bool:
+	"""نمایش پیام یادآوری تأیید ایمیل/موبایل در حساب کاربری و پنل کسب‌وکار؛ پیش‌فرض روشن."""
+	raw = _get_setting_bool(db, SYSTEM_CONFIG_SHOW_UNVERIFIED_CONTACT_REMINDER)
+	return True if raw is None else raw
+
+
+def is_messenger_link_prompt_enabled(db: Session) -> bool:
+	"""نمایش دیالوگ اتصال تلگرام/بله هنگام باز شدن برنامه؛ پیش‌فرض روشن."""
+	raw = _get_setting_bool(db, SYSTEM_CONFIG_SHOW_MESSENGER_LINK_PROMPT)
+	return True if raw is None else raw
+
+
 def get_business_creation_verification_requirement(db: Session) -> str:
 	"""
 	دریافت تنظیمات کنترل دسترسی ایجاد کسب و کار
@@ -1112,6 +1278,8 @@ def get_system_configuration(db: Session) -> Dict[str, Any]:
 		"default_timezone": resolve_system_display_timezone_string(db),
 		"enable_registration": (enable_registration if enable_registration is not None else True),
 		"enable_email_verification": (enable_email_verification if enable_email_verification is not None else True),
+		"show_unverified_contact_reminder": is_unverified_contact_reminder_enabled(db),
+		"show_messenger_link_prompt": is_messenger_link_prompt_enabled(db),
 		"enable_maintenance_mode": (enable_maintenance_mode if enable_maintenance_mode is not None else False),
 		"session_timeout": (session_timeout if session_timeout is not None else 30),
 		"mcp_oauth_session_days": get_mcp_oauth_session_days(db),
@@ -1148,6 +1316,9 @@ def get_system_configuration(db: Session) -> Dict[str, Any]:
 		"firewall_auto_ban_duration_sec": sec["firewall_auto_ban_duration_sec"],
 		"support_tickets_enabled": is_support_tickets_enabled_for_users(db),
 		"support_tickets_disabled_message": support_disabled_msg_storage,
+		"support_ticket_auto_reply_enabled": is_support_ticket_auto_reply_enabled(db),
+		"support_ticket_reply_source": support_ticket_reply_settings(db)["source"],
+		"support_ticket_reply_model": support_ticket_reply_settings(db)["model"],
 		"legacy_api_import_enabled": is_legacy_api_import_enabled(db),
 		"legacy_api_import_disabled_message": legacy_import_disabled_msg_storage,
 	}
@@ -1169,9 +1340,14 @@ def set_system_configuration(
 	default_timezone: str | None = None,
 	enable_registration: bool | None = None,
 	enable_email_verification: bool | None = None,
+	show_unverified_contact_reminder: bool | None = None,
+	show_messenger_link_prompt: bool | None = None,
 	enable_maintenance_mode: bool | None = None,
 	support_tickets_enabled: bool | None = None,
 	support_tickets_disabled_message: str | None = None,
+	support_ticket_auto_reply_enabled: bool | None = None,
+	support_ticket_reply_source: str | None = None,
+	support_ticket_reply_model: str | None = None,
 	legacy_api_import_enabled: bool | None = None,
 	legacy_api_import_disabled_message: str | None = None,
 	support_billing_mode: str | None = None,
@@ -1282,6 +1458,16 @@ def set_system_configuration(
 	
 	if enable_email_verification is not None:
 		_upsert_setting_bool(db, SYSTEM_CONFIG_ENABLE_EMAIL_VERIFICATION, enable_email_verification)
+
+	if show_unverified_contact_reminder is not None:
+		_upsert_setting_bool(
+			db, SYSTEM_CONFIG_SHOW_UNVERIFIED_CONTACT_REMINDER, show_unverified_contact_reminder
+		)
+
+	if show_messenger_link_prompt is not None:
+		_upsert_setting_bool(
+			db, SYSTEM_CONFIG_SHOW_MESSENGER_LINK_PROMPT, show_messenger_link_prompt
+		)
 	
 	if enable_maintenance_mode is not None:
 		_upsert_setting_bool(db, SYSTEM_CONFIG_ENABLE_MAINTENANCE_MODE, enable_maintenance_mode)
@@ -1289,6 +1475,23 @@ def set_system_configuration(
 
 	if support_tickets_enabled is not None:
 		_upsert_setting_bool(db, SYSTEM_CONFIG_SUPPORT_TICKETS_ENABLED, support_tickets_enabled)
+
+	if support_ticket_auto_reply_enabled is not None:
+		_upsert_setting_bool(
+			db, SYSTEM_CONFIG_SUPPORT_TICKET_AUTO_REPLY, support_ticket_auto_reply_enabled
+		)
+
+	if support_ticket_reply_source is not None:
+		source = str(support_ticket_reply_source).strip().lower()
+		if source not in SUPPORT_TICKET_REPLY_SOURCES:
+			raise ApiError("INVALID_TICKET_REPLY_SOURCE", "INVALID_TICKET_REPLY_SOURCE", http_status=400)
+		_upsert_setting_string(db, SYSTEM_CONFIG_SUPPORT_TICKET_REPLY_SOURCE, source)
+
+	if support_ticket_reply_model is not None:
+		model = str(support_ticket_reply_model).strip()
+		if len(model) > 100:
+			raise ApiError("INVALID_TICKET_REPLY_MODEL", "INVALID_TICKET_REPLY_MODEL", http_status=400)
+		_upsert_setting_string(db, SYSTEM_CONFIG_SUPPORT_TICKET_REPLY_MODEL, model)
 
 	if support_tickets_disabled_message is not None:
 		text = str(support_tickets_disabled_message).strip()

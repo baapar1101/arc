@@ -14,6 +14,7 @@ from uuid import UUID
 
 from adapters.db.session import get_db
 from app.core.auth_dependency import get_current_user, AuthContext
+from app.core.http_headers import content_disposition
 from app.core.responses import success_response, ApiError
 from app.services.file_storage_service import FileStorageService
 from app.services.file_dependency_service import FileDependencyService
@@ -613,7 +614,7 @@ async def download_file_endpoint(
 	return StreamingResponse(
 		io.BytesIO(file_data["content"]),
 		media_type=file_data.get("mime_type") or "application/octet-stream",
-		headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+		headers={"Content-Disposition": content_disposition(filename)},
 	)
 
 
@@ -719,7 +720,7 @@ async def download_file_thumbnail_endpoint(
 	return StreamingResponse(
 		io.BytesIO(file_data["content"]),
 		media_type=file_data.get("mime_type") or "application/octet-stream",
-		headers={"Content-Disposition": f'inline; filename=\"{filename}\"'},
+		headers={"Content-Disposition": content_disposition(filename, disposition="inline")},
 	)
 
 

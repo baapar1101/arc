@@ -7,6 +7,7 @@ import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'ticket_status_chip.dart';
 import 'priority_indicator.dart';
 import 'sla_indicator.dart';
+import 'support_unread_badge.dart';
 
 class TicketCard extends StatelessWidget {
   final SupportTicket ticket;
@@ -63,31 +64,35 @@ class TicketCard extends StatelessWidget {
                       child: Text(
                         ticket.title,
                         style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: ticket.isUnreadForUser ? FontWeight.w800 : FontWeight.w700,
                           color: theme.colorScheme.onSurface,
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
+                    SupportUnreadBadge(show: ticket.isUnreadForUser),
                     const SizedBox(width: 12),
                     if (ticket.status != null) TicketStatusChip(status: ticket.status!),
                   ],
                 ),
                 
-                const SizedBox(height: 12),
-                
-                // Description
-                Text(
-                  ticket.description,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
-                    height: 1.4,
+                if (ticket.lastMessagePreview.trim().isNotEmpty ||
+                    ticket.description.trim().isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    ticket.lastMessagePreview.trim().isNotEmpty
+                        ? ticket.lastMessagePreview
+                        : ticket.description,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
+                      height: 1.4,
+                      fontWeight: ticket.isUnreadForUser ? FontWeight.w600 : FontWeight.w400,
+                    ),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                
+                ],
                 const SizedBox(height: 16),
                 // Tags and metadata row
                 Row(
@@ -108,7 +113,7 @@ class TicketCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                     ],
-                    if (!ticket.isClosedFinal) ...[
+                    if (showUserInfo && !ticket.isClosedFinal) ...[
                       SlaIndicator(slaStatus: ticket.slaStatus),
                       const SizedBox(width: 8),
                     ],

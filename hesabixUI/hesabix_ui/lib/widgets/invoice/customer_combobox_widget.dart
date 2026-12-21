@@ -6,6 +6,7 @@ import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import '../../models/customer_model.dart';
 import '../../services/customer_service.dart';
+import '../../services/quick_sales_offline_failure.dart';
 import '../../core/auth_store.dart';
 import '../../core/api_client.dart';
 import '../../utils/customer_quick_entry.dart';
@@ -64,6 +65,8 @@ class CustomerComboboxWidget extends StatefulWidget {
   final bool enableQuickCreateOnSubmit;
   final String? quickCreateHint;
   final CustomerService? service;
+  final Future<List<Customer>> Function(String query)? offlineCustomerSearch;
+  final ValueChanged<List<Customer>>? onCustomersDiscovered;
 
   CustomerComboboxWidget({
     super.key,
@@ -79,6 +82,8 @@ class CustomerComboboxWidget extends StatefulWidget {
     this.enableQuickCreateOnSubmit = false,
     this.quickCreateHint,
     this.service,
+    this.offlineCustomerSearch,
+    this.onCustomersDiscovered,
   });
 
   @override
@@ -88,6 +93,37 @@ class CustomerComboboxWidget extends StatefulWidget {
 class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
   late final CustomerService _customerService =
       widget.service ?? CustomerService(ApiClient());
+
+  Future<Map<String, dynamic>> _searchCustomersResilient({
+    String? searchQuery,
+    int page = 1,
+    int limit = 20,
+  }) async {
+    try {
+      final result = await _customerService.searchCustomers(
+        businessId: widget.businessId,
+        searchQuery: searchQuery,
+        page: page,
+        limit: limit,
+      );
+      final customers = result['customers'];
+      if (customers is List) {
+        widget.onCustomersDiscovered?.call(customers.whereType<Customer>().toList());
+      }
+      return result;
+    } catch (error) {
+      final fallback = widget.offlineCustomerSearch;
+      if (fallback == null ||
+          page > 1 ||
+          !QuickSalesOfflineFailure.isRetryable(error)) {
+        rethrow;
+      }
+      return {
+        'customers': await fallback(searchQuery ?? ''),
+        'hasMore': false,
+      };
+    }
+  }
   final ValueNotifier<bool> _quickResolvingNotifier = ValueNotifier(false);
   final TextEditingController _searchController = TextEditingController();
   Timer? _debounceTimer;
@@ -421,8 +457,7 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
     });
 
     try {
-      final result = await _customerService.searchCustomers(
-        businessId: widget.businessId,
+      final result = await _searchCustomersResilient(
         limit: 5,
       );
 
@@ -503,8 +538,7 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
     );
 
     try {
-      final result = await _customerService.searchCustomers(
-        businessId: widget.businessId,
+      final result = await _searchCustomersResilient(
         searchQuery: query,
         page: 1,
         limit: 20,
@@ -577,8 +611,7 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
     );
 
     try {
-      final result = await _customerService.searchCustomers(
-        businessId: widget.businessId,
+      final result = await _searchCustomersResilient(
         searchQuery: requestQuery,
         page: nextPage,
         limit: 20,

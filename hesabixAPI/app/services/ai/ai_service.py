@@ -227,6 +227,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         self._last_schema_load = None
         self._last_discovery_offer = None
         self._offered_tool_names: Optional[Set[str]] = None
+        self._tool_user_context: Optional[AuthContext] = None
         self._tool_context_fingerprint = ""
         self._tool_cache_breakpoint_index = None
         self._tool_prefix_names: List[str] = []
@@ -238,6 +239,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         from app.services.ai.ai_tool_rollout import RediscoveryState
 
         self._rediscovery = RediscoveryState()
+        self._credit_reservation_id: Optional[int] = None
     
     def _get_active_subscription(self) -> Optional[UserAISubscription]:
         """دریافت اشتراک فعال کاربر"""
@@ -249,12 +251,14 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                     f"AIService initialized without business_id for regular user {self.ctx.get_user_id()}. "
                     f"This may cause issues with wallet charging."
                 )
-            return None
-        
-        repo = AISubscriptionRepository(self.db)
-        return repo.get_active_subscription(
+
+        from app.services.ai.ai_entitlement import resolve_ai_subscription
+
+        return resolve_ai_subscription(
+            self.db,
             user_id=self.ctx.get_user_id(),
-            business_id=self.business_id
+            business_id=self.business_id,
+            create_free=True,
         )
 
     
@@ -459,8 +463,13 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
             }
         self._validate_request_model_if_set()
 
-        # دسترسی‌های سیستمی (اپراتور/سوپرادمین) بدون نیاز به اشتراک
-        if self.ctx.can_access_support_operator() or self.ctx.is_superadmin():
+        # دسترسی سیستمی فقط وقتی کسب‌وکار انتخاب نشده، یا همان کسب‌وکار اشتراک فعال دارد.
+        # انتخاب یک کسب‌وکار بدون پکیج، حتی برای سوپرادمین، استفاده را باز نمی‌کند.
+        # معافیت سقف فقط با تنظیم مدیر سیستم فعال می‌شود؛ پیش‌فرض مثل بقیه کاربران سهمیه دارد.
+        from app.services.ai.ai_entitlement import has_ai_system_unlimited_access
+
+        system_access = has_ai_system_unlimited_access(self.ctx, self.db)
+        if system_access and (not self.business_id or self.subscription):
             fce = bool(getattr(self.config, "function_calling_enabled", True)) if self.config else True
             return {
                 "can_use": True,
@@ -589,16 +598,37 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
             quota_allows_tokens,
             subscription_quota_info,
         )
+        from app.services.ai.ai_credit_meter import (
+            credit_progress,
+            estimate_reserve_credits,
+            reserve_credits,
+        )
 
         quota = subscription_quota_info(self.subscription)
+        credits = None if plan.plan_type == "byok" else credit_progress(
+            self.db, self.ctx.get_user_id(), plan
+        )
+        source = "free"
+        if plan.plan_type == "byok":
+            source = "byok"
+        elif not getattr(plan, "is_system_free", False) and plan.plan_type != "free":
+            source = "paid"
+        credit_percent = 0.0
+        if credits and isinstance(credits.get("windows"), dict):
+            for window in credits["windows"].values():
+                if isinstance(window, dict) and window.get("capped"):
+                    credit_percent = max(credit_percent, float(window.get("percent") or 0))
         subscription_info = {
             "plan_name": plan.name,
             "plan_type": plan.plan_type,
+            "source": source,
             "tokens_used": quota["tokens_used"],
             "tokens_limit": quota["tokens_limit"],
             "tokens_remaining": quota["tokens_remaining"],
             "usage_percentage": quota["usage_percentage"],
+            "credit_percent": credit_percent,
             "is_unlimited": not quota["has_token_cap"],
+            "credits": credits,
         }
         
         suggestions = []
@@ -609,54 +639,62 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
             # هزینه LLM با مالک کسب‌وکار؛ بدون سهمیه/کیف پول پلتفرم
             suggestions.append("هزینه مصرف مدل توسط ارائه‌دهنده شما محاسبه می‌شود")
         
-        elif plan.plan_type == "free":
-            if quota["has_token_cap"] and not quota_allows_tokens(
-                quota["tokens_used"], self.subscription.tokens_limit, estimated_tokens
+        elif plan.plan_type in ("free", "subscription"):
+            try:
+                provider_type = self.get_effective_provider_type()
+            except Exception:
+                provider_type = None
+            needed = estimate_reserve_credits(
+                self.db,
+                estimated_tokens=estimated_tokens,
+                model_code=effective_model,
+                provider_type=provider_type,
+            )
+            blocked = credits.get("blocked_window") if credits else None
+            windows = (credits or {}).get("windows") or {}
+            if blocked or any(
+                window.get("capped") and (window.get("remaining") or 0) < float(needed)
+                for window in windows.values()
             ):
-                remaining = quota["tokens_remaining"] or 0
-                cap = quota["tokens_limit"] or 0
+                window_name = blocked or next(
+                    (
+                        name
+                        for name, window in windows.items()
+                        if window.get("capped") and (window.get("remaining") or 0) < float(needed)
+                    ),
+                    "daily",
+                )
+                window = windows.get(window_name) or {}
                 return {
                     "can_use": False,
                     "reason": "QUOTA_EXCEEDED",
                     "details": {
-                        "message": f"سهمیه رایگان تمام شده است. باقیمانده: {remaining} توکن",
+                        "message": "سقف کردیت این پلن پر شده است",
                         "subscription": subscription_info,
+                        "window": window_name,
+                        "credits_used": window.get("used"),
+                        "credits_limit": window.get("limit"),
+                        "credits_remaining": window.get("remaining"),
+                        "detail": window.get("remaining"),
+                        "reset_at": window.get("reset_at"),
+                        "timezone": "Asia/Tehran",
                         "suggestions": [
-                            f"شما {quota['tokens_used']:,} از {cap:,} توکن رایگان خود را استفاده کرده‌اید",
-                            "برای استفاده بیشتر، به پلن پولی ارتقا دهید"
-                        ]
-                    }
+                            "باید تا رفع لیمیت همین پلن منتظر بمانید",
+                        ],
+                    },
                 }
-            
-            if quota["has_token_cap"] and quota["tokens_remaining"] is not None:
-                cap = quota["tokens_limit"] or 0
-                if cap > 0 and quota["tokens_remaining"] < cap * 0.2:
-                    suggestions.append(f"⚠️ تنها {quota['tokens_remaining']:,} توکن رایگان باقی مانده است")
-                    suggestions.append("پیشنهاد می‌کنیم به پلن بالاتر ارتقا دهید")
-        
-        elif plan.plan_type == "subscription":
-            if quota["has_token_cap"] and not quota_allows_tokens(
-                quota["tokens_used"], self.subscription.tokens_limit, estimated_tokens
-            ):
-                remaining = quota["tokens_remaining"] or 0
-                cap = quota["tokens_limit"] or 0
-                return {
-                    "can_use": False,
-                    "reason": "QUOTA_EXCEEDED",
-                    "details": {
-                        "message": f"سهمیه اشتراک تمام شده است. باقیمانده: {remaining:,} توکن",
-                        "subscription": subscription_info,
-                        "suggestions": [
-                            f"شما {quota['tokens_used']:,} از {cap:,} توکن ماهانه خود را استفاده کرده‌اید",
-                            "منتظر تمدید ماهانه بمانید یا به پلن بالاتر ارتقا دهید"
-                        ]
-                    }
-                }
-            
-            if quota["has_token_cap"] and quota["tokens_remaining"] is not None:
-                cap = quota["tokens_limit"] or 0
-                if cap > 0 and quota["tokens_remaining"] < cap * 0.2:
-                    suggestions.append(f"⚠️ {quota['tokens_remaining']:,} توکن از سهمیه ماهانه شما باقی مانده")
+            if not getattr(self, "_credit_reservation_id", None):
+                reservation = reserve_credits(
+                    self.db,
+                    user_id=self.ctx.get_user_id(),
+                    business_id=self.business_id,
+                    plan=plan,
+                    credits=needed,
+                )
+                self._credit_reservation_id = reservation.id
+            daily = windows.get("daily") or {}
+            if daily.get("capped") and daily.get("limit") and (daily.get("remaining") or 0) < (daily.get("limit") or 0) * 0.2:
+                suggestions.append("کمتر از ۲۰٪ کردیت روزانه باقی مانده است")
         
         elif plan.plan_type in ["pay_as_go", "hybrid"]:
             # بررسی الزامی بودن business_id چون کیف پول‌ها business-specific هستند
@@ -854,12 +892,28 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
     
     @staticmethod
     def _last_user_query(messages: List[Dict[str, Any]]) -> Optional[str]:
+        from app.services.ai.ai_tool_intent import message_content_text
+
         for m in reversed(messages):
             if m.get("role") == "user":
-                content = m.get("content")
-                if isinstance(content, str) and content.strip():
-                    return content.strip()
+                text = message_content_text(m.get("content"))
+                if text:
+                    return text
         return None
+
+    def _business_anchor(self, business_id: int) -> str:
+        from app.services.ai.ai_language_prompt import build_business_anchor
+
+        name = ""
+        try:
+            from adapters.db.models.business import Business
+
+            row = self.db.get(Business, int(business_id))
+            name = str(getattr(row, "name", "") or "").strip()
+        except Exception as exc:
+            logger.warning("Failed to load business name for prompt: %s", exc)
+            safe_db_rollback(self.db)
+        return build_business_anchor(name)
 
     def _resolve_chat_language(
         self,
@@ -868,6 +922,11 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
     ) -> str:
         from app.services.ai.ai_language_prompt import resolve_effective_chat_language
 
+        forced = getattr(self, "_force_reply_language", None)
+        if forced:
+            from app.services.ai.ai_language_prompt import normalize_language_code
+
+            return normalize_language_code(str(forced))
         return resolve_effective_chat_language(
             ctx_language=self.ctx.language,
             preferred_language=None,
@@ -880,7 +939,10 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         business_id: Optional[int] = None,
         user_query: Optional[str] = None,
     ) -> str:
-        from app.services.ai.ai_language_prompt import build_language_context_prompt_block
+        from app.services.ai.ai_language_prompt import (
+            USER_VISIBLE_SPEECH_BLOCK,
+            build_language_context_prompt_block,
+        )
 
         language_block = build_language_context_prompt_block(
             self._resolve_chat_language(business_id, user_query=user_query)
@@ -893,7 +955,17 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
             user_query,
             is_subagent=getattr(self, "_subagent_depth", 0) > 0,
         )
-        parts = [p for p in (language_block, mode_block, sub_block, IDENTITY_TOOL_POLICY) if p]
+        parts = [
+            p
+            for p in (
+                language_block,
+                mode_block,
+                sub_block,
+                IDENTITY_TOOL_POLICY,
+                USER_VISIBLE_SPEECH_BLOCK,
+            )
+            if p
+        ]
         return "\n\n".join(parts)
 
     def get_system_prompt(
@@ -918,9 +990,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         # اضافه کردن business_id به prompt (اگر موجود باشد)
         business_id = session_business_id or self.business_id
         if business_id:
-            business_info = f"\n\nکسب‌وکار فعلی: شناسه {business_id}"
-            business_info += "\nنکته مهم: شما در حال کار با این کسب‌وکار هستید و نیازی به پرسیدن شناسه کسب‌وکار ندارید."
-            business_info += " تمام function calls به صورت خودکار با شناسه کسب‌وکار فعلی انجام می‌شوند."
+            business_info = self._business_anchor(int(business_id))
 
             bid = int(business_id)
 
@@ -997,14 +1067,16 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                     safe_db_rollback(self.db)
                     return ""
 
-            loaders: List[tuple[str, Any]] = [
-                ("insights", _load_insights),
-                ("memory", _load_memory),
-                ("connectors", _load_connectors),
-                ("skills", _load_skills),
-            ]
-            if session_id:
-                loaders.append(("attachments", _load_attachments))
+            loaders: List[tuple[str, Any]] = []
+            if getattr(self, "_request_channel", "chat") != "ticket":
+                loaders = [
+                    ("insights", _load_insights),
+                    ("memory", _load_memory),
+                    ("connectors", _load_connectors),
+                    ("skills", _load_skills),
+                ]
+                if session_id:
+                    loaders.append(("attachments", _load_attachments))
 
             todos_text, plan_block = self._session_todo_prompt_extras(session_id, user_query)
 
@@ -1142,11 +1214,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
             }
             return
 
-        business_info = (
-            f"\n\nکسب‌وکار فعلی: شناسه {business_id}"
-            "\nنکته مهم: شما در حال کار با این کسب‌وکار هستید و نیازی به پرسیدن شناسه کسب‌وکار ندارید."
-            " تمام function calls به صورت خودکار با شناسه کسب‌وکار فعلی انجام می‌شوند."
-        )
+        business_info = self._business_anchor(int(business_id))
 
         bid = int(business_id)
 
@@ -1255,15 +1323,17 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                     safe_db_rollback(loader_db)
                     return ""
 
-        parallel_loaders: List[tuple[str, Any]] = [
-            ("loading_insights", _load_insights),
-            ("loading_memory", _load_memory),
-            ("loading_connectors", _load_connectors),
-            ("loading_skills", _load_skills),
-        ]
-        if session_id:
-            parallel_loaders.append(("loading_attachments", _load_attachments))
-            parallel_loaders.append(("loading_session_todos", _load_session_todos))
+        parallel_loaders: List[tuple[str, Any]] = []
+        if getattr(self, "_request_channel", "chat") != "ticket":
+            parallel_loaders = [
+                ("loading_insights", _load_insights),
+                ("loading_memory", _load_memory),
+                ("loading_connectors", _load_connectors),
+                ("loading_skills", _load_skills),
+            ]
+            if session_id:
+                parallel_loaders.append(("loading_attachments", _load_attachments))
+                parallel_loaders.append(("loading_session_todos", _load_session_todos))
 
         async def _run_loader(step_key: str, loader_fn) -> tuple[str, str]:
             try:
@@ -1426,6 +1496,15 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
             safe_db_rollback(self.db)
             return None
 
+    def _function_user_context(
+        self,
+        tool_user_context: Optional[AuthContext] = None,
+    ) -> AuthContext:
+        if tool_user_context is not None:
+            return tool_user_context
+        override = getattr(self, "_tool_user_context", None)
+        return override if override is not None else self.ctx
+
     def get_available_functions(
         self,
         category: Optional[str] = None,
@@ -1437,6 +1516,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         history_messages: Optional[List[Dict[str, Any]]] = None,
         channel: str = "chat",
         schema_max_total: Optional[int] = None,
+        tool_user_context: Optional[AuthContext] = None,
     ) -> List[Dict[str, Any]]:
         """دریافت Schema ابزارها برای LLM.
 
@@ -1447,9 +1527,10 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         intent متن کاربر آن‌ها را انتخاب نکند (تأیید نوشتن در جریان).
         """
         effective_business_id = session_business_id or self.business_id
+        user_context = self._function_user_context(tool_user_context)
         context = {
             "db": self.db,
-            "user_context": self.ctx,
+            "user_context": user_context,
             "business_id": effective_business_id,
             "session_business_id": session_business_id,
         }
@@ -1477,6 +1558,11 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
             is_subagent=getattr(self, "_subagent_depth", 0) > 0,
         )
         all_names = set(registry.get_authorized_function_names(context, category))
+        from app.services.ai.ai_channel_policy import allowlist_for_channel
+
+        channel_allowlist = allowlist_for_channel(channel or "chat")
+        if channel_allowlist:
+            all_names &= set(channel_allowlist)
         forced = set(force_tool_names or ()) & all_names
         rd = getattr(self, "_rediscovery", None)
         if rd and rd.force_names:
@@ -1525,6 +1611,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         if user_query and effective_business_id:
             try:
                 from app.services.ai.ai_skill_runtime import (
+                    SKILL_AGENT_TOOL_NAMES,
                     collect_allowed_tool_names,
                     get_runtime_skill_context,
                 )
@@ -1544,8 +1631,15 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                 collected = collect_allowed_tool_names(activated, all_names)
                 if collected:
                     skill_tools = set(collected)
+                skill_tools |= set(SKILL_AGENT_TOOL_NAMES) & all_names
             except Exception as exc:
                 logger.warning("AI skill tool filter failed: %s", exc)
+                try:
+                    from app.services.ai.ai_skill_runtime import SKILL_AGENT_TOOL_NAMES
+
+                    skill_tools |= set(SKILL_AGENT_TOOL_NAMES) & all_names
+                except Exception:
+                    pass
 
         write_names: Set[str] = set()
         if exposes_write_tools(mode):
@@ -1741,6 +1835,8 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
 
         if not use_tools:
             return tools, False
+        if getattr(self, "_request_channel", "chat") == "ticket":
+            return tools, True
         state = getattr(self, "_tool_schema_state", None)
         rd = getattr(self, "_rediscovery", None)
         reload_schemas = bool(rd and rd.pending and rd.force_names)
@@ -1772,6 +1868,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                 session_id=session_id,
                 history_messages=messages,
                 schema_max_total=cap,
+                channel=getattr(self, "_request_channel", "chat"),
             )
             return expanded, bool(expanded)
         if state is not None:
@@ -1951,6 +2048,9 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         request_model: Optional[str] = None,
         execution_mode: Optional[str] = None,
         iteration_cap: Optional[int] = None,
+        channel: str = "chat",
+        tool_user_context: Optional[AuthContext] = None,
+        web_search_enabled: bool = True,
     ) -> Dict[str, Any]:
         """پاسخ غیر استریم — همان حلقهٔ chat_completion_stream، فقط تجمیع‌شده.
 
@@ -1975,6 +2075,9 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                 request_model=request_model,
                 execution_mode=execution_mode,
                 iteration_cap=iteration_cap,
+                channel=channel,
+                tool_user_context=tool_user_context,
+                web_search_enabled=web_search_enabled,
             )
         )
 
@@ -2037,6 +2140,9 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         prebuilt_system_prompt: Optional[Union[str, StructuredSystemPrompt]] = None,
         resume_from_run: Optional[Dict[str, Any]] = None,
         iteration_cap: Optional[int] = None,
+        channel: str = "chat",
+        tool_user_context: Optional[AuthContext] = None,
+        web_search_enabled: bool = True,
     ) -> AsyncGenerator[Dict[str, Any], None]:
         """ارسال streaming با چند نوبت tool calling (مثل chat_completion).
 
@@ -2047,6 +2153,8 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
          - session caching در handle_function_calls_async
         """
         self._validate_messages(messages)
+        self._request_channel = channel or "chat"
+        self._tool_user_context = tool_user_context
         self._turn_started = time.perf_counter()
         if request_model:
             self.set_request_model(request_model)
@@ -2133,6 +2241,25 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                 use_function_calling, effective_user_query, messages
             ),
         )
+        # تماس زنده نباید چند دقیقه در حلقهٔ اکتشاف بماند. سقف را پایین می‌آوریم
+        # و کار طولانی را به صف پس‌زمینه می‌سپاریم.
+        if (channel or "") == "voice":
+            budget.wall_clock_sec = min(float(budget.wall_clock_sec or 45.0), 45.0)
+            budget.max_iterations = min(int(budget.max_iterations or 2), 2)
+            budget.base_max_iterations = budget.max_iterations
+            budget.max_extensions = 0
+            budget.absolute_max_iterations = budget.max_iterations
+            if reasoning_effort:
+                reasoning_effort = "low"
+
+        from app.services.ai.ai_background_goal import (
+            apply_background_goal_budget,
+            open_background_goal_title,
+        )
+
+        if session_id and open_background_goal_title(self.db, int(session_id)):
+            apply_background_goal_budget(budget)
+            self._goal_budget_active = True
 
         observation_store: Optional[ObservationStore] = (
             ObservationStore() if exploration_enabled else None
@@ -2160,11 +2287,45 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         requested_model_code = self.get_requested_model_code()
 
         try:
+            from app.services.ai.grok_build_runtime import (
+                should_run_grok_build_chat,
+                stream_grok_build_chat,
+            )
+
+            if should_run_grok_build_chat(
+                self, use_function_calling=use_function_calling
+            ):
+                async for grok_chunk in stream_grok_build_chat(
+                    self,
+                    messages=messages,
+                    session_business_id=session_business_id,
+                    session_id=session_id,
+                    approve_writes=approve_writes,
+                    approved_write_calls=approved_write_calls,
+                    user_query=user_query,
+                    execution_mode=effective_execution_mode,
+                    prebuilt_system_prompt=prebuilt_system_prompt,
+                    agent_run=agent_run,
+                    effective_user_query=effective_user_query,
+                    chat_language=chat_language,
+                    web_search_enabled=web_search_enabled,
+                ):
+                    yield grok_chunk
+                return
+
             accumulated_content = ""
             final_usage = None
-            from app.services.ai.ai_usage_accumulate import empty_usage, merge_usage
+            from app.services.ai.ai_cache_billing import cached_included_in_input
+            from app.services.ai.ai_usage_accumulate import LoopUsageAccumulator, empty_usage
 
-            billed_usage = empty_usage()
+            try:
+                _loop_provider = self.get_effective_provider_type()
+            except Exception:
+                _loop_provider = None
+            loop_usage = LoopUsageAccumulator(
+                cache_included_in_input=cached_included_in_input(_loop_provider)
+            )
+            billed_usage = loop_usage.usage
             self._turn_usage = empty_usage()
             self._turn_activated_skills = []
             iteration = 0
@@ -2328,9 +2489,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                         if piece:
                             collected += piece
                         if syn_chunk.get("usage"):
-                            billed_usage = merge_usage(
-                                billed_usage, syn_chunk.get("usage")
-                            )
+                            billed_usage = loop_usage.add(syn_chunk.get("usage"))
                             budget.add_tokens(
                                 (syn_chunk.get("usage") or {}).get("total_tokens")
                             )
@@ -2466,6 +2625,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                     execution_mode=effective_execution_mode,
                     session_id=session_id,
                     history_messages=messages,
+                    channel=getattr(self, "_request_channel", "chat"),
                 )
                 eff_tools = bool(tools)
 
@@ -2496,7 +2656,11 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
             agent_run.needs_tools = bool((eff_tools and tools) or needs_tools_intent)
             yield {"event": "agent_run", **agent_run.snapshot()}
 
-            skills_extra = self._anthropic_skills_extra(session_business_id, effective_user_query)
+            skills_extra = (
+                None
+                if getattr(self, "_request_channel", "chat") == "ticket"
+                else self._anthropic_skills_extra(session_business_id, effective_user_query)
+            )
             stream_provider_extras = self._provider_call_extras(
                 provider, skills_extra, structured_prompt
             )
@@ -2543,6 +2707,21 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                     break
                 iteration += 1
                 agent_run.iteration = iteration
+                tracked_run_id = getattr(self, "_tracked_run_id", None)
+                if tracked_run_id:
+                    from app.services.ai.ai_background_goal import (
+                        agent_run_still_going,
+                        touch_agent_run,
+                    )
+
+                    if not agent_run_still_going(tracked_run_id):
+                        budget_stop_reason = "cancel"
+                        budget_stop_message = "تولید پاسخ متوقف شد."
+                        break
+                    if getattr(self, "_background_goal_title", None) or getattr(
+                        self, "_goal_budget_active", False
+                    ):
+                        touch_agent_run(tracked_run_id, iteration)
                 max_iterations = budget.max_iterations
                 function_calls = None
                 tool_call_id_map: Dict[str, str] = {}
@@ -2767,9 +2946,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                             )
                             await asyncio.sleep(0)
                             if round_usage_this_iter:
-                                billed_usage = merge_usage(
-                                    billed_usage, round_usage_this_iter
-                                )
+                                billed_usage = loop_usage.add(round_usage_this_iter)
                                 budget.add_tokens(
                                     round_usage_this_iter.get("total_tokens")
                                 )
@@ -2798,9 +2975,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                             )
                             await asyncio.sleep(0.5 * llm_stream_retry_count)
                             if round_usage_this_iter:
-                                billed_usage = merge_usage(
-                                    billed_usage, round_usage_this_iter
-                                )
+                                billed_usage = loop_usage.add(round_usage_this_iter)
                                 budget.add_tokens(
                                     round_usage_this_iter.get("total_tokens")
                                 )
@@ -2893,7 +3068,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
 
                 # ثبت توکن مصرف‌شدهٔ این نوبت در بودجه و صورتحساب
                 if round_usage_this_iter:
-                    billed_usage = merge_usage(billed_usage, round_usage_this_iter)
+                    billed_usage = loop_usage.add(round_usage_this_iter)
                     budget.add_tokens(round_usage_this_iter.get("total_tokens"))
                     yield _emit_agent_budget()
 
@@ -3070,6 +3245,11 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                                 "message": result.get("message"),
                                 "error": result.get("error"),
                             }
+                        if isinstance(result, dict) and result.get("client_action") == "ui_coach":
+                            tool_end_payload["client_action"] = "ui_coach"
+                            plan = result.get("plan")
+                            if isinstance(plan, dict):
+                                tool_end_payload["ui_coach"] = plan
                         yield tool_end_payload
                         yield _emit_trace(
                             step_id=tool_step_id,
@@ -3792,7 +3972,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                     safe_db_rollback(self.db)
             # usage خلاصهٔ تاریخچه (در صورت وجود) را به صورتحساب اضافه کن
             if getattr(self, "_turn_usage", None):
-                billed_usage = merge_usage(billed_usage, self._turn_usage)
+                billed_usage = loop_usage.add(self._turn_usage)
             usage_out = (
                 billed_usage
                 if (
@@ -3831,6 +4011,20 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                         usage_out["schema_k"] = len(load.names())
                     except Exception:
                         pass
+            goal_title = getattr(self, "_background_goal_title", None)
+            if goal_title and budget_stop_reason != "cancel":
+                try:
+                    from app.services.ai.ai_background_goal import schedule_goal_notice
+
+                    schedule_goal_notice(
+                        user_id=int(self.ctx.get_user_id()),
+                        title=str(goal_title),
+                        body=accumulated_content or "",
+                        awaiting_approval=bool(awaiting_approval),
+                        stop_reason=budget_stop_reason,
+                    )
+                except Exception:
+                    logger.warning("goal_notice_skipped", exc_info=True)
             yield {
                 "delta": {"content": ""},
                 "usage": usage_out,
@@ -3869,6 +4063,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
             self.clear_routing_context()
             self._turn_usage = None
             self._active_agent_budget = None
+            self._tool_user_context = None
     def handle_function_calls(
         self,
         function_calls: List[Dict[str, Any]],
@@ -3881,11 +4076,12 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         results = {}
         effective_business_id = session_business_id or self.business_id
         effective_execution_mode = resolve_execution_mode(execution_mode)
+        user_context = self._function_user_context()
         context = {
-            "user_context": self.ctx,
+            "user_context": user_context,
             "business_id": effective_business_id,
             "session_business_id": session_business_id,
-            "calendar_type": self.ctx.get_calendar_type(),
+            "calendar_type": user_context.get_calendar_type(),
         }
 
         for call in function_calls:
@@ -3976,12 +4172,15 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         """
         effective_business_id = session_business_id or self.business_id
         effective_execution_mode = resolve_execution_mode(execution_mode)
+        user_context = self._function_user_context()
         context = {
-            "user_context": self.ctx,
+            "user_context": user_context,
             "business_id": effective_business_id,
             "session_business_id": session_business_id,
             "session_id": session_id,
-            "calendar_type": self.ctx.get_calendar_type(),
+            "calendar_type": user_context.get_calendar_type(),
+            "agent_budget": self._active_agent_budget,
+            "ai_service": self,
         }
 
         async def call_single_function(
@@ -4190,16 +4389,18 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
     def _extract_chat_title_from_response(response: Dict[str, Any]) -> str:
         """استخراج عنوان از پاسخ مدل؛ برخی مدل‌های reasoning متن را در reasoning_content می‌گذارند."""
         message = response.get("message") or {}
-        title = (message.get("content") or "").strip()
+        from app.services.ai.ai_usage_accumulate import plain_chat_title
+
+        title = plain_chat_title(message.get("content") or "")
         if title:
-            return title[:80]
+            return title
 
         reasoning = (message.get("reasoning_content") or "").strip()
         if not reasoning:
             return ""
 
-        first_line = reasoning.split("\n", 1)[0].strip().strip("\"'«»")
-        return first_line[:80] if first_line else ""
+        first_line = reasoning.split("\n", 1)[0]
+        return plain_chat_title(first_line)
 
     async def generate_chat_title(self, user_message: str) -> Optional[str]:
         """

@@ -6,6 +6,7 @@ from sqlalchemy import func, desc, asc
 from datetime import datetime
 
 from adapters.db.session import get_db
+from adapters.api.v1.document_studio_designs import router as document_studio_designs_router
 from adapters.db.models.user import User
 from adapters.db.models.report_template_status_event import ReportTemplateStatusEvent
 from app.core.auth_dependency import get_current_user, AuthContext
@@ -30,6 +31,7 @@ from app.services.report_template_v4_service import (
 from app.services.template_design_v3_compiler import compile_template_design_to_jinja_html
 
 router = APIRouter(prefix="/report-templates", tags=["قالب‌های گزارش", "گزارش‌ها"])
+router.include_router(document_studio_designs_router)
 
 
 def _preview_assets(body: Dict[str, Any], engine: str) -> Optional[Dict[str, Any]]:

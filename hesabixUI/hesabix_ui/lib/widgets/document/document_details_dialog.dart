@@ -833,6 +833,11 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
           mergedExtra['installment_plan'] is Map<String, dynamic>;
 
       if (mounted) {
+        final tabCount = isInvoice ? (hasInstallmentPlan ? 7 : 6) : 3;
+        if (_tabController.length != tabCount) {
+          _tabController.dispose();
+          _tabController = TabController(length: tabCount, vsync: this);
+        }
         setState(() {
           _document = doc;
           _rawDocumentData = rawData;
@@ -848,11 +853,6 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
             _installmentPlanError = null;
           }
         });
-        final tabCount = isInvoice ? (hasInstallmentPlan ? 7 : 6) : 3;
-        if (_tabController.length != tabCount) {
-          _tabController.dispose();
-          _tabController = TabController(length: tabCount, vsync: this);
-        }
       }
       if (hasInstallmentPlan && mounted) {
         await _loadInstallmentPlan(doc);
@@ -1018,67 +1018,56 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
     final isMobile = ResponsiveHelper.isMobile(context);
     final tabCompact = MediaQuery.sizeOf(context).width < 720;
 
+    final mq = MediaQuery.sizeOf(context);
+    final dialogWidth = isMobile ? mq.width : mq.width.clamp(480.0, 1100.0);
+    final dialogHeight = isMobile ? mq.height : (mq.height * 0.9).clamp(480.0, 820.0);
     return Dialog(
       insetPadding: ResponsiveHelper.getDialogPadding(context),
       clipBehavior: Clip.antiAlias,
       shape: isMobile
           ? const RoundedRectangleBorder(borderRadius: BorderRadius.zero)
           : null,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final mq = MediaQuery.sizeOf(context);
-          final boxConstraints = isMobile
-              ? BoxConstraints(
-                  maxWidth: constraints.maxWidth.isFinite
-                      ? constraints.maxWidth
-                      : mq.width,
-                  maxHeight: constraints.maxHeight.isFinite
-                      ? constraints.maxHeight
-                      : mq.height,
-                )
-              : const BoxConstraints(maxWidth: 1100, maxHeight: 820);
-          return ConstrainedBox(
-            constraints: boxConstraints,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _buildHeader(theme, dense: isMobile),
-                Material(
-                  color: theme.colorScheme.surface,
-                  child: _buildDocumentTabBar(theme, t, compact: tabCompact),
-                ),
-                Expanded(
-                  child: _isLoading
-                      ? const Center(child: CircularProgressIndicator())
-                      : _errorMessage != null
-                      ? _buildError()
-                      : TabBarView(
-                          controller: _tabController,
-                          children:
-                              _document != null &&
-                                  _document!.documentType.startsWith('invoice')
-                              ? [
-                                  _buildInfoTab(context, theme),
-                                  _buildProductsTab(context, theme),
-                                  _buildAccountsTab(context, theme),
-                                  _buildTransactionsTab(context, theme),
-                                  if (_showInstallmentsTab)
-                                    _buildInstallmentsTab(theme, t),
-                                  _buildInvoiceShareTab(context, theme),
-                                  _buildAttachmentsTab(context, theme),
-                                ]
-                              : [
-                                  _buildInfoTab(context, theme),
-                                  _buildAccountsTab(context, theme),
-                                  _buildAttachmentsTab(context, theme),
-                                ],
-                        ),
-                ),
-                _buildFooter(dense: isMobile),
-              ],
+      child: SizedBox(
+        width: dialogWidth,
+        height: dialogHeight,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _buildHeader(theme, dense: isMobile),
+            Material(
+              color: theme.colorScheme.surface,
+              child: _buildDocumentTabBar(theme, t, compact: tabCompact),
             ),
-          );
-        },
+            Expanded(
+              child: _isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : _errorMessage != null
+                  ? _buildError()
+                  : TabBarView(
+                      controller: _tabController,
+                      children:
+                          _document != null &&
+                              _document!.documentType.startsWith('invoice')
+                          ? [
+                              _buildInfoTab(context, theme),
+                              _buildProductsTab(context, theme),
+                              _buildAccountsTab(context, theme),
+                              _buildTransactionsTab(context, theme),
+                              if (_showInstallmentsTab)
+                                _buildInstallmentsTab(theme, t),
+                              _buildInvoiceShareTab(context, theme),
+                              _buildAttachmentsTab(context, theme),
+                            ]
+                          : [
+                              _buildInfoTab(context, theme),
+                              _buildAccountsTab(context, theme),
+                              _buildAttachmentsTab(context, theme),
+                            ],
+                    ),
+            ),
+            _buildFooter(dense: isMobile),
+          ],
+        ),
       ),
     );
   }
@@ -1158,7 +1147,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
   /// ساخت هدر دیالوگ
   Widget _buildHeader(ThemeData theme, {bool dense = false}) {
     final l10n = appL10n();
-    final formatter = NumberFormat('#,##0');
+    final formatter = NumberFormat('#,##0', 'en_US');
     final isInvoice = _document?.documentType.startsWith('invoice') ?? false;
     final balance =
         (_document?.totalCredit ?? 0) - (_document?.totalDebit ?? 0);
@@ -1190,7 +1179,9 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
         ),
       if (isInvoice && _document != null)
         _buildHeaderChip(
-          appL10n().docDetailsAmountP0('${formatter.format((_document!.extraInfo?['totals']?['net'] as num?)?.toDouble() ?? 0)}'),
+          appL10n().docDetailsAmountP0(
+            '${formatter.format(parseJsonDoubleOrNull((_document!.extraInfo?['totals'] is Map) ? (_document!.extraInfo!['totals'] as Map)['net'] : null) ?? 0)}',
+          ),
           theme,
           icon: Icons.attach_money,
           iconColor: balanceColor,

@@ -42,6 +42,11 @@ if ($skin) {
     $main_class .= ' hx-module--skin-' . $skin;
 }
 $main_class .= ' hx-module--layout-' . sanitize_html_class($layout);
+if ('trade' === $layout && function_exists('hesabix2_render_trade_page')) {
+    hesabix2_render_trade_page((string) $key, $def, $arc);
+    get_footer();
+    return;
+}
 $hero_points = array();
 if (!empty($def['features']) && is_array($def['features'])) {
     $hero_points = array_slice(array_values($def['features']), 0, 3);
@@ -612,6 +617,11 @@ if (!empty($def['rich']['stats']) && is_array($def['rich']['stats'])) {
             <div class="hx-module-cta__actions">
                 <a href="<?php echo esc_url($arc); ?>" target="_blank" rel="noopener noreferrer" class="hx-module-btn hx-module-btn--primary"<?php echo function_exists('hesabix2_entry_link_attrs') ? hesabix2_entry_link_attrs('arc', $arc) : ''; ?>><?php echo esc_html($cta_primary); ?></a>
                 <a href="<?php echo esc_url(function_exists('hesabix2_contact_page_url') ? hesabix2_contact_page_url() : home_url('/contact/')); ?>" class="hx-module-btn hx-module-btn--ghost"><?php esc_html_e('تماس با ما', 'hesabix2'); ?></a>
+                <?php if ('for-shop' === $key && function_exists('hesabix2_catalog_shop_url')) : ?>
+                <a href="<?php echo esc_url(hesabix2_catalog_shop_url()); ?>" class="hx-module-btn hx-module-btn--ghost"><?php esc_html_e('کاتالوگ مغازه و صنف', 'hesabix2'); ?></a>
+                <?php elseif ('for-holding' === $key && function_exists('hesabix2_catalog_enterprise_url')) : ?>
+                <a href="<?php echo esc_url(hesabix2_catalog_enterprise_url()); ?>" class="hx-module-btn hx-module-btn--ghost"><?php esc_html_e('کاتالوگ سازمانی', 'hesabix2'); ?></a>
+                <?php endif; ?>
             </div>
         </div>
     </section>

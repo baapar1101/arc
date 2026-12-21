@@ -1,0 +1,51 @@
+{
+  "generated": "2026-12-09-goal-audit",
+  "scope": {
+    "priority": "user account + business panel",
+    "excluded": "system admin UI (230 keys kept English by design)"
+  },
+  "summary": {
+    "en_keys": 16510,
+    "ps_keys": 16280,
+    "coverage_percent": 98.61,
+    "missing_non_admin": 0,
+    "missing_admin_deprioritized": 230,
+    "still_identical_to_en_non_admin": 34,
+    "still_identical_to_en_in_account_business_scope": 12,
+    "those_12_also_identical_in_fa": true,
+    "still_persian_mi_verbs_non_admin": 0,
+    "still_garbled_aao": 0,
+    "dart_methods_replaced": 16280,
+    "api_po_empty": 0,
+    "api_still_en_where_fa_differs": 0
+  },
+  "evidence": {
+    "login": "ننوتل",
+    "logout": "وتل",
+    "newBusiness": "نوې سوداګرۍ",
+    "yearEndClosing": "د مالیه کال تړل",
+    "accountManagement": "د کارن حساب مدیریت",
+    "appearanceSettings": "ظاهري تنظیمات",
+    "bankAccounts": "بانکي حسابونه",
+    "chartOfAccounts": "د حسابونو جدول",
+    "permissionFiscalYearClose": "د مالیه کال تړل",
+    "fiscalYearRequiredHint": "عنوان، د پیل نېټه او د پای نېټه اړین دي.",
+    "api_UI_FISCAL_YEAR": "مالیه کال",
+    "api_FISCAL_YEAR_LOCKED": "لاسوند د روان مالیه کال نه دی او نشي ړنګېدلی",
+    "app_localizations_ps.dart_login": "ننوتل",
+    "messages.mo_compiled": true
+  },
+  "still_identical_en_match_fa": [
+    "CRM", "JSON", "HTML", "CSS", "PDF", "SKU", "KPI", "CLV", "ChatGPT", "Claude",
+    "Cursor", "DPI", "/pet", "IP: {ip}", "https://example.com", "phone/national-id samples",
+    "placeholders-only strings"
+  ],
+  "notes": [
+    "Every non-admin EN/FA UI key has a Pashto ARB value; none missing in account or business panel.",
+    "The 12 account/business keys still equal English also equal Persian (acronyms and placeholders).",
+    "app_localizations_ps.dart was regenerated from ARB so the Flutter UI loads Pashto at runtime.",
+    "API messages.po has no empty msgstr and no remaining English where FA differs; messages.mo compiled.",
+    "System admin 230 keys remain English (out of priority).",
+    "Longer strings are FA→Pashto lexical conversions plus glossary/hand fixes, not a native-speaker rewrite of all 16k lines."
+  ]
+}

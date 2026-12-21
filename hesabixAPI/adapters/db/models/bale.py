@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import Integer, String, DateTime, ForeignKey, Index
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import Integer, String, DateTime, ForeignKey, Index, BigInteger, Boolean
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from adapters.db.session import Base
 
@@ -22,4 +22,27 @@ class BaleLinkToken(Base):
 
 	__table_args__ = (
 		Index("ix_bale_link_validity", "expires_at", "used_at"),
+	)
+
+
+class BaleAISession(Base):
+	"""جلسه چت AI از طریق بله — معادل telegram_ai_sessions."""
+
+	__tablename__ = "bale_ai_sessions"
+
+	id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+	user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+	chat_id: Mapped[int] = mapped_column(BigInteger, nullable=False, index=True)
+	session_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("ai_chat_sessions.id", ondelete="SET NULL"), nullable=True, index=True)
+	business_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("businesses.id", ondelete="CASCADE"), nullable=True, index=True)
+	is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+	created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+	updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+	user = relationship("User", backref="bale_ai_sessions")
+	session = relationship("AIChatSession", backref="bale_sessions")
+	business = relationship("Business", backref="bale_ai_sessions")
+
+	__table_args__ = (
+		Index("ix_bale_ai_sessions_user_chat_active", "user_id", "chat_id", "is_active"),
 	)

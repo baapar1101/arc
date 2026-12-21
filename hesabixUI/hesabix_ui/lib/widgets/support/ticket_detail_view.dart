@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:hesabix_ui/theme/glass.dart';
@@ -17,12 +18,16 @@ import 'package:hesabix_ui/widgets/support/ai_ticket_assistant.dart';
 import 'package:hesabix_ui/widgets/support/ticket_action_bar.dart';
 import 'package:hesabix_ui/widgets/support/ticket_attachment_picker.dart';
 import 'package:hesabix_ui/widgets/support/ticket_event_timeline.dart';
+import 'package:hesabix_ui/services/in_app_notifications_hub.dart';
 import 'package:hesabix_ui/services/support_realtime_service.dart';
+import 'package:hesabix_ui/services/support_tickets_public_config.dart';
 import 'package:hesabix_ui/widgets/support/sla_indicator.dart';
 import 'package:hesabix_ui/widgets/support/ticket_composer.dart';
 import 'package:hesabix_ui/widgets/support/ticket_pinned_request.dart';
+import 'package:hesabix_ui/widgets/support/ticket_business_access_card.dart';
 import 'package:hesabix_ui/widgets/support/ticket_meta_sidebar.dart';
 import 'package:hesabix_ui/widgets/support/ticket_status_chip.dart';
+import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/utils/support_ticket_clipboard.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 
@@ -68,6 +73,10 @@ class _TicketDetailViewState extends State<TicketDetailView> {
   List<SupportTicketEvent> _events = [];
   SupportRealtimeService? _realtime;
   List<Map<String, dynamic>> _userTicketHistory = [];
+  bool _awaitingAutoReply = false;
+  bool _autoReplyEnabled = false;
+  bool _reloadQueued = false;
+  Timer? _replyPoll;
 
   bool get _canUserReply => !widget.isOperator && !_ticket.isClosedFinal;
   bool get _canComposeMessage => widget.isOperator || _canUserReply;
@@ -86,6 +95,8 @@ class _TicketDetailViewState extends State<TicketDetailView> {
     }
     _connectRealtime();
     _markTicketRead();
+    InAppNotificationsHub.instance.addRawMessageListener(_onRealtimeNotification);
+    unawaited(_loadAutoReplyConfig());
   }
 
   Future<void> _markTicketRead() async {
@@ -109,6 +120,21 @@ class _TicketDetailViewState extends State<TicketDetailView> {
     } catch (_) {}
   }
 
+  Future<void> _loadAutoReplyConfig() async {
+    final cfg = await SupportTicketsPublicConfig.fetch(ApiClient());
+    if (!mounted) return;
+    setState(() => _autoReplyEnabled = cfg.autoReplyEnabled);
+    _maybeAwaitExistingTurn();
+  }
+
+  void _onRealtimeNotification(Map<String, dynamic> msg) {
+    if ('${msg['type']}' != 'notification') return;
+    final ticketId = msg['ticket_id'];
+    if (ticketId != _ticket.id) return;
+    unawaited(_loadMessages(silent: true));
+    unawaited(_reloadTicket());
+  }
+
   void _connectRealtime() {
     final apiKey = ApiClient.getAuthStore()?.apiKey;
     if (apiKey == null || apiKey.isEmpty) return;
@@ -120,13 +146,54 @@ class _TicketDetailViewState extends State<TicketDetailView> {
         if (event['ticket_id'] != _ticket.id) return;
         if (!mounted) return;
         if (event['event'] == 'message.created') {
-          _loadMessages(silent: true);
+          unawaited(_loadMessages(silent: true));
         } else {
-          _reloadTicket();
+          unawaited(_reloadTicket());
         }
       },
     );
     _realtime!.subscribeTicket(_ticket.id);
+  }
+
+  void _maybeAwaitExistingTurn() {
+    if (widget.isOperator || !_autoReplyEnabled || _ticket.humanRequested || _ticket.isClosedFinal) {
+      return;
+    }
+    if (_messages.isEmpty) return;
+    final latest = _messages.last;
+    if (latest.isFromUser) {
+      _beginAwaitingAutoReply();
+    }
+  }
+
+  void _beginAwaitingAutoReply() {
+    if (widget.isOperator || _ticket.humanRequested || _ticket.isClosedFinal) return;
+    _replyPoll?.cancel();
+    var ticks = 0;
+    if (mounted) setState(() => _awaitingAutoReply = true);
+    _replyPoll = Timer.periodic(const Duration(seconds: 2), (timer) {
+      ticks++;
+      unawaited(_loadMessages(silent: true));
+      if (ticks >= 30) {
+        _stopAwaitingAutoReply();
+      }
+    });
+  }
+
+  void _stopAwaitingAutoReply() {
+    _replyPoll?.cancel();
+    _replyPoll = null;
+    if (mounted && _awaitingAutoReply) {
+      setState(() => _awaitingAutoReply = false);
+    }
+  }
+
+  void _syncAwaitingFromMessages() {
+    if (_messages.isEmpty) return;
+    final latest = _messages.last;
+    if (!latest.isFromUser) {
+      _stopAwaitingAutoReply();
+    }
   }
 
   Future<void> _reloadTicket() async {
@@ -191,7 +258,55 @@ class _TicketDetailViewState extends State<TicketDetailView> {
     }
   }
 
+  Future<void> _requestHuman() async {
+    final l10n = appL10n();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.supportRequestHumanConfirmTitle),
+        content: Text(l10n.supportRequestHumanConfirmBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.supportTicketRequestHuman)),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _isActionBusy = true);
+    try {
+      final updated = await SupportService(ApiClient()).requestHuman(_ticket.id);
+      if (!mounted) return;
+      setState(() => _ticket = updated);
+      _stopAwaitingAutoReply();
+      await _loadMessages(silent: true);
+      widget.onTicketUpdated?.call();
+    } catch (e) {
+      if (mounted) {
+        _showOverlayMessage(
+          ErrorExtractor.forContext(e, context),
+          SemanticColorResolver.negative(context),
+          const Duration(seconds: 3),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isActionBusy = false);
+    }
+  }
+
   Future<void> _closeTicket() async {
+    final l10n = appL10n();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.supportCloseTicketConfirm),
+        content: Text(l10n.supportCloseTicketConfirmBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.tktDetCloseTicket)),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
     setState(() => _isActionBusy = true);
     try {
       final updated = await SupportService(ApiClient()).closeTicket(_ticket.id);
@@ -324,6 +439,8 @@ class _TicketDetailViewState extends State<TicketDetailView> {
 
   @override
   void dispose() {
+    _replyPoll?.cancel();
+    InAppNotificationsHub.instance.removeRawMessageListener(_onRealtimeNotification);
     _realtime?.unsubscribeTicket(_ticket.id);
     _realtime?.disconnect();
     _messageController.dispose();
@@ -389,13 +506,13 @@ class _TicketDetailViewState extends State<TicketDetailView> {
   }
 
   Future<void> _loadMessages({bool silent = false}) async {
-    if (_isLoading) return;
+    if (_isLoading) {
+      _reloadQueued = true;
+      return;
+    }
 
     setState(() {
       _isLoading = true;
-      if (!silent) {
-        // Keep existing messages visible during silent refresh.
-      }
     });
 
     try {
@@ -407,9 +524,12 @@ class _TicketDetailViewState extends State<TicketDetailView> {
       
       if (!mounted) return;
       setState(() {
-        _messages = messages;
+        _messages = widget.isOperator
+            ? messages
+            : messages.where((message) => !message.isInternal).toList();
         _isLoading = false;
       });
+      _syncAwaitingFromMessages();
 
       // Scroll to bottom only on first load or when near bottom
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -438,6 +558,11 @@ class _TicketDetailViewState extends State<TicketDetailView> {
           const Duration(seconds: 3),
         );
       }
+    } finally {
+      if (_reloadQueued) {
+        _reloadQueued = false;
+        unawaited(_loadMessages(silent: true));
+      }
     }
   }
 
@@ -458,6 +583,7 @@ class _TicketDetailViewState extends State<TicketDetailView> {
       );
       
       SupportMessage message;
+      var autoReplyPending = false;
       if (widget.isOperator) {
         message = await supportService.sendOperatorMessage(_ticket.id, request);
         // Refresh ticket to get updated last_updated time
@@ -466,7 +592,9 @@ class _TicketDetailViewState extends State<TicketDetailView> {
           _ticket = updatedTicket;
         });
       } else {
-        message = await supportService.sendMessage(_ticket.id, request);
+        final sent = await supportService.sendMessage(_ticket.id, request);
+        message = sent.message;
+        autoReplyPending = sent.autoReplyPending;
         // Refresh ticket to get updated last_updated time
         final updatedTicket = await supportService.getTicket(_ticket.id);
         setState(() {
@@ -481,6 +609,9 @@ class _TicketDetailViewState extends State<TicketDetailView> {
         _pendingAttachments = [];
         _isSending = false;
       });
+      if (autoReplyPending || (_autoReplyEnabled && !widget.isOperator && !_ticket.humanRequested)) {
+        _beginAwaitingAutoReply();
+      }
 
       // Scroll to bottom
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -493,18 +624,6 @@ class _TicketDetailViewState extends State<TicketDetailView> {
         }
       });
 
-      if (mounted) {
-        final l10n = appL10n();
-        // Show success message using Overlay to appear above dialog
-        _showOverlayMessage(
-          l10n.messageSentSuccessfully,
-          SemanticColorResolver.positive(context),
-          const Duration(seconds: 2),
-          isSuccess: true,
-        );
-      }
-
-      // Notify parent about ticket update
       widget.onTicketUpdated?.call();
     } catch (e) {
       setState(() {
@@ -544,7 +663,7 @@ class _TicketDetailViewState extends State<TicketDetailView> {
                     context.go('/user/profile/operator');
                   }
                 },
-                icon: const Icon(Icons.arrow_back_rounded, size: 20),
+                icon: const Icon(Icons.arrow_back, size: 20),
                 tooltip: appL10n().tktDetBackToInbox,
                 visualDensity: VisualDensity.compact,
               ),
@@ -566,8 +685,10 @@ class _TicketDetailViewState extends State<TicketDetailView> {
                         l10n.ticketNumber(_ticket.id.toString()),
                         style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                       ),
-                      const SizedBox(width: 8),
-                      SlaIndicator(slaStatus: _ticket.slaStatus, compact: true),
+                      if (widget.isOperator) ...[
+                        const SizedBox(width: 8),
+                        SlaIndicator(slaStatus: _ticket.slaStatus, compact: true),
+                      ],
                     ],
                   ),
                 ],
@@ -670,10 +791,11 @@ class _TicketDetailViewState extends State<TicketDetailView> {
     required bool compactUser,
     required bool showMetaInThread,
   }) {
-    var count = 1 + _messages.length;
+    var count = 2 + _messages.length;
     if (!showSidePanel && !compactUser) count += 1;
     if (showMetaInThread) count += 1;
     if (_messages.isEmpty) count += 1;
+    if (_awaitingAutoReply) count += 1;
     return count;
   }
 
@@ -702,7 +824,16 @@ class _TicketDetailViewState extends State<TicketDetailView> {
       return TicketPinnedRequest(
         ticket: _ticket,
         isOperator: widget.isOperator,
-        initiallyExpanded: !widget.isOperator,
+        initiallyExpanded: false,
+      );
+    }
+    cursor++;
+
+    if (index == cursor) {
+      return TicketBusinessAccessCard(
+        ticket: _ticket,
+        isOperator: widget.isOperator,
+        onChanged: () => unawaited(_reloadTicket()),
       );
     }
     cursor++;
@@ -717,7 +848,7 @@ class _TicketDetailViewState extends State<TicketDetailView> {
                 Icon(Icons.chat_bubble_outline, size: 48, color: Colors.grey[400]),
                 const SizedBox(height: 16),
                 Text(
-                  l10n.noMessagesFound,
+                  _awaitingAutoReply ? l10n.supportWaitingForAi : l10n.noMessagesFound,
                   style: theme.textTheme.bodyLarge?.copyWith(color: Colors.grey[600]),
                 ),
               ],
@@ -739,6 +870,10 @@ class _TicketDetailViewState extends State<TicketDetailView> {
           isOperator: widget.isOperator,
         ),
       );
+    }
+    cursor += _messages.length;
+    if (_awaitingAutoReply && index == cursor) {
+      return const _SupportTypingIndicator();
     }
 
     return const SizedBox.shrink();
@@ -813,8 +948,8 @@ class _TicketDetailViewState extends State<TicketDetailView> {
             if (showBack)
               IconButton(
                 onPressed: () => context.pop(),
-                icon: const Icon(Icons.arrow_back_rounded),
-                tooltip: appL10n().undo,
+                icon: const Icon(Icons.arrow_back),
+                tooltip: appL10n().tktDetBackToSupport,
               ),
             Expanded(
               child: Column(
@@ -997,8 +1132,10 @@ class _TicketDetailViewState extends State<TicketDetailView> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        const SizedBox(height: 4),
-                        SlaIndicator(slaStatus: _ticket.slaStatus),
+                        if (widget.isOperator) ...[
+                          const SizedBox(height: 4),
+                          SlaIndicator(slaStatus: _ticket.slaStatus),
+                        ],
                         const SizedBox(height: 4),
                         Row(
                           children: [
@@ -1112,7 +1249,7 @@ class _TicketDetailViewState extends State<TicketDetailView> {
                     SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        appL10n().tktDetThisTicketIsClosedReopenIt,
+                        appL10n().supportReopenToContinue,
                         style: TextStyle(color: SemanticColorResolver.warning(context), fontSize: useCompactChrome ? 12 : 13),
                       ),
                     ),
@@ -1213,6 +1350,23 @@ class _TicketDetailViewState extends State<TicketDetailView> {
               ),
             ),
 
+            if (!widget.isOperator && _ticket.humanRequested && !_ticket.isClosedFinal)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                child: _HumanRequestedBanner(text: appL10n().supportHumanRequestedBanner),
+              ),
+            if (!widget.isOperator && !_ticket.humanRequested && !_ticket.isClosedFinal)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: OutlinedButton.icon(
+                    onPressed: _isActionBusy ? null : _requestHuman,
+                    icon: const Icon(Icons.support_agent_outlined),
+                    label: Text(appL10n().supportTicketRequestHuman),
+                  ),
+                ),
+              ),
             if (_canComposeMessage) _buildComposer(compact: useCompactChrome),
           ],
         ),
@@ -1298,6 +1452,127 @@ class _TemplatesDialog extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _HumanRequestedBanner extends StatelessWidget {
+  final String text;
+
+  const _HumanRequestedBanner({required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.secondaryContainer.withValues(alpha: 0.65),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: theme.colorScheme.secondary.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.support_agent, size: 18, color: theme.colorScheme.secondary),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSecondaryContainer,
+                height: 1.35,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SupportTypingIndicator extends StatefulWidget {
+  const _SupportTypingIndicator();
+
+  @override
+  State<_SupportTypingIndicator> createState() => _SupportTypingIndicatorState();
+}
+
+class _SupportTypingIndicatorState extends State<_SupportTypingIndicator>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))
+      ..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 12),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 16,
+            backgroundColor: theme.colorScheme.tertiary,
+            child: Icon(Icons.smart_toy_outlined, size: 16, color: theme.colorScheme.onPrimary),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.tertiaryContainer.withValues(alpha: 0.55),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedBuilder(
+                  animation: _controller,
+                  builder: (context, _) {
+                    final phase = (_controller.value * 3).floor();
+                    return Row(
+                      children: List.generate(3, (i) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          child: Opacity(
+                            opacity: i == phase ? 1 : 0.35,
+                            child: Container(
+                              width: 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                color: theme.colorScheme.onTertiaryContainer,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                    );
+                  },
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  appL10n().supportWaitingForAi,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onTertiaryContainer,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

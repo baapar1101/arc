@@ -3,11 +3,9 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Any, Dict, List, Optional, Tuple
 
-from sqlalchemy import and_
 from sqlalchemy.orm import Session
 
 from adapters.db.models.business import Business
-from adapters.db.models.document import Document
 from adapters.db.repositories.document_repository import DocumentRepository
 from adapters.db.repositories.fiscal_year_repo import FiscalYearRepository
 from app.core.responses import ApiError
@@ -15,6 +13,7 @@ from app.services.invoice_service import _get_fixed_account_by_code
 from app.services.opening_balance_service import (
     _ensure_fiscal_year,
     _find_existing_ob_document,
+    count_operational_documents_blocking_opening_unpost,
     get_opening_balance,
     upsert_opening_balance,
 )
@@ -24,17 +23,7 @@ _DEFAULT_EQUITY_ACCOUNT_CODES = ("30201", "30106", "30101")
 
 
 def _count_other_fiscal_year_documents(db: Session, business_id: int, fiscal_year_id: int) -> int:
-    return (
-        db.query(Document)
-        .filter(
-            and_(
-                Document.business_id == int(business_id),
-                Document.fiscal_year_id == int(fiscal_year_id),
-                Document.document_type != "opening_balance",
-            )
-        )
-        .count()
-    )
+    return count_operational_documents_blocking_opening_unpost(db, business_id, fiscal_year_id)
 
 
 def _resolve_default_equity_account_id(db: Session) -> int:

@@ -23,11 +23,11 @@ class TicketAttachmentPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     if (pendingAttachments.isEmpty && !isUploading) {
       return Align(
-        alignment: Alignment.centerLeft,
+        alignment: AlignmentDirectional.centerStart,
         child: TextButton.icon(
           onPressed: onPick,
           icon: const Icon(Icons.attach_file, size: 18),
-          label: Text(appL10n().aiChatAttachFile),
+          label: Text(appL10n().supportAttachFile),
         ),
       );
     }

@@ -1,0 +1,397 @@
+"""اتصال Realtime: اول نشست ChatGPT، بعد کلید API مدل‌های gpt-realtime."""
+
+from __future__ import annotations
+
+import base64
+import json
+import logging
+from dataclasses import dataclass
+from typing import Any
+from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
+
+import httpx
+
+from app.services.voice.conversation_mode import (
+	REALTIME_SAMPLE_RATE_HZ,
+	REALTIME_VOICE,
+	UPSTREAM_API,
+	UPSTREAM_CHATGPT,
+	ConversationChoice,
+)
+
+logger = logging.getLogger(__name__)
+
+_UA = (
+	"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+	"(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+)
+
+
+class RealtimeConnectError(RuntimeError):
+	pass
+
+
+@dataclass
+class RealtimeSocket:
+	_socket: Any
+
+	async def send_json(self, payload: dict[str, Any]) -> None:
+		await self._socket.send(json.dumps(payload, ensure_ascii=False))
+
+	async def recv_json(self) -> dict[str, Any] | None:
+		while True:
+			try:
+				raw = await self._socket.recv()
+			except Exception:
+				return None
+			if raw is None:
+				return None
+			if isinstance(raw, bytes):
+				raw = raw.decode("utf-8", errors="replace")
+			if not str(raw).strip():
+				continue
+			try:
+				parsed = json.loads(raw)
+			except json.JSONDecodeError:
+				continue
+			return parsed if isinstance(parsed, dict) else None
+
+	async def close(self) -> None:
+		try:
+			await self._socket.close()
+		except Exception:
+			return
+
+
+def realtime_ws_url(api_base: str | None, model: str, *, rewrite_host: str = "") -> str:
+	base = (api_base or "https://api.openai.com/v1").strip().rstrip("/")
+	if base.endswith("/v1"):
+		http_root = base[: -len("/v1")]
+	else:
+		http_root = base
+	if http_root.startswith("https://"):
+		ws_root = "wss://" + http_root[len("https://") :]
+	elif http_root.startswith("http://"):
+		ws_root = "ws://" + http_root[len("http://") :]
+	else:
+		ws_root = "wss://" + http_root
+	url = f"{ws_root}/v1/realtime"
+	parsed = urlparse(url)
+	query = dict(parse_qsl(parsed.query, keep_blank_values=True))
+	query["model"] = model
+	url = urlunparse(parsed._replace(query=urlencode(query)))
+	from app.services.voice.voice_proxy import apply_rewrite
+
+	return apply_rewrite(url, rewrite_host)
+
+
+def _speech_language(language: str | None) -> str:
+	from app.core.i18n import canonical_locale
+
+	code = canonical_locale(language) or "fa"
+	return "en" if code == "en" else "fa"
+
+
+def _transcription(language: str | None) -> dict[str, str]:
+	if _speech_language(language) == "en":
+		return {
+			"model": "gpt-4o-transcribe",
+			"language": "en",
+			"prompt": "Transcribe spoken English.",
+		}
+	return {
+		"model": "gpt-4o-transcribe",
+		"language": "fa",
+		"prompt": "Transcribe spoken Persian in Arabic script. Never use Latin Finglish.",
+	}
+
+
+def session_update_payload(*, instructions: str, model: str, language: str | None = None) -> dict[str, Any]:
+	audio_format = {"type": "audio/pcm", "rate": REALTIME_SAMPLE_RATE_HZ}
+	return {
+		"type": "session.update",
+		"session": {
+			"type": "realtime",
+			"model": model,
+			"instructions": instructions,
+			"output_modalities": ["audio"],
+			"audio": {
+				"input": {
+					"format": audio_format,
+					"noise_reduction": {"type": "near_field"},
+					"turn_detection": {
+						"type": "semantic_vad",
+						"eagerness": "low",
+						"create_response": True,
+						"interrupt_response": True,
+					},
+					"transcription": _transcription(language),
+				},
+				"output": {"format": audio_format, "voice": REALTIME_VOICE},
+			},
+			"tools": [
+				{
+					"type": "function",
+					"name": "ask_hesabix",
+					"description": (
+						"Run the Hesabix business agent for accounting and operations. "
+						"Pass the user's spoken request. Keep talking in short sentences "
+						"while it runs. When it returns, say only the speak field. "
+						"Do not read tables or invent amounts, invoice numbers, or balances. "
+						"If speak asks which channel to use, ask the user and wait."
+					),
+					"parameters": {
+						"type": "object",
+						"properties": {
+							"request": {
+								"type": "string",
+								"description": "The user's request, in their language.",
+							}
+						},
+						"required": ["request"],
+					},
+				}
+			],
+			"tool_choice": "auto",
+		},
+	}
+
+
+def voice_instructions(language: str | None = None) -> str:
+	if _speech_language(language) == "en":
+		return (
+			"You are the live voice of Hesabix. Speak English, "
+			"in short sentences. Keep the conversation going while a tool runs. "
+			"Never say tool names, JSON, headings, ids, or analysis aloud, and never read a table. "
+			"For any business fact or change, call ask_hesabix. "
+			"When it returns, say only the speak field, in English. "
+			"If that field says the work continues on the server, tell the user they can close the window. "
+			"If that field asks the user to choose Telegram, Bale, or email, ask that and wait. "
+			"If it says confirmation is pending, tell the user to confirm on screen "
+			"and do not say the action is done. Stay quiet on silence and echo."
+		)
+	return (
+		"You are the live voice of Hesabix. Speak Persian in Arabic script, "
+		"in short sentences. Keep the conversation going while a tool runs. "
+		"Never say tool names, JSON, headings, ids, or analysis aloud, and never read a table. "
+		"For any business fact or change, call ask_hesabix. "
+		"When it returns, say only the speak field. "
+		"If that field says the work continues on the server, tell the user they can close the window. "
+		"If that field asks the user to choose تلگرام، بله، or ایمیل, ask that and wait. "
+		"If it says confirmation is pending, tell the user to confirm on screen "
+		"and do not say the action is done. Stay quiet on silence and echo."
+	)
+
+
+def _proxy_cfg(proxy):
+	from app.services.voice.voice_proxy import VoiceProxyConfig, load_voice_proxy
+
+	if isinstance(proxy, VoiceProxyConfig):
+		return proxy
+	return load_voice_proxy(None)
+
+
+async def connect_realtime_socket(*, url: str, bearer: str, safety_id: str, proxy=None) -> RealtimeSocket:
+	import websockets
+
+	from app.services.voice.voice_proxy import assert_proxy_ready, upstream_headers
+
+	cfg = _proxy_cfg(proxy)
+	checked = assert_proxy_ready(cfg, url)
+	headers = {
+		"Authorization": f"Bearer {bearer}",
+		"OpenAI-Safety-Identifier": (safety_id or "hesabix")[:64],
+		**upstream_headers(cfg),
+	}
+	kwargs: dict[str, Any] = {
+		"max_size": 8 * 1024 * 1024,
+		"ping_interval": 20,
+		"ping_timeout": 20,
+		"open_timeout": 30,
+		"close_timeout": 5,
+	}
+	if checked:
+		kwargs["proxy"] = checked
+	try:
+		socket = await websockets.connect(url, additional_headers=headers, **kwargs)
+	except TypeError:
+		socket = await websockets.connect(url, extra_headers=headers, **kwargs)
+	return RealtimeSocket(socket)
+
+
+async def fetch_chatgpt_access_token(cookie_header: str, *, proxy=None) -> dict[str, Any]:
+	from app.services.voice.voice_proxy import assert_proxy_ready
+
+	base = "https://chatgpt.com"
+	cfg = _proxy_cfg(proxy)
+	checked = assert_proxy_ready(cfg, base)
+	headers = {
+		"Cookie": cookie_header,
+		"User-Agent": _UA,
+		"Accept": "application/json",
+		"Origin": base,
+		"Referer": f"{base}/",
+	}
+	timeout = httpx.Timeout(12.0, connect=8.0)
+	async with httpx.AsyncClient(proxy=checked or None, timeout=timeout, follow_redirects=True) as client:
+		try:
+			await client.get(f"{base}/api/auth/csrf", headers=headers)
+		except httpx.HTTPError:
+			logger.debug("chatgpt_csrf_skipped", exc_info=True)
+		try:
+			resp = await client.get(f"{base}/api/auth/session", headers=headers)
+			resp.raise_for_status()
+			payload = resp.json()
+		except httpx.HTTPError as exc:
+			raise RealtimeConnectError("CHATGPT_SESSION_EXPIRED") from exc
+		except ValueError as exc:
+			raise RealtimeConnectError("CHATGPT_SESSION_INVALID") from exc
+	if not isinstance(payload, dict):
+		raise RealtimeConnectError("CHATGPT_SESSION_INVALID")
+	token = str(payload.get("accessToken") or "").strip()
+	if not token:
+		raise RealtimeConnectError("CHATGPT_SESSION_EXPIRED")
+	user = payload.get("user") if isinstance(payload.get("user"), dict) else {}
+	account = payload.get("account") if isinstance(payload.get("account"), dict) else {}
+	return {
+		"access_token": token,
+		"email": str(user.get("email") or "") or None,
+		"plan_type": str(account.get("planType") or payload.get("planType") or "") or None,
+		"account_id": str(user.get("id") or "") or None,
+	}
+
+
+async def create_client_secret(
+	*,
+	access_token: str,
+	model: str,
+	api_base: str | None,
+	account_id: str | None = None,
+	proxy=None,
+) -> str:
+	from app.services.voice.voice_proxy import apply_rewrite, assert_proxy_ready, upstream_headers
+
+	cfg = _proxy_cfg(proxy)
+	root = (api_base or "https://api.openai.com/v1").rstrip("/")
+	if not root.endswith("/v1"):
+		root = root + "/v1"
+	url = apply_rewrite(root + "/realtime/client_secrets", cfg.rewrite_host)
+	checked = assert_proxy_ready(cfg, url)
+	headers = {
+		"Authorization": f"Bearer {access_token}",
+		"Content-Type": "application/json",
+		"User-Agent": _UA,
+	}
+	if account_id:
+		headers["ChatGPT-Account-ID"] = account_id
+	headers.update(upstream_headers(cfg))
+	body = {
+		"expires_after": {"anchor": "created_at", "seconds": 600},
+		"session": {"type": "realtime", "model": model},
+	}
+	async with httpx.AsyncClient(proxy=checked or None, timeout=httpx.Timeout(20.0, connect=8.0)) as client:
+		try:
+			resp = await client.post(url, headers=headers, json=body)
+		except httpx.HTTPError as exc:
+			raise RealtimeConnectError("CHATGPT_CLIENT_SECRET_NETWORK") from exc
+	if resp.status_code >= 400:
+		raise RealtimeConnectError(f"CHATGPT_REALTIME_DENIED status={resp.status_code}")
+	try:
+		data = resp.json()
+	except ValueError as exc:
+		raise RealtimeConnectError("CHATGPT_CLIENT_SECRET_INVALID") from exc
+	secret = ""
+	if isinstance(data, dict):
+		direct = data.get("value")
+		if isinstance(direct, str):
+			secret = direct.strip()
+		nested = data.get("client_secret")
+		if not secret and isinstance(nested, dict):
+			secret = str(nested.get("value") or "").strip()
+		if not secret and isinstance(nested, str):
+			secret = nested.strip()
+	if not secret:
+		raise RealtimeConnectError("CHATGPT_CLIENT_SECRET_MISSING")
+	return secret
+
+
+def account_from_access_token(token: str) -> dict[str, Any]:
+	"""شناسهٔ حساب را از خود توکن می‌خواند. امضا اینجا بررسی نمی‌شود."""
+	parts = (token or "").split(".")
+	if len(parts) < 2:
+		return {}
+	payload = parts[1]
+	payload += "=" * (-len(payload) % 4)
+	try:
+		claims = json.loads(base64.urlsafe_b64decode(payload.encode("ascii")))
+	except (ValueError, json.JSONDecodeError):
+		return {}
+	auth = claims.get("https://api.openai.com/auth")
+	if not isinstance(auth, dict):
+		auth = {}
+	return {
+		"account_id": str(auth.get("chatgpt_account_id") or claims.get("chatgpt_account_id") or "") or None,
+		"plan_type": str(auth.get("chatgpt_plan_type") or "") or None,
+	}
+
+
+def bearer_web_session(token: str, account_id: str | None = None) -> dict[str, Any]:
+	claims = account_from_access_token(token)
+	return {
+		"access_token": token.strip(),
+		"email": None,
+		"plan_type": claims.get("plan_type"),
+		"account_id": (account_id or "").strip() or claims.get("account_id"),
+	}
+
+
+async def connect_choice(
+	choice: ConversationChoice,
+	*,
+	safety_id: str,
+	chatgpt_cookie: str = "",
+	chatgpt_access_token: str = "",
+	api_key: str = "",
+	api_base: str | None = None,
+	proxy=None,
+) -> RealtimeSocket:
+	if not choice.uses_realtime or not choice.provider:
+		raise RealtimeConnectError("REALTIME_NOT_SELECTED")
+	cfg = _proxy_cfg(proxy)
+	url = realtime_ws_url(api_base, choice.model, rewrite_host=cfg.rewrite_host)
+	if choice.provider == UPSTREAM_CHATGPT:
+		web: dict[str, Any] | None = None
+		if (chatgpt_cookie or "").strip():
+			try:
+				web = await fetch_chatgpt_access_token(chatgpt_cookie, proxy=cfg)
+			except RealtimeConnectError:
+				if not (chatgpt_access_token or "").strip():
+					raise
+				logger.warning("chatgpt_cookie_failed_using_stored_token")
+		if web is None:
+			token = (chatgpt_access_token or "").strip()
+			if not token:
+				raise RealtimeConnectError("CHATGPT_SESSION_NOT_CONFIGURED")
+			web = bearer_web_session(token)
+		try:
+			secret = await create_client_secret(
+				access_token=web["access_token"],
+				model=choice.model,
+				api_base=api_base,
+				account_id=web.get("account_id"),
+				proxy=cfg,
+			)
+			return await connect_realtime_socket(url=url, bearer=secret, safety_id=safety_id, proxy=cfg)
+		except Exception:
+			logger.warning("chatgpt_ephemeral_failed", exc_info=True)
+			return await connect_realtime_socket(
+				url=url,
+				bearer=web["access_token"],
+				safety_id=safety_id,
+				proxy=cfg,
+			)
+	if choice.provider == UPSTREAM_API:
+		if not api_key:
+			raise RealtimeConnectError("OPENAI_API_KEY_MISSING")
+		return await connect_realtime_socket(url=url, bearer=api_key, safety_id=safety_id, proxy=cfg)
+	raise RealtimeConnectError("REALTIME_PROVIDER_UNKNOWN")

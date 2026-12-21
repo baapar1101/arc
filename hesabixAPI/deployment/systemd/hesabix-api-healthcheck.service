@@ -1,0 +1,8 @@
+[Unit]
+Description=Hesabix API healthcheck (restart if accept queue is stuck)
+After=hesabix-api.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/hesabix/hesabix-api-healthcheck.sh
+Nice=10

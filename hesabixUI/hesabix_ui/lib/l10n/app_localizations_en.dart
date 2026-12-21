@@ -7386,7 +7386,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsProxySectionSubtitle =>
-      'When servers are hosted inside Iran, enable the proxy to route Telegram traffic through an external relay.';
+      'Choose how outgoing bot calls leave this server: the external relay, the proxy installed here, or a direct connection.';
 
   @override
   String get notificationsProxyEnableLabel => 'Enable Telegram proxy';
@@ -7396,6 +7396,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsFieldTelegramProxyApiKey => 'Proxy access key';
+
+  @override
+  String get notificationsTelegramOutboundLabel =>
+      'How the server reaches Telegram';
+
+  @override
+  String get notificationsTelegramOutboundIntermediary => 'Intermediary server';
+
+  @override
+  String get notificationsTelegramOutboundIntermediaryHint =>
+      'Bot API calls go to the external relay, which then calls Telegram.';
+
+  @override
+  String get notificationsTelegramOutboundLocalProxy => 'Proxy on this server';
+
+  @override
+  String get notificationsTelegramOutboundLocalProxyHint =>
+      'Bot API calls go through the local proxy straight to api.telegram.org.';
+
+  @override
+  String get notificationsTelegramOutboundDirect => 'Direct connection';
+
+  @override
+  String get notificationsTelegramOutboundDirectHint =>
+      'The app calls api.telegram.org with no proxy. This fails where Telegram is blocked.';
+
+  @override
+  String get notificationsFieldTelegramLocalProxyUrl => 'Local proxy URL';
+
+  @override
+  String get notificationsTelegramLocalProxyWebhookNote =>
+      'Incoming messages still arrive through the intermediary server when its address is set. The local proxy only speeds up outgoing replies.';
+
+  @override
+  String get notificationsTelegramDirectWebhookNote =>
+      'Direct mode registers the webhook on this server\'s public address. Telegram must be able to reach that address.';
 
   @override
   String get notificationsAdvancedRestartHint =>
@@ -7813,6 +7849,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get walletOpenGatewayDialogInstructions =>
       'To continue, open the link below:';
+
+  @override
+  String get aiPaymentResultTitle => 'AI plan payment result';
+
+  @override
+  String get aiPaymentReturnToIon =>
+      'You can return to Ion. The purchased plan belongs to your user account.';
+
+  @override
+  String get aiPaymentBackToDashboard => 'Back to dashboard';
 
   @override
   String get walletPaymentResultTitle => 'Wallet payment result';
@@ -9382,6 +9428,121 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get supportTicketsDisabledNoticeHint =>
       'Leave blank to use the built-in default message.';
+
+  @override
+  String get supportTicketAutoReplyLabel => 'Answer new tickets automatically';
+
+  @override
+  String get supportTicketAutoReplyDescription =>
+      'When enabled, new tickets and follow-up messages are answered by the selected provider. The main chat provider stays unchanged. Grok Build is billed on its own key.';
+
+  @override
+  String get supportTicketReplySourceLabel => 'Reply source';
+
+  @override
+  String get supportTicketReplySourceActive => 'Same as the active chat AI';
+
+  @override
+  String get supportTicketReplyModelLabel => 'Model (empty uses the default)';
+
+  @override
+  String get supportTicketReplyModelHint =>
+      'For Grok Build the default is composer-2.5';
+
+  @override
+  String get supportTicketReplyTest => 'Test reply';
+
+  @override
+  String get supportTicketRequestHuman => 'Talk to a person';
+
+  @override
+  String get supportTicketRequestHumanDone =>
+      'A support person will continue this ticket.';
+
+  @override
+  String get supportMessageFromAi => 'Smart support';
+
+  @override
+  String get supportMessageFromHuman => 'Support';
+
+  @override
+  String supportMessageFromNamedHuman(String name) {
+    return 'Support — $name';
+  }
+
+  @override
+  String get supportTabAll => 'All';
+
+  @override
+  String get supportTabUnread => 'Unread';
+
+  @override
+  String get supportInitialRequest => 'Your request';
+
+  @override
+  String get supportWaitingForAi => 'Smart support is writing…';
+
+  @override
+  String get supportHumanRequestedBanner =>
+      'A support person will continue this conversation. Automatic replies are paused.';
+
+  @override
+  String get supportRequestHumanConfirmTitle => 'Talk to a person?';
+
+  @override
+  String get supportRequestHumanConfirmBody =>
+      'Automatic replies stop on this ticket. A support person will continue here.';
+
+  @override
+  String get supportAttachFile => 'Attach file';
+
+  @override
+  String get supportCloseTicketConfirm => 'Close this ticket?';
+
+  @override
+  String get supportCloseTicketConfirmBody =>
+      'You can reopen it later if you still need help.';
+
+  @override
+  String get supportReopenToContinue => 'Reopen this ticket to keep chatting.';
+
+  @override
+  String get tktCsatLater => 'Later';
+
+  @override
+  String get tktCsatCommentOptional => 'Comment (optional)';
+
+  @override
+  String get supportFilterAllCategories => 'All categories';
+
+  @override
+  String get supportFilterAllPriorities => 'All priorities';
+
+  @override
+  String get supportFilterAllStatuses => 'All statuses';
+
+  @override
+  String get grokBuildLoginTitle => 'Sign in to Grok Build';
+
+  @override
+  String get grokBuildLoginHelp =>
+      'Open this link, finish signing in, and return here. The key is stored for ticket replies and you will not be asked again for each ticket.';
+
+  @override
+  String get grokBuildLoginWaiting => 'Waiting for you to finish signing in…';
+
+  @override
+  String get grokBuildLoginCopy => 'Copy link';
+
+  @override
+  String get grokBuildLoginCopied => 'Link copied';
+
+  @override
+  String get grokBuildSessionKept =>
+      'This Grok Build session is saved. It stays signed in and refreshes on its own until Cursor ends the session.';
+
+  @override
+  String get grokBuildLoginAgain => 'Sign in again';
 
   @override
   String get supportTicketsUnavailableBody =>
@@ -11369,6 +11530,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiChatAttachFile => 'Attach file';
 
   @override
+  String get aiChatTakePhoto => 'Take photo';
+
+  @override
+  String get aiChatCameraClose => 'Close camera';
+
+  @override
+  String get aiChatCameraShutter => 'Take photo';
+
+  @override
+  String get aiChatCameraSwitch => 'Switch front and back camera';
+
+  @override
+  String get aiChatCameraFlashOn => 'Turn flash on';
+
+  @override
+  String get aiChatCameraFlashOff => 'Turn flash off';
+
+  @override
+  String get aiChatCameraFlashUnavailable =>
+      'Flash is not available on this camera';
+
+  @override
+  String get aiChatCameraConfirmPhoto => 'Use photo';
+
+  @override
+  String get aiChatCameraRejectPhoto => 'Discard photo';
+
+  @override
+  String get aiChatTakeAnotherPhotoTitle => 'Take another photo?';
+
+  @override
+  String get aiChatTakeAnotherPhotoBody =>
+      'You can attach several photos one after another.';
+
+  @override
+  String get aiChatTakeAnotherPhotoYes => 'Next photo';
+
+  @override
+  String get aiChatTakeAnotherPhotoNo => 'Done';
+
+  @override
+  String get aiChatCameraPermissionDenied =>
+      'Camera access was denied. Check camera permission in device settings.';
+
+  @override
+  String get aiChatCameraNotFound => 'No camera was found.';
+
+  @override
+  String get aiChatCameraUnavailable =>
+      'The camera is unavailable. Close other apps that are using it and try again.';
+
+  @override
+  String get aiChatCameraCaptureFailed => 'Could not take a photo. Try again.';
+
+  @override
+  String get aiChatCameraUploadFailed => 'The photo could not be uploaded.';
+
+  @override
+  String get aiChatCameraTooManyAttachments =>
+      'This conversation already has the maximum number of attachments.';
+
+  @override
   String get aiChatSendMessage => 'Send message';
 
   @override
@@ -11439,6 +11662,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiChatAttachmentAdded => 'Attachment added';
+
+  @override
+  String get aiChatDownloadFile => 'Download file';
+
+  @override
+  String get aiChatDownloadFileFailed => 'Could not download the file';
+
+  @override
+  String aiChatUploadingAttachment(String name) {
+    return 'Uploading $name';
+  }
 
   @override
   String aiChatAttachmentUploadFailed(String error) {
@@ -11973,10 +12207,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiToolSpawnSubagent => 'Spawn subagent';
 
   @override
+  String get aiToolListChatAttachments => 'Chat attachments';
+
+  @override
+  String get aiToolSendChatFile => 'Send chat file';
+
+  @override
   String get aiToolAwaitSubagent => 'Await subagent';
 
   @override
   String get aiToolCancelSubagent => 'Cancel subagent';
+
+  @override
+  String get aiToolWebSearch => 'Web search';
+
+  @override
+  String get aiToolWebFetch => 'Read web page';
 
   @override
   String get aiSubagentLabel => 'Subagent';
@@ -19321,6 +19567,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Requires an active bridge and “accept remote push” in the plugin. Store source of truth should be Hesabix.';
 
   @override
+  String get woocommerceSettingsDefaultProjectHelp =>
+      'WooCommerce invoices are tagged with this project (web sales branch).';
+
+  @override
   String woocommerceControlQueueProcessDone(String delta) {
     return 'Processed one queue batch; about $delta fewer pending row(s).';
   }
@@ -20816,6 +21066,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get frequentDescriptionsUseInField => 'Insert into field';
+
+  @override
+  String get productWoocommerceSyncTitle => 'Sync with WooCommerce store';
+
+  @override
+  String get productWoocommerceSyncSubtitle =>
+      'When off, this product is not created or updated in WooCommerce and its stock is not pushed to the store. Import from Hesabix also skips it.';
+
+  @override
+  String get woocommerceColumnExcludeCatalog => 'Catalog sync';
+
+  @override
+  String get woocommerceColumnExcludeInvoice => 'Invoice sync';
+
+  @override
+  String get woocommerceExcludedYes => 'Excluded';
+
+  @override
+  String get woocommerceExcludedNo => 'Included';
 
   @override
   String get productPublicCatalogTitle => 'Supply network catalog';
@@ -29738,6 +30007,89 @@ class AppLocalizationsEn extends AppLocalizations {
       'The sale was sent for saving; you can start the next sale.';
 
   @override
+  String qsOfflineQueued(String receipt) {
+    return 'Saved on this device as $receipt. It will be sent when the internet is back.';
+  }
+
+  @override
+  String get qsOfflineQueueTooltip => 'Sales waiting to sync';
+
+  @override
+  String get qsOfflineQueueTitle => 'Sales on this device';
+
+  @override
+  String get qsOfflineQueueEmpty => 'No sales are waiting on this device.';
+
+  @override
+  String get qsOfflinePending => 'Waiting for internet';
+
+  @override
+  String get qsOfflineAccepted => 'Received by the server';
+
+  @override
+  String get qsOfflineNeedsReview => 'Needs review';
+
+  @override
+  String qsOfflineSyncedLine(String receipt, String code) {
+    return '$receipt → $code';
+  }
+
+  @override
+  String get qsOfflineReview => 'Review';
+
+  @override
+  String get qsOfflineSendNow => 'Send now';
+
+  @override
+  String get qsOfflinePrintTemporary => 'Print temporary receipt';
+
+  @override
+  String qsOfflineBanner(String count) {
+    return '$count sales on this device are waiting to sync';
+  }
+
+  @override
+  String get qsOfflineUsingSavedData =>
+      'Internet is unavailable. Quick sales is using products, customers, and settings saved on this device.';
+
+  @override
+  String get qsOfflineSettingsMissing =>
+      'Quick sales settings are not saved on this device yet. Connect once, then selling can continue if the internet drops.';
+
+  @override
+  String get qsOfflineReceiptTitle => 'Temporary receipt';
+
+  @override
+  String get qsOfflineReceiptNote =>
+      'This number is only on this device. The official invoice number is issued after the sale reaches the server.';
+
+  @override
+  String get qsOfflineReceiptLocalNo => 'Device number';
+
+  @override
+  String qsOfflineOfficialReady(String receipt, String code) {
+    return '$receipt was saved as invoice $code.';
+  }
+
+  @override
+  String qsOfflineSeveralSynced(String count) {
+    return '$count sales were saved on the server.';
+  }
+
+  @override
+  String get qsOfflineCouldNotStore =>
+      'The sale could not be stored on this device.';
+
+  @override
+  String get qsOfflineCustomer => 'Customer';
+
+  @override
+  String get qsOfflineTotal => 'Total';
+
+  @override
+  String get qsOfflineDate => 'Date';
+
+  @override
   String get qsTheInvoiceWasSavedButThe =>
       'The invoice was saved but the invoice id is not available for printing';
 
@@ -32977,6 +33329,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aAiSettingsPageLeaveOnForOpenaiOrVllm =>
       'Leave on for OpenAI or vLLM with a tool parser. Turn off if the gateway rejects tool choice.';
+
+  @override
+  String get aAiSettingsPagePetEnabled => 'AI companion on business panel';
+
+  @override
+  String get aAiSettingsPagePetEnabledHint =>
+      'When on, users can show the AI cat from chat settings. It stays hidden until they turn it on.';
+
+  @override
+  String get aAiSettingsPageAdminUnlimitedAccess =>
+      'Unlimited AI credits for system admins';
+
+  @override
+  String get aAiSettingsPageAdminUnlimitedAccessHint =>
+      'When off, system admins and support operators use the same daily, weekly, and monthly credit caps as other users. When on, their usage is unlimited and does not consume credits.';
 
   @override
   String aAiSkillsAdminPageP0OfficialSkillsAdded(String p0) {
@@ -36521,6 +36888,138 @@ class AppLocalizationsEn extends AppLocalizations {
       'A warehouse is required to record inventory';
 
   @override
+  String get openingBalWarehouseDocsTitle => 'Warehouse documents';
+
+  @override
+  String get openingBalWarehouseDocsQuestion =>
+      'Should warehouse documents also be created or updated for these products?';
+
+  @override
+  String get openingBalWarehouseDocsDraft => 'Draft';
+
+  @override
+  String get openingBalWarehouseDocsPosted => 'Posted';
+
+  @override
+  String get openingBalWarehouseDocsSkip => 'No';
+
+  @override
+  String get openingBalWarehouseDocsConfirm => 'Yes, save documents';
+
+  @override
+  String get openingBalRepairWarehouseButton => 'Post missing opening receipts';
+
+  @override
+  String get openingBalRepairWarehouseTooltip =>
+      'Creates posted warehouse receipts for opening quantities that never got a warehouse document. The opening-balance voucher and invoices are not changed.';
+
+  @override
+  String get openingBalRepairWarehouseTitle =>
+      'Post missing opening warehouse receipts';
+
+  @override
+  String get openingBalRepairWarehouseIntro =>
+      'The opening-balance voucher records accounting stock. Warehouse stock changes only when a warehouse receipt is posted. If warehouse documents were skipped when saving, or the voucher was finalized before this feature existed, accounting can show a quantity while warehouse stock is zero or negative.';
+
+  @override
+  String get openingBalRepairWarehouseDoes =>
+      'This action does not unfinalize the voucher and does not change sales invoices or existing issues. It only posts inbound receipts for the same quantity and warehouse as each opening-balance line, linked to this voucher.';
+
+  @override
+  String get openingBalRepairWarehouseDoesNot =>
+      'It does not record purchases, stock counts, or what is physically on the shelf. Run it once; a second run creates nothing if the opening receipts already exist.';
+
+  @override
+  String openingBalRepairWarehouseWillCreate(String p0) {
+    return 'Receipts to post ($p0)';
+  }
+
+  @override
+  String openingBalRepairWarehouseManualOverlap(String p0) {
+    return 'Manual or adjustment receipts already exist ($p0) — left unchecked to avoid doubling stock';
+  }
+
+  @override
+  String openingBalRepairWarehouseAlreadySynced(String p0) {
+    return 'Already have an opening receipt ($p0)';
+  }
+
+  @override
+  String openingBalRepairWarehouseSkipped(String p0) {
+    return 'Skipped ($p0)';
+  }
+
+  @override
+  String openingBalRepairWarehouseQtyP0P1(String p0, String p1) {
+    return 'Opening $p0 · missing warehouse receipt $p1';
+  }
+
+  @override
+  String get openingBalRepairWarehouseHasSales =>
+      'Has a posted sales/other warehouse document; that is expected and is not a reason to skip.';
+
+  @override
+  String get openingBalRepairWarehouseNothing =>
+      'Every product on this opening balance already has a linked warehouse receipt. Nothing to post.';
+
+  @override
+  String get openingBalRepairWarehouseConfirm => 'Post selected receipts';
+
+  @override
+  String get openingBalRepairWarehouseCancel => 'Cancel';
+
+  @override
+  String get openingBalRepairWarehouseSelectNone =>
+      'Select at least one product to post receipts.';
+
+  @override
+  String openingBalRepairWarehouseSuccessP0(String p0) {
+    return 'Posted opening warehouse receipts for $p0 product(s). Warehouse stock for those products is updated; accounting stock is unchanged.';
+  }
+
+  @override
+  String get openingBalRepairWarehouseSuccessNone =>
+      'No receipts were posted. Selected products already had opening warehouse receipts.';
+
+  @override
+  String openingBalRepairWarehouseFailedP0(String p0) {
+    return 'Could not post missing opening receipts: $p0';
+  }
+
+  @override
+  String get openingBalRepairWarehousePostedHint =>
+      'Accounting stock comes from this voucher. Warehouse stock comes only from posted warehouse documents. If they do not match, use “Post missing opening receipts”.';
+
+  @override
+  String get openingBalRepairWarehouseOverlapConfirm =>
+      'Selected products already have a posted manual or adjustment inbound. Posting an opening receipt will add warehouse stock again. Continue only if those receipts were not meant to replace this missing opening receipt.';
+
+  @override
+  String get openingBalRepairWarehouseSkipReasonNoTrack =>
+      'Inventory tracking is off';
+
+  @override
+  String get openingBalRepairWarehouseSkipReasonUnique =>
+      'Unique-item inventory is not filled from this repair';
+
+  @override
+  String get openingBalRepairWarehouseSkipReasonExceeds =>
+      'Linked opening receipts already exceed the voucher quantity';
+
+  @override
+  String get openingBalRepairWarehouseSkipReasonOther =>
+      'Cannot create an opening receipt for this product';
+
+  @override
+  String get openingBalSavedWithWarehouseDocs =>
+      'Saved and warehouse documents were updated';
+
+  @override
+  String openingBalSavedWithWarehouseSkippedP0(String p0) {
+    return 'Saved; $p0 product(s) were skipped for opening warehouse docs because they already have warehouse history';
+  }
+
+  @override
   String get openingBalSaved => 'Saved';
 
   @override
@@ -36542,7 +37041,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openingBalAllowedOnlyIfNoOtherAccounting =>
-      'Allowed only if no other accounting document was posted in this fiscal year besides the opening document. ';
+      'Allowed only if no invoice, receipt, payment, or manual document was posted in this fiscal year. Wallet top-ups and plugin purchases do not block this. ';
 
   @override
   String get openingBalOtherwiseTheSystemShowsAnError =>
@@ -42135,6 +42634,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stCntStartNew => 'Start new';
 
   @override
+  String get invDraftUnfinishedInvoice => 'Unfinished invoice';
+
+  @override
+  String get invDraftYouCanContinueTheSameInvoice =>
+      'You can continue the same invoice or start over.';
+
+  @override
+  String invDraftLastAutosaveP0YouCanContinue(String p0) {
+    return 'Last autosave: $p0\nYou can continue the same invoice or start over.';
+  }
+
+  @override
+  String get invDraftStartNew => 'Start new';
+
+  @override
+  String get rptExcludeYearEndClosingDocuments =>
+      'Exclude year-end closing entries';
+
+  @override
   String get stCntPleaseSelectTheCountDate => 'Please select the count date';
 
   @override
@@ -42591,6 +43109,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiSubUpgrade => 'Upgrade';
+
+  @override
+  String get aiSubUpgradeForHigherUsage => 'Upgrade for higher usage';
+
+  @override
+  String get aiSubUpgradeForHigherUsageBody =>
+      'You are on the free plan. Upgrade to raise the daily, weekly, and monthly limits.';
 
   @override
   String aiSubP0P1FeeMonth(String p0, String p1) {
@@ -43958,6 +44483,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get qsSetSelectTheWarehouseForQuickSales =>
       'Select the warehouse for quick sales';
+
+  @override
+  String get qsSetSelectTheProjectForQuickSales =>
+      'Invoices from this POS are tagged with this project (sales branch).';
 
   @override
   String get qsSetDefaultCashBox => 'Default cash box';
@@ -46531,6 +47060,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiChatUpgradePlan => 'Upgrade plan';
+
+  @override
+  String get aiChatUpgradeForHigherUsage => 'Upgrade for higher usage';
+
+  @override
+  String get aiChatUpgradeNearLimit =>
+      'You are close to the free plan limit. Upgrade for higher usage.';
+
+  @override
+  String get aiChatUpgradeQuotaReached =>
+      'The free plan limit is used up. Upgrade to continue.';
 
   @override
   String get aiChatInsufficientWalletBalance => 'Insufficient wallet balance';
@@ -53163,6 +53703,109 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tktEvReopened => 'Reopened';
 
   @override
+  String get tktEvBusinessGrantRequested => 'Business access requested';
+
+  @override
+  String get tktEvBusinessGrantApproved => 'Business access approved';
+
+  @override
+  String get tktEvBusinessGrantDenied => 'Business access denied';
+
+  @override
+  String get tktEvBusinessGrantRevoked => 'Business access revoked';
+
+  @override
+  String get supportBusinessAccessTitle => 'Business data for AI support';
+
+  @override
+  String get supportBusinessAccessHint =>
+      'If you allow it, support AI can read invoices and documents of the selected business to give more accurate help. You can revoke this later.';
+
+  @override
+  String get supportBusinessAccessEnable => 'Allow AI to read this business';
+
+  @override
+  String get supportBusinessAccessSelect => 'Business';
+
+  @override
+  String get supportBusinessAccessRequired =>
+      'Select a business to allow access';
+
+  @override
+  String get supportBusinessAccessNone => 'No business access';
+
+  @override
+  String supportBusinessAccessPending(String business) {
+    return 'Waiting for your approval to let AI read $business';
+  }
+
+  @override
+  String supportBusinessAccessActive(String business) {
+    return 'AI can read $business';
+  }
+
+  @override
+  String get supportBusinessAccessApprove => 'Allow';
+
+  @override
+  String get supportBusinessAccessDeny => 'Deny';
+
+  @override
+  String get supportBusinessAccessRevoke => 'Revoke access';
+
+  @override
+  String get supportBusinessAccessRequest => 'Request business access';
+
+  @override
+  String get supportBusinessAccessRequestHint =>
+      'Ask the customer to let AI read a business for this ticket.';
+
+  @override
+  String get supportBusinessAccessNoBusiness =>
+      'This user has no business to share.';
+
+  @override
+  String get supportBusinessAccessRequested =>
+      'Access requested. Waiting for the customer.';
+
+  @override
+  String get aiToolGetTicketBusinessAccess => 'Ticket business access';
+
+  @override
+  String get aiToolRequestTicketBusinessAccess =>
+      'Request ticket business access';
+
+  @override
+  String get aiToolGetTicketBusinessInfo => 'Ticket business info';
+
+  @override
+  String get aiToolSearchTicketInvoices => 'Search ticket invoices';
+
+  @override
+  String get aiToolGetTicketInvoiceDetails => 'Ticket invoice details';
+
+  @override
+  String get aiToolGetTicketInvoicesCount => 'Count ticket invoices';
+
+  @override
+  String get aiToolSearchTicketPersons => 'Search ticket persons';
+
+  @override
+  String get aiToolGetTicketCustomerInfo => 'Ticket customer info';
+
+  @override
+  String get aiToolGetTicketPersonBalance => 'Ticket person balance';
+
+  @override
+  String get aiToolGetTicketFinancialSummary => 'Ticket financial summary';
+
+  @override
+  String get aiToolSearchTicketDocuments => 'Search ticket documents';
+
+  @override
+  String get aiToolGetTicketDocumentDetails => 'Ticket document details';
+
+  @override
   String tktEvEventHistoryP0(String p0) {
     return 'Event history ($p0)';
   }
@@ -54377,7 +55020,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bizInvalidNationalIdExample =>
-      'Invalid national ID. Example: 1234567890';
+      'Invalid national/company ID. Natural: 10 digits, legal: 11 digits.';
 
   @override
   String get supportStatusActive => 'Active';
@@ -55028,4 +55671,1313 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quickLinkDefaultTitle => 'Link';
+
+  @override
+  String get aEmailSettingsPagePurpose => 'Mailbox purpose';
+
+  @override
+  String get aEmailSettingsPagePurposeTransactional =>
+      'System mail (transactional)';
+
+  @override
+  String get aEmailSettingsPagePurposeSupport => 'Support inbox';
+
+  @override
+  String get aEmailSettingsPageImapHost => 'IMAP host';
+
+  @override
+  String get aEmailSettingsPageImapPort => 'IMAP port';
+
+  @override
+  String get aEmailSettingsPageImapUsername => 'IMAP username';
+
+  @override
+  String get aEmailSettingsPageImapPassword => 'IMAP password';
+
+  @override
+  String get aEmailSettingsPageImapFolder => 'IMAP folder';
+
+  @override
+  String get aEmailSettingsPageImapUseSsl => 'IMAP SSL';
+
+  @override
+  String get aEmailSettingsPageVerifyTls => 'Verify TLS certificate';
+
+  @override
+  String get aEmailSettingsPageSupportMailbox =>
+      'Use this mailbox for support tickets';
+
+  @override
+  String get aEmailSettingsPagePollSeconds => 'Poll interval (seconds)';
+
+  @override
+  String get aEmailSettingsPageSkipLocalparts => 'Skip sender local-parts';
+
+  @override
+  String get aEmailSettingsPageSkipAddresses => 'Skip sender addresses';
+
+  @override
+  String get aEmailSettingsPageMaxAutoReplies => 'Max auto-replies per thread';
+
+  @override
+  String get aEmailSettingsPageMaxInboundDay =>
+      'Max inbound messages per sender per day';
+
+  @override
+  String get aEmailSettingsPageTestImap => 'Test IMAP';
+
+  @override
+  String get aEmailSettingsPagePollNow => 'Poll mailbox now';
+
+  @override
+  String get aEmailSettingsPageLastPoll => 'Last poll';
+
+  @override
+  String get aEmailSettingsPageSupportActivity => 'Recent support mail';
+
+  @override
+  String get aEmailSettingsPagePasswordOptionalOnEdit =>
+      'Leave blank to keep the current password';
+
+  @override
+  String get opEmailGuestInbox => 'Guest email';
+
+  @override
+  String get opEmailNoThreads => 'No unmatched email threads';
+
+  @override
+  String get opEmailReply => 'Send email reply';
+
+  @override
+  String get opEmailHandoff => 'Hold for a human';
+
+  @override
+  String get opEmailWaitingHuman => 'Waiting for a human';
+
+  @override
+  String get opEmailSourceEmail => 'Email';
+
+  @override
+  String get opEmailThreadClosedUseTicket =>
+      'This sender is a member. Reply on the ticket.';
+
+  @override
+  String get opEmailInbox => 'Inbox';
+
+  @override
+  String get opEmailSpam => 'Spam';
+
+  @override
+  String get opEmailAllowSender => 'Allow sender';
+
+  @override
+  String get opEmailMarkSpam => 'Mark as spam';
+
+  @override
+  String get opEmailSuppressedHint =>
+      'AI auto-reply is off for this sender. Mail is stored for review.';
+
+  @override
+  String get opEmailNoSpam => 'No spam emails';
+
+  @override
+  String get aiPetSlashCommand => '/pet';
+
+  @override
+  String get aiPetSlashDescription => 'Show or hide the AI companion';
+
+  @override
+  String get aiPetName => 'AI cat';
+
+  @override
+  String get aiPetStatusIdle => 'Ready when you are';
+
+  @override
+  String get aiPetStatusRunning => 'Working…';
+
+  @override
+  String get aiPetStatusNeedsInput => 'Needs your approval';
+
+  @override
+  String get aiPetStatusReady => 'Done — tap to open';
+
+  @override
+  String get aiPetStatusBlocked => 'Stopped or needs a retry';
+
+  @override
+  String get aiPetHide => 'Hide companion';
+
+  @override
+  String get aiPetShow => 'Show companion';
+
+  @override
+  String get aiPetWake => 'Show AI companion';
+
+  @override
+  String get aiPetCompose => 'Quick message';
+
+  @override
+  String get aiPetActivity => 'Activity';
+
+  @override
+  String get aiPetApprove => 'Approve write';
+
+  @override
+  String get aiPetOpenChat => 'Open chat';
+
+  @override
+  String get aiPetSettingsTitle => 'AI companion';
+
+  @override
+  String get aiPetSize => 'Size';
+
+  @override
+  String get aiPetMiniMode => 'Mini (no character animation)';
+
+  @override
+  String get aiPetVisible => 'Show companion while I work';
+
+  @override
+  String get aiPetVisibleHint =>
+      'The cat is hidden until you turn it on. It then sits in the corner of the screen, and you can hide it with the close button.';
+
+  @override
+  String get aiPetNoActivity => 'No active AI tasks';
+
+  @override
+  String get aiPetSendHint => 'Ask the assistant…';
+
+  @override
+  String get aiPetSend => 'Send';
+
+  @override
+  String get aiPetContinue => 'Continue';
+
+  @override
+  String get aiPetInsights => 'Business pulse';
+
+  @override
+  String get aiPetWorkingOn => 'Working on your request';
+
+  @override
+  String get aiPetNeedsApproval => 'Waiting for your approval';
+
+  @override
+  String get aiPetTaskReady => 'Finished — tap to review';
+
+  @override
+  String get aiPetTaskBlocked => 'Something went wrong';
+
+  @override
+  String get aiPetApproveFailed =>
+      'Could not approve this action. Open the chat to continue.';
+
+  @override
+  String get aiPetSendFailed => 'Could not send the message.';
+
+  @override
+  String get aiPetTeaserBubble =>
+      'Activate an AI plan so I can help with your books!';
+
+  @override
+  String get aiPetTeaserCta => 'Try AI';
+
+  @override
+  String get aiPetTeaserTooltip => 'Your AI companion is waiting';
+
+  @override
+  String get aiPetOtherAttention => 'Another conversation needs you';
+
+  @override
+  String get aSystemConfigurationPageShowUnverifiedContactReminder =>
+      'Show unverified email/mobile reminder';
+
+  @override
+  String get aSystemConfigurationPageShowUnverifiedContactReminderHint =>
+      'When on, users who have not verified their email or mobile see a message in the account and business panels. Tapping it opens the verification page.';
+
+  @override
+  String get unverifiedContactBannerBoth =>
+      'Please verify your email and mobile number. Tap here to continue.';
+
+  @override
+  String get unverifiedContactBannerEmail =>
+      'Please verify your email address. Tap here to continue.';
+
+  @override
+  String get unverifiedContactBannerMobile =>
+      'Please verify your mobile number. Tap here to continue.';
+
+  @override
+  String get aiDesktopWorkingBanner => 'AI is working with your desktop';
+
+  @override
+  String get aiDesktopStop => 'Stop';
+
+  @override
+  String get aiToolSearchUiLocations => 'Find in the app';
+
+  @override
+  String get aiToolGuideUser => 'On-screen guide';
+
+  @override
+  String get aiPetDismissTeaser => 'Hide this reminder';
+
+  @override
+  String get aiPetResetPosition => 'Reset position';
+
+  @override
+  String get aiPetTapHint =>
+      'Tap to open actions, drag to move, long-press for settings. Approvals open in chat.';
+
+  @override
+  String get docStudioTitle => 'Document design studio';
+
+  @override
+  String get docStudioOpen => 'Open document studio';
+
+  @override
+  String get docStudioCanvas => 'Canvas';
+
+  @override
+  String get docStudioStructure => 'Structure';
+
+  @override
+  String get docStudioProperties => 'Properties';
+
+  @override
+  String get docStudioElements => 'Elements';
+
+  @override
+  String get docStudioVariables => 'Variables for this report';
+
+  @override
+  String get docStudioAddHere => 'Add here';
+
+  @override
+  String get docStudioSearch => 'Search elements or fields';
+
+  @override
+  String get docStudioRow => 'Flex row';
+
+  @override
+  String get docStudioColumn => 'Flex column';
+
+  @override
+  String get docStudioGrid => 'Grid';
+
+  @override
+  String get docStudioText => 'Text';
+
+  @override
+  String get docStudioImage => 'Image';
+
+  @override
+  String get docStudioTable => 'Table';
+
+  @override
+  String get docStudioInsertVariable => 'Insert variable at cursor';
+
+  @override
+  String get docStudioUndo => 'Undo';
+
+  @override
+  String get docStudioRedo => 'Redo';
+
+  @override
+  String get docStudioDuplicate => 'Duplicate';
+
+  @override
+  String get docStudioDelete => 'Delete element';
+
+  @override
+  String get docStudioDrag => 'Drag element';
+
+  @override
+  String get docStudioEditText => 'Edit text on canvas';
+
+  @override
+  String get docStudioClose => 'Close';
+
+  @override
+  String get docStudioPreview => 'Preview';
+
+  @override
+  String get docStudioPdf => 'Download PDF';
+
+  @override
+  String get docStudioSample => 'Sample data';
+
+  @override
+  String get docStudioSampleLimitations =>
+      'The experimental studio uses sample data. Each design stays in this session while the studio is open. Permanent saving, live records, and multipage layout are unavailable in this version.';
+
+  @override
+  String get docStudioDesktop => 'Desktop';
+
+  @override
+  String get docStudioMobile => 'Mobile';
+
+  @override
+  String get docStudioWidth => 'Width (%)';
+
+  @override
+  String get docStudioGap => 'Gap (px)';
+
+  @override
+  String get docStudioFont => 'Font size (px)';
+
+  @override
+  String get docStudioAlignment => 'Alignment';
+
+  @override
+  String get docStudioStart => 'Start';
+
+  @override
+  String get docStudioCenter => 'Center';
+
+  @override
+  String get docStudioEnd => 'End';
+
+  @override
+  String get docStudioScope => 'Report type';
+
+  @override
+  String get docStudioRowFields => 'Current row';
+
+  @override
+  String get docStudioDocumentFields => 'Document or report';
+
+  @override
+  String get docStudioEmptyProperties =>
+      'Select an element to edit its properties.';
+
+  @override
+  String get docStudioNoMatches => 'No matching results.';
+
+  @override
+  String get docStudioDesktopOnly => 'Open the studio in a desktop browser.';
+
+  @override
+  String get docStudioRetry => 'Try again';
+
+  @override
+  String get docStudioBuyer => 'Buyer';
+
+  @override
+  String get docStudioSeller => 'Seller';
+
+  @override
+  String get docStudioInvoice => 'Invoice';
+
+  @override
+  String get docStudioItems => 'Items';
+
+  @override
+  String get docStudioLogo => 'Business logo';
+
+  @override
+  String get docStudioBuyerName => 'Buyer name';
+
+  @override
+  String get docStudioSellerName => 'Seller name';
+
+  @override
+  String get docStudioInvoiceNumber => 'Invoice number';
+
+  @override
+  String get docStudioItemName => 'Item name';
+
+  @override
+  String get docStudioQuantity => 'Quantity';
+
+  @override
+  String get docStudioLineTotal => 'Line amount';
+
+  @override
+  String get docStudioAddColumn => 'Add a table column';
+
+  @override
+  String get docStudioNoImage => 'Select an image field.';
+
+  @override
+  String get docStudioNoRows => 'Select a row field for the table.';
+
+  @override
+  String get docStudioEmptyCanvas => 'Add a container or element to start.';
+
+  @override
+  String get docStudioDone => 'Done';
+
+  @override
+  String get docStudioLayout => 'Layout';
+
+  @override
+  String get docStudioToggleStructure => 'Toggle structure panel';
+
+  @override
+  String get docStudioToggleProperties => 'Toggle properties panel';
+
+  @override
+  String get docStudioSuggested => 'Insert suggested layout';
+
+  @override
+  String get docStudioEmptyStructure => 'Elements appear here as you add them.';
+
+  @override
+  String get docStudioNewText => 'New text';
+
+  @override
+  String get docStudioChooseImage => 'Image field';
+
+  @override
+  String get docStudioCollection => 'Row collection';
+
+  @override
+  String get docStudioMoveUp => 'Move earlier';
+
+  @override
+  String get docStudioMoveDown => 'Move later';
+
+  @override
+  String get docStudioTablet => 'Tablet';
+
+  @override
+  String get docStudioViewport => 'Design viewport';
+
+  @override
+  String docStudioSource(String profile) {
+    return 'From $profile';
+  }
+
+  @override
+  String get docStudioLocalValue => 'Set for this viewport';
+
+  @override
+  String get docStudioInherit => 'Use inherited value';
+
+  @override
+  String get docStudioFontFamily => 'Font family';
+
+  @override
+  String get docStudioDefaultFont => 'Document default';
+
+  @override
+  String get docStudioFontVazirmatn => 'Vazirmatn';
+
+  @override
+  String get docStudioFontYekan => 'Yekan Bakh';
+
+  @override
+  String get docStudioDropInside => 'Inside container';
+
+  @override
+  String get docStudioDropBefore => 'Before element';
+
+  @override
+  String get docStudioDropAfter => 'After element';
+
+  @override
+  String get docStudioResizeColumns => 'Drag to resize columns';
+
+  @override
+  String get docStudioEmptyHint =>
+      'Use the plus button to add your first section, text, image, or table.';
+
+  @override
+  String get studioDesignCopy => 'Copy element';
+
+  @override
+  String get studioDesignPasteInside => 'Paste inside';
+
+  @override
+  String get studioDesignPasteBefore => 'Paste before';
+
+  @override
+  String get studioDesignPasteAfter => 'Paste after';
+
+  @override
+  String get studioDesignPasteStyle => 'Paste style';
+
+  @override
+  String get studioDesignStyle => 'Appearance';
+
+  @override
+  String get studioDesignBox => 'Size and spacing';
+
+  @override
+  String get studioDesignBackgroundGroup => 'Background and effects';
+
+  @override
+  String get studioDesignBorderGroup => 'Border and corners';
+
+  @override
+  String get studioDesignTypography => 'Typography';
+
+  @override
+  String get studioDesignSelection => 'Selected text';
+
+  @override
+  String get studioDesignSelectionHint =>
+      'Select a word or a variable in the canvas to style it.';
+
+  @override
+  String get studioDesignClearAppearance => 'Clear appearance';
+
+  @override
+  String get studioDesignDataFormat => 'Data format';
+
+  @override
+  String get studioDesignTableStyle => 'Table design';
+
+  @override
+  String get studioDesignCommon => 'Table defaults';
+
+  @override
+  String get studioDesignHeader => 'Header';
+
+  @override
+  String get studioDesignBody => 'Body';
+
+  @override
+  String get studioDesignStripe => 'Alternate rows';
+
+  @override
+  String get studioDesignRowRegion => 'Sample row';
+
+  @override
+  String get studioDesignColumnRegion => 'Column';
+
+  @override
+  String get studioDesignCellRegion => 'Cell pattern';
+
+  @override
+  String get studioDesignFooter => 'Totals footer';
+
+  @override
+  String get studioDesignFooterLabel => 'Total label';
+
+  @override
+  String get studioDesignFooterValue => 'Total value';
+
+  @override
+  String get studioDesignEmpty => 'Empty table';
+
+  @override
+  String get studioDesignRegion => 'Style target';
+
+  @override
+  String get studioDesignField => 'Variable';
+
+  @override
+  String get studioDesignFieldInText => 'Variable in text';
+
+  @override
+  String get studioDesignFooterField => 'Total source';
+
+  @override
+  String get studioDesignCellPattern => 'Cell text and variables';
+
+  @override
+  String get studioDesignCellInsert => 'Insert at end of cell pattern';
+
+  @override
+  String get studioDesignDatePattern => 'Date format';
+
+  @override
+  String get studioDesignCalendar => 'Calendar';
+
+  @override
+  String get studioDesignDecimals => 'Decimal places';
+
+  @override
+  String get studioDesignGrouped => 'Thousands separator';
+
+  @override
+  String get studioDesignPersianDigits => 'Persian digits';
+
+  @override
+  String get studioDesignCurrency => 'Record currency';
+
+  @override
+  String get studioDesignPrefix => 'Prefix';
+
+  @override
+  String get studioDesignSuffix => 'Suffix';
+
+  @override
+  String get studioDesignEmptyValue => 'Empty value text';
+
+  @override
+  String get studioDesignEmptyHide => 'Hide empty value';
+
+  @override
+  String get studioDesignTruth => 'True text';
+
+  @override
+  String get studioDesignFalsity => 'False text';
+
+  @override
+  String get studioDesignInherit => 'Inherited';
+
+  @override
+  String get studioDesignLocal => 'Custom values';
+
+  @override
+  String get studioDesignAllSides => 'All sides';
+
+  @override
+  String get studioDesignAllCorners => 'All corners';
+
+  @override
+  String get studioDesignHeight => 'Height';
+
+  @override
+  String get studioDesignMinWidth => 'Minimum width';
+
+  @override
+  String get studioDesignMaxWidth => 'Maximum width';
+
+  @override
+  String get studioDesignMinHeight => 'Minimum height';
+
+  @override
+  String get studioDesignMaxHeight => 'Maximum height';
+
+  @override
+  String get studioDesignSelf => 'Alignment in container';
+
+  @override
+  String get studioDesignJustify => 'Space distribution';
+
+  @override
+  String get studioDesignMarginTop => 'Top margin';
+
+  @override
+  String get studioDesignMarginRight => 'Right margin';
+
+  @override
+  String get studioDesignMarginBottom => 'Bottom margin';
+
+  @override
+  String get studioDesignMarginLeft => 'Left margin';
+
+  @override
+  String get studioDesignPaddingTop => 'Top padding';
+
+  @override
+  String get studioDesignPaddingRight => 'Right padding';
+
+  @override
+  String get studioDesignPaddingBottom => 'Bottom padding';
+
+  @override
+  String get studioDesignPaddingLeft => 'Left padding';
+
+  @override
+  String get studioDesignBackground => 'Background color';
+
+  @override
+  String get studioDesignBackgroundImage => 'Background image';
+
+  @override
+  String get studioDesignBackgroundSize => 'Image size';
+
+  @override
+  String get studioDesignBackgroundPosition => 'Image position';
+
+  @override
+  String get studioDesignBackgroundRepeat => 'Image repetition';
+
+  @override
+  String get studioDesignBorderStyle => 'Border type';
+
+  @override
+  String get studioDesignBorderColor => 'Border color';
+
+  @override
+  String get studioDesignBorderTop => 'Top border width';
+
+  @override
+  String get studioDesignBorderRight => 'Right border width';
+
+  @override
+  String get studioDesignBorderBottom => 'Bottom border width';
+
+  @override
+  String get studioDesignBorderLeft => 'Left border width';
+
+  @override
+  String get studioDesignRadiusTopLeft => 'Top-left radius';
+
+  @override
+  String get studioDesignRadiusTopRight => 'Top-right radius';
+
+  @override
+  String get studioDesignRadiusBottomRight => 'Bottom-right radius';
+
+  @override
+  String get studioDesignRadiusBottomLeft => 'Bottom-left radius';
+
+  @override
+  String get studioDesignOpacity => 'Opacity';
+
+  @override
+  String get studioDesignShadow => 'Box shadow';
+
+  @override
+  String get studioDesignFamily => 'Font family';
+
+  @override
+  String get studioDesignFallback => 'Fallback font';
+
+  @override
+  String get studioDesignSize => 'Font size';
+
+  @override
+  String get studioDesignWeight => 'Font weight';
+
+  @override
+  String get studioDesignItalic => 'Italic';
+
+  @override
+  String get studioDesignUnderline => 'Underline';
+
+  @override
+  String get studioDesignStrike => 'Strikethrough';
+
+  @override
+  String get studioDesignColor => 'Text color';
+
+  @override
+  String get studioDesignHighlight => 'Text highlight';
+
+  @override
+  String get studioDesignLineHeight => 'Line height';
+
+  @override
+  String get studioDesignLetterSpacing => 'Letter spacing';
+
+  @override
+  String get studioDesignWordSpacing => 'Word spacing';
+
+  @override
+  String get studioDesignParagraphBefore => 'Space before paragraph';
+
+  @override
+  String get studioDesignParagraphAfter => 'Space after paragraph';
+
+  @override
+  String get studioDesignIndent => 'Paragraph indent';
+
+  @override
+  String get studioDesignAlign => 'Text alignment';
+
+  @override
+  String get studioDesignDirection => 'Text direction';
+
+  @override
+  String get studioDesignWrap => 'Line wrapping';
+
+  @override
+  String get studioDesignBlock => 'Paragraph structure';
+
+  @override
+  String get studioDesignTransform => 'Letter case for Latin text';
+
+  @override
+  String get studioDesignTextShadow => 'Text shadow';
+
+  @override
+  String get studioDesignImageFit => 'Image fit';
+
+  @override
+  String get studioDesignTableLayout => 'Table width algorithm';
+
+  @override
+  String get studioDesignCollapse => 'Merge adjacent grid lines';
+
+  @override
+  String get studioDesignVertical => 'Vertical alignment';
+
+  @override
+  String get studioDesignTabular => 'Equal-width digits';
+
+  @override
+  String get studioDesignNegative => 'Negative text color';
+
+  @override
+  String get studioDesignColumnWidth => 'Column width or share';
+
+  @override
+  String get studioDesignColumnMode => 'Column width unit';
+
+  @override
+  String get studioDesignPrintShadow =>
+      'Shadows are shown on screen. The current PDF engine omits them.';
+
+  @override
+  String get studioDesignPreviewRegion => 'Selected table area';
+
+  @override
+  String get studioDesignSource => 'Record value';
+
+  @override
+  String get studioDesignJalali => 'Solar Hijri';
+
+  @override
+  String get studioDesignGregorian => 'Gregorian';
+
+  @override
+  String get studioDesignSlash => 'Year / month / day';
+
+  @override
+  String get studioDesignIso => 'Year-month-day';
+
+  @override
+  String get studioDesignStart => 'Start';
+
+  @override
+  String get studioDesignCenter => 'Center';
+
+  @override
+  String get studioDesignEnd => 'End';
+
+  @override
+  String get studioDesignStretch => 'Stretch';
+
+  @override
+  String get studioDesignBetween => 'Space between';
+
+  @override
+  String get studioDesignAround => 'Space around';
+
+  @override
+  String get studioDesignEvenly => 'Even spacing';
+
+  @override
+  String get studioDesignLeft => 'Left';
+
+  @override
+  String get studioDesignRight => 'Right';
+
+  @override
+  String get studioDesignTop => 'Top';
+
+  @override
+  String get studioDesignMiddle => 'Middle';
+
+  @override
+  String get studioDesignBottom => 'Bottom';
+
+  @override
+  String get studioDesignNone => 'None';
+
+  @override
+  String get studioDesignAuto => 'Automatic';
+
+  @override
+  String get studioDesignCover => 'Cover';
+
+  @override
+  String get studioDesignContain => 'Contain';
+
+  @override
+  String get studioDesignFill => 'Fill';
+
+  @override
+  String get studioDesignNoRepeat => 'No repeat';
+
+  @override
+  String get studioDesignRepeat => 'Repeat';
+
+  @override
+  String get studioDesignRepeatX => 'Repeat horizontally';
+
+  @override
+  String get studioDesignRepeatY => 'Repeat vertically';
+
+  @override
+  String get studioDesignSolid => 'Solid';
+
+  @override
+  String get studioDesignDashed => 'Dashed';
+
+  @override
+  String get studioDesignDotted => 'Dotted';
+
+  @override
+  String get studioDesignYekan => 'Yekan Bakh';
+
+  @override
+  String get studioDesignVazirmatn => 'Vazirmatn';
+
+  @override
+  String get studioDesignLatin => 'Latin default';
+
+  @override
+  String get studioDesignRtl => 'Right to left';
+
+  @override
+  String get studioDesignLtr => 'Left to right';
+
+  @override
+  String get studioDesignJustifyText => 'Justify';
+
+  @override
+  String get studioDesignNormal => 'Natural wrap';
+
+  @override
+  String get studioDesignPreserve => 'Preserve spaces and lines';
+
+  @override
+  String get studioDesignBreak => 'Wrap long words';
+
+  @override
+  String get studioDesignSingle => 'Single line';
+
+  @override
+  String get studioDesignEllipsis => 'Single line with ellipsis';
+
+  @override
+  String get studioDesignHeading => 'Heading';
+
+  @override
+  String get studioDesignParagraph => 'Paragraph';
+
+  @override
+  String get studioDesignNumbered => 'Numbered list';
+
+  @override
+  String get studioDesignBulleted => 'Bulleted list';
+
+  @override
+  String get studioDesignUppercase => 'Uppercase';
+
+  @override
+  String get studioDesignLowercase => 'Lowercase';
+
+  @override
+  String get studioDesignFixed => 'Fixed pixels';
+
+  @override
+  String get studioDesignRatio => 'Relative share';
+
+  @override
+  String get studioDesignColorHint => 'Hex color';
+
+  @override
+  String get studioDesignNumberHint => 'Enter a valid value';
+
+  @override
+  String get studioDesignOn => 'On';
+
+  @override
+  String get studioDesignOff => 'Off';
+
+  @override
+  String get studioDesignMoveEarlier => 'Move column earlier';
+
+  @override
+  String get studioDesignMoveLater => 'Move column later';
+
+  @override
+  String get docStudioPersistenceLimitations =>
+      'The studio uses sample data. Saved designs open in this business and document type. Live records, default printing, and multipage layout are unavailable in this version.';
+
+  @override
+  String get docStudioUntitled => 'Untitled design';
+
+  @override
+  String get docStudioNewDesign => 'New design';
+
+  @override
+  String get docStudioOpenSaved => 'Open saved design';
+
+  @override
+  String get docStudioSaveDesign => 'Save design';
+
+  @override
+  String get docStudioDesignName => 'Design name';
+
+  @override
+  String get docStudioNoSavedDesigns =>
+      'There are no saved designs for this document type.';
+
+  @override
+  String get docStudioUnsaved => 'Unsaved changes';
+
+  @override
+  String get docStudioDiscardQuestion =>
+      'This design has unsaved changes. Discard them?';
+
+  @override
+  String get docStudioDiscard => 'Discard changes';
+
+  @override
+  String get docStudioSaved => 'Design saved.';
+
+  @override
+  String get docStudioRetryNewerChanges =>
+      'The design was recovered. Save again to store your latest changes.';
+
+  @override
+  String get docStudioSaveConflict =>
+      'A newer version was saved. Your edits are still on the canvas. Open the design again to see the latest version.';
+
+  @override
+  String get docStudioSaveForbidden =>
+      'You need permission to edit report templates to access studio designs.';
+
+  @override
+  String get docStudioSaveFailed =>
+      'The design could not be saved. Your edits are still on the canvas. Check your connection or permissions and try again.';
+
+  @override
+  String get docStudioOpenFailed =>
+      'Saved designs could not be opened. The current design remains on the canvas.';
+
+  @override
+  String get docStudioUnsupportedDesign =>
+      'This design version is unsupported. The saved design has been preserved.';
+
+  @override
+  String get docStudioInvalidDesign =>
+      'The design has an invalid structure. The saved design has been preserved.';
+
+  @override
+  String get aiExecSovereign => 'Unattended';
+
+  @override
+  String get aiExecSovereignDescription =>
+      'Runs every allowed change directly, without asking for approval';
+
+  @override
+  String get aiChatEnableSovereignMode => 'Enable unattended mode';
+
+  @override
+  String get aiChatSovereignModeWarning =>
+      'In this mode the assistant applies every allowed change, including deletes and sends, without asking you.\n\nContinue?';
+
+  @override
+  String get aiThrdSovereignModeIsOn =>
+      'Unattended mode is on — every allowed change runs without approval.';
+
+  @override
+  String get aiChatWebSearchOn => 'Internet search is on';
+
+  @override
+  String get aiChatWebSearchOff => 'Internet search is off';
+
+  @override
+  String get aiChatBusySendLabel => 'Sending while the assistant works';
+
+  @override
+  String get aiChatBusySendQueue => 'Queue';
+
+  @override
+  String get aiChatBusySendSteer => 'Send into the current work';
+
+  @override
+  String get aiChatMessageQueued =>
+      'The message is queued until the current work finishes.';
+
+  @override
+  String get messengerLinkPromptTitle => 'Connect Telegram or Bale';
+
+  @override
+  String get messengerLinkPromptMessage =>
+      'Your account is not connected to a bot yet. Connect Telegram or Bale to receive alerts and use the assistant there.';
+
+  @override
+  String get messengerLinkPromptLater => 'Later';
+
+  @override
+  String get messengerLinkPromptDontShowAgain => 'Don\'t show again';
+
+  @override
+  String get messengerLinkPromptOpenBot => 'Open bot';
+
+  @override
+  String get messengerLinkPromptWaiting =>
+      'Waiting for the connection to finish…';
+
+  @override
+  String get messengerLinkPromptNewLink => 'Create a new link';
+
+  @override
+  String get messengerLinkPromptBack => 'Back';
+
+  @override
+  String get messengerLinkPromptSettingTitle =>
+      'Remind me to connect Telegram or Bale';
+
+  @override
+  String get messengerLinkPromptSettingHint =>
+      'When on, the app asks you to connect a bot each time it opens if neither Telegram nor Bale is linked.';
+
+  @override
+  String get aSystemConfigurationPageShowMessengerLinkPrompt =>
+      'Show messenger connection prompt';
+
+  @override
+  String get aSystemConfigurationPageShowMessengerLinkPromptHint =>
+      'When on, users who have not connected Telegram or Bale see a dialog each time they open the app. Users can turn the reminder off for themselves.';
+
+  @override
+  String get docStudioDesignTab => 'Design';
+
+  @override
+  String get docStudioHtmlTab => 'HTML code';
+
+  @override
+  String get docStudioVisualSource => 'Visual design';
+
+  @override
+  String get docStudioCustomHtml => 'Custom HTML';
+
+  @override
+  String get docStudioCopyHtml => 'Copy all code';
+
+  @override
+  String get docStudioHtmlCopyFailed =>
+      'Automatic copying failed. Select and copy the code.';
+
+  @override
+  String get docStudioHtmlFromVisual => 'Use visual output';
+
+  @override
+  String get docStudioHtmlReplaceQuestion =>
+      'Replace the custom HTML with the visual output?';
+
+  @override
+  String get docStudioVisualHtmlHint =>
+      'Edit the code for this design, then choose Apply or return to Design. Variables appear inside double curly braces.';
+
+  @override
+  String get docStudioCustomHtmlHint =>
+      'Write HTML and inline CSS here. View the result in Design. Template variables, scripts, external resources and PDF are unavailable in this mode.';
+
+  @override
+  String get docStudioEmptyHtml =>
+      'Enter code in the HTML code tab to see the design.';
+
+  @override
+  String get studioStyleRowReverse => 'Reverse row';
+
+  @override
+  String get studioStyleColumnReverse => 'Reverse column';
+
+  @override
+  String get studioStyleFlexContainer => 'Flex container';
+
+  @override
+  String get studioStyleFlexChild => 'Flex item';
+
+  @override
+  String get studioStyleAlignItems => 'Cross-axis alignment';
+
+  @override
+  String get studioStyleAlignContent => 'Wrapped line alignment';
+
+  @override
+  String get studioStyleFlexWrap => 'Wrap';
+
+  @override
+  String get studioStyleNowrap => 'Single line';
+
+  @override
+  String get studioStyleWrapLines => 'Wrap lines';
+
+  @override
+  String get studioStyleWrapReverse => 'Wrap in reverse';
+
+  @override
+  String get studioStyleRowGap => 'Row gap';
+
+  @override
+  String get studioStyleColumnGap => 'Column gap';
+
+  @override
+  String get studioStyleFlexBasis => 'Basis (auto, content, px or %)';
+
+  @override
+  String get studioStyleFlexGrow => 'Grow';
+
+  @override
+  String get studioStyleFlexShrink => 'Shrink';
+
+  @override
+  String get studioStyleOrder => 'Display order';
+
+  @override
+  String get studioStyleSizeContent => 'Content size';
+
+  @override
+  String get studioStyleSizeFill => 'Fill remaining space';
+
+  @override
+  String get studioStyleSizeManual => 'Manual size';
+
+  @override
+  String get studioStyleFlexSize => 'Sizing preset';
+
+  @override
+  String get studioStyleDouble => 'Double';
+
+  @override
+  String get studioStyleLinkEdges => 'Link values';
+
+  @override
+  String get studioStyleUnlinkEdges => 'Unlink values';
+
+  @override
+  String get studioStyleShadowColor => 'Shadow color (#RRGGBBAA for opacity)';
+
+  @override
+  String get studioStyleShadowX => 'Horizontal shadow offset';
+
+  @override
+  String get studioStyleShadowY => 'Vertical shadow offset';
+
+  @override
+  String get studioStyleShadowSpread => 'Shadow spread';
+
+  @override
+  String get studioStyleRowDivider => 'Row divider';
+
+  @override
+  String get studioStyleHeaderDivider => 'Header divider';
+
+  @override
+  String get studioStyleBorderTopStyle => 'Top border style';
+
+  @override
+  String get studioStyleBorderTopColor => 'Top border color';
+
+  @override
+  String get studioStyleBorderRightStyle => 'Right border style';
+
+  @override
+  String get studioStyleBorderRightColor => 'Right border color';
+
+  @override
+  String get studioStyleBorderBottomStyle => 'Bottom border style';
+
+  @override
+  String get studioStyleBorderBottomColor => 'Bottom border color';
+
+  @override
+  String get studioStyleBorderLeftStyle => 'Left border style';
+
+  @override
+  String get studioStyleBorderLeftColor => 'Left border color';
+
+  @override
+  String studioStyleHtmlError(String detail) {
+    return 'Invalid block or property: $detail';
+  }
+
+  @override
+  String get studioStyleShadowOpacity => 'Shadow opacity (%)';
 }

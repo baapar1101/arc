@@ -42,6 +42,8 @@ class AIChatHomeView extends StatelessWidget {
   final VoidCallback? onCreditUpgrade;
   final String executionMode;
   final ValueChanged<String>? onExecutionModeChanged;
+  final bool webSearchEnabled;
+  final ValueChanged<bool>? onWebSearchEnabledChanged;
   final List<AIVoiceModelItem> sttModels;
   final List<AIVoiceModelItem> ttsModels;
   final String? selectedSttCode;
@@ -49,6 +51,8 @@ class AIChatHomeView extends StatelessWidget {
   final ValueChanged<String>? onSttChanged;
   final ValueChanged<String>? onTtsChanged;
   final VoidCallback? onAttach;
+  final VoidCallback? onCapture;
+  final bool hasAttachments;
   final Widget? attachmentsBar;
 
   AIChatHomeView({
@@ -83,6 +87,8 @@ class AIChatHomeView extends StatelessWidget {
     this.onCreditUpgrade,
     this.executionMode = AIExecutionMode.analyzer,
     this.onExecutionModeChanged,
+    this.webSearchEnabled = true,
+    this.onWebSearchEnabledChanged,
     this.sttModels = const [],
     this.ttsModels = const [],
     this.selectedSttCode,
@@ -90,6 +96,8 @@ class AIChatHomeView extends StatelessWidget {
     this.onSttChanged,
     this.onTtsChanged,
     this.onAttach,
+    this.onCapture,
+    this.hasAttachments = false,
     this.attachmentsBar,
   }) : suggestions = suggestions ?? defaultAIChatSuggestions();
 
@@ -156,6 +164,8 @@ class AIChatHomeView extends StatelessWidget {
                               dictateBusy: dictateBusy,
                               onStopVoice: onStopVoice,
                               onAttach: canUseAi ? onAttach : null,
+                              onCapture: canUseAi ? onCapture : null,
+                              hasAttachments: hasAttachments,
                               availableModels: availableModels,
                               selectedModelCode: selectedModelCode,
                               modelsLoading: modelsLoading,
@@ -163,6 +173,8 @@ class AIChatHomeView extends StatelessWidget {
                               modelPricingHint: modelPricingHint,
                               executionMode: executionMode,
                               onExecutionModeChanged: onExecutionModeChanged,
+                              webSearchEnabled: webSearchEnabled,
+                              onWebSearchEnabledChanged: onWebSearchEnabledChanged,
                               sttModels: sttModels,
                               ttsModels: ttsModels,
                               selectedSttCode: selectedSttCode,

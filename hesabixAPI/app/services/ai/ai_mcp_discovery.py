@@ -11,6 +11,7 @@ from app.services.ai.ai_write_guard import is_readonly_function
 
 WRITE_SCOPE = "ai:tools:write"
 AGENT_TOOL_NAME = "ask_hesabix_agent"
+CLIENT_ONLY_TOOLS = frozenset({"guide_user"})
 _TOKEN_RE = re.compile(r"[A-Za-z0-9_]+|[\u0600-\u06FF]+")
 
 
@@ -51,6 +52,7 @@ def mcp_visible_definitions(
         and not getattr(function, "deprecated", False)
         and function.business_context_required
         and bool(function.allowed_roles & business_roles)
+        and str((item.get("function") or {}).get("name", "")) not in CLIENT_ONLY_TOOLS
     ]
     allowed_tools = getattr(ctx, "mcp_tool_permissions", None)
     if allowed_tools is not None:

@@ -577,6 +577,14 @@ class Hesabix_V2_Mapper
 		$fee_adjustment_tax = 0.0;
 		$db_service = new Hesabix_V2_DB_Service();
 		$warehouse_id = Hesabix_V2_Invoice_Warehouse_Service::resolve_warehouse_id_for_order($order);
+		$excluded_line_net = '0';
+		$excluded_line_tax = '0';
+		$excluded_line_count = 0;
+		$included_line_count = 0;
+		$excluded_line_notes = array();
+		$invoice_line_policy = class_exists('Hesabix_V2_Product_Sync_Policy')
+			? Hesabix_V2_Product_Sync_Policy::invoice_line_policy()
+			: 'omit_reduce_totals';
 
 		// Add order items (فرمت API حسابیکس: lines[].product_id, quantity, extra_info)
 		foreach ($order->get_items() as $item) {
@@ -584,6 +592,23 @@ class Hesabix_V2_Mapper
 			if (!$product) {
 				continue;
 			}
+
+			if (class_exists('Hesabix_V2_Product_Sync_Policy') && !Hesabix_V2_Product_Sync_Policy::allows_invoice_line($product)) {
+				$line_net = Hesabix_V2_Decimal::multiply($item->get_total(), $f);
+				$line_tax = Hesabix_V2_Decimal::multiply($item->get_total_tax(), $f);
+				$excluded_line_net = Hesabix_V2_Decimal::add($excluded_line_net, $line_net);
+				$excluded_line_tax = Hesabix_V2_Decimal::add($excluded_line_tax, $line_tax);
+				$excluded_line_count++;
+				$excluded_line_notes[] = array(
+					'wc_product_id' => (int) $item->get_product_id(),
+					'wc_variation_id' => (int) $item->get_variation_id(),
+					'name' => method_exists($product, 'get_name') ? (string) $product->get_name() : '',
+					'net' => $line_net,
+					'tax' => $line_tax,
+				);
+				continue;
+			}
+			$included_line_count++;
 
 			$variation_id = absint($item->get_variation_id());
 			$parent_id = absint($item->get_product_id());
@@ -711,6 +736,18 @@ class Hesabix_V2_Mapper
 			$lines[] = $line_row;
 		}
 
+		if ($excluded_line_count > 0 && ($invoice_line_policy === 'skip_order' || $included_line_count < 1)) {
+			$skip_message = $included_line_count < 1
+				? __('همگام‌سازی فاکتور انجام نشد — همهٔ کالاهای این سفارش از حسابداری حسابیکس مستثنی شده‌اند.', 'hesabix-v2')
+				: __('همگام‌سازی فاکتور انجام نشد — سفارش شامل کالای مستثنی از حسابداری است (سیاست تنظیمات: رد کل سفارش).', 'hesabix-v2');
+			return array(
+				'_hesabix_skip_invoice' => true,
+				'_hesabix_skip_code' => $included_line_count < 1 ? 'all_lines_excluded' : 'mixed_excluded_skip_order',
+				'_hesabix_skip_message' => $skip_message,
+				'_hesabix_excluded_lines' => $excluded_line_notes,
+			);
+		}
+
 		// هزینه حمل و نقل
 		if ($order->get_shipping_total() > 0) {
 			$ship_total = Hesabix_V2_Decimal::multiply($order->get_shipping_total(), $f);
@@ -796,6 +833,17 @@ class Hesabix_V2_Mapper
 		$order_total = Hesabix_V2_Decimal::money(Hesabix_V2_Decimal::multiply($order->get_total(), $f), $money_policy);
 		$order_tax = Hesabix_V2_Decimal::money(Hesabix_V2_Decimal::multiply($order->get_total_tax(), $f), $money_policy);
 		$order_discount = Hesabix_V2_Decimal::money(Hesabix_V2_Decimal::multiply($order->get_discount_total(), $f), $money_policy);
+		if ($excluded_line_count > 0) {
+			$excluded_gross = Hesabix_V2_Decimal::add($excluded_line_net, $excluded_line_tax);
+			$order_total = Hesabix_V2_Decimal::money(Hesabix_V2_Decimal::subtract($order_total, $excluded_gross), $money_policy);
+			$order_tax = Hesabix_V2_Decimal::money(Hesabix_V2_Decimal::subtract($order_tax, $excluded_line_tax), $money_policy);
+			if ((float) $order_total < 0) {
+				$order_total = Hesabix_V2_Decimal::money('0', $money_policy);
+			}
+			if ((float) $order_tax < 0) {
+				$order_tax = Hesabix_V2_Decimal::money('0', $money_policy);
+			}
+		}
 
 		$target_net_rounded = $order_total;
 		$adjustments_net = Hesabix_V2_Decimal::add($shipping_adjustment_net, $fee_adjustment_net);
@@ -894,6 +942,9 @@ class Hesabix_V2_Mapper
 		);
 		if (!empty($invoice_adjustments)) {
 			$payload['extra_info']['invoice_adjustments'] = $invoice_adjustments;
+		}
+		if (!empty($excluded_line_notes)) {
+			$payload['extra_info']['excluded_wc_lines'] = $excluded_line_notes;
 		}
 
 		$tag_ids = Hesabix_V2_Invoice_Helper::resolve_invoice_tag_ids();

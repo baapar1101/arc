@@ -36,6 +36,9 @@ def _fanout_process_sid() -> str:
 
 def _set_main_loop(loop: asyncio.AbstractEventLoop) -> None:
     _main_loop_holder["loop"] = loop
+    from app.services.realtime import set_main_event_loop
+
+    set_main_event_loop(loop)
 
 
 def _publish_raw(envelope: Dict[str, Any]) -> None:

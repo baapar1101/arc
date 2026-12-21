@@ -63,7 +63,11 @@ class _AIReasoningPanelState extends State<AIReasoningPanel>
   @override
   void initState() {
     super.initState();
-    _expanded = widget.initiallyExpanded || widget.keepExpanded;
+    // Keep the conversation focused on the answer. Live progress remains
+    // available on demand, while non-compact planning surfaces retain their
+    // existing expanded behavior when explicitly requested.
+    _expanded = !widget.compact &&
+        (widget.initiallyExpanded || widget.keepExpanded);
     _pulseCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
@@ -76,13 +80,13 @@ class _AIReasoningPanelState extends State<AIReasoningPanel>
   @override
   void didUpdateWidget(covariant AIReasoningPanel oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!_userControlledExpansion && !widget.keepExpanded) {
+    if (!_userControlledExpansion && !widget.compact && !widget.keepExpanded) {
       if (_hasActiveStep) {
         _expanded = true;
       } else if (!widget.initiallyExpanded) {
         _expanded = false;
       }
-    } else if (widget.keepExpanded && !_userControlledExpansion) {
+    } else if (!widget.compact && widget.keepExpanded && !_userControlledExpansion) {
       _expanded = true;
     }
     if (_hasActiveStep && !_pulseCtrl.isAnimating) {
@@ -191,7 +195,9 @@ class _AIReasoningPanelState extends State<AIReasoningPanel>
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      title,
+                      _hasActiveStep
+                          ? l10n.aiStatusThinking
+                          : title,
                       style: theme.textTheme.labelLarge?.copyWith(
                         color: scheme.primary,
                         fontWeight: FontWeight.w600,
@@ -208,7 +214,9 @@ class _AIReasoningPanelState extends State<AIReasoningPanel>
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
-                      '$detailCount',
+                      widget.compact
+                          ? l10n.aiTraceStepsHeader(detailCount)
+                          : '$detailCount',
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: scheme.primary,
                         fontWeight: FontWeight.w700,

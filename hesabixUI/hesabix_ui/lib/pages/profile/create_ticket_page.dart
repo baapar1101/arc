@@ -6,6 +6,8 @@ import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/support_service.dart';
 import 'package:hesabix_ui/services/support_tickets_public_config.dart';
 import 'package:hesabix_ui/models/support_models.dart';
+import 'package:hesabix_ui/models/business_dashboard_models.dart';
+import 'package:hesabix_ui/services/business_dashboard_service.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/responsive_helper.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
@@ -37,6 +39,9 @@ class _CreateTicketPageState extends State<CreateTicketPage> {
   String? _error;
   bool _supportBlocked = false;
   String _supportBlockedMessage = '';
+  bool _grantBusinessAccess = false;
+  List<BusinessWithPermission> _businesses = [];
+  BusinessWithPermission? _selectedGrantBusiness;
 
   @override
   void initState() {
@@ -127,10 +132,19 @@ class _CreateTicketPageState extends State<CreateTicketPage> {
       }
       final categories = await _supportService.getCategories();
       final priorities = await _supportService.getPriorities();
+      List<BusinessWithPermission> businesses = [];
+      try {
+        businesses = await BusinessDashboardService(ApiClient()).getUserBusinesses();
+        businesses = businesses.where((item) => !item.isDeleted).toList();
+      } catch (_) {
+        businesses = [];
+      }
       
       setState(() {
         _categories = categories;
         _priorities = priorities;
+        _businesses = businesses;
+        _selectedGrantBusiness = businesses.length == 1 ? businesses.first : _selectedGrantBusiness;
         _isLoading = false;
       });
     } catch (e) {
@@ -143,9 +157,9 @@ class _CreateTicketPageState extends State<CreateTicketPage> {
   }
 
   Future<void> _submitTicket() async {
+    final t = appL10n();
     if (!_formKey.currentState!.validate()) return;
     if (_selectedCategory == null || _selectedPriority == null) {
-      final t = appL10n();
       _showOverlayMessage(
         t.pleaseSelectCategoryAndPriority,
         SemanticColorResolver.negative(context),
@@ -160,24 +174,25 @@ class _CreateTicketPageState extends State<CreateTicketPage> {
     });
 
     try {
+      if (_grantBusinessAccess && _selectedGrantBusiness == null) {
+        _showOverlayMessage(
+          t.supportBusinessAccessRequired,
+          SemanticColorResolver.negative(context),
+          const Duration(seconds: 3),
+        );
+        setState(() => _isSubmitting = false);
+        return;
+      }
       final request = CreateTicketRequest(
         title: _titleController.text.trim(),
         description: _descriptionController.text.trim(),
         categoryId: _selectedCategory!.id,
         priorityId: _selectedPriority!.id,
+        grantBusinessId: _grantBusinessAccess ? _selectedGrantBusiness?.id : null,
       );
 
       await _supportService.createTicket(request);
-      
-      if (mounted) {
-        final t = appL10n();
-        _showOverlayMessage(
-          t.ticketCreatedSuccessfully,
-          SemanticColorResolver.positive(context),
-          const Duration(seconds: 2),
-        );
-        Navigator.pop(context, true);
-      }
+      if (mounted) context.pop(true);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -419,6 +434,8 @@ class _CreateTicketPageState extends State<CreateTicketPage> {
                       
                       // Description Field (Full Width)
                       _buildDescriptionField(theme, t),
+                      const SizedBox(height: 20),
+                      _buildBusinessAccessField(theme, t),
                       const SizedBox(height: 32),
                       
             // Submit Button
@@ -652,6 +669,52 @@ class _CreateTicketPageState extends State<CreateTicketPage> {
             return null;
           },
         ),
+      ],
+    );
+  }
+
+  Widget _buildBusinessAccessField(ThemeData theme, AppLocalizations t) {
+    if (_businesses.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          value: _grantBusinessAccess,
+          title: Text(t.supportBusinessAccessEnable),
+          subtitle: Text(t.supportBusinessAccessHint),
+          onChanged: (value) {
+            setState(() {
+              _grantBusinessAccess = value;
+              if (value && _selectedGrantBusiness == null && _businesses.length == 1) {
+                _selectedGrantBusiness = _businesses.first;
+              }
+            });
+          },
+        ),
+        if (_grantBusinessAccess) ...[
+          const SizedBox(height: 8),
+          DropdownButtonFormField<BusinessWithPermission>(
+            initialValue: _selectedGrantBusiness,
+            decoration: InputDecoration(
+              labelText: t.supportBusinessAccessSelect,
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            items: [
+              for (final business in _businesses)
+                DropdownMenuItem(value: business, child: Text(business.name)),
+            ],
+            onChanged: (value) => setState(() => _selectedGrantBusiness = value),
+            validator: (value) {
+              if (_grantBusinessAccess && value == null) {
+                return t.supportBusinessAccessRequired;
+              }
+              return null;
+            },
+          ),
+        ],
       ],
     );
   }

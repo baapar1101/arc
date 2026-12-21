@@ -134,6 +134,18 @@ msgstr "تم حذف إعداد البريد الإلكتروني بنجاح"
 msgid "Email configuration not found"
 msgstr "إعداد البريد الإلكتروني غير موجود"
 
+msgid "IMAP host is required for support mailbox"
+msgstr "مضيف IMAP مطلوب لصندوق دعم البريد"
+
+msgid "SMTP password is required"
+msgstr "كلمة مرور SMTP مطلوبة"
+
+msgid "THREAD_NOT_FOUND"
+msgstr "خيط البريد غير موجود"
+
+msgid "USE_TICKET_REPLY"
+msgstr "هذا المرسل عضو. أجب على التذكرة."
+
 msgid "Configuration name already exists"
 msgstr "اسم الإعداد مستخدم مسبقًا"
 
@@ -3222,7 +3234,7 @@ msgid "GATEWAY_DISABLED"
 msgstr "بوابة الدفع معطّلة"
 
 msgid "GATEWAY_INIT_FAILED"
-msgstr "تعذّر إنشاء معاملة في زارين بال"
+msgstr "تعذّر إنشاء معاملة في بوابة الدفع"
 
 msgid "GATEWAY_NOT_CONFIGURED"
 msgstr "يلزم اختيار بوابة لتفعيل الخدمة"
@@ -4414,6 +4426,9 @@ msgstr "فشل إنشاء مستند ميزان الافتتاح"
 
 msgid "OPENING_BALANCE_DATE_OUTSIDE_FISCAL_YEAR"
 msgstr "يجب أن يكون تاريخ مستند ميزان الافتتاح ضمن فترة السنة المالية (من تاريخ البداية إلى النهاية)"
+
+msgid "OPENING_BALANCE_TEMPORARY_ACCOUNT"
+msgstr "لا يُسمح بحسابات الأرباح والخسائر المؤقتة في رصيد الافتتاح"
 
 msgid "OPENING_BALANCE_NOT_FOR_SERVICE"
 msgstr "تسجيل الكمية الأولية مسموح للسلع فقط"
@@ -5964,7 +5979,7 @@ msgid "QUICK_SALE_CHANGE_ALLOCATION_INVALID"
 msgstr "صف المرتجع {detail} غير صالح"
 
 msgid "QUOTA_EXCEEDED"
-msgstr "نفدت الحصة المجانية. المتبقي: {detail} رمز"
+msgstr "نفدت حصة هذه الخطة. المتبقي: {credits_remaining} رصيد. انتظر إعادة التعيين أو قم بالترقية."
 
 msgid "RUN_NOT_EDITABLE"
 msgstr "تشغيل الرواتب في الحالة {detail} غير قابل للتحرير."
@@ -8847,7 +8862,7 @@ msgid "BALE_LINK_INVALID"
 msgstr "⛔ هذا الرابط غير صالح أو منتهٍ. أنشئ رابطًا جديدًا من التطبيق."
 
 msgid "BALE_LINKED_OK"
-msgstr "✅ تم ربط حساب Bale الخاص بك."
+msgstr "✅ تم ربط حساب Bale الخاص بك.\n\n👋 مرحباً! أنا مساعدك للذكاء الاصطناعي.\n\nاستخدم القائمة الرئيسية للبدء:"
 
 msgid "BALE_USER_NOT_FOUND_UNLINK"
 msgstr "لم يُعثر على مستخدم لهذا الاتصال."
@@ -11426,3 +11441,48 @@ msgstr "المرشّح '{prop}' غير مسموح لكيان entity '{entity}'. 
 msgid "AI_VE_b7e41c90a2d5"
 msgstr "عبارة بحث قاعدة المعرفة مطلوبة"
 
+
+msgid "PET_PHASE_GATHER_CONTEXT"
+msgstr "يقرأ حساباتك"
+
+msgid "PET_PHASE_AGENT_LOOP"
+msgstr "يعمل الآن"
+
+msgid "PET_PHASE_SYNTHESIZE"
+msgstr "يكتب الإجابة"
+
+msgid "PET_PHASE_PERSIST"
+msgstr "يحفظ"
+
+msgid "PET_PHASE_DONE"
+msgstr "اكتمل"
+
+msgid "PET_PHASE_ERROR"
+msgstr "توقف"
+
+msgid "PET_PHASE_INTERRUPTED"
+msgstr "متوقف"
+
+msgid "PET_ALERT_NO_SALES_TODAY_TITLE"
+msgstr "لم تُسجَّل فواتير مبيعات اليوم بعد"
+
+msgid "PET_ALERT_NO_SALES_TODAY_MSG"
+msgstr "كانت لديك مبيعات خلال 7 أيام؛ راجع حالة اليوم."
+
+msgid "PET_ALERT_HIGH_RECEIVABLES_TITLE"
+msgstr "ذمم العملاء مرتفعة"
+
+msgid "PET_ALERT_HIGH_RECEIVABLES_MSG"
+msgstr "إجمالي المستحق: {amount}"
+
+msgid "PET_ALERT_CRITICAL_STOCK_TITLE"
+msgstr "{count} أصناف تحتاج إعادة تموين"
+
+msgid "PET_ALERT_CRITICAL_STOCK_MSG"
+msgstr "وصلت عدة منتجات لنقطة إعادة الطلب أو نفدت."
+
+msgid "PET_ALERT_SALES_SURGE_TITLE"
+msgstr "نمو أسبوعي قوي للمبيعات"
+
+msgid "PET_ALERT_SALES_SURGE_MSG"
+msgstr "نمت المبيعات الأسبوعية بنسبة {percent}% عن الأسبوع الماضي."

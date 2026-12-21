@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/api_client.dart';
 import '../../../core/auth_store.dart';
 import '../../../core/business_nav.dart';
 import '../../../l10n/app_localizations.dart';
@@ -11,6 +12,7 @@ import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../../services/woocommerce_integration_service.dart';
 import '../../../utils/error_extractor.dart';
 import '../../../utils/snackbar_helper.dart';
+import '../../../widgets/project/project_selector_widget.dart';
 import 'woocommerce_arcwoc_plugin_panel.dart';
 import 'woocommerce_l10n_format.dart';
 import 'package:hesabix_ui/config/brand_config.dart';
@@ -45,6 +47,7 @@ class _WoocommercePluginSettingsBodyState
   bool _tokenObscured = true;
   Map<String, dynamic>? _lastBridgeTest;
   bool _pushStockOnWarehousePost = true;
+  int? _defaultProjectId;
 
   bool _canWooCommerceView() {
     if (widget.authStore.currentBusiness?.isOwner == true) return true;
@@ -84,6 +87,7 @@ class _WoocommercePluginSettingsBodyState
       _tokenCtl.text = tok == '***' ? '' : tok;
       _pushStockOnWarehousePost =
           m['push_stock_to_wc_on_warehouse_post'] != false;
+      _defaultProjectId = (m['default_project_id'] as num?)?.toInt();
     } catch (e) {
       if (mounted) {
         SnackBarHelper.showError(
@@ -109,6 +113,7 @@ class _WoocommercePluginSettingsBodyState
               ? '***'
               : _tokenCtl.text.trim(),
           'push_stock_to_wc_on_warehouse_post': _pushStockOnWarehousePost,
+          'default_project_id': _defaultProjectId,
         },
       );
       if (mounted) {
@@ -306,6 +311,26 @@ class _WoocommercePluginSettingsBodyState
           onChanged: !canManage
               ? null
               : (v) => setState(() => _pushStockOnWarehousePost = v),
+        ),
+        const SizedBox(height: 12),
+        ProjectSelectorWidget(
+          businessId: widget.businessId,
+          apiClient: ApiClient(),
+          selectedProjectId: _defaultProjectId,
+          onChanged: canManage
+              ? (id) => setState(() => _defaultProjectId = id)
+              : (_) {},
+          allowNull: true,
+          enabled: canManage,
+          labelText: t.documentProject,
+          authStore: widget.authStore,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          t.woocommerceSettingsDefaultProjectHelp,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.outline,
+          ),
         ),
         const SizedBox(height: 16),
         Wrap(

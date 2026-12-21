@@ -440,6 +440,39 @@ def render_public_business_pay_page(
     )
 
 
+def render_ai_payment_result(
+    request: Request,
+    *,
+    success: bool,
+    session_id: int,
+    amount: float = 0,
+    external_ref: str = "",
+    app_name: Optional[str] = None,
+) -> HTMLResponse:
+    """Public HTML result for AI plan payments. No login or Flutter app required."""
+    i18n = _payment_i18n(request=request, default_locale="fa")
+    try:
+        amount_toman = int(round(float(amount or 0) / 10.0))
+    except (TypeError, ValueError):
+        amount_toman = 0
+    template = jinja_env.get_template("payment/ai_result.html")
+    context = {
+        "timestamp": datetime.now().strftime("%Y/%m/%d - %H:%M"),
+        "app_name": app_name or i18n["tr"].t("UI_BRAND_HESABIX", default="Hesabix"),
+        "success": bool(success),
+        "transaction_id": int(session_id or 0),
+        "amount_toman": amount_toman,
+        "external_ref": external_ref or "",
+    }
+    context.update(i18n)
+    html_content = template.render(**context)
+    return HTMLResponse(
+        content=html_content,
+        status_code=200,
+        headers={"Cache-Control": "no-store, no-cache, must-revalidate"},
+    )
+
+
 def should_return_json(request: Request) -> bool:
     """
     تشخیص اینکه باید JSON برگردونیم یا HTML

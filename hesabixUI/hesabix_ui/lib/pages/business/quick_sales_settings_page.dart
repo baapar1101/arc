@@ -12,6 +12,7 @@ import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
 import '../../widgets/invoice/customer_combobox_widget.dart';
 import '../../widgets/invoice/warehouse_combobox_widget.dart';
+import '../../widgets/project/project_selector_widget.dart';
 import '../../widgets/invoice/cash_register_combobox_widget.dart';
 import '../../widgets/invoice/price_list_combobox_widget.dart';
 import '../../widgets/banking/currency_picker_widget.dart';
@@ -48,6 +49,7 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
   final _anonymousCustomerNameController = TextEditingController();
   Customer? _selectedAnonymousCustomer;
   int? _selectedWarehouseId;
+  int? _selectedProjectId;
   String? _selectedCashRegisterId;
   int? _selectedCurrencyId;
   int? _selectedPriceListId;
@@ -126,6 +128,7 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
         _anonymousCustomerNameController.text = settings['anonymous_customer_name'] ?? appL10n().quickSalesParkedAnonymousCustomer;
         _autoCreateAnonymousCustomer = settings['auto_create_anonymous_customer'] ?? true;
         _selectedWarehouseId = settings['default_warehouse_id'];
+        _selectedProjectId = (settings['default_project_id'] as num?)?.toInt();
         _selectedCashRegisterId = settings['default_cash_register_id']?.toString();
         _selectedCurrencyId = settings['default_currency_id'];
         _selectedPriceListId = settings['default_price_list_id'];
@@ -312,6 +315,7 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
         'quick_customer_group_id': _selectedQuickCustomerGroupId,
         'default_anonymous_customer_id': _selectedAnonymousCustomer?.id,
         'default_warehouse_id': _selectedWarehouseId,
+        'default_project_id': _selectedProjectId,
         'default_cash_register_id': int.tryParse(_selectedCashRegisterId ?? ''),
         'default_currency_id': _selectedCurrencyId,
         'default_price_list_id': _selectedPriceListId,
@@ -540,6 +544,25 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                                 label: appL10n().prInvDefaultWarehouse,
                                 hintText: appL10n().qsSetSelectTheWarehouseForQuickSales,
                                 selectDefaultWhenUnset: true,
+                              ),
+                              const SizedBox(height: 16),
+                              ProjectSelectorWidget(
+                                businessId: widget.businessId,
+                                apiClient: ApiClient(),
+                                selectedProjectId: _selectedProjectId,
+                                onChanged: (id) {
+                                  setState(() {
+                                    _selectedProjectId = id;
+                                  });
+                                },
+                                allowNull: true,
+                                labelText: appL10n().documentProject,
+                                authStore: widget.authStore,
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                appL10n().qsSetSelectTheProjectForQuickSales,
+                                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                               ),
                               const SizedBox(height: 16),
                               CashRegisterComboboxWidget(

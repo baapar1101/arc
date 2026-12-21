@@ -19,6 +19,7 @@ import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 class ProductFormDialog extends StatefulWidget {
   final int businessId;
   /// ردیف محصول برای ویرایش؛ با [cloneSourceProductId] هم‌زمان نباید پر شود.
+  /// اگر فقط `name` بدون `id` باشد، فرم ساخت کالای جدید با همان نام باز می‌شود.
   final Map<String, dynamic>? product;
   /// اگر مقدار داشته باشد، فرم مانند «افزودن» باز می‌شود و داده از این شناسه بارگذاری می‌شود (کپی).
   final int? cloneSourceProductId;
@@ -45,10 +46,12 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
   final _formKey = GlobalKey<FormState>();
   late final ProductFormController _controller;
 
-  bool get _isCloneMode =>
-      widget.cloneSourceProductId != null && widget.product == null;
+  int? get _existingProductId => parseProductFormId(widget.product?['id']);
 
-  bool get _isEditMode => widget.product != null;
+  bool get _isCloneMode =>
+      widget.cloneSourceProductId != null && _existingProductId == null;
+
+  bool get _isEditMode => _existingProductId != null;
 
   @override
   void initState() {
@@ -231,7 +234,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
         attributes: _controller.attributes,
         controller: _controller,
         authStore: widget.authStore,
-        productId: widget.product?['id'] as int?,
+        productId: _existingProductId,
       ),
     );
   }
@@ -257,7 +260,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
           _controller.updateFormData(_controller.formData);
         },
         controller: _controller,
-        productId: widget.product?['id'] as int?,
+        productId: _existingProductId,
         authStore: widget.authStore,
         isMultiCurrency: widget.authStore.isMultiCurrency,
       ),
@@ -293,7 +296,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
 
   Widget _buildBomTab() {
     final isMobile = ResponsiveHelper.isMobile(context);
-    final productId = widget.product != null ? widget.product!['id'] as int? : null;
+    final productId = _existingProductId;
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: isMobile ? 4 : 8, vertical: 8),
       child: ProductBomSection(
@@ -457,7 +460,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
       return;
     }
     final fd = _controller.formData;
-    final productId = widget.product?['id'];
+    final productId = _existingProductId;
     final productMap = <String, dynamic>{
       'id': productId,
       'name': fd.name,
@@ -497,41 +500,49 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
       return;
     }
 
-    bool success;
-    int? createdProductId;
-    if (widget.product != null) {
-      final productId = widget.product!['id'] as int;
-      success = await _controller.updateProduct(productId);
-    } else {
-      success = await _controller.submitForm();
-      createdProductId = _controller.lastCreatedProductId;
-    }
+    try {
+      bool success;
+      int? createdProductId;
+      final productId = _existingProductId;
+      if (productId != null) {
+        success = await _controller.updateProduct(productId);
+      } else {
+        success = await _controller.submitForm();
+        createdProductId = _controller.lastCreatedProductId;
+      }
 
-    if (success && mounted) {
-      // نمایش پیام موفقیت
-      SnackBarHelper.show(
-        context,
-        message: widget.product != null
-            ? appL10n().prodDlgProductServiceUpdated
-            : (_isCloneMode
-                ? t.productDuplicatedSuccessfully
-                : appL10n().prodDlgProductServiceCreated),
-      );
-      // پاک کردن فرم
-      _controller.resetForm();
-      // فراخوانی callback
-      widget.onSuccess?.call();
-      // بستن دیالوگ
-      Navigator.of(context).pop(createdProductId ?? true);
-    } else if (mounted) {
+      if (success && mounted) {
+        // نمایش پیام موفقیت
+        SnackBarHelper.show(
+          context,
+          message: productId != null
+              ? appL10n().prodDlgProductServiceUpdated
+              : (_isCloneMode
+                  ? t.productDuplicatedSuccessfully
+                  : appL10n().prodDlgProductServiceCreated),
+        );
+        // پاک کردن فرم
+        _controller.resetForm();
+        // فراخوانی callback
+        widget.onSuccess?.call();
+        // بستن دیالوگ
+        Navigator.of(context).pop(createdProductId ?? true);
+      } else if (mounted) {
+        SnackBarHelper.showError(
+          context,
+          message: _controller.errorMessage ?? t.error,
+          action: SnackBarAction(
+            label: t.retry,
+            textColor: Colors.white,
+            onPressed: _handleSubmit,
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: _controller.errorMessage ?? t.error,
-        action: SnackBarAction(
-          label: t.retry,
-          textColor: Colors.white,
-          onPressed: _handleSubmit,
-        ),
+        message: ErrorExtractor.forContext(e, context),
       );
     }
   }

@@ -36,12 +36,10 @@ def _parse_iso_date_only(dt: str | datetime | date) -> date:
         return datetime.utcnow().date()
 
 
-def _get_fixed_account_by_code(db: Session, account_code: str) -> Account:
-    account = db.query(Account).filter(Account.code == str(account_code)).first()
-    if not account:
-        from app.core.responses import ApiError
-        raise ApiError("ACCOUNT_NOT_FOUND", f"Account with code {account_code} not found", http_status=404)
-    return account
+def _get_fixed_account_by_code(db: Session, business_id: int, account_code: str) -> Account:
+    from app.services.goods_expense_income_service import resolve_account_by_code
+
+    return resolve_account_by_code(db, int(business_id), account_code)
 
 
 def _get_business_fiscal_year(db: Session, business_id: int) -> FiscalYear:
@@ -143,7 +141,7 @@ def create_check(db: Session, business_id: int, user_id: int, data: Dict[str, An
 
         if ctype == "received":
             # بدهکار: اسناد دریافتنی 10403
-            acc_notes_recv = _get_fixed_account_by_code(db, "10403")
+            acc_notes_recv = _get_fixed_account_by_code(db, business_id, "10403")
             lines.append({
                 "account_id": acc_notes_recv.id,
                 "debit": amount_dec,
@@ -152,7 +150,7 @@ def create_check(db: Session, business_id: int, user_id: int, data: Dict[str, An
                 "check_id": obj.id,
             })
             # بستانکار: حساب دریافتنی شخص 10401
-            acc_ar = _get_fixed_account_by_code(db, "10401")
+            acc_ar = _get_fixed_account_by_code(db, business_id, "10401")
             lines.append({
                 "account_id": acc_ar.id,
                 "person_id": int(person_id) if person_id else None,
@@ -166,7 +164,7 @@ def create_check(db: Session, business_id: int, user_id: int, data: Dict[str, An
             if not person_id:
                 raise ApiError("PERSON_REQUIRED", "PERSON_REQUIRED", http_status=400)
             # بدهکار: حساب پرداختنی شخص 20201
-            acc_ap = _get_fixed_account_by_code(db, "20201")
+            acc_ap = _get_fixed_account_by_code(db, business_id, "20201")
             lines.append({
                 "account_id": acc_ap.id,
                 "person_id": int(person_id),
@@ -176,7 +174,7 @@ def create_check(db: Session, business_id: int, user_id: int, data: Dict[str, An
                 "check_id": obj.id,
             })
             # بستانکار: اسناد پرداختنی 20202
-            acc_notes_pay = _get_fixed_account_by_code(db, "20202")
+            acc_notes_pay = _get_fixed_account_by_code(db, business_id, "20202")
             lines.append({
                 "account_id": acc_notes_pay.id,
                 "debit": Decimal(0),
@@ -294,8 +292,39 @@ def _calculate_document_amount_from_lines(lines: List[Dict[str, Any]]) -> Decima
     return max(debit_total, credit_total)
 
 
-def _ensure_account(db: Session, code: str) -> int:
-    return _get_fixed_account_by_code(db, code).id
+def _ensure_account(db: Session, business_id: int, code: str) -> int:
+    return _get_fixed_account_by_code(db, business_id, code).id
+
+
+def repair_cross_tenant_check_document_accounts(db: Session, business_id: int) -> Dict[str, Any]:
+    """سطرهای سند چک که به حساب کسب‌وکار دیگر اشاره می‌کنند را به حساب هم‌کد همین کسب‌وکار برمی‌گرداند."""
+    bid = int(business_id)
+    rows = (
+        db.query(DocumentLine, Account)
+        .join(Document, DocumentLine.document_id == Document.id)
+        .join(Account, DocumentLine.account_id == Account.id)
+        .filter(
+            Document.business_id == bid,
+            Document.document_type == "check",
+            Account.business_id.isnot(None),
+            Account.business_id != bid,
+        )
+        .all()
+    )
+    remapped = 0
+    skipped: List[Dict[str, Any]] = []
+    for line, acc in rows:
+        try:
+            local = _get_fixed_account_by_code(db, bid, acc.code)
+        except ApiError:
+            skipped.append({"document_line_id": line.id, "account_id": acc.id, "code": acc.code})
+            continue
+        if int(local.id) != int(line.account_id):
+            line.account_id = local.id
+            remapped += 1
+    if remapped:
+        db.commit()
+    return {"business_id": bid, "remapped": remapped, "skipped": skipped}
 
 
 def _parse_optional_date(d: Any, fallback: date) -> date:
@@ -334,14 +363,14 @@ def _unwrap_check_from_deposit(
     label, action_key = purpose_labels.get(purpose, purpose_labels["return"])
     deposit_return_lines: List[Dict[str, Any]] = [
         {
-            "account_id": _ensure_account(db, "10403"),
+            "account_id": _ensure_account(db, obj.business_id, "10403"),
             "debit": amount_dec,
             "credit": Decimal(0),
             "description": label,
             "check_id": obj.id,
         },
         {
-            "account_id": _ensure_account(db, "10404"),
+            "account_id": _ensure_account(db, obj.business_id, "10404"),
             "debit": Decimal(0),
             "credit": amount_dec,
             "description": label,
@@ -392,7 +421,7 @@ def endorse_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any]
     amount_dec = Decimal(str(obj.amount))
     # Dr 20201 (target person AP), Cr 10403
     lines.append({
-        "account_id": _ensure_account(db, "20201"),
+        "account_id": _ensure_account(db, obj.business_id, "20201"),
         "person_id": target_person_id,
         "debit": amount_dec,
         "credit": Decimal(0),
@@ -400,7 +429,7 @@ def endorse_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any]
         "check_id": obj.id,
     })
     lines.append({
-        "account_id": _ensure_account(db, "10403"),
+        "account_id": _ensure_account(db, obj.business_id, "10403"),
         "debit": Decimal(0),
         "credit": amount_dec,
         "description": description or "واگذاری چک",
@@ -454,7 +483,7 @@ def clear_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any]) 
         # Dr 10203 (bank), Cr 10403 یا 10404 بسته به وضعیت
         credit_code = "10404" if obj.status == CheckStatus.DEPOSITED else "10403"
         lines.append({
-            "account_id": _ensure_account(db, "10203"),
+            "account_id": _ensure_account(db, obj.business_id, "10203"),
             "bank_account_id": int(data.get("bank_account_id")),
             "debit": amount_dec,
             "credit": Decimal(0),
@@ -462,7 +491,7 @@ def clear_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any]) 
             "check_id": obj.id,
         })
         lines.append({
-            "account_id": _ensure_account(db, credit_code),
+            "account_id": _ensure_account(db, obj.business_id, credit_code),
             "debit": Decimal(0),
             "credit": amount_dec,
             "description": description or "وصول چک",
@@ -473,14 +502,14 @@ def clear_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any]) 
             raise ApiError("INVALID_STATE", f"Cannot pay transferred check from status {obj.status}", http_status=400)
         # transferred/pay: Dr 20202, Cr 10203
         lines.append({
-            "account_id": _ensure_account(db, "20202"),
+            "account_id": _ensure_account(db, obj.business_id, "20202"),
             "debit": amount_dec,
             "credit": Decimal(0),
             "description": description or "پرداخت چک",
             "check_id": obj.id,
         })
         lines.append({
-            "account_id": _ensure_account(db, "10203"),
+            "account_id": _ensure_account(db, obj.business_id, "10203"),
             "bank_account_id": int(data.get("bank_account_id")),
             "debit": Decimal(0),
             "credit": amount_dec,
@@ -544,14 +573,14 @@ def return_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any])
             raise ApiError("PERSON_REQUIRED", "PERSON_REQUIRED", http_status=400)
         lines.extend([
             {
-                "account_id": _ensure_account(db, "20202"),
+                "account_id": _ensure_account(db, obj.business_id, "20202"),
                 "debit": amount_dec,
                 "credit": Decimal(0),
                 "description": description or "عودت چک پرداختنی",
                 "check_id": obj.id,
             },
             {
-                "account_id": _ensure_account(db, "20201"),
+                "account_id": _ensure_account(db, obj.business_id, "20201"),
                 "person_id": int(obj.person_id),
                 "debit": Decimal(0),
                 "credit": amount_dec,
@@ -587,14 +616,14 @@ def return_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any])
             desc = description or "برگشت چک از واگذارشونده"
             lines.extend([
                 {
-                    "account_id": _ensure_account(db, "10403"),
+                    "account_id": _ensure_account(db, obj.business_id, "10403"),
                     "debit": amount_dec,
                     "credit": Decimal(0),
                     "description": desc,
                     "check_id": obj.id,
                 },
                 {
-                    "account_id": _ensure_account(db, "20201"),
+                    "account_id": _ensure_account(db, obj.business_id, "20201"),
                     "person_id": endorsee_id,
                     "debit": Decimal(0),
                     "credit": amount_dec,
@@ -624,14 +653,14 @@ def return_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any])
                 desc_unwind = description or "لغو واگذاری و عودت به صادرکننده"
                 lines.extend([
                     {
-                        "account_id": _ensure_account(db, "10403"),
+                        "account_id": _ensure_account(db, obj.business_id, "10403"),
                         "debit": amount_dec,
                         "credit": Decimal(0),
                         "description": desc_unwind,
                         "check_id": obj.id,
                     },
                     {
-                        "account_id": _ensure_account(db, "20201"),
+                        "account_id": _ensure_account(db, obj.business_id, "20201"),
                         "person_id": endorsee_id,
                         "debit": Decimal(0),
                         "credit": amount_dec,
@@ -639,7 +668,7 @@ def return_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any])
                         "check_id": obj.id,
                     },
                     {
-                        "account_id": _ensure_account(db, "10401"),
+                        "account_id": _ensure_account(db, obj.business_id, "10401"),
                         "person_id": drawer_id,
                         "debit": amount_dec,
                         "credit": Decimal(0),
@@ -647,7 +676,7 @@ def return_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any])
                         "check_id": obj.id,
                     },
                     {
-                        "account_id": _ensure_account(db, "10403"),
+                        "account_id": _ensure_account(db, obj.business_id, "10403"),
                         "debit": Decimal(0),
                         "credit": amount_dec,
                         "description": desc_drawer,
@@ -671,7 +700,7 @@ def return_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any])
                     )
                 lines.extend([
                     {
-                        "account_id": _ensure_account(db, "10401"),
+                        "account_id": _ensure_account(db, obj.business_id, "10401"),
                         "person_id": drawer_id,
                         "debit": amount_dec,
                         "credit": Decimal(0),
@@ -679,7 +708,7 @@ def return_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any])
                         "check_id": obj.id,
                     },
                     {
-                        "account_id": _ensure_account(db, "10403"),
+                        "account_id": _ensure_account(db, obj.business_id, "10403"),
                         "debit": Decimal(0),
                         "credit": amount_dec,
                         "description": desc_drawer,
@@ -733,14 +762,14 @@ def bounce_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any])
         if obj.status == CheckStatus.DEPOSITED:
             # Dr 10403, Cr 10404
             lines.append({
-                "account_id": _ensure_account(db, "10403"),
+                "account_id": _ensure_account(db, obj.business_id, "10403"),
                 "debit": amount_dec,
                 "credit": Decimal(0),
                 "description": description or "برگشت چک",
                 "check_id": obj.id,
             })
             lines.append({
-                "account_id": _ensure_account(db, "10404"),
+                "account_id": _ensure_account(db, obj.business_id, "10404"),
                 "debit": Decimal(0),
                 "credit": amount_dec,
                 "description": description or "برگشت چک",
@@ -751,14 +780,14 @@ def bounce_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any])
             if not bank_account_id:
                 raise ApiError("BANK_ACCOUNT_REQUIRED", "BANK_ACCOUNT_REQUIRED", http_status=400)
             lines.append({
-                "account_id": _ensure_account(db, "10403"),
+                "account_id": _ensure_account(db, obj.business_id, "10403"),
                 "debit": amount_dec,
                 "credit": Decimal(0),
                 "description": description or "برگشت چک",
                 "check_id": obj.id,
             })
             lines.append({
-                "account_id": _ensure_account(db, "10203"),
+                "account_id": _ensure_account(db, obj.business_id, "10203"),
                 "bank_account_id": int(bank_account_id),
                 "debit": Decimal(0),
                 "credit": amount_dec,
@@ -772,14 +801,14 @@ def bounce_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any])
         if not obj.person_id:
             raise ApiError("PERSON_REQUIRED", "PERSON_REQUIRED", http_status=400)
         lines.append({
-            "account_id": _ensure_account(db, "20202"),
+            "account_id": _ensure_account(db, obj.business_id, "20202"),
             "debit": amount_dec,
             "credit": Decimal(0),
             "description": description or "برگشت چک",
             "check_id": obj.id,
         })
         lines.append({
-            "account_id": _ensure_account(db, "20201"),
+            "account_id": _ensure_account(db, obj.business_id, "20201"),
             "person_id": int(obj.person_id),
             "debit": Decimal(0),
             "credit": amount_dec,
@@ -800,7 +829,7 @@ def bounce_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any])
             "check_id": obj.id,
         })
         lines.append({
-            "account_id": _ensure_account(db, "10203"),
+            "account_id": _ensure_account(db, obj.business_id, "10203"),
             **({"bank_account_id": int(bank_account_id)} if bank_account_id else {}),
             "debit": Decimal(0),
             "credit": Decimal(str(expense_amount)),
@@ -849,7 +878,7 @@ def deposit_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any]
     description = (data.get("description") or None)
     amount_dec = Decimal(str(obj.amount))
     # Requires account 10404 to exist
-    in_collection = _get_fixed_account_by_code(db, "10404")  # may raise 404
+    in_collection = _get_fixed_account_by_code(db, obj.business_id, "10404")  # may raise 404
     lines: List[Dict[str, Any]] = [
         {
             "account_id": in_collection.id,
@@ -859,7 +888,7 @@ def deposit_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any]
             "check_id": obj.id,
         },
         {
-            "account_id": _ensure_account(db, "10403"),
+            "account_id": _ensure_account(db, obj.business_id, "10403"),
             "debit": Decimal(0),
             "credit": amount_dec,
             "description": description or "سپرده چک به بانک",

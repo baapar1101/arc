@@ -6,6 +6,7 @@ import '../utils/error_extractor.dart';
 import '../models/ai_models.dart';
 import '../models/ai_voice_models.dart';
 import '../models/ai_stream_event.dart';
+import '../models/ai_ui_coach_plan.dart';
 import '../widgets/ai/ai_subagent_restore.dart';
 import 'ai_sse_client.dart';
 
@@ -202,6 +203,15 @@ class AIService {
     return Map<String, dynamic>.from(body['data'] as Map);
   }
 
+  Future<Map<String, dynamic>> saveAdminChatGptVoiceSession(String cookie) async {
+    final res = await _api.put<Map<String, dynamic>>(
+      '/api/v1/admin/ai/voice-models/chatgpt-session',
+      data: {'cookie': cookie},
+    );
+    final body = res.data as Map<String, dynamic>;
+    return Map<String, dynamic>.from(body['data'] as Map);
+  }
+
   Future<Map<String, dynamic>> updateAdminVoicePolicy(
     Map<String, dynamic> data,
   ) async {
@@ -261,6 +271,22 @@ class AIService {
     final res = await _api.post<Map<String, dynamic>>(
       '/api/v1/admin/ai/provider-credentials/$provider/test-connection',
       data: {if (model != null) 'model': model},
+    );
+    final body = res.data as Map<String, dynamic>;
+    return Map<String, dynamic>.from(body['data'] as Map);
+  }
+
+  Future<Map<String, dynamic>> startGrokBuildLogin() async {
+    final res = await _api.post<Map<String, dynamic>>(
+      '/api/v1/admin/ai/provider-credentials/grok-build/login',
+    );
+    final body = res.data as Map<String, dynamic>;
+    return Map<String, dynamic>.from(body['data'] as Map);
+  }
+
+  Future<Map<String, dynamic>> grokBuildLoginStatus() async {
+    final res = await _api.get<Map<String, dynamic>>(
+      '/api/v1/admin/ai/provider-credentials/grok-build/login',
     );
     final body = res.data as Map<String, dynamic>;
     return Map<String, dynamic>.from(body['data'] as Map);
@@ -620,6 +646,7 @@ class AIService {
     required int sessionId,
     required String filename,
     required List<int> bytes,
+    void Function(int sent, int total)? onProgress,
   }) async {
     final formData = FormData.fromMap({
       'file': MultipartFile.fromBytes(bytes, filename: filename),
@@ -631,9 +658,21 @@ class AIService {
         sendTimeout: const Duration(seconds: 120),
         receiveTimeout: const Duration(seconds: 120),
       ),
+      onSendProgress: onProgress,
     );
     final body = res.data as Map<String, dynamic>;
     return body['data'] as Map<String, dynamic>;
+  }
+
+  Future<List<int>> downloadSessionAttachment({
+    required int sessionId,
+    required int attachmentId,
+  }) async {
+    final res = await _api.get<List<int>>(
+      '/api/v1/ai/chat/sessions/$sessionId/attachments/$attachmentId/content',
+      responseType: ResponseType.bytes,
+    );
+    return res.data ?? const [];
   }
 
   Future<void> deleteSessionAttachment({
@@ -669,6 +708,24 @@ class AIService {
     );
     final body = res.data as Map<String, dynamic>;
     return body['data'] as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> getChatActivity({
+    int? businessId,
+    bool includeAlerts = true,
+  }) async {
+    final query = <String, dynamic>{
+      if (businessId != null) 'business_id': businessId.toString(),
+      'include_alerts': includeAlerts ? '1' : '0',
+    };
+    final res = await _api.get<Map<String, dynamic>>(
+      '/api/v1/ai/chat/activity',
+      query: query,
+    );
+    final body = res.data as Map<String, dynamic>;
+    final data = body['data'];
+    if (data is Map<String, dynamic>) return data;
+    return <String, dynamic>{};
   }
 
   Future<List<AIChatSession>> listChatSessions({
@@ -722,6 +779,18 @@ class AIService {
       debugPrint('[AIService] getActiveAgentRun failed: $e');
     }
     return null;
+  }
+
+  Future<bool> steerChatRun({
+    required int sessionId,
+    required String content,
+  }) async {
+    final res = await _api.post<Map<String, dynamic>>(
+      '/api/v1/ai/chat/sessions/$sessionId/steer',
+      data: {'content': content},
+    );
+    final payload = res.data?['data'];
+    return payload is Map && payload['delivered'] == true;
   }
 
   Future<void> cancelAgentRun({
@@ -829,6 +898,7 @@ class AIService {
     String? explorationMode,
     String? executionMode,
     String? model,
+    bool? webSearchEnabled,
     void Function(Map<String, dynamic>? usage, int? messageId)? onComplete,
     void Function(String error)? onError,
     CancelToken? cancelToken,
@@ -848,6 +918,7 @@ class AIService {
         if (executionMode != null && executionMode.isNotEmpty)
           'execution_mode': executionMode,
         if (model != null && model.isNotEmpty) 'model': model,
+        if (webSearchEnabled != null) 'web_search_enabled': webSearchEnabled,
       };
       final endpoint = '/api/v1/ai/chat/sessions/$sessionId/messages';
       if (kIsWeb) {
@@ -978,6 +1049,13 @@ class AIService {
         canContinue: canContinue,
       );
     }
+    if (eventType == 'user_steer') {
+      return AIStreamChunk(
+        userSteer: data['content'] as String? ?? '',
+        runId: runId,
+        sseId: sseId,
+      );
+    }
     if (eventType == 'agent_run' || eventType == 'run_resumed') {
       return AIStreamChunk(
         runId: runId,
@@ -1010,6 +1088,11 @@ class AIService {
           approvalRequired: data['approval_required'] as bool? ?? false,
           approvalDetail: data['approval_detail'] is Map
               ? Map<String, dynamic>.from(data['approval_detail'] as Map)
+              : null,
+          uiCoach: data['ui_coach'] is Map
+              ? AiUiCoachPlan.fromJson(
+                  Map<String, dynamic>.from(data['ui_coach'] as Map),
+                )
               : null,
         ),
       );
@@ -1133,6 +1216,7 @@ class AIService {
     bool approveWrites = false,
     String? executionMode,
     String? model,
+    bool? webSearchEnabled,
     AISseCursor? sseCursor,
     void Function(Map<String, dynamic>? usage, int? messageId)? onComplete,
     void Function(String error)? onError,
@@ -1149,6 +1233,7 @@ class AIService {
         if (executionMode != null && executionMode.isNotEmpty)
           'execution_mode': executionMode,
         if (model != null && model.isNotEmpty) 'model': model,
+        if (webSearchEnabled != null) 'web_search_enabled': webSearchEnabled,
         if (sseCursor?.lastEventId != null) 'last_event_id': sseCursor!.lastEventId,
       },
       onComplete: onComplete,
@@ -1185,6 +1270,7 @@ class AIService {
   Stream<AIStreamChunk> regenerateLastResponseStream({
     required int sessionId,
     bool approveWrites = false,
+    bool? webSearchEnabled,
     void Function(Map<String, dynamic>? usage, int? messageId)? onComplete,
     void Function(String error)? onError,
     CancelToken? cancelToken,
@@ -1192,7 +1278,10 @@ class AIService {
     return _postSseStream(
       '/api/v1/ai/chat/sessions/$sessionId/regenerate?stream=true',
       data: {},
-      query: {'approve_writes': approveWrites},
+      query: {
+        'approve_writes': approveWrites,
+        if (webSearchEnabled != null) 'web_search_enabled': webSearchEnabled,
+      },
       onComplete: onComplete,
       onError: onError,
       cancelToken: cancelToken,
@@ -1404,6 +1493,7 @@ class AIService {
     required String content,
     bool regenerateAfter = true,
     bool approveWrites = false,
+    bool? webSearchEnabled,
     void Function(Map<String, dynamic>? usage, int? messageId)? onComplete,
     void Function(String error)? onError,
     CancelToken? cancelToken,
@@ -1414,6 +1504,7 @@ class AIService {
         'content': content,
         'approve_writes': approveWrites,
         'regenerate_after': regenerateAfter,
+        if (webSearchEnabled != null) 'web_search_enabled': webSearchEnabled,
       },
       query: null,
       onComplete: onComplete,
@@ -1906,6 +1997,52 @@ class AIService {
       }
       rethrow;
     }
+  }
+
+  Future<Map<String, dynamic>> checkoutAIPlan({
+    required int planId,
+    String period = 'monthly',
+    int? gatewayId,
+  }) async {
+    final res = await _api.post<Map<String, dynamic>>(
+      '/api/v1/ai/subscription/checkout',
+      data: {
+        'plan_id': planId,
+        'period': period,
+        if (gatewayId != null) 'gateway_id': gatewayId,
+      },
+    );
+    final body = res.data;
+    if (body == null) return {};
+    final data = body['data'];
+    if (data is Map) return Map<String, dynamic>.from(data);
+    return {};
+  }
+
+  Future<List<Map<String, dynamic>>> listAIGateways() async {
+    final res = await _api.get<Map<String, dynamic>>(
+      '/api/v1/ai/subscription/gateways',
+    );
+    final body = res.data as Map<String, dynamic>;
+    final data = body['data'];
+    final items = data is Map ? data['items'] as List? ?? [] : data as List? ?? [];
+    return items
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
+  }
+
+  Future<Map<String, dynamic>> getAICredits({int? businessId}) async {
+    final query = <String, dynamic>{};
+    if (businessId != null) query['business_id'] = businessId.toString();
+    final res = await _api.get<Map<String, dynamic>>(
+      '/api/v1/ai/subscription/credits',
+      query: query,
+    );
+    final body = res.data as Map<String, dynamic>;
+    final data = body['data'];
+    if (data is Map<String, dynamic>) return data;
+    return {};
   }
 
   Future<UserAISubscription> subscribeToPlan({

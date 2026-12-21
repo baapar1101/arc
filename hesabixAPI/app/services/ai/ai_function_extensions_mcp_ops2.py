@@ -502,8 +502,10 @@ def list_ai_plans_handler(args, context):
     from app.services.ai.ai_model_service import serialize_plan_for_user
 
     db = mcp_db(context)
-    plans = [serialize_plan_for_user(p) for p in AIPlanRepository(db).get_active_plans()]
-    sub = AISubscriptionRepository(db).get_active_subscription(user_id=mcp_uid(context), business_id=mcp_bid(context))
+    plans = [serialize_plan_for_user(p) for p in AIPlanRepository(db).get_purchasable_plans()]
+    from app.services.ai.ai_entitlement import resolve_ai_subscription
+
+    sub = resolve_ai_subscription(db, mcp_uid(context), mcp_bid(context), create_free=True)
     return mcp_jsonable({"plans": plans, "current_plan_id": sub.plan_id if sub else None})
 
 

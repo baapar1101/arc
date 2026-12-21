@@ -1358,6 +1358,7 @@ def _iter_product_movements(
                 "quantity": qty,
                 "cost_price": cost_price,
                 "invoice_item_line_id": int(line.id),
+                "document_type": doc.document_type or "",
             }
         )
 
@@ -1437,6 +1438,7 @@ def _iter_product_movements(
                 "quantity": qty,
                 "cost_price": cost_price,
                 "invoice_item_line_id": 0,
+                "document_type": doc.document_type or "",
             }
         )
 
@@ -1564,7 +1566,9 @@ def get_financial_stock_bulk(
         return {}
     
     if as_of_date is None:
-        as_of_date = business_today(business_id)
+        from app.core.business_calendar import effective_stock_as_of
+
+        as_of_date = effective_stock_as_of(db, business_id)
     
     # دریافت حرکات از اسناد مالی
     movements = _iter_product_movements(
@@ -2422,6 +2426,93 @@ def _extract_totals_from_lines(lines: List[Dict[str, Any]]) -> Dict[str, Decimal
     }
 
 
+def _split_sales_gross_by_item_type(
+    lines: List[Dict[str, Any]],
+    total_gross: Decimal,
+) -> Tuple[Decimal, Decimal]:
+    """تفکیک مبلغ ناخالص فروش به کالا و خدمت بر اساس نوع محصول.
+
+    کالای بدون کنترل موجودی همچنان فروش کالا است؛ فقط ``item_type=خدمت``.
+    ``goods_gross + service_gross`` همیشه برابر ``total_gross`` می‌ماند.
+    """
+    from app.services.invoice_inventory_policy import invoice_line_is_service
+
+    service_gross = Decimal(0)
+    for line in lines:
+        info = line.get("extra_info") or {}
+        qty = Decimal(str(line.get("quantity", 0) or 0))
+        unit_price = Decimal(str(info.get("unit_price", 0) or 0))
+        if invoice_line_is_service(info):
+            service_gross += qty * unit_price
+    if service_gross < 0:
+        service_gross = Decimal(0)
+    if service_gross > total_gross:
+        service_gross = total_gross
+    return total_gross - service_gross, service_gross
+
+
+def _add_sales_revenue_document_lines(
+    db: Session,
+    *,
+    document_id: int,
+    accounts: Dict[str, Account],
+    lines_input: List[Dict[str, Any]],
+    gross: Decimal,
+) -> None:
+    goods_gross, service_gross = _split_sales_gross_by_item_type(lines_input, gross)
+    if goods_gross > 0:
+        db.add(
+            DocumentLine(
+                document_id=document_id,
+                account_id=accounts["revenue"].id,
+                debit=Decimal(0),
+                credit=goods_gross,
+                description="فروش کالا (قبل از تخفیف)",
+            )
+        )
+    if service_gross > 0:
+        db.add(
+            DocumentLine(
+                document_id=document_id,
+                account_id=accounts["sales_service"].id,
+                debit=Decimal(0),
+                credit=service_gross,
+                description="فروش خدمات (قبل از تخفیف)",
+            )
+        )
+
+
+def _add_sales_return_revenue_document_lines(
+    db: Session,
+    *,
+    document_id: int,
+    accounts: Dict[str, Account],
+    lines_input: List[Dict[str, Any]],
+    gross: Decimal,
+) -> None:
+    goods_gross, service_gross = _split_sales_gross_by_item_type(lines_input, gross)
+    if goods_gross > 0:
+        db.add(
+            DocumentLine(
+                document_id=document_id,
+                account_id=accounts["sales_return"].id,
+                debit=goods_gross,
+                credit=Decimal(0),
+                description="برگشت از فروش (قبل از تخفیف)",
+            )
+        )
+    if service_gross > 0:
+        db.add(
+            DocumentLine(
+                document_id=document_id,
+                account_id=accounts["sales_service_return"].id,
+                debit=service_gross,
+                credit=Decimal(0),
+                description="برگشت از فروش خدمات (قبل از تخفیف)",
+            )
+        )
+
+
 def _apply_purchase_invoice_accounting(
     db: Session,
     *,
@@ -2458,13 +2549,14 @@ def _apply_purchase_invoice_accounting(
         document_id=int(document_id),
         capital_net_by_class=split.capital_net_by_class,
     )
-    if split.purchase_discount_credit > 0:
+    purchase_disc = split.purchase_discount_gl_credit(header_extra)
+    if purchase_disc > 0:
         db.add(
             DocumentLine(
                 document_id=document_id,
                 account_id=accounts["purchase_discount"].id,
                 debit=Decimal(0),
-                credit=split.purchase_discount_credit,
+                credit=purchase_disc,
                 description="تخفیفات خرید",
             )
         )
@@ -2770,7 +2862,9 @@ def _resolve_accounts_for_invoice(db: Session, data: Dict[str, Any]) -> Dict[str
     return {
         # درآمد و برگشت فروش مطابق چارت سید:
         "revenue": _get_fixed_account_by_code(db, code("revenue", "50001")),
+        "sales_service": _get_fixed_account_by_code(db, code("sales_service", "60101")),
         "sales_return": _get_fixed_account_by_code(db, code("sales_return", "50002")),
+        "sales_service_return": _get_fixed_account_by_code(db, code("sales_service_return", "70402")),
         # تخفیفات فروش و خرید (به‌صورت مجزا)
         "sales_discount": _get_fixed_account_by_code(db, code("sales_discount", "50003")),
         "purchase_discount": _get_fixed_account_by_code(db, code("purchase_discount", "40003")),
@@ -5039,6 +5133,12 @@ def _calculate_average_purchase_cost(
     return Decimal(0)
 
 
+def warehouse_inbound_layer_unit_cost_raw(info: Dict[str, Any]) -> Any:
+    """بهای ورود انبار: خرید متفرقه ``unit_cost`` دارد، موجودی افتتاحیه ``cost_price``."""
+    extra = extra_info_dict(info)
+    return extra.get("unit_cost") or extra.get("cost_price") or 0
+
+
 def _iter_profit_movements_from_invoice_lines(
     db: Session,
     business_id: int,
@@ -5170,7 +5270,10 @@ def _iter_profit_movements_from_invoice_lines(
                 "movement": "in",
                 "quantity": qty_main,
                 "cost_price": inventory_price_to_main(
-                    info.get("unit_cost") or 0, movement_product, info, strict=False
+                    warehouse_inbound_layer_unit_cost_raw(info),
+                    movement_product,
+                    info,
+                    strict=False,
                 ),
                 "invoice_item_line_id": -int(line.id),
             }
@@ -6508,7 +6611,10 @@ def _calculate_invoice_profit(
 
         profit_rows: List[Dict[str, Any]] = []
 
-        from app.services.invoice_inventory_policy import invoice_line_posts_to_inventory
+        from app.services.invoice_inventory_policy import (
+            invoice_line_posts_to_inventory,
+            _is_service_item_type,
+        )
 
         for item_line in item_lines:
             extra_info = item_line.extra_info or {}
@@ -6563,9 +6669,40 @@ def _calculate_invoice_profit(
                 )
 
                 if not posts_inventory:
-                    cost_per_unit = Decimal(0)
-                    total_line_cost = Decimal(0)
-                    line_gross_profit = sales_amount
+                    is_service = _is_service_item_type(extra_info.get("item_type")) or (
+                        _is_service_item_type(getattr(product, "item_type", None))
+                    )
+                    # کالای بدون کنترل موجودی به انبار نمی‌رود، ولی مبنای «قیمت خرید»
+                    # باید همان قیمت خرید کارت کالا را بخواند؛ وگرنه سود = کل فروش می‌شود.
+                    if normalized_basis == "purchase_price" and not is_service:
+                        cost_per_unit = _invoice_profit_line_sale_cost_per_unit(
+                            db,
+                            business_id,
+                            product,
+                            item_line,
+                            qty,
+                            normalized_basis,
+                            document.document_date,
+                            warehouse_id,
+                            int(document.id),
+                            fifo_sm,
+                            missing_purchase_price_policy=missing_purchase_price_policy,
+                            allow_current_purchase_price_preview=(
+                                bool(document.is_proforma)
+                                or getattr(item_line, "purchase_price_snapshot_unit_cost_base", None) is None
+                            ),
+                            expected_base_currency_id=int(business.default_currency_id),
+                            document_fx_rate=profit_fx_rate,
+                        )
+                        total_line_cost = qty * cost_per_unit
+                        if is_sales_return:
+                            line_gross_profit = sales_amount + total_line_cost
+                        else:
+                            line_gross_profit = sales_amount - total_line_cost
+                    else:
+                        cost_per_unit = Decimal(0)
+                        total_line_cost = Decimal(0)
+                        line_gross_profit = sales_amount
                 elif inbound_return_goods:
                     cp_raw = extra_info.get("cost_price")
                     if cp_raw is not None and normalized_basis != "purchase_price":
@@ -7136,16 +7273,8 @@ def create_invoice(
     document: Optional[Document] = None
     max_code_attempts = 5
 
-    # دریافت project_id (اختیاری)
-    project_id = data.get("project_id")
-    if project_id:
-        # اعتبارسنجی پروژه
-        from adapters.db.models.project import Project
-        project = db.query(Project).filter(
-            and_(Project.id == project_id, Project.business_id == business_id, Project.is_active == True)
-        ).first()
-        if not project:
-            raise ApiError("PROJECT_NOT_FOUND", "PROJECT_NOT_FOUND", http_status=404)
+    # دریافت project_id (اختیاری)؛ فروش سریع و ووکامرس از تنظیم کانال پر می‌شوند
+    project_id = resolve_invoice_project_id(db, business_id, data, header_extra)
 
     requested_code = str(data.get("code") or "").strip()
     code_reservation_id = str(data.get("code_reservation_id") or "").strip() or None
@@ -7361,15 +7490,13 @@ def create_invoice(
                     description=data.get("description"),
                     extra_info={"side": "person", "person_id": person_id},
                 ))
-            # فروش قبل از تخفیف
-            if gross > 0:
-                db.add(DocumentLine(
-                    document_id=document.id,
-                    account_id=accounts["revenue"].id,
-                    debit=Decimal(0),
-                    credit=gross,
-                    description="فروش کالا (قبل از تخفیف)",
-                ))
+            _add_sales_revenue_document_lines(
+                db,
+                document_id=int(document.id),
+                accounts=accounts,
+                lines_input=lines_input,
+                gross=gross,
+            )
             # تخفیفات فروش به‌صورت مستقل
             if discount > 0:
                 db.add(DocumentLine(
@@ -7438,15 +7565,13 @@ def create_invoice(
                     description=data.get("description"),
                     extra_info={"side": "person", "person_id": person_id},
                 ))
-            # برگشت از فروش قبل از تخفیف
-            if gross > 0:
-                db.add(DocumentLine(
-                    document_id=document.id,
-                    account_id=accounts["sales_return"].id,
-                    debit=gross,
-                    credit=Decimal(0),
-                    description="برگشت از فروش (قبل از تخفیف)",
-                ))
+            _add_sales_return_revenue_document_lines(
+                db,
+                document_id=int(document.id),
+                accounts=accounts,
+                lines_input=lines_input,
+                gross=gross,
+            )
             # برگشت تخفیفات فروش
             if discount > 0:
                 db.add(DocumentLine(
@@ -8131,6 +8256,61 @@ _LINE_BODY_OPTIONAL_EXTRA_KEYS = frozenset(
         "inventory_tracked",
     }
 )
+
+
+def _require_active_business_project(db: Session, business_id: int, project_id: int) -> int:
+    from adapters.db.models.project import Project
+
+    project = db.query(Project).filter(
+        and_(
+            Project.id == int(project_id),
+            Project.business_id == int(business_id),
+            Project.is_active == True,
+        )
+    ).first()
+    if not project:
+        raise ApiError("PROJECT_NOT_FOUND", "PROJECT_NOT_FOUND", http_status=404)
+    return int(project.id)
+
+
+def resolve_invoice_project_id(
+    db: Session,
+    business_id: int,
+    data: Dict[str, Any],
+    header_extra: Optional[Dict[str, Any]] = None,
+) -> Optional[int]:
+    """Explicit project_id wins; otherwise POS/Woo channel defaults."""
+    extra = extra_info_dict(header_extra if header_extra is not None else data.get("extra_info"))
+    explicit = _canonical_optional_int(data.get("project_id"))
+    if explicit is not None:
+        return _require_active_business_project(db, business_id, explicit)
+
+    channel_id: Optional[int] = None
+    if extra.get("quick_sale") is True:
+        from adapters.db.models.quick_sales_settings import QuickSalesSetting
+
+        settings = (
+            db.query(QuickSalesSetting)
+            .filter(QuickSalesSetting.business_id == int(business_id))
+            .first()
+        )
+        channel_id = _canonical_optional_int(getattr(settings, "default_project_id", None) if settings else None)
+    elif str(extra.get("source") or "") == "woocommerce":
+        from app.services.woocommerce_integration_service import get_saved_default_project_id
+
+        channel_id = get_saved_default_project_id(db, int(business_id))
+    if channel_id is None:
+        return None
+    from adapters.db.models.project import Project
+
+    project = db.query(Project).filter(
+        and_(
+            Project.id == int(channel_id),
+            Project.business_id == int(business_id),
+            Project.is_active == True,
+        )
+    ).first()
+    return int(project.id) if project else None
 
 
 def _canonical_optional_int(value: Any) -> Optional[int]:
@@ -9412,15 +9592,13 @@ def update_invoice(
                     credit=Decimal(0),
                     description=document.description,
                 ))
-            # فروش قبل از تخفیف
-            if gross > 0:
-                db.add(DocumentLine(
-                    document_id=document.id,
-                    account_id=accounts["revenue"].id,
-                    debit=Decimal(0),
-                    credit=gross,
-                    description="فروش کالا (قبل از تخفیف)",
-                ))
+            _add_sales_revenue_document_lines(
+                db,
+                document_id=int(document.id),
+                accounts=accounts,
+                lines_input=lines_input,
+                gross=gross,
+            )
             # تخفیفات فروش
             if discount > 0:
                 db.add(DocumentLine(
@@ -9478,15 +9656,13 @@ def update_invoice(
                     credit=total_with_tax,
                     description=document.description,
                 ))
-            # برگشت از فروش قبل از تخفیف
-            if gross > 0:
-                db.add(DocumentLine(
-                    document_id=document.id,
-                    account_id=accounts["sales_return"].id,
-                    debit=gross,
-                    credit=Decimal(0),
-                    description="برگشت از فروش (قبل از تخفیف)",
-                ))
+            _add_sales_return_revenue_document_lines(
+                db,
+                document_id=int(document.id),
+                accounts=accounts,
+                lines_input=lines_input,
+                gross=gross,
+            )
             # برگشت تخفیفات فروش
             if discount > 0:
                 db.add(DocumentLine(

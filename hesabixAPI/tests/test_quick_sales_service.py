@@ -88,6 +88,7 @@ def test_get_quick_sales_settings_includes_share_defaults_when_missing_row() -> 
     assert result["default_currency_id"] == 42
     assert result["enable_stock_shortage_override"] is False
     assert result["quick_customer_group_id"] is None
+    assert result["default_project_id"] is None
 
 
 def test_update_quick_sales_settings_validates_and_saves_customer_group(monkeypatch) -> None:
@@ -119,6 +120,73 @@ def test_update_quick_sales_settings_validates_and_saves_customer_group(monkeypa
     assert settings.quick_customer_group_id == 19
     assert result["quick_customer_group_id"] == 19
     db.commit.assert_called_once()
+
+
+def test_update_quick_sales_settings_validates_and_saves_project(monkeypatch) -> None:
+    from adapters.db.models.project import Project
+    from adapters.db.models.quick_sales_settings import QuickSalesSetting
+    from app.services import quick_sales_service as service
+
+    db = MagicMock()
+    settings = MagicMock()
+    settings.default_project_id = None
+    settings_query = MagicMock()
+    settings_query.filter.return_value.first.return_value = settings
+    project_query = MagicMock()
+    project_query.filter.return_value.first.return_value = MagicMock(id=7)
+
+    def _query_side(model):
+        if model is QuickSalesSetting:
+            return settings_query
+        if model is Project:
+            return project_query
+        return MagicMock()
+
+    db.query.side_effect = _query_side
+    monkeypatch.setattr(
+        service,
+        "get_quick_sales_settings",
+        lambda _db, _business_id: {"default_project_id": settings.default_project_id},
+    )
+
+    result = service.update_quick_sales_settings(
+        db,
+        business_id=5,
+        payload={"default_project_id": 7},
+    )
+
+    assert settings.default_project_id == 7
+    assert result["default_project_id"] == 7
+
+
+def test_update_quick_sales_settings_rejects_unknown_project() -> None:
+    from adapters.db.models.project import Project
+    from adapters.db.models.quick_sales_settings import QuickSalesSetting
+    from app.services import quick_sales_service as service
+
+    db = MagicMock()
+    settings = MagicMock()
+    settings_query = MagicMock()
+    settings_query.filter.return_value.first.return_value = settings
+    project_query = MagicMock()
+    project_query.filter.return_value.first.return_value = None
+
+    def _query_side(model):
+        if model is QuickSalesSetting:
+            return settings_query
+        if model is Project:
+            return project_query
+        return MagicMock()
+
+    db.query.side_effect = _query_side
+
+    with pytest.raises(ApiError) as exc:
+        service.update_quick_sales_settings(
+            db,
+            business_id=5,
+            payload={"default_project_id": 99},
+        )
+    assert exc.value.code == "PROJECT_NOT_FOUND"
 
 
 def test_update_quick_sales_settings_can_clear_customer_group(monkeypatch) -> None:

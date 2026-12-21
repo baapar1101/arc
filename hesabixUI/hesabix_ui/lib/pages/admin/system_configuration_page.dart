@@ -9,6 +9,7 @@ import '../../core/api_client.dart';
 import '../../services/admin_system_settings_service.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
+import 'package:hesabix_ui/widgets/admin/grok_build_login_dialog.dart';
 import 'admin_compact_scaffold.dart';
 import '../../theme/tokens/extensions.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
@@ -37,8 +38,14 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
   String _defaultDisplayTimezone = 'Asia/Tehran';
   bool _enableRegistration = true;
   bool _enableEmailVerification = true;
+  bool _showUnverifiedContactReminder = true;
+  bool _showMessengerLinkPrompt = true;
   bool _enableMaintenanceMode = false;
   bool _supportTicketsEnabled = true;
+  bool _supportTicketAutoReply = false;
+  String _supportTicketReplySource = 'active';
+  final TextEditingController _supportTicketReplyModelCtrl = TextEditingController();
+  bool _testingTicketReply = false;
   final TextEditingController _supportTicketsDisabledMessageCtrl = TextEditingController();
   bool _legacyApiImportEnabled = true;
   final TextEditingController _legacyApiImportDisabledMessageCtrl = TextEditingController();
@@ -147,6 +154,7 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
 
   @override
   void dispose() {
+    _supportTicketReplyModelCtrl.dispose();
     _supportTicketsDisabledMessageCtrl.dispose();
     _legacyApiImportDisabledMessageCtrl.dispose();
     _supportInvoicePrefixCtrl.dispose();
@@ -183,8 +191,25 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
           _defaultDisplayTimezone = (tzRaw != null && tzRaw.isNotEmpty) ? tzRaw : 'Asia/Tehran';
           _enableRegistration = data['enable_registration'] as bool? ?? true;
           _enableEmailVerification = data['enable_email_verification'] as bool? ?? true;
+          _showUnverifiedContactReminder =
+              _asConfigBool(data['show_unverified_contact_reminder'], true);
+          _showMessengerLinkPrompt =
+              _asConfigBool(data['show_messenger_link_prompt'], true);
           _enableMaintenanceMode = data['enable_maintenance_mode'] as bool? ?? false;
           _supportTicketsEnabled = data['support_tickets_enabled'] as bool? ?? true;
+          _supportTicketAutoReply = data['support_ticket_auto_reply_enabled'] as bool? ?? false;
+          final replySource = data['support_ticket_reply_source']?.toString() ?? 'active';
+          _supportTicketReplySource = const {
+            'active',
+            'openai',
+            'anthropic',
+            'local',
+            'custom',
+            'grok_build',
+          }.contains(replySource)
+              ? replySource
+              : 'active';
+          _supportTicketReplyModelCtrl.text = data['support_ticket_reply_model']?.toString() ?? '';
           _supportTicketsDisabledMessageCtrl.text =
               data['support_tickets_disabled_message']?.toString() ?? '';
           _legacyApiImportEnabled =
@@ -446,6 +471,20 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                       value: _enableEmailVerification,
                       onChanged: (value) => setState(() => _enableEmailVerification = value),
                     ),
+                    _buildSwitchField(
+                      label: t.aSystemConfigurationPageShowUnverifiedContactReminder,
+                      value: _showUnverifiedContactReminder,
+                      onChanged: (value) =>
+                          setState(() => _showUnverifiedContactReminder = value),
+                      subtitle: t.aSystemConfigurationPageShowUnverifiedContactReminderHint,
+                    ),
+                    _buildSwitchField(
+                      label: t.aSystemConfigurationPageShowMessengerLinkPrompt,
+                      value: _showMessengerLinkPrompt,
+                      onChanged: (value) =>
+                          setState(() => _showMessengerLinkPrompt = value),
+                      subtitle: t.aSystemConfigurationPageShowMessengerLinkPromptHint,
+                    ),
                     _buildNumberField(
                       label: t.sessionTimeoutMinutes,
                       value: _sessionTimeout,
@@ -597,6 +636,69 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                         ),
                       ),
                     ),
+                    const SizedBox(height: 16),
+                    _buildSwitchField(
+                      label: t.supportTicketAutoReplyLabel,
+                      value: _supportTicketAutoReply,
+                      onChanged: (value) => setState(() => _supportTicketAutoReply = value),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        t.supportTicketAutoReplyDescription,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                    DropdownButtonFormField<String>(
+                      value: _supportTicketReplySource,
+                      decoration: InputDecoration(
+                        labelText: t.supportTicketReplySourceLabel,
+                        border: const OutlineInputBorder(),
+                      ),
+                      items: [
+                        DropdownMenuItem(value: 'active', child: Text(t.supportTicketReplySourceActive)),
+                        const DropdownMenuItem(value: 'openai', child: Text('OpenAI')),
+                        const DropdownMenuItem(value: 'anthropic', child: Text('Anthropic')),
+                        const DropdownMenuItem(value: 'local', child: Text('Local / Ollama')),
+                        const DropdownMenuItem(value: 'custom', child: Text('Custom Gateway')),
+                        const DropdownMenuItem(value: 'grok_build', child: Text('Grok Build')),
+                      ],
+                      onChanged: (value) => setState(() => _supportTicketReplySource = value ?? 'active'),
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _supportTicketReplyModelCtrl,
+                      decoration: InputDecoration(
+                        labelText: t.supportTicketReplyModelLabel,
+                        hintText: t.supportTicketReplyModelHint,
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: OutlinedButton.icon(
+                        onPressed: _testingTicketReply ? null : _testTicketReply,
+                        icon: _testingTicketReply
+                            ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                            : const Icon(Icons.science_outlined),
+                        label: Text(t.supportTicketReplyTest),
+                      ),
+                    ),
+                    if (_supportTicketReplySource == 'grok_build') ...[
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: FilledButton.tonalIcon(
+                          onPressed: () => showGrokBuildLoginDialog(context),
+                          icon: const Icon(Icons.login),
+                          label: Text(t.grokBuildLoginTitle),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 12),
                     TextFormField(
                       controller: _supportTicketsDisabledMessageCtrl,
                       minLines: 3,
@@ -1099,15 +1201,33 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
     required String label,
     required bool value,
     required ValueChanged<bool> onChanged,
+    String? subtitle,
   }) {
+    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(
-            label,
-            style: Theme.of(context).textTheme.bodyLarge,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: theme.textTheme.bodyLarge,
+                ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
           Switch(
             value: value,
@@ -1182,6 +1302,39 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
     );
   }
 
+  Future<void> _testTicketReply() async {
+    setState(() => _testingTicketReply = true);
+    try {
+      final result = await _service.testSupportAutoReply(
+        source: _supportTicketReplySource,
+        model: _supportTicketReplyModelCtrl.text.trim(),
+      );
+      if (!mounted) return;
+      final preview = result['preview']?.toString() ?? '';
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(appL10n().supportTicketReplyTest),
+          content: Text(preview.isEmpty ? appL10n().aAiProviderCredentialsAdminConnected : preview),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(appL10n().close),
+            ),
+          ],
+        ),
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(ErrorExtractor.forContext(e, context))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _testingTicketReply = false);
+    }
+  }
+
   Future<void> _saveConfiguration() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -1200,12 +1353,17 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
         'max_users': _maxUsers,
         'enable_registration': _enableRegistration,
         'enable_email_verification': _enableEmailVerification,
+        'show_unverified_contact_reminder': _showUnverifiedContactReminder,
+        'show_messenger_link_prompt': _showMessengerLinkPrompt,
         'session_timeout': _sessionTimeout,
         'mcp_oauth_session_days': _mcpOauthSessionDays,
         'business_creation_verification_requirement': _businessCreationRequirement,
         'legacy_api_import_enabled': _legacyApiImportEnabled,
         'legacy_api_import_disabled_message': _legacyApiImportDisabledMessageCtrl.text.trim(),
         'support_tickets_enabled': _supportTicketsEnabled,
+        'support_ticket_auto_reply_enabled': _supportTicketAutoReply,
+        'support_ticket_reply_source': _supportTicketReplySource,
+        'support_ticket_reply_model': _supportTicketReplyModelCtrl.text.trim(),
         'support_tickets_disabled_message': _supportTicketsDisabledMessageCtrl.text.trim(),
         'support_billing_mode': _supportBillingMode,
         'support_free_quota_per_month': _supportFreeQuotaPerMonth,
@@ -1258,6 +1416,8 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
         [
           'enable_registration',
           'enable_email_verification',
+          'show_unverified_contact_reminder',
+          'show_messenger_link_prompt',
           'session_timeout',
           'mcp_oauth_session_days',
           'business_creation_verification_requirement',
@@ -1266,6 +1426,9 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
         ],
         [
           'support_tickets_enabled',
+          'support_ticket_auto_reply_enabled',
+          'support_ticket_reply_source',
+          'support_ticket_reply_model',
           'support_tickets_disabled_message',
           'support_billing_mode',
           'support_free_quota_per_month',

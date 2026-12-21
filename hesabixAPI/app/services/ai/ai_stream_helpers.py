@@ -71,6 +71,8 @@ STREAM_DONE_OPTIONAL_KEYS = (
     "agent_budget",
     "agent_run",
     "awaiting_approval",
+    "awaiting_question",
+    "question",
     "citations_context",
     "citations",
     "activated_skills",
@@ -240,6 +242,15 @@ def chunk_to_sse_data(chunk: Dict[str, Any]) -> List[Dict[str, Any]]:
             data["plan_title"] = chunk.get("plan_title")
         return [data]
 
+    if event_type == "ask_user":
+        return [
+            {
+                "type": "ask_user",
+                "question": chunk.get("question") or {},
+                "done": False,
+            }
+        ]
+
     if event_type == "trace_step":
         data = {
             "type": "trace_step",
@@ -299,6 +310,10 @@ def chunk_to_sse_data(chunk: Dict[str, Any]) -> List[Dict[str, Any]]:
             data["approval_required"] = chunk.get("approval_required", False)
             if chunk.get("approval_detail"):
                 data["approval_detail"] = chunk.get("approval_detail")
+            if chunk.get("client_action"):
+                data["client_action"] = chunk.get("client_action")
+            if chunk.get("ui_coach"):
+                data["ui_coach"] = chunk.get("ui_coach")
         return [data]
 
     delta = chunk.get("delta", {})

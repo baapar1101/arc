@@ -42,6 +42,8 @@ class Hesabix_V2_Stock_Pull_Service
 			'disable_wc_stock_reduction' => false,
 			// اگر حسابیکس ۰ گزارش کند ولی WC > 0 باشد، موجودی فروشگاه را صفر نکن (مگر force_zero).
 			'skip_zero_overwrite' => true,
+			// پیش‌خرید/بک‌اوردر ووکامرس را با موجودی ۰ یا منفی حسابیکس از پیش‌خرید نینداز.
+			'skip_preorder_overwrite' => true,
 		);
 
 		$raw = get_option(self::OPTION_KEY, array());
@@ -72,8 +74,61 @@ class Hesabix_V2_Stock_Pull_Service
 		$o['force_manage_stock'] = !empty($o['force_manage_stock']);
 		$o['disable_wc_stock_reduction'] = !empty($o['disable_wc_stock_reduction']);
 		$o['skip_zero_overwrite'] = !isset($o['skip_zero_overwrite']) || !empty($o['skip_zero_overwrite']);
+		$o['skip_preorder_overwrite'] = !isset($o['skip_preorder_overwrite']) || !empty($o['skip_preorder_overwrite']);
 
 		return $o;
+	}
+
+	/**
+	 * کالای پیش‌خرید ووکامرس (backorder / onbackorder) یا بدون مدیریت موجودی.
+	 *
+	 * @param mixed $product WC_Product
+	 * @return bool
+	 */
+	public static function product_is_wc_preorder($product)
+	{
+		if (!is_object($product) || !method_exists($product, 'get_backorders')) {
+			return false;
+		}
+		$backorders = (string) $product->get_backorders();
+		if (in_array($backorders, array('yes', 'notify'), true)) {
+			return true;
+		}
+		if (method_exists($product, 'get_stock_status') && (string) $product->get_stock_status() === 'onbackorder') {
+			return true;
+		}
+
+		return false;
+	}
+
+	/**
+	 * اگر حسابیکس ۰/منفی بفرستد، پیش‌خرید یا کالای بدون مدیریت موجودی را دست نزن.
+	 *
+	 * @param mixed                $product WC_Product
+	 * @param float                $qty
+	 * @param array<string, mixed> $opts
+	 * @param bool                 $force_zero
+	 * @return bool
+	 */
+	public static function should_skip_preorder_overwrite($product, $qty, $opts, $force_zero = false)
+	{
+		if ($force_zero) {
+			return false;
+		}
+		if (empty($opts['skip_preorder_overwrite'])) {
+			return false;
+		}
+		if ((float) $qty > 0.00001) {
+			return false;
+		}
+		if (self::product_is_wc_preorder($product)) {
+			return true;
+		}
+		if (is_object($product) && method_exists($product, 'managing_stock') && !$product->managing_stock()) {
+			return true;
+		}
+
+		return false;
 	}
 
 	/**
@@ -320,6 +375,7 @@ class Hesabix_V2_Stock_Pull_Service
 			$skipped = 0;
 			$errors = 0;
 			$guarded_zero = 0;
+			$skipped_preorder = 0;
 
 			$sync_pull = Hesabix_V2_Invoice_Helper::normalize_sync_settings(get_option('hesabix_v2_sync_settings', array()));
 			$pinv = isset($sync_pull['track_inventory_policy']) ? sanitize_key((string) $sync_pull['track_inventory_policy']) : 'wc';
@@ -386,6 +442,23 @@ class Hesabix_V2_Stock_Pull_Service
 					}
 
 					$current_qty = $product->managing_stock() ? (float) $product->get_stock_quantity() : null;
+
+					if (self::should_skip_preorder_overwrite($product, $qty, $opts, $force_zero)) {
+						$skipped_preorder++;
+						Hesabix_V2_Log_Service::info(
+							'Stock pull skipped preorder/backorder overwrite',
+							array(
+								'entity_type' => 'stock_pull',
+								'entity_id' => $wc_id,
+								'hesabix_id' => $hid,
+								'hesabix_qty' => $qty,
+								'wc_qty' => $current_qty,
+								'backorders' => method_exists($product, 'get_backorders') ? $product->get_backorders() : null,
+								'stock_status' => method_exists($product, 'get_stock_status') ? $product->get_stock_status() : null,
+							)
+						);
+						continue;
+					}
 
 					if (
 						!$force_zero
@@ -479,6 +552,10 @@ class Hesabix_V2_Stock_Pull_Service
 							continue;
 						}
 						$current_qty = $product->managing_stock() ? (float) $product->get_stock_quantity() : null;
+						if (self::should_skip_preorder_overwrite($product, $qty, $opts, $force_zero)) {
+							$skipped_preorder++;
+							continue;
+						}
 						if (
 							!$force_zero
 							&& !empty($opts['skip_zero_overwrite'])
@@ -528,6 +605,7 @@ class Hesabix_V2_Stock_Pull_Service
 					'skipped' => $skipped,
 					'errors' => $errors,
 					'guarded_zero' => $guarded_zero,
+					'skipped_preorder' => $skipped_preorder,
 					'execution_time' => $elapsed,
 					'warehouse_scope' => $opts['warehouse_scope'],
 				)
@@ -536,18 +614,20 @@ class Hesabix_V2_Stock_Pull_Service
 			return self::finish_result(
 				array(
 					'success' => true,
-					/* translators: 1: updated, 2: skipped, 3: errors, 4: guarded zeros */
+					/* translators: 1: updated, 2: skipped, 3: errors, 4: guarded zeros, 5: preorder skips */
 					'message' => sprintf(
-						__('موجودی به‌روز شد: %1$d مورد، رد شد %2$d، خطا %3$d، محافظ صفر %4$d', 'hesabix-v2'),
+						__('موجودی به‌روز شد: %1$d مورد، رد شد %2$d، خطا %3$d، محافظ صفر %4$d، پیش‌خرید %5$d', 'hesabix-v2'),
 						$updated,
 						$skipped,
 						$errors,
-						$guarded_zero
+						$guarded_zero,
+						$skipped_preorder
 					),
 					'updated' => $updated,
 					'skipped' => $skipped,
 					'errors' => $errors,
 					'guarded_zero' => $guarded_zero,
+					'skipped_preorder' => $skipped_preorder,
 					'execution_time' => $elapsed,
 				),
 				$source
@@ -707,6 +787,7 @@ class Hesabix_V2_Stock_Pull_Service
 			'skipped' => isset($result['skipped']) ? (int) $result['skipped'] : null,
 			'errors' => isset($result['errors']) ? (int) $result['errors'] : null,
 			'guarded_zero' => isset($result['guarded_zero']) ? (int) $result['guarded_zero'] : null,
+			'skipped_preorder' => isset($result['skipped_preorder']) ? (int) $result['skipped_preorder'] : null,
 		);
 		update_option(self::LAST_RESULT_KEY, $store, false);
 		return $result;

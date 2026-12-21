@@ -358,6 +358,28 @@ $hsx_post = ini_get('post_max_size') ?: '';
 			</tr>
 
 			<tr>
+				<th scope="row"><?php _e('کالای مستثنی در فاکتور سفارش', 'hesabix-v2'); ?></th>
+				<td>
+					<?php
+					$excluded_invoice_line_policy = isset($sync_settings['excluded_invoice_line_policy'])
+						? (string) $sync_settings['excluded_invoice_line_policy']
+						: 'omit_reduce_totals';
+					?>
+					<select name="excluded_invoice_line_policy" id="hesabix_v2_excluded_invoice_line_policy" class="regular-text">
+						<option value="omit_reduce_totals" <?php selected($excluded_invoice_line_policy, 'omit_reduce_totals'); ?>>
+							<?php esc_html_e('حذف سطر مستثنی و کاهش مبلغ فاکتور (پیشنهادی)', 'hesabix-v2'); ?>
+						</option>
+						<option value="skip_order" <?php selected($excluded_invoice_line_policy, 'skip_order'); ?>>
+							<?php esc_html_e('اگر سفارش کالای مستثنی داشته باشد کل فاکتور ساخته نشود', 'hesabix-v2'); ?>
+						</option>
+					</select>
+					<p class="description">
+						<?php esc_html_e('در ویرایش محصول ووکامرس زبانهٔ حسابیکس، یا روی دستهٔ محصول، مشخص کنید کالا به کاتالوگ حسابیکس نرود و/یا فروشش در فاکتور نیاید. سیاست بالا فقط برای سفارش مخلوط (چند کالای حسابی و چند کالای مستثنی) است. اگر همهٔ سطرها مستثنی باشند فاکتور ساخته نمی‌شود. مبلغ پرداخت همگام‌شده با فاکتور کاهش‌یافته است، نه با جمع کل سفارش ووکامرس.', 'hesabix-v2'); ?>
+					</p>
+				</td>
+			</tr>
+
+			<tr>
 				<th scope="row"><?php _e('همگام‌سازی هنگام ویرایش محصول', 'hesabix-v2'); ?></th>
 				<td>
 					<label>
@@ -973,6 +995,10 @@ $hsx_post = ini_get('post_max_size') ?: '';
 					<label style="display:block;margin:10px 0;">
 						<input type="checkbox" name="stock_pull_skip_zero_overwrite" value="1" <?php checked(!empty($stock_pull_opts['skip_zero_overwrite'])); ?>>
 						<?php _e('اگر حسابیکس موجودی ۰ گزارش کند ولی فروشگاه عدد مثبت دارد، موجودی ووکامرس را صفر نکن (محافظ overwrite صفر).', 'hesabix-v2'); ?>
+					</label>
+					<label style="display:block;margin:10px 0;">
+						<input type="checkbox" name="stock_pull_skip_preorder_overwrite" value="1" <?php checked(!empty($stock_pull_opts['skip_preorder_overwrite'])); ?>>
+						<?php _e('کالای پیش‌خرید/بک‌اوردر ووکامرس را با موجودی ۰ یا منفی حسابیکس از پیش‌خرید نینداز (پوش و cron).', 'hesabix-v2'); ?>
 					</label>
 					<p class="description" style="margin-bottom:8px;">
 						<?php esc_html_e('دکمهٔ «اجرا هم‌اکنون» حتی وقتی Cron خاموش است کار می‌کند. برای همگام‌سازی خودکار پس از فاکتور خرید، منبع حقیقت را «حسابیکس» بگذارید و «پذیرش پوش از حسابیکس» را در تب موجودی فعال کنید.', 'hesabix-v2'); ?>

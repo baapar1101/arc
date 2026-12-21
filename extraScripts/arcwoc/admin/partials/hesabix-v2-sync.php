@@ -118,7 +118,7 @@ $bulk_api_max_product = (int) Hesabix_V2_Sync_Service::BULK_API_ITEMS_MAX_PRODUC
 
 	<div class="hesabix-v2-card">
 		<h2><?php esc_html_e('همگام‌سازی محصولات', 'hesabix-v2'); ?></h2>
-		<p><?php esc_html_e('تمام محصولات منتشرشدهٔ ووکامرس به حسابیکس؛ به‌صورت چند مرحله.', 'hesabix-v2'); ?></p>
+		<p><?php esc_html_e('محصولات منتشرشدهٔ ووکامرس به حسابیکس، به‌صورت چند مرحله. کالاهای مستثنی از کاتالوگ (زبانهٔ حسابیکس یا دسته) ارسال نمی‌شوند.', 'hesabix-v2'); ?></p>
 		<button id="sync-products" type="button" class="button button-primary"><?php esc_html_e('همگام‌سازی همهٔ محصولات', 'hesabix-v2'); ?></button>
 		<button id="abort-sync-products" type="button" class="button" style="display:none;" aria-live="polite"><?php esc_html_e('توقف پس از پایان مرحلهٔ جاری', 'hesabix-v2'); ?></button>
 		<div id="products-progress" class="hesabix-v2-sync-progress" aria-live="polite"></div>
@@ -172,6 +172,24 @@ $bulk_api_max_product = (int) Hesabix_V2_Sync_Service::BULK_API_ITEMS_MAX_PRODUC
 		</p>
 		<div id="import-customers-progress" class="hesabix-v2-sync-progress" aria-live="polite"></div>
 		<div id="import-customers-result"></div>
+	</div>
+
+	<div class="hesabix-v2-card">
+		<h2><?php esc_html_e('واردات کالا از حسابیکس', 'hesabix-v2'); ?></h2>
+		<p><?php esc_html_e('کالاهای حسابیکس که پرچم «همگام با ووکامرس» دارند به فروشگاه می‌آیند. کالاهای خاموش‌شده بارگذاری نمی‌شوند.', 'hesabix-v2'); ?></p>
+		<p>
+			<label>
+				<input type="checkbox" id="hesabix-import-products-create-missing" value="1">
+				<?php esc_html_e('ایجاد محصول ووکامرس برای کالاهایی که هنوز در فروشگاه نیستند', 'hesabix-v2'); ?>
+			</label>
+		</p>
+		<p class="description"><?php esc_html_e('اگر محصول با همان SKU/کد وجود داشته باشد به همان ردیف لینک می‌شود. کالای ساده به‌صورت محصول ساده ساخته می‌شود. اگر در حسابیکس تنوع انباری (مثل رنگ و سایز) با موجودی هر ترکیب تعریف شده باشد، در ووکامرس محصول متغیر با همان ویژگی‌ها و موجودی هر تنوع ساخته می‌شود.', 'hesabix-v2'); ?></p>
+		<p>
+			<button type="button" id="import-products-from-hesabix" class="button button-primary"><?php esc_html_e('واردات کالا از حسابیکس', 'hesabix-v2'); ?></button>
+			<button id="abort-import-products" type="button" class="button" style="display:none;"><?php esc_html_e('توقف پس از پایان مرحلهٔ جاری', 'hesabix-v2'); ?></button>
+		</p>
+		<div id="import-products-progress" class="hesabix-v2-sync-progress" aria-live="polite"></div>
+		<div id="import-products-result"></div>
 	</div>
 
 	<div class="hesabix-v2-card">
@@ -685,6 +703,101 @@ jQuery(function($) {
 		html += '<?php echo esc_js(__('به‌روزشده:', 'hesabix-v2')); ?> ' + tot.matched_updated + '<br>';
 		html += '<?php echo esc_js(__('ایجاد شده:', 'hesabix-v2')); ?> ' + tot.created + '<br>';
 		html += '<?php echo esc_js(__('رد شده:', 'hesabix-v2')); ?> ' + tot.skipped + '<br>';
+		html += '<?php echo esc_js(__('ناموفق:', 'hesabix-v2')); ?> ' + tot.failed + '<br>';
+		html += '<?php echo esc_js(__('تعداد دستهٔ AJAX:', 'hesabix-v2')); ?> ' + batches + '<br>';
+		if (halt) {
+			html += '<strong><?php echo esc_js(__('وضعیت:', 'hesabix-v2')); ?></strong> ' + esc(halt) + '<br>';
+		}
+
+		$prog.empty();
+		$result.html('<div class="notice ' + cls + '"><p>' + html + '</p></div>');
+		$btn.prop('disabled', false);
+		$abort.hide().prop('disabled', false).text('<?php echo esc_js(__('توقف پس از پایان مرحلهٔ جاری', 'hesabix-v2')); ?>');
+	});
+
+	var abortImportProducts = false;
+	$('#abort-import-products').on('click', function() {
+		abortImportProducts = true;
+		$(this).prop('disabled', true).text('<?php echo esc_js(__('در انتظار پایان مرحلهٔ جاری…', 'hesabix-v2')); ?>');
+	});
+
+	$('#import-products-from-hesabix').on('click', async function() {
+		if (!ajaxUrl || !nonce) return;
+		if (!confirm('<?php echo esc_js(__('واردات کالا در چند مرحله انجام می‌شود. فقط کالاهای مجاز برای ووکامرس بارگذاری می‌شوند. ادامه می‌دهید؟', 'hesabix-v2')); ?>')) return;
+
+		var $btn = $('#import-products-from-hesabix');
+		var $abort = $('#abort-import-products');
+		var $prog = $('#import-products-progress');
+		var $result = $('#import-products-result');
+		var createMissing = $('#hesabix-import-products-create-missing').is(':checked') ? '1' : '';
+
+		var tot = { matched_updated: 0, created: 0, skipped: 0, failed: 0, total_processed: 0 };
+		var batches = 0;
+		var skip = 0;
+		var halt = '';
+		var lastImportRes = { success: true };
+		abortImportProducts = false;
+		$btn.prop('disabled', true);
+		$abort.prop('disabled', false).show().text('<?php echo esc_js(__('توقف پس از پایان مرحلهٔ جاری', 'hesabix-v2')); ?>');
+
+		for (;;) {
+			if (abortImportProducts) {
+				halt = '<?php echo esc_js(__('توسط کاربر متوقف شد.', 'hesabix-v2')); ?>';
+				break;
+			}
+			batches++;
+			$prog.html(
+				'<strong><?php echo esc_js(__('در حال واردات کالا…', 'hesabix-v2')); ?></strong>'
+				+ '<p class="hesabix-import-skip-msg"></p>'
+			);
+			$prog.find('.hesabix-import-skip-msg').text('<?php echo esc_js(__('موقعیت:', 'hesabix-v2')); ?> skip = ' + skip);
+
+			var res = await ajaxChunk('hesabix_v2_import_products_from_hesabix', {
+				skip: skip,
+				create_missing: createMissing
+			});
+			lastImportRes = res || lastImportRes;
+
+			if (!res.success) {
+				halt = (res.message || '') + '';
+				if (res.chunk_stats) mergeImportStats(tot, res.chunk_stats);
+				break;
+			}
+
+			if (res.chunk_stats) mergeImportStats(tot, res.chunk_stats);
+			skip = parseInt(res.next_skip, 10) || skip;
+
+			if (res.done) {
+				break;
+			}
+			if (batches > 8000) {
+				halt = '<?php echo esc_js(__('توقف ایمن؛ برای ادامه دوباره واردات را اجرا کنید.', 'hesabix-v2')); ?>';
+				break;
+			}
+			if (!(parseInt(res.pages_fetched, 10) > 0)) {
+				halt = '<?php echo esc_js(__('هیچ صفحه‌ای از API دریافت نشد؛ واردات متوقف شد.', 'hesabix-v2')); ?>';
+				break;
+			}
+		}
+
+		var touched = !!(tot.total_processed || tot.created || tot.matched_updated);
+		var cls = 'notice-success';
+		if (lastImportRes && lastImportRes.success !== true && !touched && !halt) {
+			cls = 'notice-error';
+		} else if (
+			halt ||
+			tot.failed > 0 ||
+			(lastImportRes && lastImportRes.success !== true && touched)
+		) {
+			cls = 'notice-warning';
+		}
+
+		var html = '';
+		html += '<strong><?php echo esc_js(__('گزارش واردات کالا', 'hesabix-v2')); ?></strong><br>';
+		html += '<?php echo esc_js(__('کل پردازش‌شده:', 'hesabix-v2')); ?> ' + tot.total_processed + '<br>';
+		html += '<?php echo esc_js(__('به‌روزشده:', 'hesabix-v2')); ?> ' + tot.matched_updated + '<br>';
+		html += '<?php echo esc_js(__('ایجاد شده:', 'hesabix-v2')); ?> ' + tot.created + '<br>';
+		html += '<?php echo esc_js(__('رد شده (از جمله غیرفعال یا غیرمجاز برای ووکامرس):', 'hesabix-v2')); ?> ' + tot.skipped + '<br>';
 		html += '<?php echo esc_js(__('ناموفق:', 'hesabix-v2')); ?> ' + tot.failed + '<br>';
 		html += '<?php echo esc_js(__('تعداد دستهٔ AJAX:', 'hesabix-v2')); ?> ' + batches + '<br>';
 		if (halt) {

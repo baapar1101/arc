@@ -374,28 +374,28 @@ function hesabix2_seo_font_faces() {
         font-style: normal;
         font-weight: 100;
         font-display: swap;
-        src: url('<?php echo esc_url($font_base); ?>/woff2/YekanBakhFaNum-Thin.woff2') format('woff2');
+        src: url('<?php echo esc_url($font_base); ?>/woff2/YekanBakhFaNum-Regular.woff2') format('woff2');
     }
     @font-face {
         font-family: 'Yekan Bakh FaNum';
         font-style: normal;
         font-weight: 300;
         font-display: swap;
-        src: url('<?php echo esc_url($font_base); ?>/woff2/YekanBakhFaNum-Light.woff2') format('woff2');
+        src: url('<?php echo esc_url($font_base); ?>/woff2/YekanBakhFaNum-Regular.woff2') format('woff2');
     }
     @font-face {
         font-family: 'Yekan Bakh FaNum';
         font-style: normal;
         font-weight: 800;
         font-display: swap;
-        src: url('<?php echo esc_url($font_base); ?>/woff2/YekanBakhFaNum-ExtraBold.woff2') format('woff2');
+        src: url('<?php echo esc_url($font_base); ?>/woff2/YekanBakhFaNum-Bold.woff2') format('woff2');
     }
     @font-face {
         font-family: 'Yekan Bakh FaNum';
         font-style: normal;
         font-weight: 900;
         font-display: swap;
-        src: url('<?php echo esc_url($font_base); ?>/woff2/YekanBakhFaNum-Black.woff2') format('woff2');
+        src: url('<?php echo esc_url($font_base); ?>/woff2/YekanBakhFaNum-Bold.woff2') format('woff2');
     }
     </style>
     <?php
@@ -739,6 +739,13 @@ function hesabix2_seo_schema_graph() {
         }
     }
 
+    if (is_page_template('page-catalog.php') || is_page_template('page-catalog-enterprise.php') || is_page_template('page-catalog-shop.php')) {
+        $catalog_schema = hesabix2_seo_catalog_page_schema();
+        if ($catalog_schema) {
+            $graph[] = $catalog_schema;
+        }
+    }
+
     if (is_singular('docs')) {
         $doc_schema = hesabix2_seo_tech_article_schema();
         if ($doc_schema) {
@@ -957,6 +964,52 @@ function hesabix2_seo_brand_page_schema() {
             'alternateName' => array('حسابیکس', 'حسابیکس آرک'),
         ),
     );
+}
+
+/**
+ * Schema برای برگه‌های کاتالوگ.
+ *
+ * @return array<string, mixed>|null
+ */
+function hesabix2_seo_catalog_page_schema() {
+    if (is_page_template('page-catalog-shop.php') && function_exists('hesabix2_catalog_viewer_def')) {
+        $def = hesabix2_catalog_viewer_def();
+        $url = hesabix2_catalog_shop_url();
+        $pdf = $def['pdf'];
+    } elseif (is_page_template('page-catalog-enterprise.php') && function_exists('hesabix2_catalog_viewer_def')) {
+        $def = hesabix2_catalog_viewer_def();
+        $url = hesabix2_catalog_enterprise_url();
+        $pdf = $def['pdf'];
+    } else {
+        $meta = function_exists('hesabix2_catalog_hub_seo_meta')
+            ? hesabix2_catalog_hub_seo_meta()
+            : array(
+                'title'       => __('کاتالوگ حسابیکس', 'hesabix2'),
+                'description' => __('کاتالوگ‌های حسابیکس.', 'hesabix2'),
+            );
+        $def = $meta;
+        $url = function_exists('hesabix2_catalog_page_url') ? hesabix2_catalog_page_url() : home_url('/catalog/');
+        $pdf = '';
+    }
+
+    $schema = array(
+        '@type'       => 'DigitalDocument',
+        '@id'         => untrailingslashit($url) . '/#catalog',
+        'url'         => $url,
+        'name'        => $def['title'],
+        'description' => $def['description'],
+        'inLanguage'  => 'fa-IR',
+        'isPartOf'    => array('@id' => home_url('/#website')),
+        'publisher'   => array('@id' => home_url('/#organization')),
+    );
+    if ($pdf) {
+        $schema['encoding'] = array(
+            '@type'          => 'MediaObject',
+            'contentUrl'     => $pdf,
+            'encodingFormat' => 'application/pdf',
+        );
+    }
+    return $schema;
 }
 
 /**

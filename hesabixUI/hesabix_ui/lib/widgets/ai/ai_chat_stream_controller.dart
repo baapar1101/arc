@@ -529,6 +529,8 @@ class AIChatStreamController extends ChangeNotifier {
     required AIChatToolLabelResolver resolveToolLabel,
     String? sseCursorRunId,
     void Function()? onContentTick,
+    void Function(AIStreamToolEvent event)? onToolEvent,
+    void Function(String text)? onUserSteer,
   }) async {
     final turn = AIChatStreamTurn();
     var completed = false;
@@ -536,6 +538,13 @@ class AIChatStreamController extends ChangeNotifier {
       await for (final chunk in chunks.timeout(stallTimeout)) {
         if (chunk.error != null) {
           return completeErrorTurn(chunk, sseCursorRunId: sseCursorRunId);
+        }
+        if (chunk.toolEvent != null) {
+          onToolEvent?.call(chunk.toolEvent!);
+        }
+        final steered = chunk.userSteer?.trim() ?? '';
+        if (steered.isNotEmpty) {
+          onUserSteer?.call(steered);
         }
         final action = ingestLiveChunk(
           chunk,

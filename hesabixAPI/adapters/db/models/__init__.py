@@ -120,6 +120,7 @@ from .goods_expense_income import GoodsExpenseIncomeDocument, GoodsExpenseIncome
 from .inventory_discrepancy import InventoryDiscrepancyCase, InventoryDiscrepancyLine  # noqa: F401
 from .quick_sales_payment_button import QuickSalesPaymentButton  # noqa: F401
 from .quick_sale_invoice_job import QuickSaleInvoiceJob  # noqa: F401
+from .marketplace_revenue_posting import MarketplaceRevenuePosting  # noqa: F401
 from .hscript_report import HScriptReport, HScriptReportVersion, HScriptReportRun, HScriptReportSchedule  # noqa: F401
 from .product_bom import ProductBOM, ProductBOMItem, ProductBOMOutput, ProductBOMOperation  # noqa: F401
 from .production_order import (  # noqa: F401
@@ -178,6 +179,8 @@ from .ai_plan import AIPlan, AIPlanType  # noqa: F401
 from .ai_subscription import UserAISubscription, SubscriptionType  # noqa: F401
 from .ai_invoice import AIInvoice, AIInvoiceType, AIInvoiceStatus  # noqa: F401
 from .ai_usage_log import AIUsageLog, PaymentMethod  # noqa: F401
+from .ai_credit import AICreditReservation  # noqa: F401
+from .ai_user_billing import AIUserInvoice, AIUserPaymentSession  # noqa: F401
 from .ai_chat_session import AIChatSession  # noqa: F401
 from .ai_chat_message import AIChatMessage, MessageRole  # noqa: F401
 from .ai_session_todo import AISessionTodo  # noqa: F401
@@ -257,7 +260,7 @@ from .task_management import (  # noqa: F401
     TaskEntityLink,
 )
 # Bale messenger linking
-from .bale import BaleLinkToken  # noqa: F401
+from .bale import BaleLinkToken, BaleAISession  # noqa: F401
 from .messenger_operator_session import MessengerOperatorSession  # noqa: F401
 from .business_ftp_backup_setting import BusinessFtpBackupSetting  # noqa: F401
 from .sepidar_live_import import SepidarImportSetting, SepidarImportRow, SepidarImportRun, SepidarNativeMap  # noqa: F401

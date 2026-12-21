@@ -43,6 +43,20 @@ def is_variant_inventory_product(product: Product | None) -> bool:
     return str(getattr(product, "variant_mode", None) or VARIANT_MODE_NONE) == VARIANT_MODE_INVENTORY
 
 
+def product_ids_having_variant_dimensions(db: Session, product_ids: Sequence[int]) -> set[int]:
+    """Batch flag for Woo import: dimensions exist even if variant_mode is still none."""
+    ids = sorted({int(pid) for pid in product_ids if pid is not None})
+    if not ids:
+        return set()
+    rows = (
+        db.query(ProductVariantDimension.product_id)
+        .filter(ProductVariantDimension.product_id.in_(ids))
+        .distinct()
+        .all()
+    )
+    return {int(row[0]) for row in rows if row and row[0] is not None}
+
+
 def build_combination_key(pairs: Sequence[tuple[int, int]]) -> str:
     ordered = sorted({(int(attr_id), int(option_id)) for attr_id, option_id in pairs}, key=lambda x: x[0])
     return "|".join(f"{attr_id}:{option_id}" for attr_id, option_id in ordered)

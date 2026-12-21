@@ -20,6 +20,15 @@ from app.core.responses import ApiError
 from app.core.business_calendar import business_today
 from app.services.invoice_service import _compute_available_stock
 from app.services.invoice_unit_conversion_service import inventory_quantity_to_main
+from app.services.account_balance_core import OPENING_BALANCE_DOCUMENT_TYPE
+
+
+def _is_opening_balance_warehouse_doc(doc: WarehouseDocument) -> bool:
+    source = str(getattr(doc, "source_type", None) or "").strip().lower()
+    if source == OPENING_BALANCE_DOCUMENT_TYPE:
+        return True
+    extra = doc.extra_info if isinstance(getattr(doc, "extra_info", None), dict) else {}
+    return bool(extra.get("opening_balance_sync") or extra.get("origin") == OPENING_BALANCE_DOCUMENT_TYPE)
 
 
 def _operational_stock(db: Session, business_id: int, product: Product, warehouse_id: Optional[int], as_of: date) -> Decimal:
@@ -125,6 +134,8 @@ def get_warehouse_documents_summary_report(
     total_quantity_out = Decimal(0)
     
     for doc in documents:
+        if _is_opening_balance_warehouse_doc(doc):
+            continue
         doc_type = doc.doc_type
         if doc_type not in summary_by_type:
             summary_by_type[doc_type] = {
@@ -634,12 +645,15 @@ def get_warehouse_performance_report(
         )
         
         # محاسبه آمار
-        total_documents = len(documents)
+        total_documents = 0
         total_items = 0
         total_quantity_in = Decimal(0)
         total_quantity_out = Decimal(0)
         
         for doc in documents:
+            if _is_opening_balance_warehouse_doc(doc):
+                continue
+            total_documents += 1
             for line in doc.lines:
                 # تعیین اینکه آیا این خط مربوط به این انبار است یا نه
                 # اگر warehouse_id در خط مشخص باشد، از آن استفاده می‌کنیم

@@ -8,9 +8,10 @@ from typing import Any, Dict, Optional
 import httpx
 from sqlalchemy.orm import Session
 
-from app.core.responses import ApiError
 from adapters.db.models.payment_gateway import PaymentGateway
 from adapters.db.models.wallet import WalletTransaction
+from app.core.payment_http import payment_verify_http_client
+from app.core.responses import ApiError
 from app.services.parsian_gateway import (
 	WALLET_ORDER_BASE,
 	build_startpay_url,
@@ -282,7 +283,7 @@ def _verify_zarinpal(db: Session, params: Dict[str, Any]) -> Dict[str, Any]:
 					"authority": authority,
 				}
 				try:
-					with httpx.Client(timeout=10.0) as client:
+					with payment_verify_http_client(timeout=10.0) as client:
 						resp = client.post(verify_url, json=payload, headers={"Accept": "application/json", "Content-Type": "application/json"})
 						data = resp.json() if "application/json" in (resp.headers.get("content-type","")) else {}
 						d_data = data.get("data") if isinstance(data, dict) else None
@@ -655,6 +656,26 @@ def _verify_bitpay(db: Session, params: Dict[str, Any]) -> Dict[str, Any]:
 			pass
 	gw = db.query(PaymentGateway).filter(PaymentGateway.id == int(gateway_id)).first() if gateway_id else None
 	if not gw:
+		# اگر شناسه درگاه از روی تراکنش پاک شده باشد، تنها درگاه فعال بیت‌پی را برمی‌داریم
+		# تا بازگشت بانک به‌خاطر نقص داده، پرداخت واقعی را رد نکند.
+		candidates = db.query(PaymentGateway).filter(
+			PaymentGateway.provider == "bitpay",
+			PaymentGateway.is_active == True,  # noqa: E712
+		).all()
+		if len(candidates) == 1:
+			gw = candidates[0]
+			if tx is not None:
+				try:
+					repaired = json.loads(tx.extra_info or "{}") if tx.extra_info else {}
+				except Exception:
+					repaired = {}
+				repaired["gateway_id"] = gw.id
+				repaired["provider"] = "bitpay"
+				if id_get:
+					repaired["id_get"] = id_get
+				tx.extra_info = json.dumps(repaired, ensure_ascii=False)
+				db.flush()
+	if not gw:
 		# اگر درگاه پیدا نشد، تراکنش ناموفق است
 		if tx_id > 0:
 			user_id = None
@@ -697,7 +718,7 @@ def _verify_bitpay(db: Session, params: Dict[str, Any]) -> Dict[str, Any]:
 	factor_id = None
 	status = None
 	try:
-		with httpx.Client(timeout=10.0) as client:
+		with payment_verify_http_client(timeout=10.0) as client:
 			# ارسال به صورت form data
 			resp = client.post(verify_url, data=data)
 			# پاسخ JSON است

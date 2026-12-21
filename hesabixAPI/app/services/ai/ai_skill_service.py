@@ -6,7 +6,7 @@ from __future__ import annotations
 import logging
 from datetime import datetime
 from decimal import Decimal
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, joinedload
@@ -193,6 +193,171 @@ def create_native_skill(
     return pkg
 
 
+def _owned_skill_by_slug(
+    db: Session,
+    business_id: int,
+    skill_slug: str,
+) -> Optional[AISkillPackage]:
+    slug = (skill_slug or "").strip().lower()
+    if not slug:
+        return None
+    return (
+        db.query(AISkillPackage)
+        .filter(
+            AISkillPackage.owner_business_id == business_id,
+            AISkillPackage.skill_slug == slug,
+        )
+        .order_by(AISkillPackage.id.desc())
+        .first()
+    )
+
+
+def _installed_skill_by_slug(
+    db: Session,
+    business_id: int,
+    skill_slug: str,
+) -> Optional[AISkillInstall]:
+    slug = (skill_slug or "").strip().lower()
+    if not slug:
+        return None
+    return (
+        db.query(AISkillInstall)
+        .options(joinedload(AISkillInstall.package))
+        .join(AISkillPackage, AISkillPackage.id == AISkillInstall.package_id)
+        .filter(
+            AISkillInstall.business_id == business_id,
+            AISkillPackage.skill_slug == slug,
+        )
+        .order_by(AISkillInstall.id.desc())
+        .first()
+    )
+
+
+def update_native_skill(
+    db: Session,
+    *,
+    business_id: int,
+    package_id: Optional[int] = None,
+    skill_slug: Optional[str] = None,
+    title: Optional[str] = None,
+    description: Optional[str] = None,
+    skill_body: Optional[str] = None,
+    allowed_tool_names: Optional[List[str]] = None,
+    tags: Any = None,
+) -> AISkillPackage:
+    pkg: Optional[AISkillPackage] = None
+    if package_id:
+        pkg = db.get(AISkillPackage, int(package_id))
+    elif skill_slug:
+        pkg = _owned_skill_by_slug(db, business_id, skill_slug)
+    if not pkg or pkg.owner_business_id != business_id:
+        raise ValueError("SKILL_PACKAGE_NOT_FOUND")
+    if pkg.is_official:
+        raise ValueError("SKILL_OFFICIAL_READONLY")
+    if pkg.source_type != AISkillSourceType.HESABIX_NATIVE.value:
+        raise ValueError("SKILL_NOT_NATIVE")
+
+    next_title = (title if title is not None else pkg.title) or pkg.skill_slug
+    next_description = description if description is not None else pkg.description
+    next_body = skill_body if skill_body is not None else pkg.skill_body
+    err = validate_description(str(next_description or ""))
+    if err:
+        raise ValueError(err)
+    body = str(next_body or "").strip()
+    if not body:
+        raise ValueError("SKILL_BODY_REQUIRED")
+
+    tools = (
+        list(allowed_tool_names)
+        if allowed_tool_names is not None
+        else list(pkg.allowed_tool_names or [])
+    )
+    md = compose_skill_md(
+        skill_slug=pkg.skill_slug,
+        description=str(next_description).strip(),
+        skill_body=body,
+        allowed_tool_names=tools,
+    )
+    parsed = parse_skill_md(md)
+    parsed.allowed_tool_names = tools
+    compatibility = _compatibility_for_parsed(parsed)
+    fields = _parsed_to_package_fields(
+        parsed,
+        title=str(next_title).strip()[:255],
+        source_type=pkg.source_type,
+        compatibility=compatibility,
+    )
+    pkg.title = fields["title"]
+    pkg.description = fields["description"]
+    pkg.skill_body = fields["skill_body"]
+    pkg.allowed_tool_names = fields["allowed_tool_names"]
+    pkg.compatibility_report = fields["compatibility_report"]
+    pkg.has_scripts = fields["has_scripts"]
+    pkg.short_description = str(next_description).strip()[:512]
+    if tags is not None:
+        pkg.tags = _normalize_tags(tags)
+    pkg.updated_at = datetime.utcnow()
+    db.commit()
+    db.refresh(pkg)
+    return pkg
+
+
+def create_and_install_native_skill(
+    db: Session,
+    *,
+    business_id: int,
+    user_id: int,
+    skill_slug: str,
+    title: str,
+    description: str,
+    skill_body: str,
+    allowed_tool_names: Optional[List[str]] = None,
+    tags: Any = None,
+) -> Tuple[AISkillPackage, AISkillInstall, bool]:
+    """ساخت یا به‌روزرسانی مهارت بومی و نصب فعال روی همین کسب‌وکار."""
+    slug = (skill_slug or "").strip().lower()
+    owned = _owned_skill_by_slug(db, business_id, slug)
+    installed = _installed_skill_by_slug(db, business_id, slug)
+    if installed and installed.package and installed.package.owner_business_id != business_id:
+        raise ValueError("SKILL_SLUG_ALREADY_INSTALLED")
+    updated = False
+    if owned:
+        pkg = update_native_skill(
+            db,
+            business_id=business_id,
+            package_id=owned.id,
+            title=title,
+            description=description,
+            skill_body=skill_body,
+            allowed_tool_names=allowed_tool_names,
+            tags=tags,
+        )
+        updated = True
+    else:
+        pkg = create_native_skill(
+            db,
+            business_id=business_id,
+            user_id=user_id,
+            skill_slug=slug,
+            title=title,
+            description=description,
+            skill_body=skill_body,
+            allowed_tool_names=allowed_tool_names,
+            tags=tags,
+        )
+    inst = install_package(
+        db,
+        business_id=business_id,
+        user_id=user_id,
+        package_id=pkg.id,
+    )
+    if not inst.is_enabled:
+        inst.is_enabled = True
+        db.commit()
+        db.refresh(inst)
+    return pkg, inst, updated
+
+
 def import_skill_from_git(
     db: Session,
     *,
@@ -323,13 +488,18 @@ def install_package(
     pkg = db.get(AISkillPackage, package_id)
     if not pkg:
         raise ValueError("SKILL_PACKAGE_NOT_FOUND")
+    owned = pkg.owner_business_id == business_id
+    if pkg.visibility in (
+        AISkillVisibility.DRAFT.value,
+        AISkillVisibility.BUSINESS_ONLY.value,
+    ) and not owned:
+        raise ValueError("SKILL_PACKAGE_NOT_AVAILABLE")
     if pkg.visibility not in (
         AISkillVisibility.PUBLISHED.value,
         AISkillVisibility.BUSINESS_ONLY.value,
         AISkillVisibility.DRAFT.value,
-    ):
-        if pkg.owner_business_id != business_id:
-            raise ValueError("SKILL_PACKAGE_NOT_AVAILABLE")
+    ) and not owned:
+        raise ValueError("SKILL_PACKAGE_NOT_AVAILABLE")
 
     price = Decimal(str(pkg.price_amount or 0))
     if price > 0 and pkg.owner_business_id != business_id:
@@ -596,7 +766,10 @@ def list_pending_packages(db: Session, skip: int = 0, take: int = 50) -> Tuple[L
 def seed_official_skills(db: Session) -> int:
     """درج/به‌روزرسانی مهارت‌های رسمی ERP (idempotent)."""
     from adapters.db.models.ai_skill import AISkillSourceType, AISkillVisibility
-    from adapters.db.seed_data.ai_official_skills_seed import OFFICIAL_ERP_SKILLS
+    from adapters.db.seed_data.ai_official_skills_seed import (
+        OFFICIAL_ERP_SKILLS,
+        OFFICIAL_SKILLS_VERSION,
+    )
     from app.services.ai.ai_skill_parser import compose_skill_md, parse_skill_md
 
     changed = 0
@@ -630,15 +803,20 @@ def seed_official_skills(db: Session) -> int:
             exists.allowed_tool_names = fields.get("allowed_tool_names")
             exists.tags = _normalize_tags(row.get("tags"))
             exists.compatibility_report = compatibility.to_dict()
+            exists.version_label = row.get("version_label") or OFFICIAL_SKILLS_VERSION
+            exists.changelog = (
+                "بازنویسی دستور کار، ابزارهای گزارش استاندارد و عبارت های محرک فارسی."
+            )
             changed += 1
             continue
         pkg = AISkillPackage(
             **fields,
             visibility=AISkillVisibility.PUBLISHED.value,
-            version_label="1.0.0",
+            version_label=row.get("version_label") or OFFICIAL_SKILLS_VERSION,
             tags=_normalize_tags(row.get("tags")),
             is_official=True,
             published_at=datetime.utcnow(),
+            changelog="نسخه رسمی اولیه بازنویسی شده.",
         )
         db.add(pkg)
         changed += 1
@@ -899,4 +1077,208 @@ def get_publisher_revenue(
         ],
         "skip": skip,
         "take": take,
+    }
+
+
+def _skill_price(pkg: AISkillPackage) -> Decimal:
+    return Decimal(str(pkg.price_amount or 0))
+
+
+def business_can_read_skill_body(
+    db: Session,
+    pkg: AISkillPackage,
+    business_id: int,
+) -> bool:
+    if pkg.owner_business_id == business_id:
+        return True
+    installed = (
+        db.query(AISkillInstall.id)
+        .filter(
+            AISkillInstall.business_id == business_id,
+            AISkillInstall.package_id == pkg.id,
+        )
+        .first()
+    )
+    if installed:
+        return True
+    if pkg.visibility != AISkillVisibility.PUBLISHED.value:
+        return False
+    if _skill_price(pkg) <= 0:
+        return True
+    return _business_has_purchased(db, business_id, pkg.id)
+
+
+def resolve_skill_package_for_business(
+    db: Session,
+    business_id: int,
+    *,
+    package_id: Optional[int] = None,
+    skill_slug: Optional[str] = None,
+) -> Optional[AISkillPackage]:
+    if package_id:
+        pkg = db.get(AISkillPackage, int(package_id))
+        if not pkg:
+            return None
+        if business_can_read_skill_body(db, pkg, business_id) or (
+            pkg.visibility == AISkillVisibility.PUBLISHED.value
+        ):
+            return pkg
+        return None
+    slug = (skill_slug or "").strip().lower()
+    if not slug:
+        return None
+    installed = _installed_skill_by_slug(db, business_id, slug)
+    if installed and installed.package:
+        return installed.package
+    owned = _owned_skill_by_slug(db, business_id, slug)
+    if owned:
+        return owned
+    return (
+        db.query(AISkillPackage)
+        .filter(
+            AISkillPackage.skill_slug == slug,
+            AISkillPackage.visibility == AISkillVisibility.PUBLISHED.value,
+        )
+        .order_by(AISkillPackage.is_official.desc(), AISkillPackage.id.desc())
+        .first()
+    )
+
+
+def search_skills_for_business(
+    db: Session,
+    business_id: int,
+    *,
+    query: Optional[str] = None,
+    take: int = 20,
+) -> List[Dict[str, Any]]:
+    limit = max(1, min(50, int(take or 20)))
+    needle = (query or "").strip()
+    like = f"%{needle}%" if needle else None
+    seen: Set[int] = set()
+    out: List[Dict[str, Any]] = []
+
+    def _match(pkg: AISkillPackage) -> bool:
+        if not like:
+            return True
+        hay = " ".join(
+            [
+                pkg.skill_slug or "",
+                pkg.title or "",
+                pkg.description or "",
+                pkg.short_description or "",
+            ]
+        ).lower()
+        return needle.lower() in hay
+
+    installs = list_installed(db, business_id, enabled_only=False)
+    install_by_pkg = {inst.package_id: inst for inst in installs}
+    for inst in installs:
+        pkg = inst.package
+        if not pkg or pkg.id in seen or not _match(pkg):
+            continue
+        seen.add(pkg.id)
+        out.append(_skill_search_row(db, pkg, business_id, inst))
+        if len(out) >= limit:
+            return out
+
+    owned_rows, _total = list_owned_packages(db, business_id, skip=0, take=100)
+    for pkg in owned_rows:
+        if pkg.id in seen or not _match(pkg):
+            continue
+        seen.add(pkg.id)
+        out.append(_skill_search_row(db, pkg, business_id, install_by_pkg.get(pkg.id)))
+        if len(out) >= limit:
+            return out
+
+    published, _total = list_marketplace_packages(
+        db,
+        skip=0,
+        take=limit,
+        search=needle or None,
+    )
+    for pkg in published:
+        if pkg.id in seen:
+            continue
+        seen.add(pkg.id)
+        out.append(_skill_search_row(db, pkg, business_id, install_by_pkg.get(pkg.id)))
+        if len(out) >= limit:
+            break
+    return out
+
+
+def _skill_search_row(
+    db: Session,
+    pkg: AISkillPackage,
+    business_id: int,
+    inst: Optional[AISkillInstall],
+) -> Dict[str, Any]:
+    price = _skill_price(pkg)
+    purchased = price <= 0 or pkg.owner_business_id == business_id or _business_has_purchased(
+        db, business_id, pkg.id
+    )
+    return {
+        "package_id": pkg.id,
+        "skill_slug": pkg.skill_slug,
+        "title": pkg.title,
+        "description": (pkg.description or "")[:280],
+        "visibility": pkg.visibility,
+        "owned": pkg.owner_business_id == business_id,
+        "installed": inst is not None,
+        "enabled": bool(inst.is_enabled) if inst is not None else False,
+        "install_id": inst.id if inst is not None else None,
+        "price_amount": float(price),
+        "is_purchased": purchased,
+        "can_load": business_can_read_skill_body(db, pkg, business_id),
+        "is_official": bool(pkg.is_official),
+    }
+
+
+def load_skill_for_business(
+    db: Session,
+    business_id: int,
+    *,
+    package_id: Optional[int] = None,
+    skill_slug: Optional[str] = None,
+    body_limit: int = 12_000,
+) -> Dict[str, Any]:
+    if not package_id and not (skill_slug or "").strip():
+        raise ValueError("SKILL_LOAD_TARGET_REQUIRED")
+    pkg = resolve_skill_package_for_business(
+        db,
+        business_id,
+        package_id=package_id,
+        skill_slug=skill_slug,
+    )
+    if not pkg:
+        raise ValueError("SKILL_PACKAGE_NOT_FOUND")
+    if not business_can_read_skill_body(db, pkg, business_id):
+        raise ValueError("SKILL_PURCHASE_REQUIRED")
+    inst = (
+        db.query(AISkillInstall)
+        .filter(
+            AISkillInstall.business_id == business_id,
+            AISkillInstall.package_id == pkg.id,
+        )
+        .first()
+    )
+    body = (pkg.skill_body or "").strip()
+    truncated = False
+    limit = max(500, int(body_limit or 12_000))
+    if len(body) > limit:
+        body = body[:limit] + "\n… [مهارت کوتاه شد]"
+        truncated = True
+    return {
+        "package_id": pkg.id,
+        "skill_slug": pkg.skill_slug,
+        "title": pkg.title,
+        "description": pkg.description,
+        "skill_body": body,
+        "truncated": truncated,
+        "allowed_tool_names": list(pkg.allowed_tool_names or []),
+        "installed": inst is not None,
+        "enabled": bool(inst.is_enabled) if inst is not None else False,
+        "install_id": inst.id if inst is not None else None,
+        "owned": pkg.owner_business_id == business_id,
+        "visibility": pkg.visibility,
+        "reuse_ready": bool(inst is not None and inst.is_enabled),
     }

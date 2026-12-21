@@ -6,7 +6,7 @@ The UI path **Profile → System settings → Service logs** calls these endpoin
 
 - Linux with **systemd**.
 - `journalctl` and `systemctl` are on `PATH` for the API process.
-- Journald on that host actually contains logs for the allowed units (`hesabix-api`, `hesabix-rq-worker`, `hesabix-notification-moderation`).
+- Journald on that host actually contains logs for the allowed units (`hesabix-api`, `hesabix-rq-worker`, `hesabix-notification-moderation`, `hesabix-support-mail`).
 
 ## When it returns 503
 

@@ -2,6 +2,7 @@ from typing import Optional, List
 from sqlalchemy.orm import Session
 from sqlalchemy import and_, func
 from datetime import datetime, timedelta
+from sqlalchemy.orm import joinedload
 from adapters.db.models.ai_subscription import UserAISubscription
 from adapters.db.repositories.base_repo import BaseRepository
 
@@ -33,18 +34,43 @@ class AISubscriptionRepository(BaseRepository[UserAISubscription]):
             )
         )
         
-        if business_id:
-            query = query.filter(self.model_class.business_id == business_id)
-        else:
-            query = query.filter(self.model_class.business_id == None)  # noqa: E711
-        
         # بررسی انقضا
         query = query.filter(
             (self.model_class.period_end == None) |  # noqa: E711
             (self.model_class.period_end >= datetime.utcnow())
         )
-        
-        return query.first()
+
+        if business_id:
+            business_rows = (
+                query.options(joinedload(self.model_class.plan))
+                .filter(self.model_class.business_id == business_id)
+                .all()
+            )
+            for row in business_rows:
+                plan = getattr(row, "plan", None)
+                if plan is not None and getattr(plan, "plan_type", None) == "byok":
+                    return row
+            user_level = (
+                self.db.query(self.model_class)
+                .filter(
+                    and_(
+                        self.model_class.user_id == user_id,
+                        self.model_class.is_active == True,  # noqa: E712
+                        self.model_class.business_id == None,  # noqa: E711
+                        self.model_class.period_start <= datetime.utcnow(),
+                        (self.model_class.period_end == None) |  # noqa: E711
+                        (self.model_class.period_end >= datetime.utcnow()),
+                    )
+                )
+                .order_by(self.model_class.id.desc())
+                .first()
+            )
+            if user_level:
+                return user_level
+            return business_rows[0] if business_rows else None
+
+        query = query.filter(self.model_class.business_id == None)  # noqa: E711
+        return query.order_by(self.model_class.id.desc()).first()
     
     def get_user_subscriptions(
         self,

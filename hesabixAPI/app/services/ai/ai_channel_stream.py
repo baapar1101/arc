@@ -71,6 +71,9 @@ async def iter_channel_assist_sse(
     feature: str = "channel_assist",
     extra: Optional[Dict[str, Any]] = None,
     execution_mode: str = "analyzer",
+    session_business_id: Optional[int] = None,
+    tool_user_context: Any = None,
+    channel: str = "chat",
 ) -> AsyncIterator[str]:
     """رویدادهای status/content/tool/heartbeat/done برای ویجت کانال."""
     sequencer = SseEventSequencer()
@@ -92,8 +95,10 @@ async def iter_channel_assist_sse(
             execution_mode=execution_mode,
             approve_writes=False,
             user_query=user_query,
-            session_business_id=getattr(ai_service, "business_id", None),
+            session_business_id=session_business_id,
             iteration_cap=iteration_cap,
+            tool_user_context=tool_user_context,
+            channel=channel,
         ):
             yield chunk
 

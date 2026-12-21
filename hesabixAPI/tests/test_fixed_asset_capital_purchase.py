@@ -2,6 +2,7 @@
 from decimal import Decimal
 
 from app.services.fixed_asset_capital_purchase import (
+	header_global_discount_amount,
 	is_capital_invoice_line,
 	invoice_line_skips_warehouse,
 	purchase_gl_balances,
@@ -128,6 +129,24 @@ def test_service_only_purchase_has_no_inventory_debit():
 		split, tax=Decimal("0"), payable=Decimal("3000000.00")
 	)
 	assert debits == credits == Decimal("3000000.00")
+
+
+def test_header_global_discount_is_posted_to_purchase_discount_not_omitted():
+	split = split_purchase_debit_amounts([_line(qty=1, price=100, discount=0, tax=9)])
+	header = {"global_discount": {"type": "amount", "value": 10, "amount": 10}}
+	assert header_global_discount_amount(header) == Decimal("10.00")
+	assert split.purchase_discount_credit == Decimal("0.00")
+	assert split.purchase_discount_gl_credit(header) == Decimal("10.00")
+	tax = Decimal("9.00")
+	payable = Decimal("99.00")
+	debits_without, credits_without = purchase_gl_balances(
+		split, tax=tax, payable=payable
+	)
+	assert debits_without - credits_without == Decimal("10.00")
+	debits, credits = purchase_gl_balances(
+		split, tax=tax, payable=payable, global_discount=Decimal("10")
+	)
+	assert debits == credits == Decimal("109.00")
 
 
 def test_capital_does_not_share_discount_account_with_inventory():

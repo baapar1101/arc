@@ -32,10 +32,14 @@ from app.services.business_ftp_service import load_decrypted_params
 from app.services.business_backup_financial_policy import (
     build_backup_metadata,
     compute_backup_checksum,
+    delete_non_platform_documents_for_replace,
+    fetch_scoped_table_rows_for_backup,
     finalize_financial_state_after_restore,
     guard_new_business_import,
     is_backup_excluded_table,
+    load_existing_document_codes,
     register_backup_import,
+    should_skip_restore_row,
     validate_backup_owner,
 )
 from app.services.business_backup_schema_compat import (
@@ -253,6 +257,11 @@ def _sort_tables_for_insert_by_fks(engine, table_names: List[str]) -> List[str]:
     return out
 
 
+def _sort_tables_for_delete_by_fks(engine, table_names: List[str]) -> List[str]:
+    """ترتیب DELETE برعکس INSERT است تا وابسته قبل از والد پاک شود."""
+    return list(reversed(_sort_tables_for_insert_by_fks(engine, table_names)))
+
+
 def _build_insert_params_for_restore(
     schema_inspector,
     table: str,
@@ -332,6 +341,10 @@ def _insert_table_from_backup_zip(
     else:
         insert_sql = text(f'INSERT INTO "{table}" ({columns_sql}) VALUES ({placeholders})')
 
+    existing_document_codes: set[str] | None = None
+    if mode == "replace" and table == "documents":
+        existing_document_codes = load_existing_document_codes(conn, new_business_id)
+
     validation_logged = False
     batch: List[Dict[str, Any]] = []
     with zf.open(f"tables/{table}.jsonl", "r") as f:
@@ -341,10 +354,23 @@ def _insert_table_from_backup_zip(
             rec = json.loads(raw.decode("utf-8"))
             if "business_id" in rec:
                 rec["business_id"] = new_business_id
+            if should_skip_restore_row(table, rec):
+                continue
             for _pkc in pk_omit:
                 if _pkc in rec:
                     del rec[_pkc]
             rec = restore_plan.enrich_row(rec)
+            if existing_document_codes is not None:
+                code = rec.get("code")
+                if code is not None and str(code) in existing_document_codes:
+                    logger.warning(
+                        "backup replace skipped document code collision business_id=%s code=%s",
+                        new_business_id,
+                        code,
+                    )
+                    continue
+                if code is not None:
+                    existing_document_codes.add(str(code))
             if not validation_logged:
                 row_issues = validate_row_for_insert(table, rec, restore_plan)
                 for issue in row_issues[:5]:
@@ -438,16 +464,9 @@ def _dump_business_data(db: Session, business_id: int) -> Dict[str, Any]:
     for table_name, meta in tables.items():
         if is_backup_excluded_table(table_name):
             continue
-        if table_name == "businesses":
-            stmt = text(f"SELECT * FROM {table_name} WHERE id = :bid")
-            rows = [dict(r._mapping) for r in db.execute(stmt, {"bid": business_id}).all()]
-        else:
-            stmt = text(f"SELECT * FROM {table_name} WHERE business_id = :bid")
-            try:
-                rows = [dict(r._mapping) for r in db.execute(stmt, {"bid": business_id}).all()]
-            except Exception:
-                rows = []
-        data_out[table_name] = rows
+        data_out[table_name] = fetch_scoped_table_rows_for_backup(
+            db, table_name, business_id
+        )
 
     table_schemas = build_table_schemas_snapshot(tables, data_out)
     metadata = build_backup_metadata(
@@ -1188,10 +1207,20 @@ async def restore_backup(
                             # فقط برای mode replace باید داده‌های قبلی را پاک کنیم
                             if mode == "replace":
                                 jm.update(job_id, 40, "Cleaning current data")
-                                for table in target_tables:
+                                delete_tables = _sort_tables_for_delete_by_fks(db.get_bind(), target_tables)
+                                for table in delete_tables:
                                     cols = tables_info[table]["columns"]
-                                    if "business_id" in cols:
-                                        conn.execute(text(f"DELETE FROM {table} WHERE business_id = :bid"), {"bid": new_business_id})
+                                    if "business_id" not in cols:
+                                        continue
+                                    if table == "documents":
+                                        delete_non_platform_documents_for_replace(
+                                            conn, new_business_id
+                                        )
+                                    else:
+                                        conn.execute(
+                                            text(f"DELETE FROM {table} WHERE business_id = :bid"),
+                                            {"bid": new_business_id},
+                                        )
                             else:
                                 jm.update(job_id, 40, "Preparing to restore data")
 
@@ -1284,7 +1313,9 @@ async def restore_backup(
                             )
 
                             jm.update(job_id, 85, "Resetting financial state")
-                            finalize_financial_state_after_restore(db, new_business_id)
+                            finalize_financial_state_after_restore(
+                                db, new_business_id, import_mode=mode
+                            )
                             if mode == "new_business":
                                 register_backup_import(
                                     db,

@@ -267,6 +267,112 @@ class QuickSalesParkedSale {
     );
   }
 
+  /// بازسازی سبد محلی از payload جاب فروش سریع که روی سرور ناموفق مانده است.
+  static QuickSalesParkedSale? fromInvoiceJobPayload({
+    required String requestId,
+    required Map<String, dynamic> payload,
+  }) {
+    final linesRaw = payload['lines'];
+    if (linesRaw is! List || linesRaw.isEmpty) return null;
+
+    final extra = payload['extra_info'] is Map
+        ? Map<String, dynamic>.from(payload['extra_info'] as Map)
+        : <String, dynamic>{};
+    final items = <InvoiceLineItem>[];
+    num total = 0;
+    for (final raw in linesRaw) {
+      if (raw is! Map) continue;
+      final line = Map<String, dynamic>.from(raw);
+      final lineExtra = line['extra_info'] is Map
+          ? Map<String, dynamic>.from(line['extra_info'] as Map)
+          : <String, dynamic>{};
+      final qty = _asNum(line['quantity']) ?? 1;
+      final price = _asNum(line['unit_price']) ?? _asNum(lineExtra['unit_price']) ?? 0;
+      final warehouseId =
+          _asInt(line['warehouse_id']) ??
+          _asInt(lineExtra['warehouse_id']) ??
+          _asInt(extra['warehouse_id']);
+      items.add(
+        InvoiceLineItem(
+          productId: _asInt(line['product_id']),
+          productName: line['product_name']?.toString() ??
+              lineExtra['product_name']?.toString(),
+          productCode: line['product_code']?.toString() ??
+              lineExtra['product_code']?.toString(),
+          quantity: qty,
+          unitPrice: price,
+          unitPriceSource:
+              line['unit_price_source']?.toString() ??
+              lineExtra['unit_price_source']?.toString() ??
+              'base',
+          discountType:
+              line['discount_type']?.toString() ??
+              lineExtra['discount_type']?.toString() ??
+              'amount',
+          discountValue:
+              _asNum(line['discount_value']) ??
+              _asNum(lineExtra['discount_value']) ??
+              0,
+          taxRate: _asNum(line['tax_rate']) ?? _asNum(lineExtra['tax_rate']) ?? 0,
+          warehouseId: warehouseId,
+          extraInfo: lineExtra.isEmpty ? null : lineExtra,
+          trackInventory: line['track_inventory'] == true ||
+              lineExtra['inventory_tracked'] == true,
+        ),
+      );
+      total += qty * price;
+    }
+    if (items.isEmpty) return null;
+
+    final payments = <InvoiceTransaction>[];
+    final paymentsRaw = payload['payments'];
+    if (paymentsRaw is List) {
+      for (final raw in paymentsRaw) {
+        if (raw is! Map) continue;
+        final row = Map<String, dynamic>.from(raw);
+        final amount = _asNum(row['amount']);
+        if (amount == null) continue;
+        final type =
+            TransactionType.fromValue(row['type']?.toString() ?? '') ??
+            TransactionType.cashRegister;
+        payments.add(
+          InvoiceTransaction(
+            id: const Uuid().v4(),
+            type: type,
+            cashRegisterId: row['cash_register_id']?.toString(),
+            cashRegisterName: row['cash_register_name']?.toString(),
+            bankId: row['bank_id']?.toString(),
+            bankName: row['bank_name']?.toString(),
+            pettyCashId: row['petty_cash_id']?.toString(),
+            pettyCashName: row['petty_cash_name']?.toString(),
+            amount: amount,
+            transactionDate:
+                DateTime.tryParse(row['transaction_date']?.toString() ?? '') ??
+                DateTime.now(),
+          ),
+        );
+      }
+    }
+
+    final totals = extra['totals'];
+    final net = totals is Map ? (_asNum(totals['net']) ?? total) : total;
+    return QuickSalesParkedSale(
+      id: normalizeRequestId(requestId),
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+      cartItems: items,
+      payments: payments,
+      cashFollowsTotal: payments.length <= 1,
+      warehouseId: _asInt(extra['warehouse_id']),
+      documentDate:
+          HesabixDateUtils.parseApiDate(payload['document_date']) ??
+          DateTime.now(),
+      autoCreatePaymentDocument: extra['auto_create_payment_document'] != false,
+      itemCount: items.length,
+      totalAmount: net,
+    );
+  }
+
   static InvoiceLineItem cloneLine(InvoiceLineItem item) =>
       decodeLine(encodeLine(item));
 

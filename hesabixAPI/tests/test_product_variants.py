@@ -10,6 +10,7 @@ from app.services.product_variant_service import (
     VARIANT_MODE_NONE,
     build_combination_key,
     is_variant_inventory_product,
+    product_ids_having_variant_dimensions,
 )
 from app.services.variant_allocation_service import (
     parse_payload_allocations,
@@ -45,6 +46,18 @@ def test_parse_allocations_from_extra_info() -> None:
         {"extra_info": {"allocations": [{"variant_id": 7, "quantity": "2"}]}}
     )
     assert items[0]["variant_id"] == 7
+
+
+def test_product_ids_having_variant_dimensions_batches_and_ignores_empty() -> None:
+    db = MagicMock()
+    query = MagicMock()
+    db.query.return_value = query
+    query.filter.return_value = query
+    query.distinct.return_value = query
+    query.all.return_value = [(4,), (9,)]
+    assert product_ids_having_variant_dimensions(db, [4, 9, 4, None]) == {4, 9}
+    assert product_ids_having_variant_dimensions(db, []) == set()
+    db.query.assert_called()
 
 
 def test_simple_product_is_not_inventory_variant() -> None:

@@ -11,6 +11,7 @@ import 'ai_chat_design.dart';
 import 'ai_reasoning_panel.dart';
 import 'ai_chat_l10n.dart';
 import 'ai_chat_message_body.dart';
+import 'ai_chat_file_chips.dart';
 import 'ai_chat_message_actions.dart';
 import 'ai_chat_context_bar.dart';
 import 'ai_error_recovery_banner.dart';
@@ -56,6 +57,8 @@ class AIChatThreadView extends StatelessWidget {
   final VoidCallback? onStopVoice;
   final VoidCallback? onStopGenerating;
   final VoidCallback? onAttach;
+  final VoidCallback? onCapture;
+  final bool hasAttachments;
   final VoidCallback onScrollToBottom;
   final MessageActionCallback onMessageLongPress;
   final Map<int, int> messageFeedbackRatings;
@@ -70,6 +73,7 @@ class AIChatThreadView extends StatelessWidget {
   final double? cacheHitRatio;
   final List<GlobalKey>? messageKeys;
   final int? businessId;
+  final ChatFileDownload? onDownloadChatFile;
   final bool suppressApprovalToolChips;
   final List<AIModelCatalogItem> availableModels;
   final String? selectedModelCode;
@@ -95,6 +99,10 @@ class AIChatThreadView extends StatelessWidget {
   final VoidCallback? onCreditUpgrade;
   final String executionMode;
   final ValueChanged<String>? onExecutionModeChanged;
+  final String busySendMode;
+  final ValueChanged<String>? onBusySendModeChanged;
+  final bool webSearchEnabled;
+  final ValueChanged<bool>? onWebSearchEnabledChanged;
   final void Function(AISessionTodoItem item, String status)? onTodoStatus;
   final void Function(String subagentId)? onCancelSubagent;
   final void Function(AIChatMessage message)? onSpeakMessage;
@@ -109,6 +117,7 @@ class AIChatThreadView extends StatelessWidget {
   const AIChatThreadView({
     super.key,
     this.businessId,
+    this.onDownloadChatFile,
     this.suppressApprovalToolChips = false,
     required this.messages,
     required this.streamingContent,
@@ -143,6 +152,8 @@ class AIChatThreadView extends StatelessWidget {
     this.onStopVoice,
     this.onStopGenerating,
     this.onAttach,
+    this.onCapture,
+    this.hasAttachments = false,
     required this.onScrollToBottom,
     required this.onMessageLongPress,
     this.messageFeedbackRatings = const {},
@@ -180,6 +191,10 @@ class AIChatThreadView extends StatelessWidget {
     this.onCreditUpgrade,
     this.executionMode = AIExecutionMode.analyzer,
     this.onExecutionModeChanged,
+    this.busySendMode = 'queue',
+    this.onBusySendModeChanged,
+    this.webSearchEnabled = true,
+    this.onWebSearchEnabledChanged,
     this.onTodoStatus,
     this.onCancelSubagent,
     this.onSpeakMessage,
@@ -193,9 +208,15 @@ class AIChatThreadView extends StatelessWidget {
   });
 
   Widget _buildMessageList(BuildContext context) {
+    final compact = AIChatDesign.isCompactWidth(context);
     return ListView.builder(
       controller: scrollController,
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      padding: EdgeInsets.fromLTRB(
+        compact ? 16 : 24,
+        20,
+        compact ? 16 : 24,
+        16,
+      ),
       itemCount: messages.length +
           ((streamingContent != null ||
                   streamingTraceSteps.isNotEmpty ||
@@ -223,6 +244,7 @@ class AIChatThreadView extends StatelessWidget {
                 key: rowKey,
                 child: _MessageRow(
                   businessId: businessId,
+                  onDownloadChatFile: onDownloadChatFile,
                   suppressApprovalToolChips: suppressApprovalToolChips,
                   message: message,
                   showAvatar: showAvatar,
@@ -359,7 +381,7 @@ class AIChatThreadView extends StatelessWidget {
             message: creditWarningMessage!,
             onUpgrade: onCreditUpgrade,
           ),
-        if (AIExecutionMode.normalize(executionMode) == AIExecutionMode.autonomous)
+        if (AIExecutionMode.runsWithoutApproval(executionMode))
           _AutonomousModeBanner(mode: executionMode),
         AIChatComposer(
           controller: messageController,
@@ -379,6 +401,8 @@ class AIChatThreadView extends StatelessWidget {
           onStopVoice: onStopVoice,
           onStopGenerating: isGenerating ? onStopGenerating : null,
           onAttach: onAttach,
+          onCapture: onCapture,
+          hasAttachments: hasAttachments,
           availableModels: availableModels,
           selectedModelCode: selectedModelCode,
           modelsLoading: modelsLoading,
@@ -386,6 +410,10 @@ class AIChatThreadView extends StatelessWidget {
           modelPricingHint: modelPricingHint,
           executionMode: executionMode,
           onExecutionModeChanged: onExecutionModeChanged,
+          busySendMode: busySendMode,
+          onBusySendModeChanged: onBusySendModeChanged,
+          webSearchEnabled: webSearchEnabled,
+          onWebSearchEnabledChanged: onWebSearchEnabledChanged,
           sttModels: sttModels,
           ttsModels: ttsModels,
           selectedSttCode: selectedSttCode,
@@ -419,11 +447,13 @@ class _AutonomousModeBanner extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Row(
                 children: [
-                  Icon(Icons.bolt_outlined, size: 18, color: accent),
+                  Icon(AIExecutionMode.icon(mode), size: 18, color: accent),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      appL10n().aiThrdAutonomousModeIsOnOrdinaryChanges,
+                      AIExecutionMode.normalize(mode) == AIExecutionMode.sovereign
+                          ? appL10n().aiThrdSovereignModeIsOn
+                          : appL10n().aiThrdAutonomousModeIsOnOrdinaryChanges,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -441,6 +471,7 @@ class _AutonomousModeBanner extends StatelessWidget {
 
 class _MessageRow extends StatelessWidget {
   final int? businessId;
+  final ChatFileDownload? onDownloadChatFile;
   final bool suppressApprovalToolChips;
   final AIChatMessage message;
   final bool showAvatar;
@@ -457,6 +488,7 @@ class _MessageRow extends StatelessWidget {
 
   const _MessageRow({
     this.businessId,
+    this.onDownloadChatFile,
     this.suppressApprovalToolChips = false,
     required this.message,
     this.showAvatar = true,
@@ -484,25 +516,34 @@ class _MessageRow extends StatelessWidget {
       return Align(
         alignment: AlignmentDirectional.centerEnd,
         child: Padding(
-          padding: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.only(bottom: 20),
           child: ConstrainedBox(
             constraints: BoxConstraints(
               maxWidth: compact
-                  ? double.infinity
-                  : AIChatDesign.contentMaxWidth * 0.82,
+                  ? MediaQuery.sizeOf(context).width * 0.88
+                  : AIChatDesign.contentMaxWidth * 0.76,
             ),
             child: GestureDetector(
               onLongPress: onLongPress,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding: EdgeInsets.symmetric(
+                  horizontal: compact ? 15 : 18,
+                  vertical: compact ? 11 : 13,
+                ),
                 decoration: BoxDecoration(
-                  color: scheme.primary.withValues(alpha: isDark ? 0.22 : 0.10),
+                  color: isDark
+                      ? scheme.primaryContainer.withValues(alpha: 0.56)
+                      : scheme.primaryContainer.withValues(alpha: 0.62),
                   borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(18),
-                    topRight: Radius.circular(18),
-                    bottomLeft: Radius.circular(18),
-                    bottomRight: Radius.circular(6),
+                    topLeft: Radius.circular(20),
+                    topRight: Radius.circular(20),
+                    bottomLeft: Radius.circular(20),
+                    bottomRight: Radius.circular(7),
+                  ),
+                  border: Border.all(
+                    color: scheme.primary.withValues(
+                      alpha: isDark ? 0.18 : 0.10,
+                    ),
                   ),
                 ),
                 child: AIChatMessageBody(
@@ -520,17 +561,17 @@ class _MessageRow extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: 24),
       child: GestureDetector(
         onLongPress: onLongPress,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
-              width: 28,
+              width: 30,
               child: showAvatar ? _AssistantAvatar(scheme: scheme) : null,
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -544,6 +585,7 @@ class _MessageRow extends StatelessWidget {
                     suppressApprovalToolChips: suppressApprovalToolChips,
                     onTodoStatus: onTodoStatus,
                     onCancelSubagent: onCancelSubagent,
+                    onDownloadChatFile: onDownloadChatFile,
                   ),
                   Row(
                     children: [
@@ -674,6 +716,7 @@ class _StreamingRow extends StatelessWidget {
                     content: content,
                     isUser: false,
                     businessId: businessId,
+                    showCitations: false,
                   )
                 else if (showStatusLine)
                   _StreamingStatusPulse(
@@ -682,7 +725,7 @@ class _StreamingRow extends StatelessWidget {
                     theme: theme,
                     scheme: scheme,
                   ),
-                if (content.isNotEmpty) ...[
+                if (content.isNotEmpty && statusPhase == 'writing') ...[
                   const SizedBox(height: 6),
                   Row(
                     children: [
@@ -780,11 +823,21 @@ class _AssistantAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 28,
-      height: 28,
+      width: 30,
+      height: 30,
       decoration: BoxDecoration(
-        color: scheme.primary.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(8),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            scheme.primary.withValues(alpha: 0.18),
+            scheme.tertiary.withValues(alpha: 0.12),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: scheme.primary.withValues(alpha: 0.12),
+        ),
       ),
       child: Icon(Icons.auto_awesome_rounded, size: 16, color: scheme.primary),
     );

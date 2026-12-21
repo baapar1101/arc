@@ -22,6 +22,10 @@ from app.services.voice.contracts import (
 )
 
 _CODE_MAX = 80
+LOCAL_STT_CODE = "stt-local-whisper-small"
+LOCAL_TTS_CODE = "tts-local-piper-ganji"
+PARSPACK_STT_CODE = "stt-parspack-whisper-1"
+PARSPACK_TTS_CODE = "tts-parspack-gpt-4o-mini-tts"
 
 
 def serialize_voice_model(model: AIVoiceModel) -> Dict[str, Any]:
@@ -58,8 +62,39 @@ def serialize_policy(policy: AIVoicePolicy) -> Dict[str, Any]:
 		"allow_cloud_audio": bool(policy.allow_cloud_audio),
 		"default_stt_code": policy.default_stt_code,
 		"default_tts_code": policy.default_tts_code,
+		"conversation_mode": getattr(policy, "conversation_mode", None) or "pipeline",
+		"realtime_upstream": getattr(policy, "realtime_upstream", None) or "auto",
+		"realtime_model_code": getattr(policy, "realtime_model_code", None),
 		"updated_at": policy.updated_at.isoformat() if policy.updated_at else None,
 	}
+
+
+def _conversation_catalog(db: Session, business_id: Optional[int]) -> Dict[str, Any]:
+	"""حالت مؤثر برای این کسب‌وکار. خطا اینجا صوت خط لوله را خراب نکند."""
+	if not business_id:
+		return {
+			"conversation_mode": "pipeline",
+			"realtime_provider": None,
+			"realtime_model": None,
+			"realtime_reason": "policy",
+		}
+	try:
+		from app.services.voice.realtime_plan import plan_realtime
+
+		plan = plan_realtime(db, int(business_id))
+		return {
+			"conversation_mode": plan.choice.engine,
+			"realtime_provider": plan.choice.provider,
+			"realtime_model": plan.choice.model,
+			"realtime_reason": plan.choice.reason,
+		}
+	except Exception:
+		return {
+			"conversation_mode": "pipeline",
+			"realtime_provider": None,
+			"realtime_model": None,
+			"realtime_reason": "policy",
+		}
 
 
 def serialize_business_voice_settings(row: BusinessAIVoiceSettings) -> Dict[str, Any]:
@@ -132,6 +167,7 @@ def list_voice_models_for_user(
 		"default_tts_code": default_tts,
 		"allow_cloud_audio": allow_cloud,
 		"policy_allow_cloud_audio": bool(policy.allow_cloud_audio),
+		**_conversation_catalog(db, business_id),
 	}
 
 
@@ -199,7 +235,7 @@ def seed_voice_models_from_env(db: Session, *, force: bool = False) -> Dict[str,
 	created = 0
 	presets: List[Dict[str, Any]] = [
 		{
-			"code": "stt-local-whisper-small",
+			"code": LOCAL_STT_CODE,
 			"kind": VOICE_KIND_STT,
 			"display_name": "Whisper محلی",
 			"description": "تبدیل گفتار به متن روی سرور خودتان (faster-whisper)",
@@ -218,7 +254,7 @@ def seed_voice_models_from_env(db: Session, *, force: bool = False) -> Dict[str,
 			),
 		},
 		{
-			"code": "stt-parspack-whisper-1",
+			"code": PARSPACK_STT_CODE,
 			"kind": VOICE_KIND_STT,
 			"display_name": "ParsPack Whisper",
 			"description": "گفتار به متن از درگاه پارس‌پک (openai/whisper-1). کلید در اعتبارنامه Custom ذخیره می‌شود.",
@@ -258,7 +294,7 @@ def seed_voice_models_from_env(db: Session, *, force: bool = False) -> Dict[str,
 			"sort_order": 30,
 		},
 		{
-			"code": "tts-local-piper-ganji",
+			"code": LOCAL_TTS_CODE,
 			"kind": VOICE_KIND_TTS,
 			"display_name": "Piper فارسی (محلی)",
 			"description": "متن به گفتار ONNX روی سرور",
@@ -271,7 +307,7 @@ def seed_voice_models_from_env(db: Session, *, force: bool = False) -> Dict[str,
 			"sort_order": 10,
 		},
 		{
-			"code": "tts-parspack-gpt-4o-mini-tts",
+			"code": PARSPACK_TTS_CODE,
 			"kind": VOICE_KIND_TTS,
 			"display_name": "ParsPack TTS",
 			"description": "متن به گفتار از درگاه پارس‌پک (openai/gpt-4o-mini-tts). همان کلید Custom که برای Whisper استفاده می‌شود.",
@@ -314,6 +350,28 @@ def seed_voice_models_from_env(db: Session, *, force: bool = False) -> Dict[str,
 			"tier": "pro",
 			"sort_order": 20,
 		},
+		{
+			"code": "rt-gpt-realtime-2.1",
+			"kind": VOICE_KIND_REALTIME,
+			"display_name": "GPT Realtime 2.1",
+			"provider": "openai",
+			"model_id": "gpt-realtime-2.1",
+			"voice_id": "marin",
+			"language": "fa",
+			"tier": "pro",
+			"sort_order": 10,
+		},
+		{
+			"code": "rt-gpt-realtime-2.1-mini",
+			"kind": VOICE_KIND_REALTIME,
+			"display_name": "GPT Realtime 2.1 mini",
+			"provider": "openai",
+			"model_id": "gpt-realtime-2.1-mini",
+			"voice_id": "marin",
+			"language": "fa",
+			"tier": "basic",
+			"sort_order": 20,
+		},
 	]
 	for fields in presets:
 		if repo.get_by_code(fields["code"]):
@@ -338,10 +396,12 @@ def seed_voice_models_from_env(db: Session, *, force: bool = False) -> Dict[str,
 		created += 1
 	policy = AIVoicePolicyRepository(db).get_or_create()
 	if not policy.default_stt_code:
-		policy.default_stt_code = "stt-local-whisper-small"
+		policy.default_stt_code = LOCAL_STT_CODE
 	if not policy.default_tts_code:
 		engine = (settings.voice_tts_engine or "dummy").strip().lower()
-		policy.default_tts_code = "tts-dummy" if engine == "dummy" else "tts-local-piper-ganji"
+		policy.default_tts_code = "tts-dummy" if engine == "dummy" else LOCAL_TTS_CODE
+	if (policy.conversation_mode or "").strip().lower() == "":
+		policy.conversation_mode = "pipeline"
 	db.commit()
 	return {"created": created, "skipped": False, "existing_count": existing}
 

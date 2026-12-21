@@ -44,6 +44,7 @@ class TestSunwaySmsProvider:
 		assert message_id == "1234567"
 		assert err is None
 
+		assert mock_client_cls.call_args.kwargs["trust_env"] is False
 		call_kwargs = mock_client.get.call_args
 		params = call_kwargs.kwargs["params"]
 		assert params["service"] == "SendArray"

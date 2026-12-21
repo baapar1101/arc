@@ -68,14 +68,14 @@ def _support_operator_user_ids(db: Session) -> List[int]:
 
 
 def _emit_async(coro) -> None:
+    from app.services.realtime import schedule_on_main_loop
+
+    if schedule_on_main_loop(coro):
+        return
     try:
-        loop = asyncio.get_running_loop()
-        loop.create_task(coro)
-    except RuntimeError:
-        try:
-            asyncio.run(coro)
-        except Exception as exc:
-            logger.debug("support realtime emit failed: %s", exc)
+        asyncio.run(coro)
+    except Exception as exc:
+        logger.debug("support realtime emit failed: %s", exc)
 
 
 async def _broadcast_event(

@@ -81,6 +81,9 @@ class Hesabix_V2_Stock_Push_Service
 		if ($wc_id < 1) {
 			return;
 		}
+		if (class_exists('Hesabix_V2_Product_Sync_Policy') && !Hesabix_V2_Product_Sync_Policy::allows_stock_sync($product)) {
+			return;
+		}
 
 		// جلوگیری از دوباره‌کاری در همان درخواست.
 		static $done = array();

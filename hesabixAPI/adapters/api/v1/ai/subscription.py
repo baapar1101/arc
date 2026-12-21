@@ -8,6 +8,10 @@ from adapters.db.session import get_db
 from app.core.auth_dependency import get_current_user, AuthContext
 from app.core.responses import success_response, ApiError
 from app.services.ai_plan_service import subscribe_to_plan
+from app.services.ai.ai_entitlement import resolve_ai_subscription
+from app.services.ai.ai_user_billing import checkout_ai_user_plan, get_ai_default_gateway_id
+from app.services.ai.ai_payment_gateway import list_active_system_gateways
+from app.services.ai.ai_credit_meter import credit_progress
 from app.services.ai.ai_model_service import (
     list_models_for_user,
     serialize_plan_for_user,
@@ -38,6 +42,12 @@ def _build_subscription_response(subscription, request):
         "subscription_type": subscription.subscription_type,
         "tokens_used": subscription.tokens_used,
         "tokens_limit": effective_tokens_limit(subscription.tokens_limit),
+        "source": (
+            "byok" if plan and plan.plan_type == "byok"
+            else "free" if plan and (plan.is_system_free or plan.plan_type == "free")
+            else "paid"
+        ),
+        "credits": getattr(subscription, "_credits_payload", None),
         "period_start": subscription.period_start.isoformat() if subscription.period_start else None,
         "period_end": subscription.period_end.isoformat() if subscription.period_end else None,
         "expires_at": (
@@ -67,15 +77,18 @@ async def get_subscription(
     effective_business_id = business_id or ctx.business_id
     if effective_business_id and (not ctx.can_access_business(int(effective_business_id))):
         raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
-    repo = AISubscriptionRepository(db)
-    subscription = repo.get_active_subscription(
+    subscription = resolve_ai_subscription(
+        db,
         user_id=ctx.get_user_id(),
-        business_id=effective_business_id
+        business_id=effective_business_id,
+        create_free=True,
     )
     
     if not subscription:
         return success_response(None, request, "NO_ACTIVE_SUBSCRIPTION")
-    
+
+    if subscription.plan and subscription.plan.plan_type != "byok":
+        subscription._credits_payload = credit_progress(db, ctx.get_user_id(), subscription.plan)
     return _build_subscription_response(subscription, request)
 
 
@@ -92,18 +105,18 @@ async def list_public_plans(
         raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     plan_repo = AIPlanRepository(db)
-    plans = plan_repo.get_active_plans()
+    plans = plan_repo.get_purchasable_plans()
     serialized = [serialize_plan_for_user(p) for p in plans]
 
     current_plan_id = None
-    if effective_business_id:
-        sub_repo = AISubscriptionRepository(db)
-        subscription = sub_repo.get_active_subscription(
-            user_id=ctx.get_user_id(),
-            business_id=effective_business_id,
-        )
-        if subscription:
-            current_plan_id = subscription.plan_id
+    subscription = resolve_ai_subscription(
+        db,
+        user_id=ctx.get_user_id(),
+        business_id=effective_business_id,
+        create_free=True,
+    )
+    if subscription:
+        current_plan_id = subscription.plan_id
 
     return success_response(
         {
@@ -132,10 +145,11 @@ async def set_preferred_model(
     if not ctx.can_access_business(int(effective_business_id)):
         raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
-    sub_repo = AISubscriptionRepository(db)
-    subscription = sub_repo.get_active_subscription(
+    subscription = resolve_ai_subscription(
+        db,
         user_id=ctx.get_user_id(),
         business_id=effective_business_id,
+        create_free=True,
     )
     if not subscription:
         raise ApiError("NO_ACTIVE_SUBSCRIPTION", "NO_ACTIVE_SUBSCRIPTION", http_status=400)
@@ -182,16 +196,61 @@ async def get_subscription_current(
     effective_business_id = business_id or ctx.business_id
     if effective_business_id and (not ctx.can_access_business(int(effective_business_id))):
         raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
-    repo = AISubscriptionRepository(db)
-    subscription = repo.get_active_subscription(
+    subscription = resolve_ai_subscription(
+        db,
         user_id=ctx.get_user_id(),
-        business_id=effective_business_id
+        business_id=effective_business_id,
+        create_free=True,
     )
     
     if not subscription:
         return success_response(None, request, "NO_ACTIVE_SUBSCRIPTION")
-    
+
+    if subscription.plan and subscription.plan.plan_type != "byok":
+        subscription._credits_payload = credit_progress(db, ctx.get_user_id(), subscription.plan)
     return _build_subscription_response(subscription, request)
+
+
+@router.get("/gateways", summary="درگاه‌های پرداخت پلن هوش مصنوعی")
+async def list_ai_gateways(
+    request: Request,
+    db: Session = Depends(get_db),
+    ctx: AuthContext = Depends(get_current_user),
+) -> Dict[str, Any]:
+    return success_response({"items": list_active_system_gateways(db)}, request)
+
+
+@router.get("/credits", summary="پیشرفت کردیت روزانه، هفتگی و ماهانه")
+async def get_ai_credits(
+    request: Request,
+    business_id: Optional[int] = None,
+    db: Session = Depends(get_db),
+    ctx: AuthContext = Depends(get_current_user),
+) -> Dict[str, Any]:
+    effective_business_id = business_id or ctx.business_id
+    if effective_business_id and not ctx.can_access_business(int(effective_business_id)):
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
+    subscription = resolve_ai_subscription(
+        db,
+        user_id=ctx.get_user_id(),
+        business_id=effective_business_id,
+        create_free=True,
+    )
+    plan = subscription.plan if subscription else None
+    payload = credit_progress(db, ctx.get_user_id(), plan) if plan and plan.plan_type != "byok" else None
+    return success_response(
+        {
+            "plan": serialize_plan_for_user(plan) if plan else None,
+            "credits": payload,
+            "source": (
+                "byok" if plan and plan.plan_type == "byok"
+                else "free" if plan and (plan.is_system_free or plan.plan_type == "free")
+                else "paid" if plan
+                else None
+            ),
+        },
+        request,
+    )
 
 
 @router.post(
@@ -209,6 +268,16 @@ async def subscribe_to_plan_endpoint(
 ) -> Dict[str, Any]:
     """اشتراک به یک پلن AI"""
     effective_business_id = business_id or ctx.business_id
+    plan = AIPlanRepository(db).get_by_id(plan_id)
+    if plan and plan.plan_type != "byok":
+        checkout = checkout_ai_user_plan(
+            db,
+            user_id=ctx.get_user_id(),
+            plan_id=plan_id,
+            period=period,
+            gateway_id=get_ai_default_gateway_id(db),
+        )
+        return success_response(checkout, request, "SUBSCRIPTION_CREATED")
     if not effective_business_id:
         raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     if not ctx.can_access_business(int(effective_business_id)):
@@ -256,6 +325,34 @@ async def subscribe_to_plan_endpoint(
         response_data["payment"] = payment
 
     return success_response(response_data, request, "SUBSCRIPTION_CREATED")
+
+
+@router.post(
+    "/checkout",
+    summary="خرید پکیج همراه با شارژ کسری کیف پول",
+    description="اگر موجودی کافی باشد پکیج همان لحظه فعال می‌شود. وگرنه فقط مابه‌التفاوت از درگاه گرفته می‌شود و پس از تأیید پرداخت، پکیج خریده می‌شود.",
+)
+async def checkout_subscription(
+    request: Request,
+    plan_id: int = Body(..., embed=True),
+    business_id: Optional[int] = Body(None, embed=True),
+    period: str = Body("monthly", embed=True),
+    gateway_id: Optional[int] = Body(None, embed=True),
+    db: Session = Depends(get_db),
+    ctx: AuthContext = Depends(get_current_user),
+) -> Dict[str, Any]:
+    plan = AIPlanRepository(db).get_by_id(plan_id)
+    if plan and plan.plan_type == "byok":
+        raise ApiError("PLAN_NOT_PURCHASABLE", "PLAN_NOT_PURCHASABLE", http_status=400)
+    result = checkout_ai_user_plan(
+        db=db,
+        user_id=ctx.get_user_id(),
+        plan_id=plan_id,
+        period=period,
+        gateway_id=gateway_id,
+        source="app",
+    )
+    return success_response(result, request)
 
 
 @router.post(
@@ -329,13 +426,16 @@ async def cancel_subscription(
     if effective_business_id and (not ctx.can_access_business(int(effective_business_id))):
         raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
-    repo = AISubscriptionRepository(db)
-    subscription = repo.get_active_subscription(
+    subscription = resolve_ai_subscription(
+        db,
         user_id=ctx.get_user_id(),
-        business_id=effective_business_id
+        business_id=effective_business_id,
+        create_free=False,
     )
     
     if not subscription:
+        return success_response(None, request, "NO_SUBSCRIPTION_TO_CANCEL")
+    if subscription.plan and (subscription.plan.is_system_free or subscription.plan.plan_type == "free"):
         return success_response(None, request, "NO_SUBSCRIPTION_TO_CANCEL")
     
     subscription.is_active = False

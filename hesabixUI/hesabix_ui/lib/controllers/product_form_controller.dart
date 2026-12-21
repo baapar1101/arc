@@ -22,6 +22,19 @@ import '../utils/number_normalizer.dart';
 import '../utils/catalog_business_contact_validator.dart';
 import '../services/business_api_service.dart';
 
+/// شناسه کالای موجود را از مقدار خام `id` می‌خواند.
+/// اگر فقط نام برای پیش‌پر کردن فرم آمده باشد، `null` برمی‌گردد.
+int? parseProductFormId(dynamic raw) {
+  if (raw is int) return raw;
+  if (raw is num) return raw.toInt();
+  if (raw is String) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return null;
+    return int.tryParse(trimmed);
+  }
+  return null;
+}
+
 class ProductFormController extends ChangeNotifier {
   AppLocalizations get _l10n =>
       lookupAppLocalizations(PlatformDispatcher.instance.locale);
@@ -443,35 +456,36 @@ class ProductFormController extends ChangeNotifier {
         _originalInventoryMode = _formData.inventoryMode ?? 'bulk';
         await _loadExistingPriceItems(productId: cloneSourceProductId);
         await _autoSave.clearFormData(businessId, null);
-      } else if (product != null) {
-        _editingProductId = product['id'] as int?;
+      } else if (parseProductFormId(product?['id']) != null) {
+        _editingProductId = parseProductFormId(product!['id']);
         Map<String, dynamic> productMap = product;
-        if (_editingProductId != null) {
-          // بارگذاری کامل از API (ردیف جدول/جستجو همهٔ فیلدها را ندارد، مثلاً is_public_catalog)
-          final full = await _productService.getProduct(
-            businessId: businessId,
-            productId: _editingProductId!,
-          );
-          if (full.isNotEmpty && full['id'] != null) {
-            productMap = full;
-          }
+        // بارگذاری کامل از API (ردیف جدول/جستجو همهٔ فیلدها را ندارد، مثلاً is_public_catalog)
+        final full = await _productService.getProduct(
+          businessId: businessId,
+          productId: _editingProductId!,
+        );
+        if (full.isNotEmpty && full['id'] != null) {
+          productMap = full;
         }
         _formData = ProductFormData.fromProduct(productMap);
         // ذخیره inventory_mode اولیه برای تشخیص تغییر
         _originalInventoryMode = _formData.inventoryMode ?? 'bulk';
         _originalDimensionIds = Set<int>.from(_formData.inventoryDimensionAttributeIds);
-        if (_editingProductId != null) {
-          await _loadExistingPriceItems(productId: _editingProductId!);
-        }
+        await _loadExistingPriceItems(productId: _editingProductId!);
         // حذف draft ذخیره شده برای این محصول
         await _autoSave.clearFormData(businessId, _editingProductId);
       } else {
-        // تلاش برای بارگذاری draft ذخیره شده
+        // ساخت کالای جدید؛ اگر product فقط نام داشته باشد همان نام را پیش‌فرض می‌گذاریم.
+        _editingProductId = null;
+        final presetName = product?['name']?.toString().trim() ?? '';
         final draftData = await _autoSave.loadFormData(businessId, null);
         if (draftData != null) {
-          _formData = draftData;
+          _formData = presetName.isEmpty
+              ? draftData
+              : draftData.copyWith(name: presetName);
         } else {
           _formData = ProductFormData(
+            name: presetName,
             baseSalesPrice: 0,
             basePurchasePrice: 0,
             unitConversionFactor: 1,
@@ -991,7 +1005,7 @@ class ProductFormController extends ChangeNotifier {
   String? get selectedImageFilename => _selectedImageFilename;
 
   Future<void> _saveDraftPriceItems({required int productId}) async {
-    // Group by price_list_id and call upsert for each draft row
+    Object? firstError;
     for (final it in _draftPriceItems) {
       final plId = (it['price_list_id'] as num?)?.toInt();
       if (plId == null) continue;
@@ -1009,9 +1023,12 @@ class ProductFormController extends ChangeNotifier {
           priceListId: plId,
           payload: payload,
         );
-      } catch (_) {
-        // keep going for other items; errors can be surfaced later
+      } catch (e) {
+        firstError ??= e;
       }
+    }
+    if (firstError != null) {
+      throw firstError;
     }
   }
 

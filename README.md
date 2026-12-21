@@ -174,6 +174,9 @@ systemctl status hesabix-rq-worker
 # Check Notification Moderation Worker
 systemctl status hesabix-notification-moderation
 
+# Check support mailbox IMAP worker
+systemctl status hesabix-support-mail
+
 # Check Nginx status
 systemctl status nginx
 ```
@@ -202,7 +205,7 @@ After a standard installation, a small CLI is available at `/usr/local/bin/hesab
 sudo hesabix -update
 ```
 
-This runs `update.sh` in the deployed app directory. It typically: pulls the latest code from the saved remote and branch, applies database migrations, restarts Hesabix systemd units (API, RQ worker, notification moderation—and Softphone Media Edge / pgAdmin4 if installed), rebuilds the Flutter web frontend, and reloads Nginx. Progress and errors are also written to `/opt/hesabix/update.log`.
+This runs `update.sh` in the deployed app directory. It typically: pulls the latest code from the saved remote and branch, refreshes the read-only support source checkout at `/opt/hesabix/support-src` (used by Grok Build ticket replies), applies database migrations, restarts Hesabix systemd units (API, RQ worker, notification moderation—and Softphone Media Edge / pgAdmin4 if installed), rebuilds the Flutter web frontend, and reloads Nginx. Progress and errors are also written to `/opt/hesabix/update.log`.
 
 Optional overrides (useful for forks or testing a branch):
 
@@ -222,6 +225,7 @@ Other `hesabix` commands:
 - `sudo hesabix -ssl enable [--api|--ui|--pgadmin|--all] [--email you@example.com]` — request Let's Encrypt certificates.
 - `sudo hesabix -ssl renew [--dry-run]` — run certbot renewal.
 - `sudo hesabix -cli reload` — refresh `/usr/local/bin/hesabix` from the repo if the CLI script was updated.
+- `sudo hesabix -sync-support-src` — refresh `/opt/hesabix/support-src` to the currently deployed app commit (also runs during `-update` and API prestart).
 
 `hesabix -update` requires a completed prior deploy (`/opt/hesabix/.deploy_env`, app clone under `/opt/hesabix/app`, and `/opt/hesabix/app/update.sh`). If those are missing, use the installer method above.
 

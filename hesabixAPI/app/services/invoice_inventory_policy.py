@@ -31,6 +31,16 @@ def _is_service_item_type(value: Any) -> bool:
     return str(raw or "").strip().lower() in _SERVICE_ITEM_TYPES
 
 
+def invoice_line_is_service(extra: Any, product: Any = None) -> bool:
+    """آیا این سطر محصول از نوع خدمت است؟ (نه کالای بدون کنترل موجودی)"""
+    info = extra_info_mapping(extra)
+    if _is_service_item_type(info.get("item_type")):
+        return True
+    if product is not None and _is_service_item_type(getattr(product, "item_type", None)):
+        return True
+    return False
+
+
 def invoice_line_posts_to_inventory(extra: Any, product: Any = None) -> bool:
     """آیا این سطر باید موجودی کالا / GRNI / بهای تمام‌شده موجودی را لمس کند؟
 

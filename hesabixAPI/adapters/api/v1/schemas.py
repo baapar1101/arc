@@ -247,6 +247,54 @@ class QueryInfo(BaseModel):
 		return v
 
 
+_PRODUCT_SEARCH_BODY_KEYS = frozenset({
+	"take",
+	"skip",
+	"sort_by",
+	"sort_desc",
+	"sort",
+	"search",
+	"search_fields",
+	"searchFields",
+	"category_ids",
+	"categoryIds",
+	"filters",
+	"include_inventory",
+	"inventory_as_of_date",
+})
+
+
+def _clamp_int(value: Any, *, low: int, high: int, default: int) -> int:
+	try:
+		n = int(value)
+	except (TypeError, ValueError):
+		return default
+	if n < low:
+		return low
+	if n > high:
+		return high
+	return n
+
+
+def coerce_product_search_body(data: Dict[str, Any]) -> "QueryInfo":
+	"""QueryInfo از بدنهٔ جستجوی کالا.
+
+	سقف take برابر ۱۰۰ است. مقدار بزرگ‌تر نباید کل بدنه را نامعتبر کند:
+	درخت دسته‌بندی take=1000 را همراه فیلتر دسته می‌فرستد و رد شدن بدنه
+	باعث می‌شد برای هر دسته همان صفحهٔ بدون فیلتر برگردد.
+	"""
+	payload = {k: v for k, v in data.items() if k in _PRODUCT_SEARCH_BODY_KEYS}
+	if "searchFields" in payload and "search_fields" in payload:
+		payload.pop("searchFields")
+	if "categoryIds" in payload and "category_ids" in payload:
+		payload.pop("categoryIds")
+	if "take" in payload:
+		payload["take"] = _clamp_int(payload.get("take"), low=1, high=100, default=20)
+	if "skip" in payload:
+		payload["skip"] = _clamp_int(payload.get("skip"), low=0, high=1_000_000_000, default=0)
+	return QueryInfo(**payload)
+
+
 class DocumentListQuery(QueryInfo):
 	"""
 	QueryInfo به‌همراه فیلترهای تخت رایج endpointهای لیست (سند، فاکتور، دریافت/پرداخت، …).

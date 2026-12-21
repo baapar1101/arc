@@ -10,6 +10,8 @@ import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/support_service.dart';
 import 'package:hesabix_ui/services/support_tickets_public_config.dart';
 import 'package:hesabix_ui/services/support_billing_service.dart';
+import 'package:hesabix_ui/services/support_realtime_service.dart';
+import 'package:hesabix_ui/services/in_app_notifications_hub.dart';
 import 'package:hesabix_ui/services/saved_filters_service.dart';
 import 'package:hesabix_ui/models/support_models.dart';
 import 'package:hesabix_ui/models/saved_filter.dart';
@@ -22,7 +24,6 @@ import 'package:hesabix_ui/widgets/support/user_ticket_list_item.dart';
 import 'package:hesabix_ui/widgets/support/user_support_inbox_sidebar.dart';
 import 'package:hesabix_ui/widgets/support/user_support_tab_bar.dart';
 import 'package:hesabix_ui/widgets/support/user_support_types.dart';
-import 'create_ticket_page.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 
 class SupportPage extends StatefulWidget {
@@ -83,6 +84,12 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
   bool _selectedTicketLoading = false;
   int? _selectedTicketId;
 
+  SupportRealtimeService? _realtime;
+  bool _inboxWsConnected = false;
+  Timer? _inboxPoll;
+  Timer? _inboxRefreshThrottle;
+  DateTime? _lastInboxRefresh;
+
   @override
   void initState() {
     super.initState();
@@ -94,6 +101,9 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _searchDebounce?.cancel();
+    _inboxPoll?.cancel();
+    _inboxRefreshThrottle?.cancel();
+    _disconnectInboxRealtime();
     _searchController.dispose();
     super.dispose();
   }
@@ -101,6 +111,9 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      if (!_inboxWsConnected) {
+        _disconnectInboxRealtime();
+      }
       unawaited(_resolveSupportAvailability());
     }
     super.didChangeAppLifecycleState(state);
@@ -114,6 +127,7 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
       _supportGateResolved = true;
     });
     if (cfg.enabledForUsers) {
+      _connectInboxRealtime();
       _loadMetadata();
       _loadSavedFilters();
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -123,10 +137,76 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
         _loadTickets();
       });
     } else if (mounted) {
+      _disconnectInboxRealtime();
       setState(() {
         _metadataLoading = false;
       });
     }
+  }
+
+  void _connectInboxRealtime() {
+    if (_realtime != null) return;
+    final apiKey = ApiClient.getAuthStore()?.apiKey;
+    if (apiKey == null || apiKey.isEmpty) return;
+    _realtime = createSupportRealtimeService();
+    _realtime!.connect(
+      apiKey: apiKey,
+      onStatus: (connected) {
+        if (!mounted) return;
+        _inboxWsConnected = connected;
+      },
+      onEvent: (event) {
+        if ('${event['type']}' != 'support') return;
+        if (!mounted) return;
+        _inboxWsConnected = true;
+        _bumpInboxRefresh();
+      },
+    );
+    InAppNotificationsHub.instance.addRawMessageListener(_onInboxNotification);
+    _inboxPoll?.cancel();
+    _inboxPoll = Timer.periodic(const Duration(seconds: 45), (_) {
+      if (!mounted || _inboxWsConnected) return;
+      _bumpInboxRefresh(immediate: true);
+    });
+  }
+
+  void _disconnectInboxRealtime() {
+    _inboxPoll?.cancel();
+    _inboxPoll = null;
+    if (_realtime != null) {
+      InAppNotificationsHub.instance.removeRawMessageListener(_onInboxNotification);
+    }
+    _realtime?.disconnect();
+    _realtime = null;
+    _inboxWsConnected = false;
+  }
+
+  void _onInboxNotification(Map<String, dynamic> msg) {
+    if ('${msg['type']}' != 'notification') return;
+    final eventKey = '${msg['event_key'] ?? ''}';
+    if (!eventKey.startsWith('support.') && msg['ticket_id'] == null) return;
+    _bumpInboxRefresh();
+  }
+
+  void _bumpInboxRefresh({bool immediate = false}) {
+    if (!mounted) return;
+    if (immediate) {
+      _lastInboxRefresh = DateTime.now();
+      _refreshTicketList();
+      return;
+    }
+    final last = _lastInboxRefresh;
+    if (last != null && DateTime.now().difference(last) < const Duration(seconds: 2)) {
+      _inboxRefreshThrottle?.cancel();
+      _inboxRefreshThrottle = Timer(const Duration(seconds: 2), () {
+        if (!mounted) return;
+        _lastInboxRefresh = DateTime.now();
+        _refreshTicketList();
+      });
+      return;
+    }
+    _lastInboxRefresh = DateTime.now();
+    _refreshTicketList();
   }
 
   Future<void> _loadMetadata() async {
@@ -202,31 +282,14 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
     }
 
     final width = MediaQuery.of(context).size.width;
-    if (width >= 768) {
-      final result = await context.push<bool>('/user/profile/support/new');
-      if (result == true && mounted) {
-        setState(() {
-          _refreshCounter++;
-          _ticketPage = 1;
-          _hasMoreTickets = true;
-          _loadTickets(showSpinner: false);
-        });
-      }
-      return;
-    }
-
-    final result = await showGlassDialog<bool>(
-      context: context,
-      builder: (context) => const CreateTicketPage(),
-    );
-    
-    if (result == true) {
-      setState(() {
-        _refreshCounter++;
-        _ticketPage = 1;
-        _hasMoreTickets = true;
-        _loadTickets(showSpinner: false);
-      });
+    final result = width >= 768
+        ? await context.push<bool>('/user/profile/support/new')
+        : await showGlassDialog<bool>(
+            context: context,
+            builder: (context) => const CreateTicketPage(),
+          );
+    if (result == true && mounted) {
+      _refreshTicketList();
     }
   }
 
@@ -443,7 +506,7 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
           (s) => s != null,
           orElse: () => null,
         );
-    return status?.name ?? appL10n().taxVatUnknown;
+    return status?.name ?? appL10n().unknown;
   }
 
   Color? _statusColorFor(SupportTicket ticket) {
@@ -460,7 +523,7 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
           (p) => p != null,
           orElse: () => null,
         );
-    return pr?.name ?? appL10n().taxVatUnknown;
+    return pr?.name ?? appL10n().unknown;
   }
 
   Color? _priorityColorFor(SupportTicket ticket) {
@@ -477,7 +540,7 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
           (c) => c != null,
           orElse: () => null,
         );
-    return cat?.name ?? appL10n().taxVatUnknown;
+    return cat?.name ?? appL10n().unknown;
   }
 
   Color _chipBackground(Color base) {
@@ -723,7 +786,7 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
                   child: Row(
                     children: [
                       FilterChip(
-                        label: Text(appL10n().expiryReportAllStatuses),
+                        label: Text(appL10n().supportFilterAllCategories),
                         selected: _selectedCategoryId == null,
                         onSelected: (_) {
                           setState(() {
@@ -772,7 +835,7 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
                   child: Row(
                     children: [
                       FilterChip(
-                        label: Text(appL10n().expiryReportAllStatuses),
+                        label: Text(appL10n().supportFilterAllStatuses),
                         selected: _selectedStatusId == null,
                         onSelected: (_) {
                           setState(() {
@@ -828,7 +891,7 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
                   child: Row(
                     children: [
                       FilterChip(
-                        label: Text(appL10n().expiryReportAllStatuses),
+                        label: Text(appL10n().supportFilterAllPriorities),
                         selected: _selectedPriorityId == null,
                         onSelected: (_) {
                           setState(() {

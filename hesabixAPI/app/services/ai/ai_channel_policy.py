@@ -42,6 +42,7 @@ CHANNEL_TICKET_READ_TOOLS: FrozenSet[str] = frozenset(
 CHANNEL_CRM = "crm"
 CHANNEL_TICKET = "ticket"
 CHANNEL_TELEGRAM = "telegram"
+CHANNEL_BALE = "bale"
 CHANNEL_WORKFLOW = "workflow"
 
 CHANNEL_ITERATION_CAP = {

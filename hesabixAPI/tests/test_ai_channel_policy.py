@@ -4,6 +4,8 @@ from app.services.ai.ai_channel_policy import (
     CHANNEL_CRM_READ_TOOLS,
     CHANNEL_ITERATION_CAP,
     CHANNEL_TICKET,
+    CHANNEL_TICKET_READ_TOOLS,
+    allowlist_for_channel,
     apply_iteration_cap,
     filter_tools_by_allowlist,
     resolve_round_tool_offer,
@@ -83,6 +85,13 @@ def test_resolve_round_load_when_caller_omits_tools():
     )
     assert offer == "load"
     assert kept is None
+
+
+def test_ticket_allowlist_is_read_only_inner_names():
+    assert allowlist_for_channel(CHANNEL_TICKET) == CHANNEL_TICKET_READ_TOOLS
+    assert "search_invoices" in CHANNEL_TICKET_READ_TOOLS
+    assert "search_ticket_invoices" not in CHANNEL_TICKET_READ_TOOLS
+    assert "create_invoice" not in CHANNEL_TICKET_READ_TOOLS
 
 
 def test_iteration_cap_clamps_adaptive():

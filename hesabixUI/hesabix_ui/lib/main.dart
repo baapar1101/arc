@@ -36,6 +36,7 @@ import 'pages/profile/windows_update_settings_page.dart';
 import 'pages/profile/appearance_settings_page.dart';
 import 'pages/profile/verification_page.dart';
 import 'pages/profile/operator/operator_tickets_page.dart';
+import 'pages/profile/operator/operator_email_inbox_page.dart';
 import 'widgets/support/operator_inbox_list.dart';
 import 'pages/profile/operator/operator_dashboard_page.dart';
 import 'pages/profile/operator/support_mcp_connections_page.dart';
@@ -77,6 +78,7 @@ import 'pages/admin/storage_plans_admin_page.dart';
 import 'pages/admin/support_plans_admin_page.dart';
 import 'pages/admin/support_billing_stats_admin_page.dart';
 import 'pages/profile/support_billing_page.dart';
+import 'pages/profile/ai_subscription_payment_result_page.dart';
 import 'pages/admin/document_monetization_page.dart';
 import 'pages/admin/share_link_settings_page.dart';
 import 'pages/admin/pay_page_system_settings_page.dart';
@@ -265,6 +267,7 @@ import 'core/biometric_platform.dart';
 import 'core/android_update_platform.dart';
 import 'core/windows_update_platform.dart';
 import 'widgets/biometric/biometric_lock_gate.dart';
+import 'widgets/messenger_link_prompt_gate.dart';
 import 'widgets/android_update/android_update_gate.dart';
 import 'widgets/windows_update/windows_update_gate.dart';
 import 'widgets/notification/in_app_notifications_bootstrap.dart';
@@ -1451,6 +1454,13 @@ class _MyAppState extends State<MyApp> {
               builder: (context, state) => const SupportBillingPage(),
             ),
             GoRoute(
+              path: '/user/profile/ai-subscription',
+              name: 'profile_ai_subscription',
+              builder: (context, state) => AISubscriptionPaymentResultPage(
+                authStore: _authStore!,
+              ),
+            ),
+            GoRoute(
               path: '/user/profile/support/new',
               name: 'profile_support_new',
               builder: (context, state) =>
@@ -1593,6 +1603,17 @@ class _MyAppState extends State<MyApp> {
                   authStore: _authStore,
                   initialInboxView: initialView,
                 );
+              },
+            ),
+            GoRoute(
+              path: '/user/profile/operator/email',
+              name: 'profile_operator_email_inbox',
+              builder: (context, state) {
+                if (_authStore == null ||
+                    !_authStore!.canAccessSupportOperator) {
+                  return PermissionGuard.buildAccessDeniedPage();
+                }
+                return const OperatorEmailInboxPage();
               },
             ),
             GoRoute(
@@ -6940,11 +6961,15 @@ class _MyAppState extends State<MyApp> {
                             child: BiometricLockGate(
                               authStore: _authStore!,
                               lockController: _biometricLockController,
+                              child: MessengerLinkPromptGate(
+                              authStore: _authStore!,
+                              lockController: _biometricLockController,
                               child: DefaultTextStyle(
                                 style: baseStyle,
                                 child: KeyboardShortcutListener(
                                   child: child ?? const SizedBox(),
                                 ),
+                              ),
                               ),
                             ),
                           ),

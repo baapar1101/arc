@@ -54,6 +54,8 @@ class LiveAgentRun:
     finished: bool = False
     started_at: float = field(default_factory=time.monotonic)
     spawned: asyncio.Event = field(default_factory=asyncio.Event)
+    watch_presence: bool = False
+    notify_kind: str = "ready"
 
     def publish(self, data: dict[str, Any]) -> tuple[int, dict[str, Any]]:
         event_id, payload = self.sequencer.push(data)
@@ -117,6 +119,16 @@ class AgentRunHub:
             logger.exception("agent run producer crashed run_id=%s", live.run_id)
         finally:
             live.notify_finished()
+            try:
+                from app.services.ai.ai_chat_completion_notify import (
+                    maybe_notify_chat_completion,
+                )
+
+                maybe_notify_chat_completion(live)
+            except Exception:
+                logger.exception(
+                    "chat completion notify failed run_id=%s", live.run_id
+                )
             await asyncio.sleep(1.5)
             async with self._lock:
                 if self._runs.get(live.run_id) is live:
@@ -130,6 +142,12 @@ class AgentRunHub:
             return False
         live = self._runs.get(str(run_id))
         return live is not None and not live.finished
+
+    def live_for_session(self, session_id: int) -> Optional[LiveAgentRun]:
+        for live in self._runs.values():
+            if live.session_id == int(session_id) and not live.finished:
+                return live
+        return None
 
     def request_cancel(self, run_id: str) -> bool:
         live = self.get(run_id)
@@ -161,6 +179,18 @@ class AgentRunHub:
                 user_id=user_id,
                 sequencer=SseEventSequencer(run_id=run_id, start_id=int(start_id or 0)),
             )
+            try:
+                from app.services.ai.ai_chat_presence import (
+                    bind_run,
+                    session_watch_state,
+                )
+
+                watched = session_watch_state(session_id, user_id)
+                if watched and watched.get("watch"):
+                    live.watch_presence = True
+                    bind_run(session_id=session_id, user_id=user_id, run_id=run_id)
+            except Exception:
+                logger.debug("chat presence bind skipped run_id=%s", run_id, exc_info=True)
             self._runs[run_id] = live
 
         assert self._mailbox is not None
@@ -181,6 +211,7 @@ class AgentRunHub:
             live.subscribers.add(queue)
 
         seen: set[int] = set()
+        client_gone = False
         try:
             for event_id, payload in events_after(run_id, int(last_event_id or 0)):
                 seen.add(int(event_id))
@@ -205,9 +236,33 @@ class AgentRunHub:
                 yield format_sse_payload(payload, event_id=event_id)
                 if _is_terminal_payload(payload):
                     return
+        except (GeneratorExit, asyncio.CancelledError):
+            client_gone = True
+            raise
         finally:
             if live is not None and queue is not None:
                 live.subscribers.discard(queue)
+                if (
+                    client_gone
+                    and not live.finished
+                    and not live.subscribers
+                    and live.watch_presence
+                ):
+                    try:
+                        from app.services.ai.ai_chat_presence import (
+                            mark_client_disconnected,
+                        )
+
+                        mark_client_disconnected(
+                            session_id=live.session_id,
+                            user_id=live.user_id,
+                        )
+                    except Exception:
+                        logger.debug(
+                            "chat presence disconnect skipped run_id=%s",
+                            live.run_id,
+                            exc_info=True,
+                        )
 
 
 def _is_terminal_payload(payload: dict[str, Any]) -> bool:

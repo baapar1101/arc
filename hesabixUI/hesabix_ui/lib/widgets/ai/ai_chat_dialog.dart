@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -46,11 +47,19 @@ import 'package:hesabix_ui/widgets/ai/ai_chat_message_sheet.dart';
 import 'package:hesabix_ui/widgets/ai/ai_chat_enter_to_send.dart';
 import 'package:hesabix_ui/widgets/ai/ai_execution_mode.dart';
 import 'package:hesabix_ui/widgets/ai/ai_chat_execution_mode_store.dart';
+import 'package:hesabix_ui/widgets/ai/ai_chat_web_search_store.dart';
+import 'package:hesabix_ui/widgets/ai/ai_chat_busy_send_store.dart';
 import 'package:hesabix_ui/widgets/ai/ai_chat_last_session_store.dart';
 import 'package:hesabix_ui/widgets/ai/ai_chat_location.dart';
+import 'package:hesabix_ui/widgets/ai/desktop/ai_chat_host.dart';
+import 'package:hesabix_ui/widgets/ai/desktop/ai_desktop_session.dart';
+import 'package:hesabix_ui/widgets/ai/pet/ai_pet_controller.dart';
+import 'package:hesabix_ui/widgets/ai/pet/ai_pet_settings_sheet.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/widgets/ai/ai_chat_l10n.dart';
+import 'package:hesabix_ui/widgets/ai/chat_camera_capture_screen.dart';
+import 'package:hesabix_ui/widgets/ai/chat_camera_support.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// دسترسی سریع به چت هوش مصنوعی — رابط تمام‌صفحه شبیه صفحه نخست ChatGPT.
@@ -61,6 +70,9 @@ class AIChatDialog extends StatefulWidget {
 
   /// وقتی true باشد داخل [AIChatPage] و go_router نمایش داده می‌شود (بدون دکمه بستن fullscreen).
   final bool embeddedInShell;
+
+  /// چت داخل overlay پایدار شل است و با عوض شدن مسیر dispose نمی‌شود.
+  final bool hostedInShell;
 
   /// پیام اولیه (مثلاً از استودیو HScript).
   final String? initialPrompt;
@@ -83,6 +95,7 @@ class AIChatDialog extends StatefulWidget {
     required this.authStore,
     this.calendarController,
     this.embeddedInShell = false,
+    this.hostedInShell = false,
     this.initialPrompt,
     this.autoSendInitialPrompt = true,
     this.initialModelCode,
@@ -98,8 +111,21 @@ class AIChatDialog extends StatefulWidget {
     String? initialPrompt,
     bool autoSendInitialPrompt = true,
     String? initialModelCode,
+    int? initialSessionId,
     void Function(String code)? onApplyHScriptCode,
   }) {
+    if (businessId != null &&
+        onApplyHScriptCode == null &&
+        AiChatHostController.instance.shellAttached) {
+      AiChatHostController.instance.open(
+        sessionId: initialSessionId,
+        prompt: initialPrompt,
+        autoSend: autoSendInitialPrompt,
+        modelCode: initialModelCode,
+        fullscreen: true,
+      );
+      return Future<void>.value();
+    }
     return Navigator.of(context).push<void>(
       PageRouteBuilder<void>(
         fullscreenDialog: true,
@@ -113,6 +139,7 @@ class AIChatDialog extends StatefulWidget {
           initialPrompt: initialPrompt,
           autoSendInitialPrompt: autoSendInitialPrompt,
           initialModelCode: initialModelCode,
+          initialSessionId: initialSessionId,
           onApplyHScriptCode: onApplyHScriptCode,
         ),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
@@ -165,6 +192,9 @@ class _AIChatDialogState extends State<AIChatDialog> {
   String _sessionSearch = '';
   Timer? _sessionSearchDebounce;
   List<Map<String, dynamic>> _attachments = [];
+  bool _attachmentUploading = false;
+  double _attachmentUploadProgress = 0;
+  String? _attachmentUploadName;
   final List<GlobalKey> _messageKeys = [];
   String? _streamErrorMessage;
   bool _streamErrorRecoverable = false;
@@ -173,12 +203,18 @@ class _AIChatDialogState extends State<AIChatDialog> {
   final AISseCursor _sseCursor = AISseCursor();
   String? _continueRunId;
   String? _continueStopMessage;
+  String? _backgroundRunId;
+  String? _backgroundRunTitle;
   List<AIModelCatalogItem> _availableModels = [];
   String? _selectedModelCode;
   String? _lastResolvedModelLabel;
   bool _modelsLoading = false;
   bool _focusChatMode = false;
   String _executionMode = AIExecutionMode.defaultMode;
+  bool _webSearchEnabled = true;
+  String _busySendMode = AIChatBusySendStore.queue;
+  final List<String> _queuedSends = [];
+  bool _drainingQueue = false;
   bool _initialPromptHandled = false;
   AIVoiceCatalog? _voiceCatalog;
   String? _selectedSttCode;
@@ -192,9 +228,20 @@ class _AIChatDialogState extends State<AIChatDialog> {
   final VoiceTtsPlayer _ttsPlayer = VoiceTtsPlayer();
   String? _speakingMessageKey;
   Timer? _dictateLimitTimer;
+  VoidCallback? _unregDesktopStop;
+  int _seenHostGeneration = 0;
+  int _seenSessionsEpoch = 0;
 
   bool get _isJalali => widget.calendarController?.isJalali ?? true;
   bool get _isGenerating => _sending && _stream.isActive;
+
+  bool get _isChatSurfaceInteractive {
+    if (!widget.hostedInShell) return true;
+    final pres = AiChatHostController.instance.presentation;
+    return pres == AiChatHostPresentation.page ||
+        pres == AiChatHostPresentation.overlay ||
+        pres == AiChatHostPresentation.docked;
+  }
 
   bool get _showWriteApprovalBanner {
     if (_currentSession?.id == null) return false;
@@ -279,6 +326,8 @@ class _AIChatDialogState extends State<AIChatDialog> {
     _scrollController.addListener(_onScrollChanged);
     _loadSuggestions();
     unawaited(_loadExecutionModePreference());
+    unawaited(_loadWebSearchPreference());
+    unawaited(_loadBusySendMode());
     unawaited(_bootstrapSessions());
     if (widget.businessId != null) {
       _modelsLoading = true;
@@ -286,10 +335,100 @@ class _AIChatDialogState extends State<AIChatDialog> {
       unawaited(_loadAvailableModels());
       unawaited(_loadVoiceCatalog());
     }
+    if (widget.hostedInShell) {
+      AiChatHostController.instance.addListener(_onHostChanged);
+      _unregDesktopStop = AiDesktopSession.instance.registerStopHandler(
+        () async {
+          if (!mounted) return;
+          _stopGenerating(showNotice: false);
+        },
+      );
+      _seenHostGeneration = AiChatHostController.instance.openGeneration;
+      _seenSessionsEpoch = AiChatHostController.instance.sessionsEpoch;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _isHomeMode) _focusNode.requestFocus();
+      if (mounted && _isHomeMode && _isChatSurfaceInteractive) {
+        _focusNode.requestFocus();
+      }
+      if (widget.hostedInShell &&
+          AiChatHostController.instance.takeOpenVoice() &&
+          mounted) {
+        unawaited(_toggleVoice());
+      }
       unawaited(_maybeBootstrapInitialPrompt());
     });
+  }
+
+  void _onHostChanged() {
+    if (!mounted || !widget.hostedInShell) return;
+    final host = AiChatHostController.instance;
+    if (host.sessionsEpoch != _seenSessionsEpoch) {
+      _seenSessionsEpoch = host.sessionsEpoch;
+      unawaited(_adoptExternalSession(host));
+    }
+    if (host.openGeneration == _seenHostGeneration) return;
+    _seenHostGeneration = host.openGeneration;
+    unawaited(_applyHostOpen(host));
+  }
+
+  Future<void> _adoptExternalSession(AiChatHostController host) async {
+    await _loadSessions();
+    if (!mounted) return;
+    final id = host.mutatedSessionId;
+    if (id == null || id <= 0) return;
+    if (_currentSession != null && _currentSession!.id != id) {
+      return;
+    }
+    var session = _thread.sessionById(id);
+    session ??= await _aiService.getChatSession(sessionId: id);
+    if (session != null && mounted) {
+      await _selectSession(session, resumeActiveRun: true);
+    }
+  }
+
+  Future<void> _applyHostOpen(AiChatHostController host) async {
+    final sessionId = host.openSessionId;
+    if (sessionId != null && sessionId != _currentSession?.id) {
+      if (_sending || _isGenerating) {
+        _stopGenerating(showNotice: false, cancelServerRun: false);
+      }
+      var session = _thread.sessionById(sessionId);
+      session ??= await _aiService.getChatSession(sessionId: sessionId);
+      if (session != null && mounted) {
+        await _selectSession(session, resumeActiveRun: true);
+      }
+    }
+    final startVoice = host.takeOpenVoice();
+    if (startVoice &&
+        mounted &&
+        _voice == null &&
+        !_voiceStarting &&
+        !_sending &&
+        !_isGenerating) {
+      unawaited(_toggleVoice());
+    }
+    final prompt = host.openPrompt?.trim();
+    if (prompt == null || prompt.isEmpty || !mounted) return;
+    if (_sending || _isGenerating) return;
+    host.openPrompt = null;
+    if (host.autoSendPrompt) {
+      await _sendMessage(contentOverride: prompt);
+    } else {
+      setState(() => _messageCtrl.text = prompt);
+      if (_isChatSurfaceInteractive) _focusNode.requestFocus();
+    }
+  }
+
+  void _leaveChatSurface() {
+    if (widget.hostedInShell) {
+      AiChatHostController.instance.requestClose(
+        busy: _sending ||
+            _isGenerating ||
+            AiDesktopSession.instance.running,
+      );
+      return;
+    }
+    Navigator.of(context).pop();
   }
 
   Future<void> _maybeBootstrapInitialPrompt() async {
@@ -312,7 +451,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
       await _sendMessage(contentOverride: prompt);
     } else {
       setState(() => _messageCtrl.text = prompt);
-      _focusNode.requestFocus();
+      if (_isChatSurfaceInteractive) _focusNode.requestFocus();
     }
   }
 
@@ -320,6 +459,18 @@ class _AIChatDialogState extends State<AIChatDialog> {
     final stored = await AIChatExecutionModeStore.load(widget.businessId);
     if (!mounted) return;
     setState(() => _executionMode = stored);
+  }
+
+  Future<void> _loadWebSearchPreference() async {
+    final stored = await AIChatWebSearchStore.load();
+    if (!mounted) return;
+    setState(() => _webSearchEnabled = stored);
+  }
+
+  Future<void> _onWebSearchEnabledChanged(bool enabled) async {
+    if (enabled == _webSearchEnabled) return;
+    setState(() => _webSearchEnabled = enabled);
+    await AIChatWebSearchStore.save(enabled);
   }
 
   Future<void> _onExecutionModeChanged(String mode) async {
@@ -700,6 +851,10 @@ class _AIChatDialogState extends State<AIChatDialog> {
 
   @override
   void dispose() {
+    if (widget.hostedInShell) {
+      AiChatHostController.instance.removeListener(_onHostChanged);
+    }
+    _unregDesktopStop?.call();
     _stream.removeListener(_onStreamStateChanged);
     _stream.dispose();
     _thread.dispose();
@@ -810,7 +965,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
       token.cancel('user_cancel');
     }
     _streamCancelToken = null;
-    final runId = _stream.runId ?? _sseCursor.runId;
+    final runId = _stream.runId ?? _sseCursor.runId ?? _backgroundRunId;
     final sessionId = _currentSession?.id;
     if (cancelServerRun &&
         runId != null &&
@@ -1009,6 +1164,13 @@ class _AIChatDialogState extends State<AIChatDialog> {
   }
 
   void _reflectSessionLocation(int? sessionId) {
+    if (widget.hostedInShell) {
+      final host = AiChatHostController.instance;
+      if (host.busyKeepAlive ||
+          host.presentation != AiChatHostPresentation.page) {
+        return;
+      }
+    }
     if (!widget.embeddedInShell) return;
     replaceAiChatSessionPath(sessionId: sessionId);
   }
@@ -1053,6 +1215,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
 
     if (active != null && active.isGenerating) {
       final runId = active.runId;
+      _backgroundRunId = runId;
       _sseCursor.runId = runId;
       _sseCursor.lastEventId = sseReplayCursor(
         uiHasAssistantPartial: !awaitsAssistant(),
@@ -1226,8 +1389,23 @@ class _AIChatDialogState extends State<AIChatDialog> {
     if (sid == null) return;
     try {
       final list = await _aiService.listSessionAttachments(sid);
+      for (final item in list) {
+        if (item['is_image'] == true && item['id'] is int) {
+          try {
+            item['preview_bytes'] = await _aiService.downloadSessionAttachment(
+              sessionId: sid,
+              attachmentId: item['id'] as int,
+            );
+          } catch (_) {}
+        }
+      }
       if (!mounted) return;
-      setState(() => _attachments = list);
+      setState(() {
+        _attachments = [
+          for (final item in list)
+            if (item['source']?.toString() != 'assistant') item,
+        ];
+      });
     } catch (e) {
       debugPrint('[AIChatDialog] attachments load failed: $e');
     }
@@ -1246,6 +1424,15 @@ class _AIChatDialogState extends State<AIChatDialog> {
         'xml',
         'html',
         'htm',
+        'jpg',
+        'jpeg',
+        'png',
+        'webp',
+        'gif',
+        'bmp',
+        'docx',
+        'xlsx',
+        'xlsm',
       ],
       withData: true,
     );
@@ -1256,23 +1443,95 @@ class _AIChatDialogState extends State<AIChatDialog> {
       _showError(appL10n().aiChatEmptyFile);
       return;
     }
-    if (!await _ensureSession()) return;
+    await _uploadAttachmentBytes(filename: file.name, bytes: bytes);
+  }
+
+  Future<int> _userAttachmentCount() async {
+    final sid = _currentSession?.id;
+    if (sid == null) return _attachments.length;
     try {
-      await _aiService.uploadSessionAttachment(
+      final list = await _aiService.listSessionAttachments(sid);
+      return list
+          .where((item) => item['source']?.toString() != 'assistant')
+          .length;
+    } catch (_) {
+      return _attachments.length;
+    }
+  }
+
+  Future<void> _captureAndUploadPhotos() async {
+    if (!chatCameraSupported || _attachmentUploading) return;
+    if (!await _ensureSession()) return;
+    final remaining = chatCameraMaxAttachments - await _userAttachmentCount();
+    if (!mounted) return;
+    if (remaining <= 0) {
+      _showError(appL10n().aiChatCameraTooManyAttachments);
+      return;
+    }
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => ChatCameraCaptureScreen(
+          remainingSlots: remaining,
+          onConfirmPhoto: (bytes, filename) {
+            return _uploadAttachmentBytes(
+              filename: filename,
+              bytes: bytes,
+              announceSuccess: false,
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Future<bool> _uploadAttachmentBytes({
+    required String filename,
+    required List<int> bytes,
+    bool announceSuccess = true,
+  }) async {
+    if (_attachmentUploading) return false;
+    if (!await _ensureSession()) return false;
+    setState(() {
+      _attachmentUploading = true;
+      _attachmentUploadProgress = 0;
+      _attachmentUploadName = filename;
+    });
+    try {
+      final uploaded = await _aiService.uploadSessionAttachment(
         sessionId: _currentSession!.id!,
-        filename: file.name,
+        filename: filename,
         bytes: bytes,
+        onProgress: (sent, total) {
+          if (!mounted || total <= 0) return;
+          setState(() => _attachmentUploadProgress = sent / total);
+        },
       );
-      if (!mounted) return;
-      _showSnackbar(appL10n().aiChatAttachmentAdded);
+      if (uploaded['is_image'] == true) {
+        uploaded['preview_bytes'] = bytes;
+      }
+      if (!mounted) return false;
+      if (announceSuccess) {
+        _showSnackbar(appL10n().aiChatAttachmentAdded);
+      }
       await _loadAttachments();
+      return true;
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted) return false;
       _showError(
         appL10n().aiChatAttachmentUploadFailed(
           ErrorExtractor.forContext(e, context),
         ),
       );
+      return false;
+    } finally {
+      if (mounted) {
+        setState(() {
+          _attachmentUploading = false;
+          _attachmentUploadProgress = 0;
+          _attachmentUploadName = null;
+        });
+      }
     }
   }
 
@@ -1458,6 +1717,56 @@ class _AIChatDialogState extends State<AIChatDialog> {
     });
   }
 
+  void _refreshOpenSessionTitleSoon() {
+    final sessionId = _currentSession?.id;
+    if (sessionId == null) return;
+    for (final delay in const [2, 8]) {
+      Future<void>.delayed(Duration(seconds: delay), () async {
+        if (!mounted || _currentSession?.id != sessionId) return;
+        await _loadSessions();
+        if (!mounted || _currentSession?.id != sessionId) return;
+        final updated = _thread.sessionById(sessionId);
+        if (updated != null) {
+          setState(() => _thread.adoptCreatedSession(updated));
+        }
+      });
+    }
+  }
+
+  void _noteBackgroundRun(String runId, String? title) {
+    if (runId.isEmpty) return;
+    setState(() {
+      _backgroundRunId = runId;
+      final next = (title ?? '').trim();
+      if (next.isNotEmpty) _backgroundRunTitle = next;
+    });
+    if (_sending && (_stream.runId == runId || _sseCursor.runId == runId)) {
+      return;
+    }
+    unawaited(_watchBackgroundRun(runId));
+  }
+
+  Future<void> _watchBackgroundRun(String runId) async {
+    final sessionId = _currentSession?.id;
+    if (sessionId == null || runId.isEmpty) return;
+    if (_sending && _sseCursor.runId == runId) return;
+    _sseCursor.runId = runId;
+    if (!mounted) return;
+    setState(() {
+      _stream.begin(phase: 'connecting');
+      _sending = true;
+    });
+    await _runAssistantStream(
+      (cancelToken) => _aiService.subscribeAgentRunStream(
+        sessionId: sessionId,
+        runId: runId,
+        sseCursor: _sseCursor,
+        cancelToken: cancelToken,
+      ),
+      errorLabel: appL10n().aiContinueAnalysis,
+    );
+  }
+
   Future<void> _syncAfterAssistantResponse() async {
     final sessionId = _currentSession?.id;
     if (sessionId == null) return;
@@ -1471,6 +1780,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
         _syncPendingWriteApprovalFromMessages();
       });
       await _loadSessions();
+      await _loadAttachments();
       if (!mounted) return;
       final updated = _thread.sessionById(sessionId);
       if (updated != null) {
@@ -1618,6 +1928,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
         messageId: msg.id!,
         content: newText,
         regenerateAfter: true,
+        webSearchEnabled: _webSearchEnabled,
         cancelToken: token,
         onComplete: (_, __) {},
       ),
@@ -1701,7 +2012,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
   void _navigateToPanelPage(String relativePath) {
     final bid = widget.businessId;
     final router = GoRouter.of(context);
-    Navigator.of(context).pop();
+    _leaveChatSurface();
     if (bid == null) return;
     try {
       final prefix = BusinessRoutePaths.prefixFromRouterState(router.state);
@@ -1761,8 +2072,11 @@ class _AIChatDialogState extends State<AIChatDialog> {
     if (outcome.errorCode == 'RUN_CANCELLED') {
       setState(() {
         _sending = false;
+        _backgroundRunId = null;
+        _backgroundRunTitle = null;
         _stream.clear();
       });
+      unawaited(_syncAfterAssistantResponse());
       return;
     }
     if (outcome.status == AIChatStreamTurnStatus.chunkError) {
@@ -1828,10 +2142,83 @@ class _AIChatDialogState extends State<AIChatDialog> {
       }
       _stream.clear();
       _sending = false;
+      _backgroundRunId = null;
+      _backgroundRunTitle = null;
       _syncMessageKeys();
     });
     _scrollToBottom(force: true);
     _scheduleSessionsRefreshForTitle();
+    if (outcome.errorCode != 'RUN_CANCELLED') {
+      unawaited(_drainQueuedSend());
+    }
+  }
+
+  Future<void> _loadBusySendMode() async {
+    final mode = await AIChatBusySendStore.load();
+    if (!mounted) return;
+    setState(() => _busySendMode = mode);
+  }
+
+  Future<void> _setBusySendMode(String mode) async {
+    final next = AIChatBusySendStore.normalize(mode);
+    setState(() => _busySendMode = next);
+    await AIChatBusySendStore.save(next);
+  }
+
+  Future<void> _submitWhileBusy() async {
+    final text = _messageCtrl.text.trim();
+    if (text.isEmpty && _attachments.isEmpty) return;
+    final sessionId = _currentSession?.id;
+    _messageCtrl.clear();
+    if (_busySendMode == AIChatBusySendStore.steer &&
+        text.isNotEmpty &&
+        _attachments.isEmpty &&
+        sessionId != null) {
+      try {
+        final delivered = await _aiService.steerChatRun(
+          sessionId: sessionId,
+          content: text,
+        );
+        if (delivered) {
+          if (!mounted) return;
+          final already = _messages.any(
+            (message) =>
+                message.role == MessageRole.user && message.content == text,
+          );
+          if (!already) {
+            setState(() {
+              _thread.appendOptimisticUser(text);
+              _syncMessageKeys();
+            });
+          }
+          return;
+        }
+      } catch (_) {}
+    }
+    final queuedText = text.isEmpty
+        ? _attachments.map((item) => item['filename']?.toString() ?? '').join('، ')
+        : text;
+    _queuedSends.add(text);
+    if (!mounted) return;
+    setState(() {
+      _thread.appendOptimisticUser(queuedText);
+      _syncMessageKeys();
+    });
+    _showSnackbar(appL10n().aiChatMessageQueued);
+  }
+
+  Future<void> _drainQueuedSend() async {
+    if (_drainingQueue || _sending || _queuedSends.isEmpty) return;
+    _drainingQueue = true;
+    final next = _queuedSends.removeAt(0);
+    try {
+      await _sendMessage(
+        contentOverride: next,
+        skipUserBubble: true,
+      );
+    } finally {
+      _drainingQueue = false;
+    }
   }
 
   Future<void> _runAssistantStream(
@@ -1851,6 +2238,19 @@ class _AIChatDialogState extends State<AIChatDialog> {
         resolveToolLabel: _resolveToolLabel,
         sseCursorRunId: _sseCursor.runId,
         onContentTick: _scrollToBottom,
+        onToolEvent: AiDesktopSession.instance.handleToolEvent,
+        onUserSteer: (text) {
+          if (!mounted) return;
+          final already = _messages.any(
+            (message) =>
+                message.role == MessageRole.user && message.content == text,
+          );
+          if (already) return;
+          setState(() {
+            _thread.appendOptimisticUser(text);
+            _syncMessageKeys();
+          });
+        },
       );
       if (!mounted) return;
       if (reconnectAttempt < 2 &&
@@ -1930,6 +2330,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
               runId: runId,
               executionMode: _executionMode,
               model: _selectedModelCode,
+              webSearchEnabled: _webSearchEnabled,
               sseCursor: _sseCursor,
               cancelToken: cancelToken,
             )
@@ -1962,6 +2363,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
         runId: runId,
         executionMode: _executionMode,
         model: _selectedModelCode,
+        webSearchEnabled: _webSearchEnabled,
         sseCursor: _sseCursor,
         cancelToken: cancelToken,
       ),
@@ -1988,6 +2390,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
     await _runAssistantStream(
       (token) => _aiService.regenerateLastResponseStream(
         sessionId: _currentSession!.id!,
+        webSearchEnabled: _webSearchEnabled,
         cancelToken: token,
         onComplete: (_, __) {},
       ),
@@ -2051,19 +2454,9 @@ class _AIChatDialogState extends State<AIChatDialog> {
   }
 
   Future<void> _cancelSubagent(String subagentId) async {
-    final sessionId = _currentSession?.id;
-    if (sessionId == null || subagentId.trim().isEmpty) return;
-    try {
-      await _aiService.cancelSubagent(
-        sessionId: sessionId,
-        subagentId: subagentId.trim(),
-      );
-      if (!mounted) return;
-      _stream.markSubagentCancelled(subagentId.trim());
-    } catch (e) {
-      if (!mounted) return;
-      _showSnackbar(ErrorExtractor.userMessage(e));
-    }
+    if (subagentId.trim().isEmpty) return;
+    _stream.markSubagentCancelled(subagentId.trim());
+    _stopGenerating();
   }
 
   Future<void> _confirmWriteApproval() async {
@@ -2097,10 +2490,31 @@ class _AIChatDialogState extends State<AIChatDialog> {
       approveWrites: approveWrites,
       requireExistingSession: requireExistingSession,
       sessionId: _currentSession?.id,
+      hasAttachments: _attachments.isNotEmpty,
     );
-    if (plan.blockKey == 'sending' || plan.blockKey == 'emptyContent') return;
+    if (plan.blockKey == 'sending') {
+      await _submitWhileBusy();
+      return;
+    }
+    if (plan.blockKey == 'emptyContent') return;
     if (plan.blockKey == 'approvalNeedsSession') {
       _showSnackbar(l10n.aiChatApprovalNeedsOpenSession);
+      return;
+    }
+    if (_queuedSends.isNotEmpty && contentOverride == null && !approveWrites) {
+      final typed = _messageCtrl.text.trim();
+      if (typed.isNotEmpty || _attachments.isNotEmpty) {
+        final queuedText = typed.isEmpty
+            ? _attachments.map((item) => item['filename']?.toString() ?? '').join('، ')
+            : typed;
+        _messageCtrl.clear();
+        _queuedSends.add(typed);
+        setState(() {
+          _thread.appendOptimisticUser(queuedText);
+          _syncMessageKeys();
+        });
+      }
+      await _drainQueuedSend();
       return;
     }
 
@@ -2160,6 +2574,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
     });
 
     Map<String, dynamic>? finalUsage;
+    _refreshOpenSessionTitleSoon();
     await _runAssistantStream(
       (cancelToken) => _aiService.sendMessageStream(
         sessionId: _currentSession!.id!,
@@ -2168,6 +2583,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
         silent: silent || approveWrites,
         executionMode: _executionMode,
         model: _selectedModelCode,
+        webSearchEnabled: _webSearchEnabled,
         sseCursor: _sseCursor,
         onComplete: (usage, messageId) {
           finalUsage = usage;
@@ -2210,6 +2626,9 @@ class _AIChatDialogState extends State<AIChatDialog> {
 
   void _applyVoiceEventEffect(AIChatVoiceEventEffect effect) {
     if (!mounted) return;
+    if (effect.backgroundRunId != null) {
+      _noteBackgroundRun(effect.backgroundRunId!, effect.backgroundRunTitle);
+    }
     if (effect.phase != null) {
       _setVoicePhase(effect.phase!, statusEvent: effect.statusEventForPhase);
     }
@@ -2239,6 +2658,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
         _syncMessageKeys();
       });
       _scrollToBottom();
+      _refreshOpenSessionTitleSoon();
     }
     if (effect.assistantDelta != null) {
       setState(() {
@@ -2271,7 +2691,9 @@ class _AIChatDialogState extends State<AIChatDialog> {
                     ? appL10n().aiChatWaitingForYourConfirmation
                     : commit.text,
                 tokensUsed: commit.tokensUsed,
-                functionResults: results.isEmpty ? null : results,
+                functionResults: results.isEmpty
+                    ? commit.functionResults
+                    : results,
                 createdAt: _stream.timestamp ?? DateTime.now(),
               ),
             );
@@ -2285,6 +2707,10 @@ class _AIChatDialogState extends State<AIChatDialog> {
           _stream.clear(keepWriteApproval: approvalOps.isNotEmpty);
         }
       });
+      if (effect.clearStream && _backgroundRunId != null) {
+        _sending = false;
+        unawaited(_watchBackgroundRun(_backgroundRunId!));
+      }
       _scrollToBottom();
       final interactionId = commit?.interactionId;
       if (interactionId != null) {
@@ -2321,6 +2747,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
       collectDataOptIn: _voiceCollectData,
       modelCode: _selectedModelCode,
       executionMode: _executionMode,
+      webSearchEnabled: _webSearchEnabled,
       sttCode: _selectedSttCode,
       ttsCode: _selectedTtsCode,
       onEvent: (event) {
@@ -2389,7 +2816,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
   void _navigateToSubscription() {
     final bid = widget.businessId;
     final router = GoRouter.of(context);
-    Navigator.of(context).pop();
+    _leaveChatSurface();
     if (bid == null) return;
     try {
       final prefix = BusinessRoutePaths.prefixFromRouterState(router.state);
@@ -2514,6 +2941,15 @@ class _AIChatDialogState extends State<AIChatDialog> {
     );
   }
 
+  Future<void> _openPetSettings() async {
+    final controller = AiPetController.active;
+    if (controller == null || !mounted) return;
+    await showAiPetSettingsSheet(
+      context: context,
+      controller: controller,
+    );
+  }
+
   Future<void> _openVoiceSettings() async {
     await showGlassModalBottomSheet<void>(
       context: context,
@@ -2625,7 +3061,8 @@ class _AIChatDialogState extends State<AIChatDialog> {
                     _buildAppBar(theme),
                     if (_isHomeMode)
                       AIChatOnboardingBanner(businessId: widget.businessId),
-                    if (_attachments.isNotEmpty && !_isHomeMode)
+                    if ((_attachments.isNotEmpty || _attachmentUploading) &&
+                        !_isHomeMode)
                       _buildAttachmentsBar(theme),
                     Expanded(
                       child: AnimatedSwitcher(
@@ -2679,6 +3116,9 @@ class _AIChatDialogState extends State<AIChatDialog> {
                                 executionMode: _executionMode,
                                 onExecutionModeChanged:
                                     _sending ? null : _onExecutionModeChanged,
+                                webSearchEnabled: _webSearchEnabled,
+                                onWebSearchEnabledChanged:
+                                    _sending ? null : _onWebSearchEnabledChanged,
                                 sttModels: _voiceCatalog?.stt ?? const [],
                                 ttsModels: _voiceCatalog?.tts ?? const [],
                                 selectedSttCode: _selectedSttCode,
@@ -2688,7 +3128,12 @@ class _AIChatDialogState extends State<AIChatDialog> {
                                 onTtsChanged:
                                     _sending ? null : _onTtsChanged,
                                 onAttach: _pickAndUploadAttachment,
-                                attachmentsBar: _attachments.isNotEmpty
+                                onCapture: chatCameraSupported
+                                    ? _captureAndUploadPhotos
+                                    : null,
+                                hasAttachments: _attachments.isNotEmpty,
+                                attachmentsBar: (_attachments.isNotEmpty ||
+                                        _attachmentUploading)
                                     ? _buildAttachmentsBar(
                                         theme,
                                         padded: false,
@@ -2700,6 +3145,16 @@ class _AIChatDialogState extends State<AIChatDialog> {
                                   'thread-${_currentSession?.id}',
                                 ),
                                 businessId: widget.businessId,
+                                onDownloadChatFile: (attachmentId) {
+                                  final sessionId = _currentSession?.id;
+                                  if (sessionId == null) {
+                                    return Future.value(const <int>[]);
+                                  }
+                                  return _aiService.downloadSessionAttachment(
+                                    sessionId: sessionId,
+                                    attachmentId: attachmentId,
+                                  );
+                                },
                                 suppressApprovalToolChips:
                                     _showWriteApprovalBanner,
                                 messages: _messages,
@@ -2765,6 +3220,10 @@ class _AIChatDialogState extends State<AIChatDialog> {
                                     _scrollToBottom(force: true),
                                 onMessageLongPress: _showMessageActions,
                                 onAttach: _pickAndUploadAttachment,
+                                onCapture: chatCameraSupported
+                                    ? _captureAndUploadPhotos
+                                    : null,
+                                hasAttachments: _attachments.isNotEmpty,
                                 availableModels: _availableModels,
                                 selectedModelCode: _selectedModelCode,
                                 modelsLoading: _modelsLoading,
@@ -2818,6 +3277,11 @@ class _AIChatDialogState extends State<AIChatDialog> {
                                 executionMode: _executionMode,
                                 onExecutionModeChanged:
                                     _sending ? null : _onExecutionModeChanged,
+                                webSearchEnabled: _webSearchEnabled,
+                                onWebSearchEnabledChanged:
+                                    _sending ? null : _onWebSearchEnabledChanged,
+                                busySendMode: _busySendMode,
+                                onBusySendModeChanged: _setBusySendMode,
                                 onSpeakMessage: widget.businessId != null
                                     ? _speakMessage
                                     : null,
@@ -2850,7 +3314,8 @@ class _AIChatDialogState extends State<AIChatDialog> {
     final l10n = appL10n();
     final showHistoryBtn =
         !AIChatDesign.showPersistentSidebar(context) || _focusChatMode;
-    final showSubtitle = _isGenerating;
+    final showSubtitle = _isGenerating || _backgroundRunId != null;
+    final backgroundLabel = (_backgroundRunTitle ?? '').trim();
     final title = _isHomeMode
         ? l10n.aiChatAssistantTitle
         : (_currentSession?.title ?? l10n.aiChatConversationFallbackTitle);
@@ -2902,19 +3367,38 @@ class _AIChatDialogState extends State<AIChatDialog> {
               ),
             ),
             if (showSubtitle)
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: Semantics(
-                  liveRegion: true,
-                  label: l10n.aiChatResponding,
-                  child: Text(
-                    l10n.aiChatResponding,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
+              Flexible(
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: Semantics(
+                    liveRegion: true,
+                    label: backgroundLabel.isEmpty
+                        ? l10n.aiChatResponding
+                        : backgroundLabel,
+                    child: Text(
+                      backgroundLabel.isEmpty
+                          ? l10n.aiChatResponding
+                          : backgroundLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ),
               ),
+            if (_backgroundRunId != null && !_isGenerating) ...[
+              const SizedBox(width: 4),
+              IconButton(
+                tooltip: l10n.aiChatStop,
+                onPressed: _stopGenerating,
+                icon: Icon(
+                  Icons.stop_circle_outlined,
+                  color: scheme.error,
+                ),
+              ),
+            ],
             if (_isGenerating) ...[
               const SizedBox(width: 4),
               compact
@@ -2964,13 +3448,14 @@ class _AIChatDialogState extends State<AIChatDialog> {
               onKnowledge: _openKnowledgeSheet,
               onSkills: _openSkillsSheet,
               onVoiceSettings: _openVoiceSettings,
+              onPetSettings: widget.businessId != null ? _openPetSettings : null,
               onToggleFocus: () =>
                   setState(() => _focusChatMode = !_focusChatMode),
             ),
-            if (!embedded)
+            if (!embedded || widget.hostedInShell)
               IconButton(
                 tooltip: l10n.aiChatClose,
-                onPressed: () => Navigator.of(context).pop(),
+                onPressed: _leaveChatSurface,
                 icon: const Icon(Icons.close_rounded),
               ),
           ],
@@ -2985,52 +3470,89 @@ class _AIChatDialogState extends State<AIChatDialog> {
       margin: padded
           ? const EdgeInsets.fromLTRB(16, 0, 16, 6)
           : EdgeInsets.zero,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHigh.withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            for (final att in _attachments)
-              Padding(
-                padding: const EdgeInsets.only(left: 6),
-                child: InputChip(
-                  label: Text(
-                    att['filename'] as String? ?? appL10n().aiKnowledgeFile,
-                    style: theme.textTheme.labelSmall,
-                  ),
-                  avatar: const Icon(
-                    Icons.insert_drive_file_outlined,
-                    size: 18,
-                  ),
-                  onDeleted: () async {
-                    final id = att['id'] as int?;
-                    final sid = _currentSession?.id;
-                    if (id == null || sid == null) return;
-                    try {
-                      await _aiService.deleteSessionAttachment(
-                        sessionId: sid,
-                        attachmentId: id,
-                      );
-                      await _loadAttachments();
-                    } catch (e) {
-                      if (!mounted) return;
-                      _showError(ErrorExtractor.forContext(e, context));
-                    }
-                  },
-                ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_attachmentUploading) ...[
+            Text(
+              appL10n().aiChatUploadingAttachment(
+                _attachmentUploadName ?? appL10n().aiKnowledgeFile,
               ),
+              style: theme.textTheme.labelSmall,
+            ),
+            const SizedBox(height: 6),
+            LinearProgressIndicator(
+              value: _attachmentUploadProgress > 0
+                  ? _attachmentUploadProgress.clamp(0, 1)
+                  : null,
+            ),
+            if (_attachments.isNotEmpty) const SizedBox(height: 8),
           ],
-        ),
+          if (_attachments.isNotEmpty)
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final att in _attachments)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 6),
+                      child: _AttachmentPreviewChip(
+                        attachment: att,
+                        onDeleted: () async {
+                          final id = att['id'] as int?;
+                          final sid = _currentSession?.id;
+                          if (id == null || sid == null) return;
+                          try {
+                            await _aiService.deleteSessionAttachment(
+                              sessionId: sid,
+                              attachmentId: id,
+                            );
+                            await _loadAttachments();
+                          } catch (e) {
+                            if (!mounted) return;
+                            _showError(ErrorExtractor.forContext(e, context));
+                          }
+                        },
+                      ),
+                    ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }
 
+  bool get _onFreePlan {
+    final details = _availabilityInfo?['details'] as Map<String, dynamic>?;
+    final subscription = details?['subscription'] as Map<String, dynamic>?;
+    final source = subscription?['source'] as String?;
+    final planType = subscription?['plan_type'] as String?;
+    return source == 'free' || planType == 'free';
+  }
+
   String? _creditWarningText() {
-    if (!_showCreditWarning || _availabilityInfo == null) {
+    if (_availabilityInfo == null || !_canUseAi) {
+      return null;
+    }
+    if (_onFreePlan) {
+      final details = _availabilityInfo!['details'] as Map<String, dynamic>?;
+      final subscription = details?['subscription'] as Map<String, dynamic>?;
+      final creditPercent = (subscription?['credit_percent'] as num?)?.toDouble() ?? 0;
+      if (creditPercent >= 100) {
+        return appL10n().aiChatUpgradeQuotaReached;
+      }
+      if (creditPercent >= 80) {
+        return appL10n().aiChatUpgradeNearLimit;
+      }
+      return appL10n().aiChatUpgradeForHigherUsage;
+    }
+    if (!_showCreditWarning) {
       return null;
     }
 
@@ -3058,6 +3580,7 @@ class _AiMoreMenu extends StatelessWidget {
   final VoidCallback onKnowledge;
   final VoidCallback onSkills;
   final VoidCallback onVoiceSettings;
+  final VoidCallback? onPetSettings;
   final VoidCallback? onToggleFocus;
 
   const _AiMoreMenu({
@@ -3073,6 +3596,7 @@ class _AiMoreMenu extends StatelessWidget {
     required this.onKnowledge,
     required this.onSkills,
     required this.onVoiceSettings,
+    this.onPetSettings,
     this.onToggleFocus,
   });
 
@@ -3105,6 +3629,9 @@ class _AiMoreMenu extends StatelessWidget {
             break;
           case _AiMenuAction.voice:
             onVoiceSettings();
+            break;
+          case _AiMenuAction.pet:
+            onPetSettings?.call();
             break;
           case _AiMenuAction.focus:
             onToggleFocus?.call();
@@ -3169,6 +3696,14 @@ class _AiMoreMenu extends StatelessWidget {
           value: _AiMenuAction.voice,
           child: _AiMenuItem(icon: Icons.tune_rounded, label: appL10n().aiChatVoiceSettings),
         ),
+        if (onPetSettings != null)
+          PopupMenuItem(
+            value: _AiMenuAction.pet,
+            child: _AiMenuItem(
+              icon: Icons.pets_rounded,
+              label: appL10n().aiPetSettingsTitle,
+            ),
+          ),
       ],
     );
   }
@@ -3182,6 +3717,7 @@ enum _AiMenuAction {
   knowledge,
   skills,
   voice,
+  pet,
   focus,
 }
 
@@ -3270,6 +3806,44 @@ class _AIChatEditMessageDialogState extends State<_AIChatEditMessageDialog> {
           child: Text(appL10n().taxStickySend),
         ),
       ],
+    );
+  }
+}
+
+class _AttachmentPreviewChip extends StatelessWidget {
+  const _AttachmentPreviewChip({
+    required this.attachment,
+    required this.onDeleted,
+  });
+
+  final Map<String, dynamic> attachment;
+  final VoidCallback onDeleted;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final name = attachment['filename'] as String? ?? appL10n().aiKnowledgeFile;
+    final raw = attachment['preview_bytes'];
+    final bytes = raw is Uint8List
+        ? raw
+        : raw is List<int>
+            ? Uint8List.fromList(raw)
+            : null;
+    final isImage = attachment['is_image'] == true && bytes != null && bytes.isNotEmpty;
+    return InputChip(
+      avatar: isImage
+          ? ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: Image.memory(
+                bytes,
+                width: 28,
+                height: 28,
+                fit: BoxFit.cover,
+              ),
+            )
+          : const Icon(Icons.insert_drive_file_outlined, size: 18),
+      label: Text(name, style: theme.textTheme.labelSmall),
+      onDeleted: onDeleted,
     );
   }
 }

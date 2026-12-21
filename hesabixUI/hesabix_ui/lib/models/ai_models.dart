@@ -10,6 +10,10 @@ class AIConfig {
   final bool isActive;
   /// اگر false: tools به provider نمی‌رود (gateway بدون tool calling)
   final bool functionCallingEnabled;
+  /// مدیر سیستم: نمایش پیش‌فرض همراه روی پنل همه کسب‌وکارها
+  final bool petEnabled;
+  /// مدیر سیستم: معافیت سقف کردیت برای ادمین و اپراتور پشتیبانی
+  final bool adminUnlimitedAccess;
   final int maxTokens;
   final double temperature;
   final DateTime? createdAt;
@@ -22,6 +26,8 @@ class AIConfig {
     this.apiBaseUrl,
     this.isActive = false,
     this.functionCallingEnabled = true,
+    this.petEnabled = true,
+    this.adminUnlimitedAccess = false,
     this.maxTokens = 2000,
     this.temperature = 0.7,
     this.createdAt,
@@ -36,6 +42,8 @@ class AIConfig {
       apiBaseUrl: json['api_base_url'] as String?,
       isActive: json['is_active'] as bool? ?? false,
       functionCallingEnabled: json['function_calling_enabled'] as bool? ?? true,
+      petEnabled: json['pet_enabled'] as bool? ?? true,
+      adminUnlimitedAccess: json['admin_unlimited_access'] as bool? ?? false,
       maxTokens: json['max_tokens'] as int? ?? 2000,
       temperature: (json['temperature'] as num?)?.toDouble() ?? 0.7,
       createdAt: json['created_at'] != null
@@ -55,6 +63,8 @@ class AIConfig {
       if (apiBaseUrl != null) 'api_base_url': apiBaseUrl,
       'is_active': isActive,
       'function_calling_enabled': functionCallingEnabled,
+      'pet_enabled': petEnabled,
+      'admin_unlimited_access': adminUnlimitedAccess,
       'max_tokens': maxTokens,
       'temperature': temperature,
     };
@@ -110,6 +120,12 @@ class AIPlan {
   final Map<String, dynamic> pricingConfig;
   final int? tokensLimit;
   final int? monthlyTokensLimit;
+  final int? dailyCredits;
+  final int? weeklyCredits;
+  final int? monthlyCredits;
+  final bool isSystemFree;
+  final bool purchasable;
+  final double? price;
   final bool isActive;
   final bool autoRenew;
   final DateTime? createdAt;
@@ -124,6 +140,12 @@ class AIPlan {
     required this.pricingConfig,
     this.tokensLimit,
     this.monthlyTokensLimit,
+    this.dailyCredits,
+    this.weeklyCredits,
+    this.monthlyCredits,
+    this.isSystemFree = false,
+    this.purchasable = true,
+    this.price,
     this.isActive = true,
     this.autoRenew = false,
     this.createdAt,
@@ -142,6 +164,12 @@ class AIPlan {
       ),
       tokensLimit: json['tokens_limit'] as int?,
       monthlyTokensLimit: json['monthly_tokens_limit'] as int?,
+      dailyCredits: json['daily_credits'] as int?,
+      weeklyCredits: json['weekly_credits'] as int?,
+      monthlyCredits: json['monthly_credits'] as int?,
+      isSystemFree: json['is_system_free'] as bool? ?? false,
+      purchasable: json['purchasable'] as bool? ?? true,
+      price: (json['price'] as num?)?.toDouble(),
       isActive: json['is_active'] as bool? ?? true,
       autoRenew: json['auto_renew'] as bool? ?? false,
       createdAt: json['created_at'] != null
@@ -163,6 +191,12 @@ class AIPlan {
       'pricing_config': pricingConfig,
       if (tokensLimit != null) 'tokens_limit': tokensLimit,
       if (monthlyTokensLimit != null) 'monthly_tokens_limit': monthlyTokensLimit,
+      if (dailyCredits != null) 'daily_credits': dailyCredits,
+      if (weeklyCredits != null) 'weekly_credits': weeklyCredits,
+      if (monthlyCredits != null) 'monthly_credits': monthlyCredits,
+      'is_system_free': isSystemFree,
+      'purchasable': purchasable,
+      if (price != null) 'price': price,
       'is_active': isActive,
       'auto_renew': autoRenew,
     };
@@ -178,6 +212,8 @@ class UserAISubscription {
   final String? preferredModelCode;
   final int tokensUsed;
   final int? tokensLimit;
+  final Map<String, dynamic>? credits;
+  final String? source;
   final bool isActive;
   final DateTime? periodStart;
   final DateTime? periodEnd;
@@ -195,6 +231,8 @@ class UserAISubscription {
     this.preferredModelCode,
     this.tokensUsed = 0,
     this.tokensLimit,
+    this.credits,
+    this.source,
     this.isActive = true,
     this.periodStart,
     this.periodEnd,
@@ -216,6 +254,10 @@ class UserAISubscription {
       preferredModelCode: json['preferred_model_code'] as String?,
       tokensUsed: json['tokens_used'] as int? ?? 0,
       tokensLimit: json['tokens_limit'] as int?,
+      credits: json['credits'] is Map
+          ? Map<String, dynamic>.from(json['credits'] as Map)
+          : null,
+      source: json['source'] as String?,
       isActive: json['is_active'] as bool? ?? true,
       periodStart: json['period_start'] != null
           ? DateTime.parse(json['period_start'] as String)
@@ -590,6 +632,8 @@ class AIModelCatalogItem {
   final double? estimatedCostPer1kTokens;
   final String? pricingHint;
   final bool isAuto;
+  final double inputCreditPer1k;
+  final double outputCreditPer1k;
 
   AIModelCatalogItem({
     this.id,
@@ -609,6 +653,8 @@ class AIModelCatalogItem {
     this.estimatedCostPer1kTokens,
     this.pricingHint,
     this.isAuto = false,
+    this.inputCreditPer1k = 1,
+    this.outputCreditPer1k = 1,
   });
 
   factory AIModelCatalogItem.fromJson(Map<String, dynamic> json) {
@@ -633,6 +679,8 @@ class AIModelCatalogItem {
           (json['estimated_cost_per_1k_tokens'] as num?)?.toDouble(),
       pricingHint: json['pricing_hint'] as String?,
       isAuto: json['is_auto'] as bool? ?? json['code'] == 'auto',
+      inputCreditPer1k: (json['input_credit_per_1k'] as num?)?.toDouble() ?? 1,
+      outputCreditPer1k: (json['output_credit_per_1k'] as num?)?.toDouble() ?? 1,
     );
   }
 

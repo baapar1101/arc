@@ -60,6 +60,19 @@ void main() {
       expect(effect.phase, VoicePhase.speaking);
     });
 
+    test('background_run keeps the server run id and title', () {
+      final effect = interpretVoiceServerEvent(
+        const {
+          'type': 'background_run',
+          'run_id': 'run12345678',
+          'title': 'حسابرسی صندوق',
+        },
+        gotReady: true,
+      );
+      expect(effect.backgroundRunId, 'run12345678');
+      expect(effect.backgroundRunTitle, 'حسابرسی صندوق');
+    });
+
     test('assistant_done commits tokens and interaction id', () {
       final effect = interpretVoiceServerEvent(
         {
@@ -75,6 +88,24 @@ void main() {
       expect(effect.assistantCommit?.tokensUsed, 8);
       expect(effect.assistantCommit?.interactionId, 9);
       expect(effect.phase, VoicePhase.listening);
+    });
+
+    test('assistant_done keeps citation sources for the committed message', () {
+      final effect = interpretVoiceServerEvent(
+        {
+          'type': 'assistant_done',
+          'text': 'جمع ۵۰ ریال',
+          'function_results': {
+            '_citations': [
+              {'id': 1, 'name': 'بستانکار', 'entity': 'person'},
+            ],
+          },
+        },
+        gotReady: true,
+      );
+      final cites = effect.assistantCommit?.functionResults?['_citations'];
+      expect(cites, isA<List>());
+      expect((cites as List).first['name'], 'بستانکار');
     });
 
     test('timeout error stops session and fails handshake', () {

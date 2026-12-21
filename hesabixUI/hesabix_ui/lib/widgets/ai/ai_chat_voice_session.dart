@@ -17,11 +17,13 @@ class AIChatVoiceAssistantCommit {
   final String text;
   final int tokensUsed;
   final int? interactionId;
+  final Map<String, dynamic>? functionResults;
 
   const AIChatVoiceAssistantCommit({
     required this.text,
     required this.tokensUsed,
     this.interactionId,
+    this.functionResults,
   });
 }
 
@@ -41,6 +43,8 @@ class AIChatVoiceEventEffect {
   final AIChatVoiceErrorFollowUp errorFollowUp;
   final AIChatVoiceErrorMessageKind? errorKind;
   final String? errorServerMessage;
+  final String? backgroundRunId;
+  final String? backgroundRunTitle;
 
   const AIChatVoiceEventEffect({
     this.phase,
@@ -57,6 +61,8 @@ class AIChatVoiceEventEffect {
     this.errorFollowUp = AIChatVoiceErrorFollowUp.none,
     this.errorKind,
     this.errorServerMessage,
+    this.backgroundRunId,
+    this.backgroundRunTitle,
   });
 }
 
@@ -157,11 +163,26 @@ AIChatVoiceEventEffect interpretVoiceServerEvent(
     );
   }
 
+  if (type == 'background_run') {
+    final runId = (event['run_id'] as String?)?.trim() ?? '';
+    final title = (event['title'] as String?)?.trim() ?? '';
+    return AIChatVoiceEventEffect(
+      phase: mapped,
+      statusEventForPhase: statusEventForPhase,
+      backgroundRunId: runId.isEmpty ? null : runId,
+      backgroundRunTitle: title.isEmpty ? null : title,
+    );
+  }
+
   if (type == 'assistant_done') {
     final text = (event['text'] as String?) ?? '';
     final usageRaw = event['usage'];
     final usage = usageRaw is Map
         ? Map<String, dynamic>.from(usageRaw)
+        : null;
+    final resultsRaw = event['function_results'];
+    final results = resultsRaw is Map
+        ? Map<String, dynamic>.from(resultsRaw)
         : null;
     return AIChatVoiceEventEffect(
       phase: mapped,
@@ -170,6 +191,7 @@ AIChatVoiceEventEffect interpretVoiceServerEvent(
         text: text,
         tokensUsed: voiceUsageTotalTokens(usage),
         interactionId: event['interaction_id'] as int?,
+        functionResults: results,
       ),
       clearStream: true,
     );

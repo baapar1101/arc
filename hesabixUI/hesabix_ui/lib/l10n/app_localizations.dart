@@ -82,8 +82,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -91,9 +90,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -13740,7 +13737,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationsProxySectionSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'When servers are hosted inside Iran, enable the proxy to route Telegram traffic through an external relay.'**
+  /// **'Choose how outgoing bot calls leave this server: the external relay, the proxy installed here, or a direct connection.'**
   String get notificationsProxySectionSubtitle;
 
   /// No description provided for @notificationsProxyEnableLabel.
@@ -13760,6 +13757,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Proxy access key'**
   String get notificationsFieldTelegramProxyApiKey;
+
+  /// No description provided for @notificationsTelegramOutboundLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'How the server reaches Telegram'**
+  String get notificationsTelegramOutboundLabel;
+
+  /// No description provided for @notificationsTelegramOutboundIntermediary.
+  ///
+  /// In en, this message translates to:
+  /// **'Intermediary server'**
+  String get notificationsTelegramOutboundIntermediary;
+
+  /// No description provided for @notificationsTelegramOutboundIntermediaryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bot API calls go to the external relay, which then calls Telegram.'**
+  String get notificationsTelegramOutboundIntermediaryHint;
+
+  /// No description provided for @notificationsTelegramOutboundLocalProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy on this server'**
+  String get notificationsTelegramOutboundLocalProxy;
+
+  /// No description provided for @notificationsTelegramOutboundLocalProxyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bot API calls go through the local proxy straight to api.telegram.org.'**
+  String get notificationsTelegramOutboundLocalProxyHint;
+
+  /// No description provided for @notificationsTelegramOutboundDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct connection'**
+  String get notificationsTelegramOutboundDirect;
+
+  /// No description provided for @notificationsTelegramOutboundDirectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The app calls api.telegram.org with no proxy. This fails where Telegram is blocked.'**
+  String get notificationsTelegramOutboundDirectHint;
+
+  /// No description provided for @notificationsFieldTelegramLocalProxyUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Local proxy URL'**
+  String get notificationsFieldTelegramLocalProxyUrl;
+
+  /// No description provided for @notificationsTelegramLocalProxyWebhookNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming messages still arrive through the intermediary server when its address is set. The local proxy only speeds up outgoing replies.'**
+  String get notificationsTelegramLocalProxyWebhookNote;
+
+  /// No description provided for @notificationsTelegramDirectWebhookNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct mode registers the webhook on this server\'\'s public address. Telegram must be able to reach that address.'**
+  String get notificationsTelegramDirectWebhookNote;
 
   /// No description provided for @notificationsAdvancedRestartHint.
   ///
@@ -14510,6 +14567,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'To continue, open the link below:'**
   String get walletOpenGatewayDialogInstructions;
+
+  /// No description provided for @aiPaymentResultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI plan payment result'**
+  String get aiPaymentResultTitle;
+
+  /// No description provided for @aiPaymentReturnToIon.
+  ///
+  /// In en, this message translates to:
+  /// **'You can return to Ion. The purchased plan belongs to your user account.'**
+  String get aiPaymentReturnToIon;
+
+  /// No description provided for @aiPaymentBackToDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to dashboard'**
+  String get aiPaymentBackToDashboard;
 
   /// No description provided for @walletPaymentResultTitle.
   ///
@@ -17306,6 +17381,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Leave blank to use the built-in default message.'**
   String get supportTicketsDisabledNoticeHint;
+
+  /// No description provided for @supportTicketAutoReplyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer new tickets automatically'**
+  String get supportTicketAutoReplyLabel;
+
+  /// No description provided for @supportTicketAutoReplyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'When enabled, new tickets and follow-up messages are answered by the selected provider. The main chat provider stays unchanged. Grok Build is billed on its own key.'**
+  String get supportTicketAutoReplyDescription;
+
+  /// No description provided for @supportTicketReplySourceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply source'**
+  String get supportTicketReplySourceLabel;
+
+  /// No description provided for @supportTicketReplySourceActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as the active chat AI'**
+  String get supportTicketReplySourceActive;
+
+  /// No description provided for @supportTicketReplyModelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model (empty uses the default)'**
+  String get supportTicketReplyModelLabel;
+
+  /// No description provided for @supportTicketReplyModelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For Grok Build the default is composer-2.5'**
+  String get supportTicketReplyModelHint;
+
+  /// No description provided for @supportTicketReplyTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test reply'**
+  String get supportTicketReplyTest;
+
+  /// No description provided for @supportTicketRequestHuman.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk to a person'**
+  String get supportTicketRequestHuman;
+
+  /// No description provided for @supportTicketRequestHumanDone.
+  ///
+  /// In en, this message translates to:
+  /// **'A support person will continue this ticket.'**
+  String get supportTicketRequestHumanDone;
+
+  /// No description provided for @supportMessageFromAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart support'**
+  String get supportMessageFromAi;
+
+  /// No description provided for @supportMessageFromHuman.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get supportMessageFromHuman;
+
+  /// No description provided for @supportMessageFromNamedHuman.
+  ///
+  /// In en, this message translates to:
+  /// **'Support — {name}'**
+  String supportMessageFromNamedHuman(String name);
+
+  /// No description provided for @supportTabAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get supportTabAll;
+
+  /// No description provided for @supportTabUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get supportTabUnread;
+
+  /// No description provided for @supportInitialRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request'**
+  String get supportInitialRequest;
+
+  /// No description provided for @supportWaitingForAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart support is writing…'**
+  String get supportWaitingForAi;
+
+  /// No description provided for @supportHumanRequestedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'A support person will continue this conversation. Automatic replies are paused.'**
+  String get supportHumanRequestedBanner;
+
+  /// No description provided for @supportRequestHumanConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk to a person?'**
+  String get supportRequestHumanConfirmTitle;
+
+  /// No description provided for @supportRequestHumanConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic replies stop on this ticket. A support person will continue here.'**
+  String get supportRequestHumanConfirmBody;
+
+  /// No description provided for @supportAttachFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach file'**
+  String get supportAttachFile;
+
+  /// No description provided for @supportCloseTicketConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Close this ticket?'**
+  String get supportCloseTicketConfirm;
+
+  /// No description provided for @supportCloseTicketConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can reopen it later if you still need help.'**
+  String get supportCloseTicketConfirmBody;
+
+  /// No description provided for @supportReopenToContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen this ticket to keep chatting.'**
+  String get supportReopenToContinue;
+
+  /// No description provided for @tktCsatLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get tktCsatLater;
+
+  /// No description provided for @tktCsatCommentOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment (optional)'**
+  String get tktCsatCommentOptional;
+
+  /// No description provided for @supportFilterAllCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All categories'**
+  String get supportFilterAllCategories;
+
+  /// No description provided for @supportFilterAllPriorities.
+  ///
+  /// In en, this message translates to:
+  /// **'All priorities'**
+  String get supportFilterAllPriorities;
+
+  /// No description provided for @supportFilterAllStatuses.
+  ///
+  /// In en, this message translates to:
+  /// **'All statuses'**
+  String get supportFilterAllStatuses;
+
+  /// No description provided for @grokBuildLoginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to Grok Build'**
+  String get grokBuildLoginTitle;
+
+  /// No description provided for @grokBuildLoginHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this link, finish signing in, and return here. The key is stored for ticket replies and you will not be asked again for each ticket.'**
+  String get grokBuildLoginHelp;
+
+  /// No description provided for @grokBuildLoginWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you to finish signing in…'**
+  String get grokBuildLoginWaiting;
+
+  /// No description provided for @grokBuildLoginCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get grokBuildLoginCopy;
+
+  /// No description provided for @grokBuildLoginCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get grokBuildLoginCopied;
+
+  /// No description provided for @grokBuildSessionKept.
+  ///
+  /// In en, this message translates to:
+  /// **'This Grok Build session is saved. It stays signed in and refreshes on its own until Cursor ends the session.'**
+  String get grokBuildSessionKept;
+
+  /// No description provided for @grokBuildLoginAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again'**
+  String get grokBuildLoginAgain;
 
   /// No description provided for @supportTicketsUnavailableBody.
   ///
@@ -21039,6 +21324,120 @@ abstract class AppLocalizations {
   /// **'Attach file'**
   String get aiChatAttachFile;
 
+  /// No description provided for @aiChatTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get aiChatTakePhoto;
+
+  /// No description provided for @aiChatCameraClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close camera'**
+  String get aiChatCameraClose;
+
+  /// No description provided for @aiChatCameraShutter.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get aiChatCameraShutter;
+
+  /// No description provided for @aiChatCameraSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch front and back camera'**
+  String get aiChatCameraSwitch;
+
+  /// No description provided for @aiChatCameraFlashOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn flash on'**
+  String get aiChatCameraFlashOn;
+
+  /// No description provided for @aiChatCameraFlashOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn flash off'**
+  String get aiChatCameraFlashOff;
+
+  /// No description provided for @aiChatCameraFlashUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Flash is not available on this camera'**
+  String get aiChatCameraFlashUnavailable;
+
+  /// No description provided for @aiChatCameraConfirmPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Use photo'**
+  String get aiChatCameraConfirmPhoto;
+
+  /// No description provided for @aiChatCameraRejectPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard photo'**
+  String get aiChatCameraRejectPhoto;
+
+  /// No description provided for @aiChatTakeAnotherPhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take another photo?'**
+  String get aiChatTakeAnotherPhotoTitle;
+
+  /// No description provided for @aiChatTakeAnotherPhotoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can attach several photos one after another.'**
+  String get aiChatTakeAnotherPhotoBody;
+
+  /// No description provided for @aiChatTakeAnotherPhotoYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Next photo'**
+  String get aiChatTakeAnotherPhotoYes;
+
+  /// No description provided for @aiChatTakeAnotherPhotoNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get aiChatTakeAnotherPhotoNo;
+
+  /// No description provided for @aiChatCameraPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access was denied. Check camera permission in device settings.'**
+  String get aiChatCameraPermissionDenied;
+
+  /// No description provided for @aiChatCameraNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No camera was found.'**
+  String get aiChatCameraNotFound;
+
+  /// No description provided for @aiChatCameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera is unavailable. Close other apps that are using it and try again.'**
+  String get aiChatCameraUnavailable;
+
+  /// No description provided for @aiChatCameraCaptureFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not take a photo. Try again.'**
+  String get aiChatCameraCaptureFailed;
+
+  /// No description provided for @aiChatCameraUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo could not be uploaded.'**
+  String get aiChatCameraUploadFailed;
+
+  /// No description provided for @aiChatCameraTooManyAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation already has the maximum number of attachments.'**
+  String get aiChatCameraTooManyAttachments;
+
   /// No description provided for @aiChatSendMessage.
   ///
   /// In en, this message translates to:
@@ -21164,6 +21563,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Attachment added'**
   String get aiChatAttachmentAdded;
+
+  /// No description provided for @aiChatDownloadFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Download file'**
+  String get aiChatDownloadFile;
+
+  /// No description provided for @aiChatDownloadFileFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not download the file'**
+  String get aiChatDownloadFileFailed;
+
+  /// No description provided for @aiChatUploadingAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading {name}'**
+  String aiChatUploadingAttachment(String name);
 
   /// No description provided for @aiChatAttachmentUploadFailed.
   ///
@@ -22083,6 +22500,18 @@ abstract class AppLocalizations {
   /// **'Spawn subagent'**
   String get aiToolSpawnSubagent;
 
+  /// No description provided for @aiToolListChatAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat attachments'**
+  String get aiToolListChatAttachments;
+
+  /// No description provided for @aiToolSendChatFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Send chat file'**
+  String get aiToolSendChatFile;
+
   /// No description provided for @aiToolAwaitSubagent.
   ///
   /// In en, this message translates to:
@@ -22094,6 +22523,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel subagent'**
   String get aiToolCancelSubagent;
+
+  /// No description provided for @aiToolWebSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Web search'**
+  String get aiToolWebSearch;
+
+  /// No description provided for @aiToolWebFetch.
+  ///
+  /// In en, this message translates to:
+  /// **'Read web page'**
+  String get aiToolWebFetch;
 
   /// No description provided for @aiSubagentLabel.
   ///
@@ -35619,6 +36060,12 @@ abstract class AppLocalizations {
   /// **'Requires an active bridge and “accept remote push” in the plugin. Store source of truth should be Hesabix.'**
   String get woocommerceSettingsPushStockOnWarehousePostHelp;
 
+  /// No description provided for @woocommerceSettingsDefaultProjectHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'WooCommerce invoices are tagged with this project (web sales branch).'**
+  String get woocommerceSettingsDefaultProjectHelp;
+
   /// No description provided for @woocommerceControlQueueProcessDone.
   ///
   /// In en, this message translates to:
@@ -38222,6 +38669,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Insert into field'**
   String get frequentDescriptionsUseInField;
+
+  /// No description provided for @productWoocommerceSyncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync with WooCommerce store'**
+  String get productWoocommerceSyncTitle;
+
+  /// No description provided for @productWoocommerceSyncSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When off, this product is not created or updated in WooCommerce and its stock is not pushed to the store. Import from Hesabix also skips it.'**
+  String get productWoocommerceSyncSubtitle;
+
+  /// No description provided for @woocommerceColumnExcludeCatalog.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalog sync'**
+  String get woocommerceColumnExcludeCatalog;
+
+  /// No description provided for @woocommerceColumnExcludeInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice sync'**
+  String get woocommerceColumnExcludeInvoice;
+
+  /// No description provided for @woocommerceExcludedYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Excluded'**
+  String get woocommerceExcludedYes;
+
+  /// No description provided for @woocommerceExcludedNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Included'**
+  String get woocommerceExcludedNo;
 
   /// No description provided for @productPublicCatalogTitle.
   ///
@@ -54250,6 +54733,144 @@ abstract class AppLocalizations {
   /// **'The sale was sent for saving; you can start the next sale.'**
   String get qsTheSaleWasSentForSaving;
 
+  /// No description provided for @qsOfflineQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this device as {receipt}. It will be sent when the internet is back.'**
+  String qsOfflineQueued(String receipt);
+
+  /// No description provided for @qsOfflineQueueTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales waiting to sync'**
+  String get qsOfflineQueueTooltip;
+
+  /// No description provided for @qsOfflineQueueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales on this device'**
+  String get qsOfflineQueueTitle;
+
+  /// No description provided for @qsOfflineQueueEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales are waiting on this device.'**
+  String get qsOfflineQueueEmpty;
+
+  /// No description provided for @qsOfflinePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for internet'**
+  String get qsOfflinePending;
+
+  /// No description provided for @qsOfflineAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Received by the server'**
+  String get qsOfflineAccepted;
+
+  /// No description provided for @qsOfflineNeedsReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs review'**
+  String get qsOfflineNeedsReview;
+
+  /// No description provided for @qsOfflineSyncedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{receipt} → {code}'**
+  String qsOfflineSyncedLine(String receipt, String code);
+
+  /// No description provided for @qsOfflineReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get qsOfflineReview;
+
+  /// No description provided for @qsOfflineSendNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Send now'**
+  String get qsOfflineSendNow;
+
+  /// No description provided for @qsOfflinePrintTemporary.
+  ///
+  /// In en, this message translates to:
+  /// **'Print temporary receipt'**
+  String get qsOfflinePrintTemporary;
+
+  /// No description provided for @qsOfflineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sales on this device are waiting to sync'**
+  String qsOfflineBanner(String count);
+
+  /// No description provided for @qsOfflineUsingSavedData.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet is unavailable. Quick sales is using products, customers, and settings saved on this device.'**
+  String get qsOfflineUsingSavedData;
+
+  /// No description provided for @qsOfflineSettingsMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick sales settings are not saved on this device yet. Connect once, then selling can continue if the internet drops.'**
+  String get qsOfflineSettingsMissing;
+
+  /// No description provided for @qsOfflineReceiptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary receipt'**
+  String get qsOfflineReceiptTitle;
+
+  /// No description provided for @qsOfflineReceiptNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This number is only on this device. The official invoice number is issued after the sale reaches the server.'**
+  String get qsOfflineReceiptNote;
+
+  /// No description provided for @qsOfflineReceiptLocalNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Device number'**
+  String get qsOfflineReceiptLocalNo;
+
+  /// No description provided for @qsOfflineOfficialReady.
+  ///
+  /// In en, this message translates to:
+  /// **'{receipt} was saved as invoice {code}.'**
+  String qsOfflineOfficialReady(String receipt, String code);
+
+  /// No description provided for @qsOfflineSeveralSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sales were saved on the server.'**
+  String qsOfflineSeveralSynced(String count);
+
+  /// No description provided for @qsOfflineCouldNotStore.
+  ///
+  /// In en, this message translates to:
+  /// **'The sale could not be stored on this device.'**
+  String get qsOfflineCouldNotStore;
+
+  /// No description provided for @qsOfflineCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get qsOfflineCustomer;
+
+  /// No description provided for @qsOfflineTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get qsOfflineTotal;
+
+  /// No description provided for @qsOfflineDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get qsOfflineDate;
+
   /// No description provided for @qsTheInvoiceWasSavedButThe.
   ///
   /// In en, this message translates to:
@@ -59780,6 +60401,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Leave on for OpenAI or vLLM with a tool parser. Turn off if the gateway rejects tool choice.'**
   String get aAiSettingsPageLeaveOnForOpenaiOrVllm;
+
+  /// No description provided for @aAiSettingsPagePetEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'AI companion on business panel'**
+  String get aAiSettingsPagePetEnabled;
+
+  /// No description provided for @aAiSettingsPagePetEnabledHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When on, users can show the AI cat from chat settings. It stays hidden until they turn it on.'**
+  String get aAiSettingsPagePetEnabledHint;
+
+  /// No description provided for @aAiSettingsPageAdminUnlimitedAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited AI credits for system admins'**
+  String get aAiSettingsPageAdminUnlimitedAccess;
+
+  /// No description provided for @aAiSettingsPageAdminUnlimitedAccessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When off, system admins and support operators use the same daily, weekly, and monthly credit caps as other users. When on, their usage is unlimited and does not consume credits.'**
+  String get aAiSettingsPageAdminUnlimitedAccessHint;
 
   /// No description provided for @aAiSkillsAdminPageP0OfficialSkillsAdded.
   ///
@@ -65829,6 +66474,204 @@ abstract class AppLocalizations {
   /// **'A warehouse is required to record inventory'**
   String get openingBalAWarehouseIsRequiredToRecord;
 
+  /// No description provided for @openingBalWarehouseDocsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Warehouse documents'**
+  String get openingBalWarehouseDocsTitle;
+
+  /// No description provided for @openingBalWarehouseDocsQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Should warehouse documents also be created or updated for these products?'**
+  String get openingBalWarehouseDocsQuestion;
+
+  /// No description provided for @openingBalWarehouseDocsDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get openingBalWarehouseDocsDraft;
+
+  /// No description provided for @openingBalWarehouseDocsPosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted'**
+  String get openingBalWarehouseDocsPosted;
+
+  /// No description provided for @openingBalWarehouseDocsSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get openingBalWarehouseDocsSkip;
+
+  /// No description provided for @openingBalWarehouseDocsConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, save documents'**
+  String get openingBalWarehouseDocsConfirm;
+
+  /// No description provided for @openingBalRepairWarehouseButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Post missing opening receipts'**
+  String get openingBalRepairWarehouseButton;
+
+  /// No description provided for @openingBalRepairWarehouseTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Creates posted warehouse receipts for opening quantities that never got a warehouse document. The opening-balance voucher and invoices are not changed.'**
+  String get openingBalRepairWarehouseTooltip;
+
+  /// No description provided for @openingBalRepairWarehouseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Post missing opening warehouse receipts'**
+  String get openingBalRepairWarehouseTitle;
+
+  /// No description provided for @openingBalRepairWarehouseIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The opening-balance voucher records accounting stock. Warehouse stock changes only when a warehouse receipt is posted. If warehouse documents were skipped when saving, or the voucher was finalized before this feature existed, accounting can show a quantity while warehouse stock is zero or negative.'**
+  String get openingBalRepairWarehouseIntro;
+
+  /// No description provided for @openingBalRepairWarehouseDoes.
+  ///
+  /// In en, this message translates to:
+  /// **'This action does not unfinalize the voucher and does not change sales invoices or existing issues. It only posts inbound receipts for the same quantity and warehouse as each opening-balance line, linked to this voucher.'**
+  String get openingBalRepairWarehouseDoes;
+
+  /// No description provided for @openingBalRepairWarehouseDoesNot.
+  ///
+  /// In en, this message translates to:
+  /// **'It does not record purchases, stock counts, or what is physically on the shelf. Run it once; a second run creates nothing if the opening receipts already exist.'**
+  String get openingBalRepairWarehouseDoesNot;
+
+  /// No description provided for @openingBalRepairWarehouseWillCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipts to post ({p0})'**
+  String openingBalRepairWarehouseWillCreate(String p0);
+
+  /// No description provided for @openingBalRepairWarehouseManualOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual or adjustment receipts already exist ({p0}) — left unchecked to avoid doubling stock'**
+  String openingBalRepairWarehouseManualOverlap(String p0);
+
+  /// No description provided for @openingBalRepairWarehouseAlreadySynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an opening receipt ({p0})'**
+  String openingBalRepairWarehouseAlreadySynced(String p0);
+
+  /// No description provided for @openingBalRepairWarehouseSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped ({p0})'**
+  String openingBalRepairWarehouseSkipped(String p0);
+
+  /// No description provided for @openingBalRepairWarehouseQtyP0P1.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening {p0} · missing warehouse receipt {p1}'**
+  String openingBalRepairWarehouseQtyP0P1(String p0, String p1);
+
+  /// No description provided for @openingBalRepairWarehouseHasSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Has a posted sales/other warehouse document; that is expected and is not a reason to skip.'**
+  String get openingBalRepairWarehouseHasSales;
+
+  /// No description provided for @openingBalRepairWarehouseNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Every product on this opening balance already has a linked warehouse receipt. Nothing to post.'**
+  String get openingBalRepairWarehouseNothing;
+
+  /// No description provided for @openingBalRepairWarehouseConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Post selected receipts'**
+  String get openingBalRepairWarehouseConfirm;
+
+  /// No description provided for @openingBalRepairWarehouseCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get openingBalRepairWarehouseCancel;
+
+  /// No description provided for @openingBalRepairWarehouseSelectNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one product to post receipts.'**
+  String get openingBalRepairWarehouseSelectNone;
+
+  /// No description provided for @openingBalRepairWarehouseSuccessP0.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted opening warehouse receipts for {p0} product(s). Warehouse stock for those products is updated; accounting stock is unchanged.'**
+  String openingBalRepairWarehouseSuccessP0(String p0);
+
+  /// No description provided for @openingBalRepairWarehouseSuccessNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No receipts were posted. Selected products already had opening warehouse receipts.'**
+  String get openingBalRepairWarehouseSuccessNone;
+
+  /// No description provided for @openingBalRepairWarehouseFailedP0.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not post missing opening receipts: {p0}'**
+  String openingBalRepairWarehouseFailedP0(String p0);
+
+  /// No description provided for @openingBalRepairWarehousePostedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounting stock comes from this voucher. Warehouse stock comes only from posted warehouse documents. If they do not match, use “Post missing opening receipts”.'**
+  String get openingBalRepairWarehousePostedHint;
+
+  /// No description provided for @openingBalRepairWarehouseOverlapConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected products already have a posted manual or adjustment inbound. Posting an opening receipt will add warehouse stock again. Continue only if those receipts were not meant to replace this missing opening receipt.'**
+  String get openingBalRepairWarehouseOverlapConfirm;
+
+  /// No description provided for @openingBalRepairWarehouseSkipReasonNoTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory tracking is off'**
+  String get openingBalRepairWarehouseSkipReasonNoTrack;
+
+  /// No description provided for @openingBalRepairWarehouseSkipReasonUnique.
+  ///
+  /// In en, this message translates to:
+  /// **'Unique-item inventory is not filled from this repair'**
+  String get openingBalRepairWarehouseSkipReasonUnique;
+
+  /// No description provided for @openingBalRepairWarehouseSkipReasonExceeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked opening receipts already exceed the voucher quantity'**
+  String get openingBalRepairWarehouseSkipReasonExceeds;
+
+  /// No description provided for @openingBalRepairWarehouseSkipReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot create an opening receipt for this product'**
+  String get openingBalRepairWarehouseSkipReasonOther;
+
+  /// No description provided for @openingBalSavedWithWarehouseDocs.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved and warehouse documents were updated'**
+  String get openingBalSavedWithWarehouseDocs;
+
+  /// No description provided for @openingBalSavedWithWarehouseSkippedP0.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved; {p0} product(s) were skipped for opening warehouse docs because they already have warehouse history'**
+  String openingBalSavedWithWarehouseSkippedP0(String p0);
+
   /// No description provided for @openingBalSaved.
   ///
   /// In en, this message translates to:
@@ -65862,7 +66705,7 @@ abstract class AppLocalizations {
   /// No description provided for @openingBalAllowedOnlyIfNoOtherAccounting.
   ///
   /// In en, this message translates to:
-  /// **'Allowed only if no other accounting document was posted in this fiscal year besides the opening document. '**
+  /// **'Allowed only if no invoice, receipt, payment, or manual document was posted in this fiscal year. Wallet top-ups and plugin purchases do not block this. '**
   String get openingBalAllowedOnlyIfNoOtherAccounting;
 
   /// No description provided for @openingBalOtherwiseTheSystemShowsAnError.
@@ -75583,6 +76426,36 @@ abstract class AppLocalizations {
   /// **'Start new'**
   String get stCntStartNew;
 
+  /// No description provided for @invDraftUnfinishedInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfinished invoice'**
+  String get invDraftUnfinishedInvoice;
+
+  /// No description provided for @invDraftYouCanContinueTheSameInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'You can continue the same invoice or start over.'**
+  String get invDraftYouCanContinueTheSameInvoice;
+
+  /// No description provided for @invDraftLastAutosaveP0YouCanContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Last autosave: {p0}\nYou can continue the same invoice or start over.'**
+  String invDraftLastAutosaveP0YouCanContinue(String p0);
+
+  /// No description provided for @invDraftStartNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Start new'**
+  String get invDraftStartNew;
+
+  /// No description provided for @rptExcludeYearEndClosingDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclude year-end closing entries'**
+  String get rptExcludeYearEndClosingDocuments;
+
   /// No description provided for @stCntPleaseSelectTheCountDate.
   ///
   /// In en, this message translates to:
@@ -76338,6 +77211,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Upgrade'**
   String get aiSubUpgrade;
+
+  /// No description provided for @aiSubUpgradeForHigherUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade for higher usage'**
+  String get aiSubUpgradeForHigherUsage;
+
+  /// No description provided for @aiSubUpgradeForHigherUsageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You are on the free plan. Upgrade to raise the daily, weekly, and monthly limits.'**
+  String get aiSubUpgradeForHigherUsageBody;
 
   /// No description provided for @aiSubP0P1FeeMonth.
   ///
@@ -78580,6 +79465,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select the warehouse for quick sales'**
   String get qsSetSelectTheWarehouseForQuickSales;
+
+  /// No description provided for @qsSetSelectTheProjectForQuickSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoices from this POS are tagged with this project (sales branch).'**
+  String get qsSetSelectTheProjectForQuickSales;
 
   /// No description provided for @qsSetDefaultCashBox.
   ///
@@ -82929,6 +83820,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Upgrade plan'**
   String get aiChatUpgradePlan;
+
+  /// No description provided for @aiChatUpgradeForHigherUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade for higher usage'**
+  String get aiChatUpgradeForHigherUsage;
+
+  /// No description provided for @aiChatUpgradeNearLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You are close to the free plan limit. Upgrade for higher usage.'**
+  String get aiChatUpgradeNearLimit;
+
+  /// No description provided for @aiChatUpgradeQuotaReached.
+  ///
+  /// In en, this message translates to:
+  /// **'The free plan limit is used up. Upgrade to continue.'**
+  String get aiChatUpgradeQuotaReached;
 
   /// No description provided for @aiChatInsufficientWalletBalance.
   ///
@@ -94041,6 +94950,192 @@ abstract class AppLocalizations {
   /// **'Reopened'**
   String get tktEvReopened;
 
+  /// No description provided for @tktEvBusinessGrantRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Business access requested'**
+  String get tktEvBusinessGrantRequested;
+
+  /// No description provided for @tktEvBusinessGrantApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Business access approved'**
+  String get tktEvBusinessGrantApproved;
+
+  /// No description provided for @tktEvBusinessGrantDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Business access denied'**
+  String get tktEvBusinessGrantDenied;
+
+  /// No description provided for @tktEvBusinessGrantRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Business access revoked'**
+  String get tktEvBusinessGrantRevoked;
+
+  /// No description provided for @supportBusinessAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Business data for AI support'**
+  String get supportBusinessAccessTitle;
+
+  /// No description provided for @supportBusinessAccessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If you allow it, support AI can read invoices and documents of the selected business to give more accurate help. You can revoke this later.'**
+  String get supportBusinessAccessHint;
+
+  /// No description provided for @supportBusinessAccessEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow AI to read this business'**
+  String get supportBusinessAccessEnable;
+
+  /// No description provided for @supportBusinessAccessSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get supportBusinessAccessSelect;
+
+  /// No description provided for @supportBusinessAccessRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a business to allow access'**
+  String get supportBusinessAccessRequired;
+
+  /// No description provided for @supportBusinessAccessNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No business access'**
+  String get supportBusinessAccessNone;
+
+  /// No description provided for @supportBusinessAccessPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your approval to let AI read {business}'**
+  String supportBusinessAccessPending(String business);
+
+  /// No description provided for @supportBusinessAccessActive.
+  ///
+  /// In en, this message translates to:
+  /// **'AI can read {business}'**
+  String supportBusinessAccessActive(String business);
+
+  /// No description provided for @supportBusinessAccessApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get supportBusinessAccessApprove;
+
+  /// No description provided for @supportBusinessAccessDeny.
+  ///
+  /// In en, this message translates to:
+  /// **'Deny'**
+  String get supportBusinessAccessDeny;
+
+  /// No description provided for @supportBusinessAccessRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke access'**
+  String get supportBusinessAccessRevoke;
+
+  /// No description provided for @supportBusinessAccessRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Request business access'**
+  String get supportBusinessAccessRequest;
+
+  /// No description provided for @supportBusinessAccessRequestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the customer to let AI read a business for this ticket.'**
+  String get supportBusinessAccessRequestHint;
+
+  /// No description provided for @supportBusinessAccessNoBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'This user has no business to share.'**
+  String get supportBusinessAccessNoBusiness;
+
+  /// No description provided for @supportBusinessAccessRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Access requested. Waiting for the customer.'**
+  String get supportBusinessAccessRequested;
+
+  /// No description provided for @aiToolGetTicketBusinessAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket business access'**
+  String get aiToolGetTicketBusinessAccess;
+
+  /// No description provided for @aiToolRequestTicketBusinessAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Request ticket business access'**
+  String get aiToolRequestTicketBusinessAccess;
+
+  /// No description provided for @aiToolGetTicketBusinessInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket business info'**
+  String get aiToolGetTicketBusinessInfo;
+
+  /// No description provided for @aiToolSearchTicketInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Search ticket invoices'**
+  String get aiToolSearchTicketInvoices;
+
+  /// No description provided for @aiToolGetTicketInvoiceDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket invoice details'**
+  String get aiToolGetTicketInvoiceDetails;
+
+  /// No description provided for @aiToolGetTicketInvoicesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Count ticket invoices'**
+  String get aiToolGetTicketInvoicesCount;
+
+  /// No description provided for @aiToolSearchTicketPersons.
+  ///
+  /// In en, this message translates to:
+  /// **'Search ticket persons'**
+  String get aiToolSearchTicketPersons;
+
+  /// No description provided for @aiToolGetTicketCustomerInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket customer info'**
+  String get aiToolGetTicketCustomerInfo;
+
+  /// No description provided for @aiToolGetTicketPersonBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket person balance'**
+  String get aiToolGetTicketPersonBalance;
+
+  /// No description provided for @aiToolGetTicketFinancialSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket financial summary'**
+  String get aiToolGetTicketFinancialSummary;
+
+  /// No description provided for @aiToolSearchTicketDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Search ticket documents'**
+  String get aiToolSearchTicketDocuments;
+
+  /// No description provided for @aiToolGetTicketDocumentDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket document details'**
+  String get aiToolGetTicketDocumentDetails;
+
   /// No description provided for @tktEvEventHistoryP0.
   ///
   /// In en, this message translates to:
@@ -96030,7 +97125,7 @@ abstract class AppLocalizations {
   /// No description provided for @bizInvalidNationalIdExample.
   ///
   /// In en, this message translates to:
-  /// **'Invalid national ID. Example: 1234567890'**
+  /// **'Invalid national/company ID. Natural: 10 digits, legal: 11 digits.'**
   String get bizInvalidNationalIdExample;
 
   /// No description provided for @supportStatusActive.
@@ -97118,6 +98213,2526 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Link'**
   String get quickLinkDefaultTitle;
+
+  /// No description provided for @aEmailSettingsPagePurpose.
+  ///
+  /// In en, this message translates to:
+  /// **'Mailbox purpose'**
+  String get aEmailSettingsPagePurpose;
+
+  /// No description provided for @aEmailSettingsPagePurposeTransactional.
+  ///
+  /// In en, this message translates to:
+  /// **'System mail (transactional)'**
+  String get aEmailSettingsPagePurposeTransactional;
+
+  /// No description provided for @aEmailSettingsPagePurposeSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Support inbox'**
+  String get aEmailSettingsPagePurposeSupport;
+
+  /// No description provided for @aEmailSettingsPageImapHost.
+  ///
+  /// In en, this message translates to:
+  /// **'IMAP host'**
+  String get aEmailSettingsPageImapHost;
+
+  /// No description provided for @aEmailSettingsPageImapPort.
+  ///
+  /// In en, this message translates to:
+  /// **'IMAP port'**
+  String get aEmailSettingsPageImapPort;
+
+  /// No description provided for @aEmailSettingsPageImapUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'IMAP username'**
+  String get aEmailSettingsPageImapUsername;
+
+  /// No description provided for @aEmailSettingsPageImapPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'IMAP password'**
+  String get aEmailSettingsPageImapPassword;
+
+  /// No description provided for @aEmailSettingsPageImapFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'IMAP folder'**
+  String get aEmailSettingsPageImapFolder;
+
+  /// No description provided for @aEmailSettingsPageImapUseSsl.
+  ///
+  /// In en, this message translates to:
+  /// **'IMAP SSL'**
+  String get aEmailSettingsPageImapUseSsl;
+
+  /// No description provided for @aEmailSettingsPageVerifyTls.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify TLS certificate'**
+  String get aEmailSettingsPageVerifyTls;
+
+  /// No description provided for @aEmailSettingsPageSupportMailbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this mailbox for support tickets'**
+  String get aEmailSettingsPageSupportMailbox;
+
+  /// No description provided for @aEmailSettingsPagePollSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Poll interval (seconds)'**
+  String get aEmailSettingsPagePollSeconds;
+
+  /// No description provided for @aEmailSettingsPageSkipLocalparts.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip sender local-parts'**
+  String get aEmailSettingsPageSkipLocalparts;
+
+  /// No description provided for @aEmailSettingsPageSkipAddresses.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip sender addresses'**
+  String get aEmailSettingsPageSkipAddresses;
+
+  /// No description provided for @aEmailSettingsPageMaxAutoReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'Max auto-replies per thread'**
+  String get aEmailSettingsPageMaxAutoReplies;
+
+  /// No description provided for @aEmailSettingsPageMaxInboundDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Max inbound messages per sender per day'**
+  String get aEmailSettingsPageMaxInboundDay;
+
+  /// No description provided for @aEmailSettingsPageTestImap.
+  ///
+  /// In en, this message translates to:
+  /// **'Test IMAP'**
+  String get aEmailSettingsPageTestImap;
+
+  /// No description provided for @aEmailSettingsPagePollNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Poll mailbox now'**
+  String get aEmailSettingsPagePollNow;
+
+  /// No description provided for @aEmailSettingsPageLastPoll.
+  ///
+  /// In en, this message translates to:
+  /// **'Last poll'**
+  String get aEmailSettingsPageLastPoll;
+
+  /// No description provided for @aEmailSettingsPageSupportActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent support mail'**
+  String get aEmailSettingsPageSupportActivity;
+
+  /// No description provided for @aEmailSettingsPagePasswordOptionalOnEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave blank to keep the current password'**
+  String get aEmailSettingsPagePasswordOptionalOnEdit;
+
+  /// No description provided for @opEmailGuestInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest email'**
+  String get opEmailGuestInbox;
+
+  /// No description provided for @opEmailNoThreads.
+  ///
+  /// In en, this message translates to:
+  /// **'No unmatched email threads'**
+  String get opEmailNoThreads;
+
+  /// No description provided for @opEmailReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Send email reply'**
+  String get opEmailReply;
+
+  /// No description provided for @opEmailHandoff.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold for a human'**
+  String get opEmailHandoff;
+
+  /// No description provided for @opEmailWaitingHuman.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a human'**
+  String get opEmailWaitingHuman;
+
+  /// No description provided for @opEmailSourceEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get opEmailSourceEmail;
+
+  /// No description provided for @opEmailThreadClosedUseTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'This sender is a member. Reply on the ticket.'**
+  String get opEmailThreadClosedUseTicket;
+
+  /// No description provided for @opEmailInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox'**
+  String get opEmailInbox;
+
+  /// No description provided for @opEmailSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam'**
+  String get opEmailSpam;
+
+  /// No description provided for @opEmailAllowSender.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow sender'**
+  String get opEmailAllowSender;
+
+  /// No description provided for @opEmailMarkSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as spam'**
+  String get opEmailMarkSpam;
+
+  /// No description provided for @opEmailSuppressedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'AI auto-reply is off for this sender. Mail is stored for review.'**
+  String get opEmailSuppressedHint;
+
+  /// No description provided for @opEmailNoSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'No spam emails'**
+  String get opEmailNoSpam;
+
+  /// No description provided for @aiPetSlashCommand.
+  ///
+  /// In en, this message translates to:
+  /// **'/pet'**
+  String get aiPetSlashCommand;
+
+  /// No description provided for @aiPetSlashDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Show or hide the AI companion'**
+  String get aiPetSlashDescription;
+
+  /// No description provided for @aiPetName.
+  ///
+  /// In en, this message translates to:
+  /// **'AI cat'**
+  String get aiPetName;
+
+  /// No description provided for @aiPetStatusIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready when you are'**
+  String get aiPetStatusIdle;
+
+  /// No description provided for @aiPetStatusRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Working…'**
+  String get aiPetStatusRunning;
+
+  /// No description provided for @aiPetStatusNeedsInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs your approval'**
+  String get aiPetStatusNeedsInput;
+
+  /// No description provided for @aiPetStatusReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Done — tap to open'**
+  String get aiPetStatusReady;
+
+  /// No description provided for @aiPetStatusBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped or needs a retry'**
+  String get aiPetStatusBlocked;
+
+  /// No description provided for @aiPetHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide companion'**
+  String get aiPetHide;
+
+  /// No description provided for @aiPetShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show companion'**
+  String get aiPetShow;
+
+  /// No description provided for @aiPetWake.
+  ///
+  /// In en, this message translates to:
+  /// **'Show AI companion'**
+  String get aiPetWake;
+
+  /// No description provided for @aiPetCompose.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick message'**
+  String get aiPetCompose;
+
+  /// No description provided for @aiPetActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get aiPetActivity;
+
+  /// No description provided for @aiPetApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve write'**
+  String get aiPetApprove;
+
+  /// No description provided for @aiPetOpenChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Open chat'**
+  String get aiPetOpenChat;
+
+  /// No description provided for @aiPetSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI companion'**
+  String get aiPetSettingsTitle;
+
+  /// No description provided for @aiPetSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get aiPetSize;
+
+  /// No description provided for @aiPetMiniMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Mini (no character animation)'**
+  String get aiPetMiniMode;
+
+  /// No description provided for @aiPetVisible.
+  ///
+  /// In en, this message translates to:
+  /// **'Show companion while I work'**
+  String get aiPetVisible;
+
+  /// No description provided for @aiPetVisibleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The cat is hidden until you turn it on. It then sits in the corner of the screen, and you can hide it with the close button.'**
+  String get aiPetVisibleHint;
+
+  /// No description provided for @aiPetNoActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'No active AI tasks'**
+  String get aiPetNoActivity;
+
+  /// No description provided for @aiPetSendHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the assistant…'**
+  String get aiPetSendHint;
+
+  /// No description provided for @aiPetSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get aiPetSend;
+
+  /// No description provided for @aiPetContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get aiPetContinue;
+
+  /// No description provided for @aiPetInsights.
+  ///
+  /// In en, this message translates to:
+  /// **'Business pulse'**
+  String get aiPetInsights;
+
+  /// No description provided for @aiPetWorkingOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Working on your request'**
+  String get aiPetWorkingOn;
+
+  /// No description provided for @aiPetNeedsApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your approval'**
+  String get aiPetNeedsApproval;
+
+  /// No description provided for @aiPetTaskReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished — tap to review'**
+  String get aiPetTaskReady;
+
+  /// No description provided for @aiPetTaskBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get aiPetTaskBlocked;
+
+  /// No description provided for @aiPetApproveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not approve this action. Open the chat to continue.'**
+  String get aiPetApproveFailed;
+
+  /// No description provided for @aiPetSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the message.'**
+  String get aiPetSendFailed;
+
+  /// No description provided for @aiPetTeaserBubble.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate an AI plan so I can help with your books!'**
+  String get aiPetTeaserBubble;
+
+  /// No description provided for @aiPetTeaserCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Try AI'**
+  String get aiPetTeaserCta;
+
+  /// No description provided for @aiPetTeaserTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Your AI companion is waiting'**
+  String get aiPetTeaserTooltip;
+
+  /// No description provided for @aiPetOtherAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Another conversation needs you'**
+  String get aiPetOtherAttention;
+
+  /// No description provided for @aSystemConfigurationPageShowUnverifiedContactReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Show unverified email/mobile reminder'**
+  String get aSystemConfigurationPageShowUnverifiedContactReminder;
+
+  /// No description provided for @aSystemConfigurationPageShowUnverifiedContactReminderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When on, users who have not verified their email or mobile see a message in the account and business panels. Tapping it opens the verification page.'**
+  String get aSystemConfigurationPageShowUnverifiedContactReminderHint;
+
+  /// No description provided for @unverifiedContactBannerBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Please verify your email and mobile number. Tap here to continue.'**
+  String get unverifiedContactBannerBoth;
+
+  /// No description provided for @unverifiedContactBannerEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Please verify your email address. Tap here to continue.'**
+  String get unverifiedContactBannerEmail;
+
+  /// No description provided for @unverifiedContactBannerMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Please verify your mobile number. Tap here to continue.'**
+  String get unverifiedContactBannerMobile;
+
+  /// No description provided for @aiDesktopWorkingBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'AI is working with your desktop'**
+  String get aiDesktopWorkingBanner;
+
+  /// No description provided for @aiDesktopStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get aiDesktopStop;
+
+  /// No description provided for @aiToolSearchUiLocations.
+  ///
+  /// In en, this message translates to:
+  /// **'Find in the app'**
+  String get aiToolSearchUiLocations;
+
+  /// No description provided for @aiToolGuideUser.
+  ///
+  /// In en, this message translates to:
+  /// **'On-screen guide'**
+  String get aiToolGuideUser;
+
+  /// No description provided for @aiPetDismissTeaser.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide this reminder'**
+  String get aiPetDismissTeaser;
+
+  /// No description provided for @aiPetResetPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset position'**
+  String get aiPetResetPosition;
+
+  /// No description provided for @aiPetTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to open actions, drag to move, long-press for settings. Approvals open in chat.'**
+  String get aiPetTapHint;
+
+  /// No description provided for @docStudioTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Document design studio'**
+  String get docStudioTitle;
+
+  /// No description provided for @docStudioOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open document studio'**
+  String get docStudioOpen;
+
+  /// No description provided for @docStudioCanvas.
+  ///
+  /// In en, this message translates to:
+  /// **'Canvas'**
+  String get docStudioCanvas;
+
+  /// No description provided for @docStudioStructure.
+  ///
+  /// In en, this message translates to:
+  /// **'Structure'**
+  String get docStudioStructure;
+
+  /// No description provided for @docStudioProperties.
+  ///
+  /// In en, this message translates to:
+  /// **'Properties'**
+  String get docStudioProperties;
+
+  /// No description provided for @docStudioElements.
+  ///
+  /// In en, this message translates to:
+  /// **'Elements'**
+  String get docStudioElements;
+
+  /// No description provided for @docStudioVariables.
+  ///
+  /// In en, this message translates to:
+  /// **'Variables for this report'**
+  String get docStudioVariables;
+
+  /// No description provided for @docStudioAddHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Add here'**
+  String get docStudioAddHere;
+
+  /// No description provided for @docStudioSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search elements or fields'**
+  String get docStudioSearch;
+
+  /// No description provided for @docStudioRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Flex row'**
+  String get docStudioRow;
+
+  /// No description provided for @docStudioColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Flex column'**
+  String get docStudioColumn;
+
+  /// No description provided for @docStudioGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid'**
+  String get docStudioGrid;
+
+  /// No description provided for @docStudioText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get docStudioText;
+
+  /// No description provided for @docStudioImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get docStudioImage;
+
+  /// No description provided for @docStudioTable.
+  ///
+  /// In en, this message translates to:
+  /// **'Table'**
+  String get docStudioTable;
+
+  /// No description provided for @docStudioInsertVariable.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert variable at cursor'**
+  String get docStudioInsertVariable;
+
+  /// No description provided for @docStudioUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get docStudioUndo;
+
+  /// No description provided for @docStudioRedo.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get docStudioRedo;
+
+  /// No description provided for @docStudioDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get docStudioDuplicate;
+
+  /// No description provided for @docStudioDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete element'**
+  String get docStudioDelete;
+
+  /// No description provided for @docStudioDrag.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag element'**
+  String get docStudioDrag;
+
+  /// No description provided for @docStudioEditText.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit text on canvas'**
+  String get docStudioEditText;
+
+  /// No description provided for @docStudioClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get docStudioClose;
+
+  /// No description provided for @docStudioPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get docStudioPreview;
+
+  /// No description provided for @docStudioPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Download PDF'**
+  String get docStudioPdf;
+
+  /// No description provided for @docStudioSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample data'**
+  String get docStudioSample;
+
+  /// No description provided for @docStudioSampleLimitations.
+  ///
+  /// In en, this message translates to:
+  /// **'The experimental studio uses sample data. Each design stays in this session while the studio is open. Permanent saving, live records, and multipage layout are unavailable in this version.'**
+  String get docStudioSampleLimitations;
+
+  /// No description provided for @docStudioDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop'**
+  String get docStudioDesktop;
+
+  /// No description provided for @docStudioMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile'**
+  String get docStudioMobile;
+
+  /// No description provided for @docStudioWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Width (%)'**
+  String get docStudioWidth;
+
+  /// No description provided for @docStudioGap.
+  ///
+  /// In en, this message translates to:
+  /// **'Gap (px)'**
+  String get docStudioGap;
+
+  /// No description provided for @docStudioFont.
+  ///
+  /// In en, this message translates to:
+  /// **'Font size (px)'**
+  String get docStudioFont;
+
+  /// No description provided for @docStudioAlignment.
+  ///
+  /// In en, this message translates to:
+  /// **'Alignment'**
+  String get docStudioAlignment;
+
+  /// No description provided for @docStudioStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get docStudioStart;
+
+  /// No description provided for @docStudioCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Center'**
+  String get docStudioCenter;
+
+  /// No description provided for @docStudioEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get docStudioEnd;
+
+  /// No description provided for @docStudioScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Report type'**
+  String get docStudioScope;
+
+  /// No description provided for @docStudioRowFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Current row'**
+  String get docStudioRowFields;
+
+  /// No description provided for @docStudioDocumentFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Document or report'**
+  String get docStudioDocumentFields;
+
+  /// No description provided for @docStudioEmptyProperties.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an element to edit its properties.'**
+  String get docStudioEmptyProperties;
+
+  /// No description provided for @docStudioNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching results.'**
+  String get docStudioNoMatches;
+
+  /// No description provided for @docStudioDesktopOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the studio in a desktop browser.'**
+  String get docStudioDesktopOnly;
+
+  /// No description provided for @docStudioRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get docStudioRetry;
+
+  /// No description provided for @docStudioBuyer.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyer'**
+  String get docStudioBuyer;
+
+  /// No description provided for @docStudioSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller'**
+  String get docStudioSeller;
+
+  /// No description provided for @docStudioInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice'**
+  String get docStudioInvoice;
+
+  /// No description provided for @docStudioItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get docStudioItems;
+
+  /// No description provided for @docStudioLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Business logo'**
+  String get docStudioLogo;
+
+  /// No description provided for @docStudioBuyerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyer name'**
+  String get docStudioBuyerName;
+
+  /// No description provided for @docStudioSellerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller name'**
+  String get docStudioSellerName;
+
+  /// No description provided for @docStudioInvoiceNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice number'**
+  String get docStudioInvoiceNumber;
+
+  /// No description provided for @docStudioItemName.
+  ///
+  /// In en, this message translates to:
+  /// **'Item name'**
+  String get docStudioItemName;
+
+  /// No description provided for @docStudioQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get docStudioQuantity;
+
+  /// No description provided for @docStudioLineTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Line amount'**
+  String get docStudioLineTotal;
+
+  /// No description provided for @docStudioAddColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a table column'**
+  String get docStudioAddColumn;
+
+  /// No description provided for @docStudioNoImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an image field.'**
+  String get docStudioNoImage;
+
+  /// No description provided for @docStudioNoRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a row field for the table.'**
+  String get docStudioNoRows;
+
+  /// No description provided for @docStudioEmptyCanvas.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a container or element to start.'**
+  String get docStudioEmptyCanvas;
+
+  /// No description provided for @docStudioDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get docStudioDone;
+
+  /// No description provided for @docStudioLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout'**
+  String get docStudioLayout;
+
+  /// No description provided for @docStudioToggleStructure.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle structure panel'**
+  String get docStudioToggleStructure;
+
+  /// No description provided for @docStudioToggleProperties.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle properties panel'**
+  String get docStudioToggleProperties;
+
+  /// No description provided for @docStudioSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert suggested layout'**
+  String get docStudioSuggested;
+
+  /// No description provided for @docStudioEmptyStructure.
+  ///
+  /// In en, this message translates to:
+  /// **'Elements appear here as you add them.'**
+  String get docStudioEmptyStructure;
+
+  /// No description provided for @docStudioNewText.
+  ///
+  /// In en, this message translates to:
+  /// **'New text'**
+  String get docStudioNewText;
+
+  /// No description provided for @docStudioChooseImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Image field'**
+  String get docStudioChooseImage;
+
+  /// No description provided for @docStudioCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Row collection'**
+  String get docStudioCollection;
+
+  /// No description provided for @docStudioMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move earlier'**
+  String get docStudioMoveUp;
+
+  /// No description provided for @docStudioMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move later'**
+  String get docStudioMoveDown;
+
+  /// No description provided for @docStudioTablet.
+  ///
+  /// In en, this message translates to:
+  /// **'Tablet'**
+  String get docStudioTablet;
+
+  /// No description provided for @docStudioViewport.
+  ///
+  /// In en, this message translates to:
+  /// **'Design viewport'**
+  String get docStudioViewport;
+
+  /// No description provided for @docStudioSource.
+  ///
+  /// In en, this message translates to:
+  /// **'From {profile}'**
+  String docStudioSource(String profile);
+
+  /// No description provided for @docStudioLocalValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Set for this viewport'**
+  String get docStudioLocalValue;
+
+  /// No description provided for @docStudioInherit.
+  ///
+  /// In en, this message translates to:
+  /// **'Use inherited value'**
+  String get docStudioInherit;
+
+  /// No description provided for @docStudioFontFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Font family'**
+  String get docStudioFontFamily;
+
+  /// No description provided for @docStudioDefaultFont.
+  ///
+  /// In en, this message translates to:
+  /// **'Document default'**
+  String get docStudioDefaultFont;
+
+  /// No description provided for @docStudioFontVazirmatn.
+  ///
+  /// In en, this message translates to:
+  /// **'Vazirmatn'**
+  String get docStudioFontVazirmatn;
+
+  /// No description provided for @docStudioFontYekan.
+  ///
+  /// In en, this message translates to:
+  /// **'Yekan Bakh'**
+  String get docStudioFontYekan;
+
+  /// No description provided for @docStudioDropInside.
+  ///
+  /// In en, this message translates to:
+  /// **'Inside container'**
+  String get docStudioDropInside;
+
+  /// No description provided for @docStudioDropBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before element'**
+  String get docStudioDropBefore;
+
+  /// No description provided for @docStudioDropAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After element'**
+  String get docStudioDropAfter;
+
+  /// No description provided for @docStudioResizeColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to resize columns'**
+  String get docStudioResizeColumns;
+
+  /// No description provided for @docStudioEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the plus button to add your first section, text, image, or table.'**
+  String get docStudioEmptyHint;
+
+  /// No description provided for @studioDesignCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy element'**
+  String get studioDesignCopy;
+
+  /// No description provided for @studioDesignPasteInside.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste inside'**
+  String get studioDesignPasteInside;
+
+  /// No description provided for @studioDesignPasteBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste before'**
+  String get studioDesignPasteBefore;
+
+  /// No description provided for @studioDesignPasteAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste after'**
+  String get studioDesignPasteAfter;
+
+  /// No description provided for @studioDesignPasteStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste style'**
+  String get studioDesignPasteStyle;
+
+  /// No description provided for @studioDesignStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get studioDesignStyle;
+
+  /// No description provided for @studioDesignBox.
+  ///
+  /// In en, this message translates to:
+  /// **'Size and spacing'**
+  String get studioDesignBox;
+
+  /// No description provided for @studioDesignBackgroundGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Background and effects'**
+  String get studioDesignBackgroundGroup;
+
+  /// No description provided for @studioDesignBorderGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Border and corners'**
+  String get studioDesignBorderGroup;
+
+  /// No description provided for @studioDesignTypography.
+  ///
+  /// In en, this message translates to:
+  /// **'Typography'**
+  String get studioDesignTypography;
+
+  /// No description provided for @studioDesignSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected text'**
+  String get studioDesignSelection;
+
+  /// No description provided for @studioDesignSelectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a word or a variable in the canvas to style it.'**
+  String get studioDesignSelectionHint;
+
+  /// No description provided for @studioDesignClearAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear appearance'**
+  String get studioDesignClearAppearance;
+
+  /// No description provided for @studioDesignDataFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Data format'**
+  String get studioDesignDataFormat;
+
+  /// No description provided for @studioDesignTableStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Table design'**
+  String get studioDesignTableStyle;
+
+  /// No description provided for @studioDesignCommon.
+  ///
+  /// In en, this message translates to:
+  /// **'Table defaults'**
+  String get studioDesignCommon;
+
+  /// No description provided for @studioDesignHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Header'**
+  String get studioDesignHeader;
+
+  /// No description provided for @studioDesignBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Body'**
+  String get studioDesignBody;
+
+  /// No description provided for @studioDesignStripe.
+  ///
+  /// In en, this message translates to:
+  /// **'Alternate rows'**
+  String get studioDesignStripe;
+
+  /// No description provided for @studioDesignRowRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample row'**
+  String get studioDesignRowRegion;
+
+  /// No description provided for @studioDesignColumnRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Column'**
+  String get studioDesignColumnRegion;
+
+  /// No description provided for @studioDesignCellRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Cell pattern'**
+  String get studioDesignCellRegion;
+
+  /// No description provided for @studioDesignFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Totals footer'**
+  String get studioDesignFooter;
+
+  /// No description provided for @studioDesignFooterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total label'**
+  String get studioDesignFooterLabel;
+
+  /// No description provided for @studioDesignFooterValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Total value'**
+  String get studioDesignFooterValue;
+
+  /// No description provided for @studioDesignEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty table'**
+  String get studioDesignEmpty;
+
+  /// No description provided for @studioDesignRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Style target'**
+  String get studioDesignRegion;
+
+  /// No description provided for @studioDesignField.
+  ///
+  /// In en, this message translates to:
+  /// **'Variable'**
+  String get studioDesignField;
+
+  /// No description provided for @studioDesignFieldInText.
+  ///
+  /// In en, this message translates to:
+  /// **'Variable in text'**
+  String get studioDesignFieldInText;
+
+  /// No description provided for @studioDesignFooterField.
+  ///
+  /// In en, this message translates to:
+  /// **'Total source'**
+  String get studioDesignFooterField;
+
+  /// No description provided for @studioDesignCellPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Cell text and variables'**
+  String get studioDesignCellPattern;
+
+  /// No description provided for @studioDesignCellInsert.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert at end of cell pattern'**
+  String get studioDesignCellInsert;
+
+  /// No description provided for @studioDesignDatePattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Date format'**
+  String get studioDesignDatePattern;
+
+  /// No description provided for @studioDesignCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get studioDesignCalendar;
+
+  /// No description provided for @studioDesignDecimals.
+  ///
+  /// In en, this message translates to:
+  /// **'Decimal places'**
+  String get studioDesignDecimals;
+
+  /// No description provided for @studioDesignGrouped.
+  ///
+  /// In en, this message translates to:
+  /// **'Thousands separator'**
+  String get studioDesignGrouped;
+
+  /// No description provided for @studioDesignPersianDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Persian digits'**
+  String get studioDesignPersianDigits;
+
+  /// No description provided for @studioDesignCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Record currency'**
+  String get studioDesignCurrency;
+
+  /// No description provided for @studioDesignPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefix'**
+  String get studioDesignPrefix;
+
+  /// No description provided for @studioDesignSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'Suffix'**
+  String get studioDesignSuffix;
+
+  /// No description provided for @studioDesignEmptyValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty value text'**
+  String get studioDesignEmptyValue;
+
+  /// No description provided for @studioDesignEmptyHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide empty value'**
+  String get studioDesignEmptyHide;
+
+  /// No description provided for @studioDesignTruth.
+  ///
+  /// In en, this message translates to:
+  /// **'True text'**
+  String get studioDesignTruth;
+
+  /// No description provided for @studioDesignFalsity.
+  ///
+  /// In en, this message translates to:
+  /// **'False text'**
+  String get studioDesignFalsity;
+
+  /// No description provided for @studioDesignInherit.
+  ///
+  /// In en, this message translates to:
+  /// **'Inherited'**
+  String get studioDesignInherit;
+
+  /// No description provided for @studioDesignLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom values'**
+  String get studioDesignLocal;
+
+  /// No description provided for @studioDesignAllSides.
+  ///
+  /// In en, this message translates to:
+  /// **'All sides'**
+  String get studioDesignAllSides;
+
+  /// No description provided for @studioDesignAllCorners.
+  ///
+  /// In en, this message translates to:
+  /// **'All corners'**
+  String get studioDesignAllCorners;
+
+  /// No description provided for @studioDesignHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Height'**
+  String get studioDesignHeight;
+
+  /// No description provided for @studioDesignMinWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum width'**
+  String get studioDesignMinWidth;
+
+  /// No description provided for @studioDesignMaxWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum width'**
+  String get studioDesignMaxWidth;
+
+  /// No description provided for @studioDesignMinHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum height'**
+  String get studioDesignMinHeight;
+
+  /// No description provided for @studioDesignMaxHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum height'**
+  String get studioDesignMaxHeight;
+
+  /// No description provided for @studioDesignSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Alignment in container'**
+  String get studioDesignSelf;
+
+  /// No description provided for @studioDesignJustify.
+  ///
+  /// In en, this message translates to:
+  /// **'Space distribution'**
+  String get studioDesignJustify;
+
+  /// No description provided for @studioDesignMarginTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Top margin'**
+  String get studioDesignMarginTop;
+
+  /// No description provided for @studioDesignMarginRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right margin'**
+  String get studioDesignMarginRight;
+
+  /// No description provided for @studioDesignMarginBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom margin'**
+  String get studioDesignMarginBottom;
+
+  /// No description provided for @studioDesignMarginLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left margin'**
+  String get studioDesignMarginLeft;
+
+  /// No description provided for @studioDesignPaddingTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Top padding'**
+  String get studioDesignPaddingTop;
+
+  /// No description provided for @studioDesignPaddingRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right padding'**
+  String get studioDesignPaddingRight;
+
+  /// No description provided for @studioDesignPaddingBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom padding'**
+  String get studioDesignPaddingBottom;
+
+  /// No description provided for @studioDesignPaddingLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left padding'**
+  String get studioDesignPaddingLeft;
+
+  /// No description provided for @studioDesignBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'Background color'**
+  String get studioDesignBackground;
+
+  /// No description provided for @studioDesignBackgroundImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Background image'**
+  String get studioDesignBackgroundImage;
+
+  /// No description provided for @studioDesignBackgroundSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Image size'**
+  String get studioDesignBackgroundSize;
+
+  /// No description provided for @studioDesignBackgroundPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Image position'**
+  String get studioDesignBackgroundPosition;
+
+  /// No description provided for @studioDesignBackgroundRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Image repetition'**
+  String get studioDesignBackgroundRepeat;
+
+  /// No description provided for @studioDesignBorderStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Border type'**
+  String get studioDesignBorderStyle;
+
+  /// No description provided for @studioDesignBorderColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Border color'**
+  String get studioDesignBorderColor;
+
+  /// No description provided for @studioDesignBorderTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Top border width'**
+  String get studioDesignBorderTop;
+
+  /// No description provided for @studioDesignBorderRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right border width'**
+  String get studioDesignBorderRight;
+
+  /// No description provided for @studioDesignBorderBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom border width'**
+  String get studioDesignBorderBottom;
+
+  /// No description provided for @studioDesignBorderLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left border width'**
+  String get studioDesignBorderLeft;
+
+  /// No description provided for @studioDesignRadiusTopLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Top-left radius'**
+  String get studioDesignRadiusTopLeft;
+
+  /// No description provided for @studioDesignRadiusTopRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Top-right radius'**
+  String get studioDesignRadiusTopRight;
+
+  /// No description provided for @studioDesignRadiusBottomRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom-right radius'**
+  String get studioDesignRadiusBottomRight;
+
+  /// No description provided for @studioDesignRadiusBottomLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom-left radius'**
+  String get studioDesignRadiusBottomLeft;
+
+  /// No description provided for @studioDesignOpacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Opacity'**
+  String get studioDesignOpacity;
+
+  /// No description provided for @studioDesignShadow.
+  ///
+  /// In en, this message translates to:
+  /// **'Box shadow'**
+  String get studioDesignShadow;
+
+  /// No description provided for @studioDesignFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Font family'**
+  String get studioDesignFamily;
+
+  /// No description provided for @studioDesignFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Fallback font'**
+  String get studioDesignFallback;
+
+  /// No description provided for @studioDesignSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Font size'**
+  String get studioDesignSize;
+
+  /// No description provided for @studioDesignWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Font weight'**
+  String get studioDesignWeight;
+
+  /// No description provided for @studioDesignItalic.
+  ///
+  /// In en, this message translates to:
+  /// **'Italic'**
+  String get studioDesignItalic;
+
+  /// No description provided for @studioDesignUnderline.
+  ///
+  /// In en, this message translates to:
+  /// **'Underline'**
+  String get studioDesignUnderline;
+
+  /// No description provided for @studioDesignStrike.
+  ///
+  /// In en, this message translates to:
+  /// **'Strikethrough'**
+  String get studioDesignStrike;
+
+  /// No description provided for @studioDesignColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Text color'**
+  String get studioDesignColor;
+
+  /// No description provided for @studioDesignHighlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Text highlight'**
+  String get studioDesignHighlight;
+
+  /// No description provided for @studioDesignLineHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Line height'**
+  String get studioDesignLineHeight;
+
+  /// No description provided for @studioDesignLetterSpacing.
+  ///
+  /// In en, this message translates to:
+  /// **'Letter spacing'**
+  String get studioDesignLetterSpacing;
+
+  /// No description provided for @studioDesignWordSpacing.
+  ///
+  /// In en, this message translates to:
+  /// **'Word spacing'**
+  String get studioDesignWordSpacing;
+
+  /// No description provided for @studioDesignParagraphBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Space before paragraph'**
+  String get studioDesignParagraphBefore;
+
+  /// No description provided for @studioDesignParagraphAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Space after paragraph'**
+  String get studioDesignParagraphAfter;
+
+  /// No description provided for @studioDesignIndent.
+  ///
+  /// In en, this message translates to:
+  /// **'Paragraph indent'**
+  String get studioDesignIndent;
+
+  /// No description provided for @studioDesignAlign.
+  ///
+  /// In en, this message translates to:
+  /// **'Text alignment'**
+  String get studioDesignAlign;
+
+  /// No description provided for @studioDesignDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'Text direction'**
+  String get studioDesignDirection;
+
+  /// No description provided for @studioDesignWrap.
+  ///
+  /// In en, this message translates to:
+  /// **'Line wrapping'**
+  String get studioDesignWrap;
+
+  /// No description provided for @studioDesignBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Paragraph structure'**
+  String get studioDesignBlock;
+
+  /// No description provided for @studioDesignTransform.
+  ///
+  /// In en, this message translates to:
+  /// **'Letter case for Latin text'**
+  String get studioDesignTransform;
+
+  /// No description provided for @studioDesignTextShadow.
+  ///
+  /// In en, this message translates to:
+  /// **'Text shadow'**
+  String get studioDesignTextShadow;
+
+  /// No description provided for @studioDesignImageFit.
+  ///
+  /// In en, this message translates to:
+  /// **'Image fit'**
+  String get studioDesignImageFit;
+
+  /// No description provided for @studioDesignTableLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Table width algorithm'**
+  String get studioDesignTableLayout;
+
+  /// No description provided for @studioDesignCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge adjacent grid lines'**
+  String get studioDesignCollapse;
+
+  /// No description provided for @studioDesignVertical.
+  ///
+  /// In en, this message translates to:
+  /// **'Vertical alignment'**
+  String get studioDesignVertical;
+
+  /// No description provided for @studioDesignTabular.
+  ///
+  /// In en, this message translates to:
+  /// **'Equal-width digits'**
+  String get studioDesignTabular;
+
+  /// No description provided for @studioDesignNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Negative text color'**
+  String get studioDesignNegative;
+
+  /// No description provided for @studioDesignColumnWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Column width or share'**
+  String get studioDesignColumnWidth;
+
+  /// No description provided for @studioDesignColumnMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Column width unit'**
+  String get studioDesignColumnMode;
+
+  /// No description provided for @studioDesignPrintShadow.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadows are shown on screen. The current PDF engine omits them.'**
+  String get studioDesignPrintShadow;
+
+  /// No description provided for @studioDesignPreviewRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected table area'**
+  String get studioDesignPreviewRegion;
+
+  /// No description provided for @studioDesignSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Record value'**
+  String get studioDesignSource;
+
+  /// No description provided for @studioDesignJalali.
+  ///
+  /// In en, this message translates to:
+  /// **'Solar Hijri'**
+  String get studioDesignJalali;
+
+  /// No description provided for @studioDesignGregorian.
+  ///
+  /// In en, this message translates to:
+  /// **'Gregorian'**
+  String get studioDesignGregorian;
+
+  /// No description provided for @studioDesignSlash.
+  ///
+  /// In en, this message translates to:
+  /// **'Year / month / day'**
+  String get studioDesignSlash;
+
+  /// No description provided for @studioDesignIso.
+  ///
+  /// In en, this message translates to:
+  /// **'Year-month-day'**
+  String get studioDesignIso;
+
+  /// No description provided for @studioDesignStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get studioDesignStart;
+
+  /// No description provided for @studioDesignCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Center'**
+  String get studioDesignCenter;
+
+  /// No description provided for @studioDesignEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get studioDesignEnd;
+
+  /// No description provided for @studioDesignStretch.
+  ///
+  /// In en, this message translates to:
+  /// **'Stretch'**
+  String get studioDesignStretch;
+
+  /// No description provided for @studioDesignBetween.
+  ///
+  /// In en, this message translates to:
+  /// **'Space between'**
+  String get studioDesignBetween;
+
+  /// No description provided for @studioDesignAround.
+  ///
+  /// In en, this message translates to:
+  /// **'Space around'**
+  String get studioDesignAround;
+
+  /// No description provided for @studioDesignEvenly.
+  ///
+  /// In en, this message translates to:
+  /// **'Even spacing'**
+  String get studioDesignEvenly;
+
+  /// No description provided for @studioDesignLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get studioDesignLeft;
+
+  /// No description provided for @studioDesignRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get studioDesignRight;
+
+  /// No description provided for @studioDesignTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Top'**
+  String get studioDesignTop;
+
+  /// No description provided for @studioDesignMiddle.
+  ///
+  /// In en, this message translates to:
+  /// **'Middle'**
+  String get studioDesignMiddle;
+
+  /// No description provided for @studioDesignBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom'**
+  String get studioDesignBottom;
+
+  /// No description provided for @studioDesignNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get studioDesignNone;
+
+  /// No description provided for @studioDesignAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get studioDesignAuto;
+
+  /// No description provided for @studioDesignCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover'**
+  String get studioDesignCover;
+
+  /// No description provided for @studioDesignContain.
+  ///
+  /// In en, this message translates to:
+  /// **'Contain'**
+  String get studioDesignContain;
+
+  /// No description provided for @studioDesignFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill'**
+  String get studioDesignFill;
+
+  /// No description provided for @studioDesignNoRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'No repeat'**
+  String get studioDesignNoRepeat;
+
+  /// No description provided for @studioDesignRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get studioDesignRepeat;
+
+  /// No description provided for @studioDesignRepeatX.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat horizontally'**
+  String get studioDesignRepeatX;
+
+  /// No description provided for @studioDesignRepeatY.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat vertically'**
+  String get studioDesignRepeatY;
+
+  /// No description provided for @studioDesignSolid.
+  ///
+  /// In en, this message translates to:
+  /// **'Solid'**
+  String get studioDesignSolid;
+
+  /// No description provided for @studioDesignDashed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashed'**
+  String get studioDesignDashed;
+
+  /// No description provided for @studioDesignDotted.
+  ///
+  /// In en, this message translates to:
+  /// **'Dotted'**
+  String get studioDesignDotted;
+
+  /// No description provided for @studioDesignYekan.
+  ///
+  /// In en, this message translates to:
+  /// **'Yekan Bakh'**
+  String get studioDesignYekan;
+
+  /// No description provided for @studioDesignVazirmatn.
+  ///
+  /// In en, this message translates to:
+  /// **'Vazirmatn'**
+  String get studioDesignVazirmatn;
+
+  /// No description provided for @studioDesignLatin.
+  ///
+  /// In en, this message translates to:
+  /// **'Latin default'**
+  String get studioDesignLatin;
+
+  /// No description provided for @studioDesignRtl.
+  ///
+  /// In en, this message translates to:
+  /// **'Right to left'**
+  String get studioDesignRtl;
+
+  /// No description provided for @studioDesignLtr.
+  ///
+  /// In en, this message translates to:
+  /// **'Left to right'**
+  String get studioDesignLtr;
+
+  /// No description provided for @studioDesignJustifyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Justify'**
+  String get studioDesignJustifyText;
+
+  /// No description provided for @studioDesignNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Natural wrap'**
+  String get studioDesignNormal;
+
+  /// No description provided for @studioDesignPreserve.
+  ///
+  /// In en, this message translates to:
+  /// **'Preserve spaces and lines'**
+  String get studioDesignPreserve;
+
+  /// No description provided for @studioDesignBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrap long words'**
+  String get studioDesignBreak;
+
+  /// No description provided for @studioDesignSingle.
+  ///
+  /// In en, this message translates to:
+  /// **'Single line'**
+  String get studioDesignSingle;
+
+  /// No description provided for @studioDesignEllipsis.
+  ///
+  /// In en, this message translates to:
+  /// **'Single line with ellipsis'**
+  String get studioDesignEllipsis;
+
+  /// No description provided for @studioDesignHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Heading'**
+  String get studioDesignHeading;
+
+  /// No description provided for @studioDesignParagraph.
+  ///
+  /// In en, this message translates to:
+  /// **'Paragraph'**
+  String get studioDesignParagraph;
+
+  /// No description provided for @studioDesignNumbered.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbered list'**
+  String get studioDesignNumbered;
+
+  /// No description provided for @studioDesignBulleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Bulleted list'**
+  String get studioDesignBulleted;
+
+  /// No description provided for @studioDesignUppercase.
+  ///
+  /// In en, this message translates to:
+  /// **'Uppercase'**
+  String get studioDesignUppercase;
+
+  /// No description provided for @studioDesignLowercase.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowercase'**
+  String get studioDesignLowercase;
+
+  /// No description provided for @studioDesignFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed pixels'**
+  String get studioDesignFixed;
+
+  /// No description provided for @studioDesignRatio.
+  ///
+  /// In en, this message translates to:
+  /// **'Relative share'**
+  String get studioDesignRatio;
+
+  /// No description provided for @studioDesignColorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hex color'**
+  String get studioDesignColorHint;
+
+  /// No description provided for @studioDesignNumberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid value'**
+  String get studioDesignNumberHint;
+
+  /// No description provided for @studioDesignOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get studioDesignOn;
+
+  /// No description provided for @studioDesignOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get studioDesignOff;
+
+  /// No description provided for @studioDesignMoveEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Move column earlier'**
+  String get studioDesignMoveEarlier;
+
+  /// No description provided for @studioDesignMoveLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Move column later'**
+  String get studioDesignMoveLater;
+
+  /// No description provided for @docStudioPersistenceLimitations.
+  ///
+  /// In en, this message translates to:
+  /// **'The studio uses sample data. Saved designs open in this business and document type. Live records, default printing, and multipage layout are unavailable in this version.'**
+  String get docStudioPersistenceLimitations;
+
+  /// No description provided for @docStudioUntitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled design'**
+  String get docStudioUntitled;
+
+  /// No description provided for @docStudioNewDesign.
+  ///
+  /// In en, this message translates to:
+  /// **'New design'**
+  String get docStudioNewDesign;
+
+  /// No description provided for @docStudioOpenSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Open saved design'**
+  String get docStudioOpenSaved;
+
+  /// No description provided for @docStudioSaveDesign.
+  ///
+  /// In en, this message translates to:
+  /// **'Save design'**
+  String get docStudioSaveDesign;
+
+  /// No description provided for @docStudioDesignName.
+  ///
+  /// In en, this message translates to:
+  /// **'Design name'**
+  String get docStudioDesignName;
+
+  /// No description provided for @docStudioNoSavedDesigns.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no saved designs for this document type.'**
+  String get docStudioNoSavedDesigns;
+
+  /// No description provided for @docStudioUnsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes'**
+  String get docStudioUnsaved;
+
+  /// No description provided for @docStudioDiscardQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'This design has unsaved changes. Discard them?'**
+  String get docStudioDiscardQuestion;
+
+  /// No description provided for @docStudioDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes'**
+  String get docStudioDiscard;
+
+  /// No description provided for @docStudioSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Design saved.'**
+  String get docStudioSaved;
+
+  /// No description provided for @docStudioRetryNewerChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'The design was recovered. Save again to store your latest changes.'**
+  String get docStudioRetryNewerChanges;
+
+  /// No description provided for @docStudioSaveConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'A newer version was saved. Your edits are still on the canvas. Open the design again to see the latest version.'**
+  String get docStudioSaveConflict;
+
+  /// No description provided for @docStudioSaveForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You need permission to edit report templates to access studio designs.'**
+  String get docStudioSaveForbidden;
+
+  /// No description provided for @docStudioSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The design could not be saved. Your edits are still on the canvas. Check your connection or permissions and try again.'**
+  String get docStudioSaveFailed;
+
+  /// No description provided for @docStudioOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved designs could not be opened. The current design remains on the canvas.'**
+  String get docStudioOpenFailed;
+
+  /// No description provided for @docStudioUnsupportedDesign.
+  ///
+  /// In en, this message translates to:
+  /// **'This design version is unsupported. The saved design has been preserved.'**
+  String get docStudioUnsupportedDesign;
+
+  /// No description provided for @docStudioInvalidDesign.
+  ///
+  /// In en, this message translates to:
+  /// **'The design has an invalid structure. The saved design has been preserved.'**
+  String get docStudioInvalidDesign;
+
+  /// No description provided for @aiExecSovereign.
+  ///
+  /// In en, this message translates to:
+  /// **'Unattended'**
+  String get aiExecSovereign;
+
+  /// No description provided for @aiExecSovereignDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs every allowed change directly, without asking for approval'**
+  String get aiExecSovereignDescription;
+
+  /// No description provided for @aiChatEnableSovereignMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable unattended mode'**
+  String get aiChatEnableSovereignMode;
+
+  /// No description provided for @aiChatSovereignModeWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'In this mode the assistant applies every allowed change, including deletes and sends, without asking you.\n\nContinue?'**
+  String get aiChatSovereignModeWarning;
+
+  /// No description provided for @aiThrdSovereignModeIsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Unattended mode is on — every allowed change runs without approval.'**
+  String get aiThrdSovereignModeIsOn;
+
+  /// No description provided for @aiChatWebSearchOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet search is on'**
+  String get aiChatWebSearchOn;
+
+  /// No description provided for @aiChatWebSearchOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet search is off'**
+  String get aiChatWebSearchOff;
+
+  /// No description provided for @aiChatBusySendLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending while the assistant works'**
+  String get aiChatBusySendLabel;
+
+  /// No description provided for @aiChatBusySendQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue'**
+  String get aiChatBusySendQueue;
+
+  /// No description provided for @aiChatBusySendSteer.
+  ///
+  /// In en, this message translates to:
+  /// **'Send into the current work'**
+  String get aiChatBusySendSteer;
+
+  /// No description provided for @aiChatMessageQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'The message is queued until the current work finishes.'**
+  String get aiChatMessageQueued;
+
+  /// No description provided for @messengerLinkPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Telegram or Bale'**
+  String get messengerLinkPromptTitle;
+
+  /// No description provided for @messengerLinkPromptMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is not connected to a bot yet. Connect Telegram or Bale to receive alerts and use the assistant there.'**
+  String get messengerLinkPromptMessage;
+
+  /// No description provided for @messengerLinkPromptLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get messengerLinkPromptLater;
+
+  /// No description provided for @messengerLinkPromptDontShowAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'\'t show again'**
+  String get messengerLinkPromptDontShowAgain;
+
+  /// No description provided for @messengerLinkPromptOpenBot.
+  ///
+  /// In en, this message translates to:
+  /// **'Open bot'**
+  String get messengerLinkPromptOpenBot;
+
+  /// No description provided for @messengerLinkPromptWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the connection to finish…'**
+  String get messengerLinkPromptWaiting;
+
+  /// No description provided for @messengerLinkPromptNewLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new link'**
+  String get messengerLinkPromptNewLink;
+
+  /// No description provided for @messengerLinkPromptBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get messengerLinkPromptBack;
+
+  /// No description provided for @messengerLinkPromptSettingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me to connect Telegram or Bale'**
+  String get messengerLinkPromptSettingTitle;
+
+  /// No description provided for @messengerLinkPromptSettingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When on, the app asks you to connect a bot each time it opens if neither Telegram nor Bale is linked.'**
+  String get messengerLinkPromptSettingHint;
+
+  /// No description provided for @aSystemConfigurationPageShowMessengerLinkPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Show messenger connection prompt'**
+  String get aSystemConfigurationPageShowMessengerLinkPrompt;
+
+  /// No description provided for @aSystemConfigurationPageShowMessengerLinkPromptHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When on, users who have not connected Telegram or Bale see a dialog each time they open the app. Users can turn the reminder off for themselves.'**
+  String get aSystemConfigurationPageShowMessengerLinkPromptHint;
+
+  /// No description provided for @docStudioDesignTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Design'**
+  String get docStudioDesignTab;
+
+  /// No description provided for @docStudioHtmlTab.
+  ///
+  /// In en, this message translates to:
+  /// **'HTML code'**
+  String get docStudioHtmlTab;
+
+  /// No description provided for @docStudioVisualSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual design'**
+  String get docStudioVisualSource;
+
+  /// No description provided for @docStudioCustomHtml.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom HTML'**
+  String get docStudioCustomHtml;
+
+  /// No description provided for @docStudioCopyHtml.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy all code'**
+  String get docStudioCopyHtml;
+
+  /// No description provided for @docStudioHtmlCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic copying failed. Select and copy the code.'**
+  String get docStudioHtmlCopyFailed;
+
+  /// No description provided for @docStudioHtmlFromVisual.
+  ///
+  /// In en, this message translates to:
+  /// **'Use visual output'**
+  String get docStudioHtmlFromVisual;
+
+  /// No description provided for @docStudioHtmlReplaceQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the custom HTML with the visual output?'**
+  String get docStudioHtmlReplaceQuestion;
+
+  /// No description provided for @docStudioVisualHtmlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the code for this design, then choose Apply or return to Design. Variables appear inside double curly braces.'**
+  String get docStudioVisualHtmlHint;
+
+  /// No description provided for @docStudioCustomHtmlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write HTML and inline CSS here. View the result in Design. Template variables, scripts, external resources and PDF are unavailable in this mode.'**
+  String get docStudioCustomHtmlHint;
+
+  /// No description provided for @docStudioEmptyHtml.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter code in the HTML code tab to see the design.'**
+  String get docStudioEmptyHtml;
+
+  /// No description provided for @studioStyleRowReverse.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse row'**
+  String get studioStyleRowReverse;
+
+  /// No description provided for @studioStyleColumnReverse.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse column'**
+  String get studioStyleColumnReverse;
+
+  /// No description provided for @studioStyleFlexContainer.
+  ///
+  /// In en, this message translates to:
+  /// **'Flex container'**
+  String get studioStyleFlexContainer;
+
+  /// No description provided for @studioStyleFlexChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Flex item'**
+  String get studioStyleFlexChild;
+
+  /// No description provided for @studioStyleAlignItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Cross-axis alignment'**
+  String get studioStyleAlignItems;
+
+  /// No description provided for @studioStyleAlignContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrapped line alignment'**
+  String get studioStyleAlignContent;
+
+  /// No description provided for @studioStyleFlexWrap.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrap'**
+  String get studioStyleFlexWrap;
+
+  /// No description provided for @studioStyleNowrap.
+  ///
+  /// In en, this message translates to:
+  /// **'Single line'**
+  String get studioStyleNowrap;
+
+  /// No description provided for @studioStyleWrapLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrap lines'**
+  String get studioStyleWrapLines;
+
+  /// No description provided for @studioStyleWrapReverse.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrap in reverse'**
+  String get studioStyleWrapReverse;
+
+  /// No description provided for @studioStyleRowGap.
+  ///
+  /// In en, this message translates to:
+  /// **'Row gap'**
+  String get studioStyleRowGap;
+
+  /// No description provided for @studioStyleColumnGap.
+  ///
+  /// In en, this message translates to:
+  /// **'Column gap'**
+  String get studioStyleColumnGap;
+
+  /// No description provided for @studioStyleFlexBasis.
+  ///
+  /// In en, this message translates to:
+  /// **'Basis (auto, content, px or %)'**
+  String get studioStyleFlexBasis;
+
+  /// No description provided for @studioStyleFlexGrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Grow'**
+  String get studioStyleFlexGrow;
+
+  /// No description provided for @studioStyleFlexShrink.
+  ///
+  /// In en, this message translates to:
+  /// **'Shrink'**
+  String get studioStyleFlexShrink;
+
+  /// No description provided for @studioStyleOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Display order'**
+  String get studioStyleOrder;
+
+  /// No description provided for @studioStyleSizeContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Content size'**
+  String get studioStyleSizeContent;
+
+  /// No description provided for @studioStyleSizeFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill remaining space'**
+  String get studioStyleSizeFill;
+
+  /// No description provided for @studioStyleSizeManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual size'**
+  String get studioStyleSizeManual;
+
+  /// No description provided for @studioStyleFlexSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Sizing preset'**
+  String get studioStyleFlexSize;
+
+  /// No description provided for @studioStyleDouble.
+  ///
+  /// In en, this message translates to:
+  /// **'Double'**
+  String get studioStyleDouble;
+
+  /// No description provided for @studioStyleLinkEdges.
+  ///
+  /// In en, this message translates to:
+  /// **'Link values'**
+  String get studioStyleLinkEdges;
+
+  /// No description provided for @studioStyleUnlinkEdges.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink values'**
+  String get studioStyleUnlinkEdges;
+
+  /// No description provided for @studioStyleShadowColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadow color (#RRGGBBAA for opacity)'**
+  String get studioStyleShadowColor;
+
+  /// No description provided for @studioStyleShadowX.
+  ///
+  /// In en, this message translates to:
+  /// **'Horizontal shadow offset'**
+  String get studioStyleShadowX;
+
+  /// No description provided for @studioStyleShadowY.
+  ///
+  /// In en, this message translates to:
+  /// **'Vertical shadow offset'**
+  String get studioStyleShadowY;
+
+  /// No description provided for @studioStyleShadowSpread.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadow spread'**
+  String get studioStyleShadowSpread;
+
+  /// No description provided for @studioStyleRowDivider.
+  ///
+  /// In en, this message translates to:
+  /// **'Row divider'**
+  String get studioStyleRowDivider;
+
+  /// No description provided for @studioStyleHeaderDivider.
+  ///
+  /// In en, this message translates to:
+  /// **'Header divider'**
+  String get studioStyleHeaderDivider;
+
+  /// No description provided for @studioStyleBorderTopStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Top border style'**
+  String get studioStyleBorderTopStyle;
+
+  /// No description provided for @studioStyleBorderTopColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Top border color'**
+  String get studioStyleBorderTopColor;
+
+  /// No description provided for @studioStyleBorderRightStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Right border style'**
+  String get studioStyleBorderRightStyle;
+
+  /// No description provided for @studioStyleBorderRightColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Right border color'**
+  String get studioStyleBorderRightColor;
+
+  /// No description provided for @studioStyleBorderBottomStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom border style'**
+  String get studioStyleBorderBottomStyle;
+
+  /// No description provided for @studioStyleBorderBottomColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom border color'**
+  String get studioStyleBorderBottomColor;
+
+  /// No description provided for @studioStyleBorderLeftStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Left border style'**
+  String get studioStyleBorderLeftStyle;
+
+  /// No description provided for @studioStyleBorderLeftColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Left border color'**
+  String get studioStyleBorderLeftColor;
+
+  /// No description provided for @studioStyleHtmlError.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid block or property: {detail}'**
+  String studioStyleHtmlError(String detail);
+
+  /// No description provided for @studioStyleShadowOpacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadow opacity (%)'**
+  String get studioStyleShadowOpacity;
 }
 
 class _AppLocalizationsDelegate

@@ -1,11 +1,10 @@
 from __future__ import annotations
 
-import asyncio
 from typing import Any, Dict, Optional
 
 from sqlalchemy.orm import Session
 
-from app.services.realtime import realtime_manager
+from app.services.realtime import realtime_manager, run_on_main_loop
 
 
 class InAppProvider:
@@ -33,16 +32,14 @@ class InAppProvider:
 			payload["ticket_id"] = ticket_id
 		if event_key:
 			payload["event_key"] = event_key
-		try:
-			import anyio
-
-			anyio.from_thread.run(realtime_manager.send_to_user, user_id, payload)
-		except Exception:
-			# Fallback for contexts where anyio thread portal is unavailable.
-			try:
-				asyncio.run(realtime_manager.send_to_user(user_id, payload))
-			except Exception:
-				pass
-		return True
+		delivered = run_on_main_loop(
+			realtime_manager.send_to_user(user_id, payload),
+			timeout=4.0,
+			default=None,
+		)
+		if delivered is None:
+			# Already on the API loop: the send was scheduled. Treat as queued.
+			return True
+		return bool(delivered)
 
 

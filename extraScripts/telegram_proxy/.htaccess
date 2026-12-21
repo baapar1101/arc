@@ -18,6 +18,11 @@ RewriteCond %{REQUEST_URI} ^/telegram/send$ [NC]
 RewriteCond %{REQUEST_METHOD} POST [NC]
 RewriteRule ^(.*)$ index.php [QSA,L]
 
+# هدایت مسیر /telegram/file به index.php (دانلود ویس/عکس از getFile)
+RewriteCond %{REQUEST_URI} ^/telegram/file$ [NC]
+RewriteCond %{REQUEST_METHOD} POST [NC]
+RewriteRule ^(.*)$ index.php [QSA,L]
+
 # هدایت مسیر /health به index.php
 RewriteCond %{REQUEST_URI} ^/health$ [NC]
 RewriteCond %{REQUEST_METHOD} GET [NC]

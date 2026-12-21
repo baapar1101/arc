@@ -20,6 +20,7 @@ import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../theme/brand_logo.dart';
 import '../../theme/tokens/extensions.dart';
 import '../../utils/responsive_helper.dart';
+import '../../widgets/unverified_contact_reminder_banner.dart';
 
 class ProfileShell extends StatefulWidget {
   final Widget child;
@@ -108,6 +109,7 @@ class _ProfileShellState extends State<ProfileShell> with WidgetsBindingObserver
     final operatorDestinations = <_Dest>[
       _Dest(appL10n().opDashSupportDashboard, Icons.dashboard_outlined, Icons.dashboard, '/user/profile/operator/dashboard'),
       _Dest(appL10n().aSupportMcpConnectionsPageSupportMcp, Icons.smart_toy_outlined, Icons.smart_toy, '/user/profile/operator/mcp-connections'),
+      _Dest(appL10n().opEmailGuestInbox, Icons.mark_email_unread_outlined, Icons.mark_email_unread, '/user/profile/operator/email'),
       _Dest(appL10n().opDashInbox, Icons.inbox_outlined, Icons.inbox, '/user/profile/operator'),
     ];
 
@@ -226,7 +228,13 @@ class _ProfileShellState extends State<ProfileShell> with WidgetsBindingObserver
     final content = Container(
       color: scheme.surface,
       child: SafeArea(
-        child: widget.child,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const UnverifiedContactReminderBanner(),
+            Expanded(child: widget.child),
+          ],
+        ),
       ),
     );
 

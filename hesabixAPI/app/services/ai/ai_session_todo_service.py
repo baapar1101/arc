@@ -27,7 +27,7 @@ MAX_TODO_DESCRIPTION_CHARS = 2000
 
 _SESSION_PLAN_KEYWORDS = re.compile(
     r"(مرحله|گام|قدم|سناریو|چند\s*مرحله|چندمرحله|گزارش\s*جامع|تحلیل\s*کامل|"
-    r"مقایسه|ترکیب|پشت\s*سر\s*هم|یکی\s*یکی|گام\s*به\s*گام|"
+    r"مقایسه|ترکیب|پشت\s*سر\s*هم|یکی\s*یکی|گام\s*به\s*گام|حسابرسی|ممیزی|"
     r"step\s*by\s*step|multi[\s-]?step|workflow|checklist|todo|plan)",
     re.IGNORECASE,
 )
@@ -36,6 +36,7 @@ SESSION_TODO_TOOL_NAMES = frozenset({
     "create_session_plan",
     "list_session_todos",
     "update_session_todo",
+    "start_background_goal",
 })
 
 
@@ -108,6 +109,54 @@ def session_has_open_todos(db: Session, session_id: int) -> bool:
         .limit(1)
     )
     return row is not None
+
+
+_TODO_ID_KEYS = ("todo_id", "id", "public_id", "item_id", "todoId")
+
+
+def todo_id_from_args(args: Optional[Dict[str, Any]]) -> str:
+    payload = args if isinstance(args, dict) else {}
+    for key in _TODO_ID_KEYS:
+        value = payload.get(key)
+        if value is None or isinstance(value, (dict, list)):
+            continue
+        text = str(value).strip()
+        if text:
+            return text
+    return ""
+
+
+def resolve_todo_public_id(
+    db: Session,
+    session_id: int,
+    *,
+    todo_id: str = "",
+    title: str = "",
+) -> str:
+    """شناسهٔ آیتم را از id، شمارهٔ مرحله، یا عنوان پیدا کن."""
+    public_id = (todo_id or "").strip()
+    rows = list_session_todos(db, session_id)
+    if public_id:
+        for row in rows:
+            if row.public_id == public_id:
+                return row.public_id
+        if public_id.isdigit():
+            order = int(public_id)
+            if 1 <= order <= len(rows):
+                return rows[order - 1].public_id
+            for row in rows:
+                if int(row.sort_order) == order:
+                    return row.public_id
+    wanted = (title or "").strip()
+    if wanted:
+        for row in rows:
+            if row.title == wanted:
+                return row.public_id
+        folded = wanted.casefold()
+        for row in rows:
+            if (row.title or "").casefold() == folded:
+                return row.public_id
+    return ""
 
 
 def todos_summary(todos: List[AISessionTodo]) -> Dict[str, int]:
@@ -435,6 +484,8 @@ def session_plan_tools_prompt_block(*, require_first: bool = False) -> str:
             "این سوال چندمرحله‌ای است. اگر برنامهٔ باز در بالا نیست، "
             "اولین فراخوانی ابزار باید create_session_plan باشد "
             "(۳ تا ۸ آیتم کوتاه و عملیاتی با linked_tool در صورت امکان). "
+            "اگر کار ممکن است طولانی شود یا کاربر صفحه را ببندد، "
+            "start_background_goal را هم صدا بزن تا کار روی سرور بماند.\n"
             "سپس ابزارهای داده را طبق همان برنامه صدا بزن.\n"
             "قبل از شروع هر آیتم وضعیت را in_progress و پس از اتمام done کن.\n"
             "حداکثر ۲۰ آیتم."
@@ -443,6 +494,9 @@ def session_plan_tools_prompt_block(*, require_first: bool = False) -> str:
         "\n\n[ابزار برنامهٔ کاری جلسه]\n"
         "برای سناریوهای چندمرحله‌ای (بیش از ۲ ابزار، گزارش ترکیبی، تحلیل زنجیره‌ای) "
         "می‌توانی از create_session_plan استفاده کنی.\n"
+        "اگر خودت دیدی کار ساعت‌ها طول می‌کشد، حسابرسی یا گزارش کامل است، "
+        "یا کاربر ممکن است صفحه را ببندد، start_background_goal را صدا بزن. "
+        "بعد از آن کار روی سرور می‌ماند و قطع اتصال آن را لغو نمی‌کند.\n"
         "قبل از شروع هر آیتم وضعیت را in_progress و پس از اتمام done کن.\n"
         "برای سوالات ساده یک‌مرحله‌ای نیازی به ساخت برنامه نیست.\n"
         "حداکثر ۲۰ آیتم؛ عنوان‌ها کوتاه و عملیاتی باشند."

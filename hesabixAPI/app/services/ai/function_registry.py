@@ -389,6 +389,11 @@ class AIFunctionRegistry:
         from app.services.ai.ai_function_extensions_knowledge import register_knowledge_functions
 
         register_knowledge_functions(self)
+        from app.services.ai.ai_function_extensions_ui_coach import (
+            register_ui_coach_functions,
+        )
+
+        register_ui_coach_functions(self)
         from app.services.ai.ai_function_extensions_session_todos import (
             register_session_todo_functions,
         )
@@ -399,6 +404,11 @@ class AIFunctionRegistry:
         )
 
         register_subagent_functions(self)
+        from app.services.ai.ai_function_extensions_chat_files import (
+            register_chat_file_functions,
+        )
+
+        register_chat_file_functions(self)
         from app.services.ai.ai_function_extensions_workflow import (
             register_workflow_ai_functions,
         )
@@ -411,6 +421,11 @@ class AIFunctionRegistry:
         register_hscript_ai_functions(self)
         # External HTTP connectors
         self._register_connector_functions()
+        from app.services.ai.ai_function_extensions_mcp_support_business import (
+            register_mcp_support_business_functions,
+        )
+
+        register_mcp_support_business_functions(self)
     
     def _register_business_functions(self):
         """ثبت function های مربوط به کسب‌وکار"""

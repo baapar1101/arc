@@ -109,7 +109,7 @@ function hesabix2_scripts() {
     $theme_uri  = get_template_directory_uri();
     $theme_dir  = get_template_directory();
     $tailwind   = $theme_dir . '/assets/css/tailwind.css';
-    $style_ver  = '0.89';
+    $style_ver  = '0.90';
     $tailwind_ver = file_exists( $tailwind ) ? (string) filemtime( $tailwind ) : $style_ver;
 
     // Tailwind CSS (فایل بیلدشده)
@@ -229,11 +229,13 @@ function hesabix2_scripts() {
             'hesabix2-front-page',
             'hesabix2FrontPage',
             array(
-                'ajaxUrl'  => admin_url( 'admin-ajax.php' ),
-                'abNonce'  => wp_create_nonce( 'hesabix2_fp_ab' ),
-                'abAction' => 'hesabix2_fp_ab',
-                'abVariant'=> function_exists( 'hesabix2_fp_hero_ab_variant' ) ? hesabix2_fp_hero_ab_variant() : 'a',
-                'abEnabled'=> function_exists( 'hesabix2_fp_hero_ab_enabled' ) && hesabix2_fp_hero_ab_enabled(),
+                'ajaxUrl'    => admin_url( 'admin-ajax.php' ),
+                'abNonce'    => wp_create_nonce( 'hesabix2_fp_ab' ),
+                'abAction'   => 'hesabix2_fp_ab',
+                'abVariant'  => 'a',
+                'abEnabled'  => function_exists( 'hesabix2_fp_hero_ab_enabled' ) && hesabix2_fp_hero_ab_enabled(),
+                'abCookie'   => function_exists( 'hesabix2_fp_hero_ab_cookie_name' ) ? hesabix2_fp_hero_ab_cookie_name() : 'hesabix_fp_h1_var',
+                'abVariants' => function_exists( 'hesabix2_fp_hero_ab_variants' ) ? hesabix2_fp_hero_ab_variants() : array(),
             )
         );
     }
@@ -349,8 +351,55 @@ function hesabix2_scripts() {
             true
         );
     }
+
+    if ( is_page_template( 'page-catalog.php' ) ) {
+        $hub_css = $theme_dir . '/assets/css/catalog-hub.css';
+        wp_enqueue_style(
+            'hesabix2-catalog-hub',
+            $theme_uri . '/assets/css/catalog-hub.css',
+            array( 'hesabix2-style' ),
+            file_exists( $hub_css ) ? (string) filemtime( $hub_css ) : '1.0.0'
+        );
+    }
+
+    if ( is_page_template( 'page-catalog-enterprise.php' ) || is_page_template( 'page-catalog-shop.php' ) ) {
+        $view_css = $theme_dir . '/assets/css/catalog-view.css';
+        wp_enqueue_style(
+            'hesabix2-catalog-view',
+            $theme_uri . '/assets/css/catalog-view.css',
+            array(),
+            file_exists( $view_css ) ? (string) filemtime( $view_css ) : '1.0.0'
+        );
+        $sheet = is_page_template( 'page-catalog-shop.php' ) ? 'catalog-shop.css' : 'catalog-enterprise.css';
+        $sheet_path = $theme_dir . '/assets/css/' . $sheet;
+        wp_enqueue_style(
+            'hesabix2-catalog-sheet',
+            $theme_uri . '/assets/css/' . $sheet,
+            array( 'hesabix2-catalog-view' ),
+            file_exists( $sheet_path ) ? (string) filemtime( $sheet_path ) : '1.0.0'
+        );
+        $view_js = $theme_dir . '/assets/js/catalog-view.js';
+        wp_enqueue_script(
+            'hesabix2-catalog-view',
+            $theme_uri . '/assets/js/catalog-view.js',
+            array(),
+            file_exists( $view_js ) ? (string) filemtime( $view_js ) : '1.0.0',
+            true
+        );
+    }
 }
 add_action('wp_enqueue_scripts', 'hesabix2_scripts');
+
+/**
+ * ویجت چت را defer کن تا مسیر رندر صفحهٔ بازاریابی را نبندد.
+ */
+function hesabix2_defer_chat_script( $tag, $handle ) {
+    if ( 'hesabix-chat' !== $handle || false !== strpos( $tag, ' defer' ) ) {
+        return $tag;
+    }
+    return str_replace( ' src=', ' defer src=', $tag );
+}
+add_filter( 'script_loader_tag', 'hesabix2_defer_chat_script', 10, 2 );
 
 /**
  * صفحهٔ همدلی — استایل‌های سنگین قالب را حذف می‌کند تا طراحی immersive دست‌نخورده بماند.
@@ -364,6 +413,19 @@ function hesabix2_hamdeli_dequeue_assets() {
     wp_dequeue_script( 'hesabix2-header' );
 }
 add_action( 'wp_enqueue_scripts', 'hesabix2_hamdeli_dequeue_assets', 999 );
+
+/**
+ * صفحهٔ نمایش کاتالوگ HTML — استایل قالب را برمی‌دارد تا چیدمان A4 دست‌نخورده بماند.
+ */
+function hesabix2_catalog_dequeue_assets() {
+    if ( ! is_page_template( 'page-catalog-enterprise.php' ) && ! is_page_template( 'page-catalog-shop.php' ) ) {
+        return;
+    }
+    wp_dequeue_style( 'hesabix2-tailwind' );
+    wp_dequeue_style( 'hesabix2-style' );
+    wp_dequeue_script( 'hesabix2-header' );
+}
+add_action( 'wp_enqueue_scripts', 'hesabix2_catalog_dequeue_assets', 999 );
 
 /**
  * قالب‌های صفحه ورود، ثبت‌نام و بازیابی رمز — برای نمایش در ویرایشگر برگه
@@ -383,6 +445,10 @@ function hesabix2_page_templates( $templates ) {
     $templates['page-windows.php']         = __( 'اپلیکیشن ویندوز', 'hesabix2' );
     $templates['page-helo-hesabix.php']    = __( 'مهاجرت از هلو به حسابیکس', 'hesabix2' );
     $templates['page-brand.php']           = __( 'دستورالعمل برند', 'hesabix2' );
+    $templates['page-ion.php']             = __( 'آیون — نسل جدید حسابیکس', 'hesabix2' );
+    $templates['page-catalog.php']         = __( 'کاتالوگ حسابیکس', 'hesabix2' );
+    $templates['page-catalog-enterprise.php'] = __( 'کاتالوگ سازمانی آرک و آیون', 'hesabix2' );
+    $templates['page-catalog-shop.php']    = __( 'کاتالوگ مغازه و صنف', 'hesabix2' );
     return $templates;
 }
 add_filter( 'theme_page_templates', 'hesabix2_page_templates' );
@@ -426,6 +492,12 @@ function hesabix2_auth_body_class( $classes ) {
             $classes[] = 'hesabix2-helo-page';
         } elseif ( $slug === 'page-brand.php' ) {
             $classes[] = 'hesabix2-brand-page';
+        } elseif ( $slug === 'page-ion.php' ) {
+            $classes[] = 'hesabix2-ion-page';
+        } elseif ( $slug === 'page-catalog.php' ) {
+            $classes[] = 'hesabix2-catalog-hub';
+        } elseif ( $slug === 'page-catalog-enterprise.php' || $slug === 'page-catalog-shop.php' ) {
+            $classes[] = 'hesabix2-catalog-view';
         }
     }
     return $classes;
@@ -788,6 +860,18 @@ if ( is_readable( $hesabix2_portal ) ) {
 $hesabix2_contact = get_template_directory() . '/inc/contact-messages.php';
 if ( is_readable( $hesabix2_contact ) ) {
 	require_once $hesabix2_contact;
+}
+
+/** آیون — معرفی و رزرو نسخهٔ اولیه */
+$hesabix2_ion = get_template_directory() . '/inc/ion.php';
+if ( is_readable( $hesabix2_ion ) ) {
+	require_once $hesabix2_ion;
+}
+
+/** کاتالوگ‌های HTML */
+$hesabix2_catalog = get_template_directory() . '/inc/catalog.php';
+if ( is_readable( $hesabix2_catalog ) ) {
+	require_once $hesabix2_catalog;
 }
 
 /** دانشنامه MediaWiki */

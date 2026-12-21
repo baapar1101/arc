@@ -43,7 +43,7 @@ from app.services.system_settings_service import (
 	get_notification_sms_pricing,
 	set_notification_sms_pricing,
 )
-from app.services.providers.telegram_provider import TelegramProvider
+from app.services.providers.telegram_provider import TelegramProvider, webhook_uses_intermediary
 from app.services.providers.bale_provider import BaleProvider
 
 logger = structlog.get_logger()
@@ -157,6 +157,8 @@ class NotificationsConfigPayload(BaseModel):
 	telegram_proxy_enabled: bool | None = None
 	telegram_proxy_base_url: str | None = None
 	telegram_proxy_api_key: str | None = None
+	telegram_outbound_mode: str | None = None
+	telegram_local_proxy_url: str | None = None
 	inapp_read_retention_enabled: bool | None = None
 	inapp_read_retention_days: int | None = None
 
@@ -341,6 +343,8 @@ def put_notifications_settings_endpoint(
 		telegram_proxy_enabled=fields.get("telegram_proxy_enabled"),
 		telegram_proxy_base_url=fields.get("telegram_proxy_base_url"),
 		telegram_proxy_api_key=fields.get("telegram_proxy_api_key"),
+		telegram_outbound_mode=fields.get("telegram_outbound_mode"),
+		telegram_local_proxy_url=fields.get("telegram_local_proxy_url"),
 		inapp_read_retention_enabled=fields.get("inapp_read_retention_enabled"),
 		inapp_read_retention_days=fields.get("inapp_read_retention_days"),
 	)
@@ -384,15 +388,16 @@ def register_telegram_webhook_endpoint(
 		raise ApiError("TELEGRAM_WEBHOOK_SECRET_MISSING", "TELEGRAM_WEBHOOK_SECRET_MISSING", http_status=400)
 
 	proxy_cfg = cfg.get("telegram_proxy") or {}
-	proxy_enabled = bool(proxy_cfg.get("enabled") and proxy_cfg.get("base_url"))
+	use_intermediary_webhook = webhook_uses_intermediary(proxy_cfg)
 	
 	logger.info("telegram_webhook_register_config", 
-		proxy_enabled=proxy_enabled,
+		outbound_mode=proxy_cfg.get("mode"),
+		intermediary_webhook=use_intermediary_webhook,
 		proxy_base_url=proxy_cfg.get("base_url"),
 		has_secret_header=bool(cfg.get("telegram_secret_header"))
 	)
 
-	if proxy_enabled:
+	if use_intermediary_webhook:
 		base_url = str(proxy_cfg.get("base_url")).rstrip("/")
 		webhook_url = f"{base_url}/telegram/webhook"
 		logger.info("telegram_webhook_url_proxy_mode", webhook_url=webhook_url, proxy_base_url=base_url)
@@ -419,9 +424,9 @@ def register_telegram_webhook_endpoint(
 			)
 		logger.info("telegram_webhook_url_direct_mode", webhook_url=webhook_url)
 
-	logger.info("telegram_webhook_register_calling", webhook_url=webhook_url, proxy_enabled=proxy_enabled)
+	logger.info("telegram_webhook_register_calling", webhook_url=webhook_url, outbound_mode=proxy_cfg.get("mode"))
 	
-	provider = TelegramProvider(bot_token=bot_token, proxy_config=proxy_cfg if proxy_enabled else None)
+	provider = TelegramProvider(bot_token=bot_token, proxy_config=proxy_cfg)
 	ok, description = provider.set_webhook(
 		url=webhook_url,
 		secret_token=cfg.get("telegram_secret_header"),
@@ -429,21 +434,15 @@ def register_telegram_webhook_endpoint(
 	
 	if ok:
 		logger.info("telegram_webhook_register_success", webhook_url=webhook_url)
-		cmd_ok = provider.set_my_commands(
-			[
-				{"command": "menu", "description": "منوی اصلی"},
-				{"command": "crmchat", "description": "چت وب CRM (اپراتور ویجت)"},
-				{"command": "bizpick", "description": "فهرست انتخاب کسب‌وکار"},
-				{"command": "crmhelp", "description": "راهنما و دکمه\u200cهای چت وب"},
-				{"command": "help", "description": "راهنمای ربات"},
-			]
-		)
+		from app.services.messenger_bot_ux import register_messenger_bot_commands
+
+		cmd_ok = register_messenger_bot_commands(provider)
 		logger.info("telegram_bot_commands_registered", ok=cmd_ok)
 	else:
 		logger.error("telegram_webhook_register_failed", 
 			webhook_url=webhook_url,
 			error=description,
-			proxy_enabled=proxy_enabled
+			intermediary_webhook=use_intermediary_webhook
 		)
 	
 	data = {
@@ -493,6 +492,11 @@ def register_bale_webhook_endpoint(
 
 	provider = BaleProvider(bot_token=bot_token)
 	ok, description = provider.set_webhook(url=webhook_url)
+	if ok:
+		from app.services.messenger_bot_ux import register_messenger_bot_commands
+
+		cmd_ok = register_messenger_bot_commands(provider)
+		logger.info("bale_bot_commands_registered", ok=cmd_ok)
 
 	data = {
 		"ok": ok,
@@ -520,11 +524,29 @@ class SystemConfigurationPayload(BaseModel):
 	)
 	enable_registration: bool | None = None
 	enable_email_verification: bool | None = None
+	show_unverified_contact_reminder: bool | None = Field(
+		default=None,
+		description="اگر True باشد کاربر تأییدنشده ایمیل یا موبایل در حساب کاربری و پنل کسب‌وکار پیام یادآوری می‌بیند",
+	)
+	show_messenger_link_prompt: bool | None = Field(
+		default=None,
+		description="اگر True باشد کاربری که به تلگرام و بله وصل نیست هنگام باز شدن برنامه دیالوگ اتصال می‌بیند",
+	)
 	enable_maintenance_mode: bool | None = None
 	support_tickets_enabled: bool | None = Field(
 		default=None,
 		description="اگر False باشد ثبت/view تیکت برای کاربران عادی قطع می‌شود؛ اپراتور همچنان دسترسی دارد",
 	)
+	support_ticket_auto_reply_enabled: bool | None = Field(
+		default=None,
+		description="پاسخ خودکار تیکت با پرووایدر انتخاب‌شده",
+	)
+	support_ticket_reply_source: str | None = Field(
+		default=None,
+		description="active | openai | anthropic | local | custom | grok_build",
+		max_length=32,
+	)
+	support_ticket_reply_model: str | None = Field(default=None, max_length=100)
 	support_tickets_disabled_message: str | None = Field(
 		default=None,
 		description="متن دلخواه مدیر؛ در صورت خالی نمایش پیش‌فرض در خطا و عمومی برای کاربر",
@@ -625,8 +647,13 @@ def set_system_configuration_endpoint(
 		default_timezone=payload.default_timezone,
 		enable_registration=payload.enable_registration,
 		enable_email_verification=payload.enable_email_verification,
+		show_unverified_contact_reminder=payload.show_unverified_contact_reminder,
+		show_messenger_link_prompt=payload.show_messenger_link_prompt,
 		enable_maintenance_mode=payload.enable_maintenance_mode,
 		support_tickets_enabled=payload.support_tickets_enabled,
+		support_ticket_auto_reply_enabled=payload.support_ticket_auto_reply_enabled,
+		support_ticket_reply_source=payload.support_ticket_reply_source,
+		support_ticket_reply_model=payload.support_ticket_reply_model,
 		support_tickets_disabled_message=payload.support_tickets_disabled_message,
 		legacy_api_import_enabled=payload.legacy_api_import_enabled,
 		legacy_api_import_disabled_message=payload.legacy_api_import_disabled_message,
@@ -685,6 +712,44 @@ def set_system_configuration_endpoint(
 		client_ip=client_ip_from_request(request),
 	)
 	return success_response(data, request, message="SYSTEM_CONFIGURATION_UPDATED")
+
+
+class SupportAutoReplyTestPayload(BaseModel):
+	support_ticket_reply_source: str | None = Field(default=None, max_length=32)
+	support_ticket_reply_model: str | None = Field(default=None, max_length=100)
+
+
+@router.post(
+	"/support-auto-reply/test",
+	summary="آزمایش پاسخ خودکار تیکت بدون نوشتن در تیکت",
+)
+def test_support_auto_reply_endpoint(
+	payload: SupportAutoReplyTestPayload,
+	request: Request,
+	db: Session = Depends(get_db),
+	ctx: AuthContext = Depends(get_current_user),
+) -> dict:
+	if not ctx.has_app_permission("system_settings"):
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
+	from app.services.support.ticket_auto_reply_service import TicketAutoReplyService
+
+	try:
+		text = TicketAutoReplyService(db).test_reply(
+			source=payload.support_ticket_reply_source,
+			model=payload.support_ticket_reply_model,
+		)
+	except Exception as exc:
+		raise ApiError(
+			"TICKET_REPLY_TEST_FAILED",
+			str(exc)[:500] or "TICKET_REPLY_TEST_FAILED",
+			http_status=400,
+		) from exc
+	preview = (text or "").strip()
+	return success_response(
+		{"success": True, "preview": preview[:500]},
+		request,
+		message="CONNECTION_OK",
+	)
 
 
 @router.get(

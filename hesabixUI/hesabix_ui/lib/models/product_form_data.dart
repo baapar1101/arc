@@ -83,6 +83,9 @@ class ProductFormData {
   /// انتشار در API عمومی کاتالوگ (شبکهٔ تأمین کالا)
   bool isPublicCatalog;
 
+  /// اگر false باشد کالا به فروشگاه ووکامرس ارسال/به‌روز نمی‌شود.
+  bool woocommerceSyncEnabled;
+
   // پروفایل شبکهٔ تأمین
   String? catalogShortDescription;
   String? catalogExpertReview;
@@ -144,6 +147,7 @@ class ProductFormData {
     this.imageUrl,
     this.defaultWarehouseId,
     this.isPublicCatalog = false,
+    this.woocommerceSyncEnabled = true,
     this.catalogShortDescription,
     this.catalogExpertReview,
     List<CatalogSpecificationItem>? catalogSpecifications,
@@ -207,6 +211,7 @@ class ProductFormData {
     Object? imageUrl = _kProductFormFieldUnset,
     Object? defaultWarehouseId = _kProductFormFieldUnset,
     bool? isPublicCatalog,
+    bool? woocommerceSyncEnabled,
     Object? catalogShortDescription = _kProductFormFieldUnset,
     Object? catalogExpertReview = _kProductFormFieldUnset,
     Object? catalogSpecifications = _kProductFormFieldUnset,
@@ -269,6 +274,7 @@ class ProductFormData {
       imageUrl: _nullableCopyField<String>(imageUrl, this.imageUrl),
       defaultWarehouseId: _nullableCopyField<int>(defaultWarehouseId, this.defaultWarehouseId),
       isPublicCatalog: isPublicCatalog ?? this.isPublicCatalog,
+      woocommerceSyncEnabled: woocommerceSyncEnabled ?? this.woocommerceSyncEnabled,
       catalogShortDescription: _nullableCopyField<String>(catalogShortDescription, this.catalogShortDescription),
       catalogExpertReview: _nullableCopyField<String>(catalogExpertReview, this.catalogExpertReview),
       catalogSpecifications: identical(catalogSpecifications, _kProductFormFieldUnset)
@@ -348,6 +354,7 @@ class ProductFormData {
       'image_file_id': imageFileId,
       'default_warehouse_id': defaultWarehouseId,
       'is_public_catalog': isPublicCatalog,
+      'woocommerce_sync_enabled': woocommerceSyncEnabled,
       'catalog_short_description': catalogShortDescription?.trim().isEmpty == true
           ? null
           : catalogShortDescription?.trim(),
@@ -441,6 +448,7 @@ class ProductFormData {
       imageUrl: product['image_url']?.toString(),
       defaultWarehouseId: _parseInt(product['default_warehouse_id']),
       isPublicCatalog: product['is_public_catalog'] == true,
+      woocommerceSyncEnabled: product['woocommerce_sync_enabled'] != false,
       catalogShortDescription: product['catalog_short_description']?.toString(),
       catalogExpertReview: product['catalog_expert_review']?.toString(),
       catalogSpecifications: _parseCatalogSpecifications(product['catalog_specifications']),

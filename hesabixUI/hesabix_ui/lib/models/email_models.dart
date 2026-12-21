@@ -12,6 +12,25 @@ class EmailConfig {
   final String fromName;
   final bool isActive;
   final bool isDefault;
+  final String purpose;
+  final String? imapHost;
+  final int? imapPort;
+  final String? imapUsername;
+  final bool imapPasswordSet;
+  final bool imapUseSsl;
+  final String imapFolder;
+  final String imapSentFolder;
+  final bool verifyTls;
+  final bool supportEnabled;
+  final int? supportCategoryId;
+  final int? supportPriorityId;
+  final String? skipLocalparts;
+  final String? skipAddresses;
+  final int maxAutoRepliesPerThread;
+  final int maxInboundPerSenderDay;
+  final int pollSeconds;
+  final DateTime? lastPollAt;
+  final String? lastPollError;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -27,6 +46,25 @@ class EmailConfig {
     required this.fromName,
     required this.isActive,
     required this.isDefault,
+    this.purpose = 'transactional',
+    this.imapHost,
+    this.imapPort,
+    this.imapUsername,
+    this.imapPasswordSet = false,
+    this.imapUseSsl = true,
+    this.imapFolder = 'INBOX',
+    this.imapSentFolder = 'Sent',
+    this.verifyTls = true,
+    this.supportEnabled = false,
+    this.supportCategoryId,
+    this.supportPriorityId,
+    this.skipLocalparts,
+    this.skipAddresses,
+    this.maxAutoRepliesPerThread = 3,
+    this.maxInboundPerSenderDay = 10,
+    this.pollSeconds = 60,
+    this.lastPollAt,
+    this.lastPollError,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -44,6 +82,39 @@ class EmailConfig {
       fromName: json['from_name'] as String,
       isActive: json['is_active'] as bool,
       isDefault: json['is_default'] as bool? ?? false,
+      purpose: (json['purpose'] as String?)?.trim().isNotEmpty == true
+          ? json['purpose'] as String
+          : 'transactional',
+      imapHost: json['imap_host'] as String?,
+      imapPort: json['imap_port'] is int ? json['imap_port'] as int : int.tryParse('${json['imap_port'] ?? ''}'),
+      imapUsername: json['imap_username'] as String?,
+      imapPasswordSet: json['imap_password_set'] == true,
+      imapUseSsl: json['imap_use_ssl'] as bool? ?? true,
+      imapFolder: (json['imap_folder'] as String?)?.trim().isNotEmpty == true
+          ? json['imap_folder'] as String
+          : 'INBOX',
+      imapSentFolder: (json['imap_sent_folder'] as String?)?.trim().isNotEmpty == true
+          ? json['imap_sent_folder'] as String
+          : 'Sent',
+      verifyTls: json['verify_tls'] as bool? ?? true,
+      supportEnabled: json['support_enabled'] == true,
+      supportCategoryId: json['support_category_id'] is int ? json['support_category_id'] as int : int.tryParse('${json['support_category_id'] ?? ''}'),
+      supportPriorityId: json['support_priority_id'] is int ? json['support_priority_id'] as int : int.tryParse('${json['support_priority_id'] ?? ''}'),
+      skipLocalparts: json['skip_localparts'] as String?,
+      skipAddresses: json['skip_addresses'] as String?,
+      maxAutoRepliesPerThread: json['max_auto_replies_per_thread'] is int
+          ? json['max_auto_replies_per_thread'] as int
+          : int.tryParse('${json['max_auto_replies_per_thread'] ?? ''}') ?? 3,
+      maxInboundPerSenderDay: json['max_inbound_per_sender_day'] is int
+          ? json['max_inbound_per_sender_day'] as int
+          : int.tryParse('${json['max_inbound_per_sender_day'] ?? ''}') ?? 10,
+      pollSeconds: json['poll_seconds'] is int
+          ? json['poll_seconds'] as int
+          : int.tryParse('${json['poll_seconds'] ?? ''}') ?? 60,
+      lastPollAt: json['last_poll_at'] != null || json['last_poll_at_raw'] != null
+          ? _parseDateTime(json['last_poll_at'] ?? json['last_poll_at_raw'])
+          : null,
+      lastPollError: json['last_poll_error'] as String?,
       createdAt: _parseDateTime(json['created_at'] ?? json['created_at_raw']),
       updatedAt: _parseDateTime(json['updated_at'] ?? json['updated_at_raw']),
     );
@@ -147,41 +218,17 @@ class EmailConfig {
       'from_name': fromName,
       'is_active': isActive,
       'is_default': isDefault,
+      'purpose': purpose,
+      'imap_host': imapHost,
+      'imap_port': imapPort,
+      'imap_username': imapUsername,
+      'imap_use_ssl': imapUseSsl,
+      'imap_folder': imapFolder,
+      'support_enabled': supportEnabled,
+      'poll_seconds': pollSeconds,
       'created_at': createdAt.toIso8601String(),
       'updated_at': updatedAt.toIso8601String(),
     };
-  }
-
-  EmailConfig copyWith({
-    int? id,
-    String? name,
-    String? smtpHost,
-    int? smtpPort,
-    String? smtpUsername,
-    bool? useTls,
-    bool? useSsl,
-    String? fromEmail,
-    String? fromName,
-    bool? isActive,
-    bool? isDefault,
-    DateTime? createdAt,
-    DateTime? updatedAt,
-  }) {
-    return EmailConfig(
-      id: id ?? this.id,
-      name: name ?? this.name,
-      smtpHost: smtpHost ?? this.smtpHost,
-      smtpPort: smtpPort ?? this.smtpPort,
-      smtpUsername: smtpUsername ?? this.smtpUsername,
-      useTls: useTls ?? this.useTls,
-      useSsl: useSsl ?? this.useSsl,
-      fromEmail: fromEmail ?? this.fromEmail,
-      fromName: fromName ?? this.fromName,
-      isActive: isActive ?? this.isActive,
-      isDefault: isDefault ?? this.isDefault,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-    );
   }
 }
 
@@ -196,6 +243,20 @@ class CreateEmailConfigRequest {
   final String fromEmail;
   final String fromName;
   final bool isActive;
+  final String purpose;
+  final String? imapHost;
+  final int? imapPort;
+  final String? imapUsername;
+  final String? imapPassword;
+  final bool imapUseSsl;
+  final String imapFolder;
+  final bool verifyTls;
+  final bool supportEnabled;
+  final String? skipLocalparts;
+  final String? skipAddresses;
+  final int maxAutoRepliesPerThread;
+  final int maxInboundPerSenderDay;
+  final int pollSeconds;
 
   CreateEmailConfigRequest({
     required this.name,
@@ -208,6 +269,20 @@ class CreateEmailConfigRequest {
     required this.fromEmail,
     required this.fromName,
     this.isActive = true,
+    this.purpose = 'transactional',
+    this.imapHost,
+    this.imapPort,
+    this.imapUsername,
+    this.imapPassword,
+    this.imapUseSsl = true,
+    this.imapFolder = 'INBOX',
+    this.verifyTls = true,
+    this.supportEnabled = false,
+    this.skipLocalparts,
+    this.skipAddresses,
+    this.maxAutoRepliesPerThread = 3,
+    this.maxInboundPerSenderDay = 10,
+    this.pollSeconds = 60,
   });
 
   Map<String, dynamic> toJson() {
@@ -222,6 +297,20 @@ class CreateEmailConfigRequest {
       'from_email': fromEmail,
       'from_name': fromName,
       'is_active': isActive,
+      'purpose': purpose,
+      'imap_host': imapHost,
+      'imap_port': imapPort,
+      'imap_username': imapUsername,
+      'imap_password': imapPassword,
+      'imap_use_ssl': imapUseSsl,
+      'imap_folder': imapFolder,
+      'verify_tls': verifyTls,
+      'support_enabled': supportEnabled,
+      'skip_localparts': skipLocalparts,
+      'skip_addresses': skipAddresses,
+      'max_auto_replies_per_thread': maxAutoRepliesPerThread,
+      'max_inbound_per_sender_day': maxInboundPerSenderDay,
+      'poll_seconds': pollSeconds,
     };
   }
 }
@@ -237,6 +326,20 @@ class UpdateEmailConfigRequest {
   final String? fromEmail;
   final String? fromName;
   final bool? isActive;
+  final String? purpose;
+  final String? imapHost;
+  final int? imapPort;
+  final String? imapUsername;
+  final String? imapPassword;
+  final bool? imapUseSsl;
+  final String? imapFolder;
+  final bool? verifyTls;
+  final bool? supportEnabled;
+  final String? skipLocalparts;
+  final String? skipAddresses;
+  final int? maxAutoRepliesPerThread;
+  final int? maxInboundPerSenderDay;
+  final int? pollSeconds;
 
   UpdateEmailConfigRequest({
     this.name,
@@ -249,6 +352,20 @@ class UpdateEmailConfigRequest {
     this.fromEmail,
     this.fromName,
     this.isActive,
+    this.purpose,
+    this.imapHost,
+    this.imapPort,
+    this.imapUsername,
+    this.imapPassword,
+    this.imapUseSsl,
+    this.imapFolder,
+    this.verifyTls,
+    this.supportEnabled,
+    this.skipLocalparts,
+    this.skipAddresses,
+    this.maxAutoRepliesPerThread,
+    this.maxInboundPerSenderDay,
+    this.pollSeconds,
   });
 
   Map<String, dynamic> toJson() {
@@ -257,12 +374,26 @@ class UpdateEmailConfigRequest {
     if (smtpHost != null) json['smtp_host'] = smtpHost;
     if (smtpPort != null) json['smtp_port'] = smtpPort;
     if (smtpUsername != null) json['smtp_username'] = smtpUsername;
-    if (smtpPassword != null) json['smtp_password'] = smtpPassword;
+    if (smtpPassword != null && smtpPassword!.isNotEmpty) json['smtp_password'] = smtpPassword;
     if (useTls != null) json['use_tls'] = useTls;
     if (useSsl != null) json['use_ssl'] = useSsl;
     if (fromEmail != null) json['from_email'] = fromEmail;
     if (fromName != null) json['from_name'] = fromName;
     if (isActive != null) json['is_active'] = isActive;
+    if (purpose != null) json['purpose'] = purpose;
+    if (imapHost != null) json['imap_host'] = imapHost;
+    if (imapPort != null) json['imap_port'] = imapPort;
+    if (imapUsername != null) json['imap_username'] = imapUsername;
+    if (imapPassword != null && imapPassword!.isNotEmpty) json['imap_password'] = imapPassword;
+    if (imapUseSsl != null) json['imap_use_ssl'] = imapUseSsl;
+    if (imapFolder != null) json['imap_folder'] = imapFolder;
+    if (verifyTls != null) json['verify_tls'] = verifyTls;
+    if (supportEnabled != null) json['support_enabled'] = supportEnabled;
+    if (skipLocalparts != null) json['skip_localparts'] = skipLocalparts;
+    if (skipAddresses != null) json['skip_addresses'] = skipAddresses;
+    if (maxAutoRepliesPerThread != null) json['max_auto_replies_per_thread'] = maxAutoRepliesPerThread;
+    if (maxInboundPerSenderDay != null) json['max_inbound_per_sender_day'] = maxInboundPerSenderDay;
+    if (pollSeconds != null) json['poll_seconds'] = pollSeconds;
     return json;
   }
 }
@@ -348,6 +479,46 @@ class SendEmailResponse {
     return SendEmailResponse(
       success: json['success'] as bool? ?? true,
       message: json['message'] as String? ?? '',
+    );
+  }
+}
+
+class SupportEmailActivityItem {
+  final int id;
+  final int? threadId;
+  final String direction;
+  final String fromEmail;
+  final String toEmail;
+  final String subject;
+  final String processStatus;
+  final String? skipReason;
+  final DateTime? createdAt;
+
+  SupportEmailActivityItem({
+    required this.id,
+    this.threadId,
+    required this.direction,
+    required this.fromEmail,
+    required this.toEmail,
+    required this.subject,
+    required this.processStatus,
+    this.skipReason,
+    this.createdAt,
+  });
+
+  factory SupportEmailActivityItem.fromJson(Map<String, dynamic> json) {
+    return SupportEmailActivityItem(
+      id: json['id'] as int,
+      threadId: json['thread_id'] is int ? json['thread_id'] as int : int.tryParse('${json['thread_id'] ?? ''}'),
+      direction: (json['direction'] as String?) ?? '',
+      fromEmail: (json['from_email'] as String?) ?? '',
+      toEmail: (json['to_email'] as String?) ?? '',
+      subject: (json['subject'] as String?) ?? '',
+      processStatus: (json['process_status'] as String?) ?? '',
+      skipReason: json['skip_reason'] as String?,
+      createdAt: json['created_at'] != null || json['created_at_raw'] != null
+          ? EmailConfig._parseDateTime(json['created_at'] ?? json['created_at_raw'])
+          : null,
     );
   }
 }

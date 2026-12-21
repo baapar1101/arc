@@ -31,6 +31,9 @@ class ApiClientOptions {
 }
 
 class ApiClient {
+  /// Opt out when the request contains authored text that must round-trip exactly.
+  static const preserveRequestText = 'preserveRequestText';
+
   final Dio _dio;
   static Locale? _currentLocale;
   static AuthStore? _authStore;
@@ -188,7 +191,7 @@ class ApiClient {
           } catch (_) {
             // ignore header injection failures
           }
-          if (options.data != null) {
+          if (options.data != null && options.extra[preserveRequestText] != true) {
             options.data = _normalizeRequestData(options.data);
           }
           if (options.queryParameters.isNotEmpty) {

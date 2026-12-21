@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 import re
-from typing import AbstractSet, Iterable, List, Optional, Sequence, Set, Union
+from typing import AbstractSet, Any, Iterable, List, Optional, Sequence, Set, Union
 
 from app.services.ai.ai_constants import (
     MAX_TOOLS_AUTONOMOUS,
@@ -135,6 +135,27 @@ def query_needs_knowledge(user_query: Optional[str]) -> bool:
     ):
         return True
     return len(q) >= 56
+
+
+def message_content_text(content: Any) -> str:
+    """متن قابل‌جستجو از content رشته‌ای یا بلوک‌های چندرسانه‌ای (عکس+متن)."""
+    if isinstance(content, str):
+        return content.strip()
+    if isinstance(content, list):
+        parts: list[str] = []
+        for item in content:
+            if isinstance(item, str):
+                text = item.strip()
+            elif isinstance(item, dict):
+                text = str(item.get("text") or "").strip()
+            else:
+                text = ""
+            if text:
+                parts.append(text)
+        return " ".join(parts).strip()
+    if content is None:
+        return ""
+    return str(content).strip()
 
 
 def matched_query_categories(user_query: Optional[str]) -> Set[str]:
@@ -272,7 +293,7 @@ def ranking_intent_domains(
         for msg in reversed(history_messages[-8:]):
             if msg.get("role") != "user":
                 continue
-            content = msg.get("content") or ""
+            content = message_content_text(msg.get("content"))
             if len(content) < 10:
                 continue
             prev = matched_query_categories(content) - _RANKING_WEAK_DOMAINS
@@ -334,7 +355,7 @@ def query_expects_tool_use(
         for msg in reversed(history_messages[-8:]):
             if msg.get("role") != "user":
                 continue
-            prior = (msg.get("content") or "").strip()
+            prior = message_content_text(msg.get("content"))
             if len(prior) < 8:
                 continue
             if query_targets_tool_domain(prior):
@@ -372,7 +393,7 @@ def detect_categories_from_history(
     for msg in reversed(history_messages[-8:]):
         if msg.get("role") != "user":
             continue
-        content = msg.get("content") or ""
+        content = message_content_text(msg.get("content"))
         if len(content) < 10:
             continue
         prev_cats = detect_categories(content)

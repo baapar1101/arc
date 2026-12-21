@@ -48,6 +48,20 @@ class AdminSystemSettingsService {
     return Map<String, dynamic>.from(res.data?['data'] as Map? ?? const {});
   }
 
+  Future<Map<String, dynamic>> testSupportAutoReply({
+    String? source,
+    String? model,
+  }) async {
+    final res = await _api.post<Map<String, dynamic>>(
+      '/api/v1/admin/system-settings/support-auto-reply/test',
+      data: {
+        if (source != null) 'support_ticket_reply_source': source,
+        if (model != null) 'support_ticket_reply_model': model,
+      },
+    );
+    return Map<String, dynamic>.from(res.data?['data'] as Map? ?? const {});
+  }
+
   Future<Map<String, dynamic>> updateSystemConfiguration(Map<String, dynamic> data) async {
     final res = await _api.put<Map<String, dynamic>>('/api/v1/admin/system-settings/configuration', data: data);
     return Map<String, dynamic>.from(res.data?['data'] as Map? ?? const {});

@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import json
 import uuid
-from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
+from datetime import datetime, timedelta
+from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 from app.services.ai.ai_tool_index import get_tool_index
 from app.services.ai.ai_tool_keys import TOOL_LABELS_FA
@@ -244,6 +245,100 @@ def extract_pending_approval_ops(function_results: Any) -> List[Dict[str, Any]]:
         if payload:
             ops.append(payload)
     return dedupe_pending_approval_ops(ops)
+
+
+STALE_APPROVAL_MAX_AGE = timedelta(hours=2)
+STALE_APPROVAL_STOP_REASON = "stale_approval"
+APPROVAL_LOOKUP_STATUS_OK = "ok"
+APPROVAL_LOOKUP_STATUS_MISSING = "missing"
+APPROVAL_LOOKUP_STATUS_STALE = "stale"
+
+
+def _history_role(msg: Any) -> str:
+    if isinstance(msg, dict):
+        role = msg.get("role")
+    else:
+        role = getattr(msg, "role", None)
+        if not isinstance(role, str):
+            role = getattr(role, "value", str(role or ""))
+    return str(role or "").lower()
+
+
+def _history_function_results(msg: Any) -> Any:
+    if isinstance(msg, dict):
+        raw = msg.get("function_results")
+    else:
+        raw = getattr(msg, "function_results", None)
+    if isinstance(raw, str):
+        try:
+            return json.loads(raw)
+        except (TypeError, ValueError, json.JSONDecodeError):
+            return None
+    return raw
+
+
+def _history_created_at(msg: Any) -> Optional[datetime]:
+    raw = None
+    if isinstance(msg, dict):
+        raw = msg.get("created_at") or msg.get("updated_at")
+    else:
+        raw = getattr(msg, "created_at", None) or getattr(msg, "updated_at", None)
+    if isinstance(raw, datetime):
+        return raw.replace(tzinfo=None) if raw.tzinfo is not None else raw
+    if isinstance(raw, str) and raw.strip():
+        try:
+            parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        except ValueError:
+            return None
+        return parsed.replace(tzinfo=None) if parsed.tzinfo is not None else parsed
+    return None
+
+
+def is_stale_approval_timestamp(
+    ts: Optional[datetime],
+    *,
+    now: Optional[datetime] = None,
+    max_age: timedelta = STALE_APPROVAL_MAX_AGE,
+) -> bool:
+    if ts is None:
+        return True
+    if ts.tzinfo is not None:
+        ts = ts.replace(tzinfo=None)
+    current = now or datetime.utcnow()
+    if current.tzinfo is not None:
+        current = current.replace(tzinfo=None)
+    return (current - ts) > max_age
+
+
+def pending_approvals_from_history(
+    messages: Sequence[Any] | None,
+    *,
+    now: Optional[datetime] = None,
+    max_age: timedelta = STALE_APPROVAL_MAX_AGE,
+) -> Tuple[List[Dict[str, Any]], str]:
+    """جدیدترین pause تأیید؛ پاسخ بعدی آن را باطل می‌کند و پیام کهنه stale است."""
+    try:
+        seen_assistants = 0
+        for msg in reversed(list(messages or [])):
+            if _history_role(msg) != "assistant":
+                continue
+            seen_assistants += 1
+            results = _history_function_results(msg)
+            ops = extract_pending_approval_ops(results)
+            flagged = function_results_await_approval(results)
+            if ops or flagged:
+                if not ops or is_stale_approval_timestamp(
+                    _history_created_at(msg), now=now, max_age=max_age
+                ):
+                    return ops, APPROVAL_LOOKUP_STATUS_STALE
+                return ops, APPROVAL_LOOKUP_STATUS_OK
+            if results:
+                return [], APPROVAL_LOOKUP_STATUS_MISSING
+            if seen_assistants >= 8:
+                break
+    except Exception:
+        return [], APPROVAL_LOOKUP_STATUS_STALE
+    return [], APPROVAL_LOOKUP_STATUS_MISSING
 
 
 def dedupe_pending_approval_ops(ops: List[Dict[str, Any]]) -> List[Dict[str, Any]]:

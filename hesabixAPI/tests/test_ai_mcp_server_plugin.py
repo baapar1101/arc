@@ -243,6 +243,9 @@ def test_in_app_chat_is_not_gated_by_mcp_plugin():
 	assert "ai_mcp_server" not in chat
 	telegram = (api_root / "app" / "services" / "telegram_ai_chat_service.py").read_text(encoding="utf-8")
 	assert "ai_mcp_plugin_dependency" not in telegram
+	bale = (api_root / "adapters" / "api" / "v1" / "integrations" / "bale.py").read_text(encoding="utf-8")
+	assert "ai_mcp_plugin_dependency" not in bale
+	assert "handle_bale_message" in bale
 
 
 def test_plugin_error_codes_are_translated():

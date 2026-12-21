@@ -44,11 +44,21 @@ def attach_support_subscription(data: Dict[str, Any], db: Session, user_id: Opti
         data["is_priority_subscriber"] = False
 
 
+def attach_business_access(data: Dict[str, Any], db: Session, ticket: Ticket) -> None:
+    try:
+        from app.services.support.ticket_business_grant_service import TicketBusinessGrantService
+
+        data["business_access"] = TicketBusinessGrantService(db).describe(ticket, include_candidates=True)
+    except Exception:
+        data["business_access"] = None
+
+
 def ticket_response_dict(ticket: Ticket, db: Session) -> dict:
     """Full ticket payload (ORM relations + engagement fields)."""
     data = TicketResponse.from_orm(ticket).dict()
     data.update(engagement_fields(db, ticket))
     attach_support_subscription(data, db, ticket.user_id)
+    attach_business_access(data, db, ticket)
     return data
 
 
@@ -63,6 +73,9 @@ def ticket_to_dict(ticket: Ticket, db: Session) -> dict:
         "status_id": ticket.status_id,
         "assigned_operator_id": ticket.assigned_operator_id,
         "is_internal": ticket.is_internal,
+        "human_requested": bool(getattr(ticket, "human_requested", False)),
+        "source": getattr(ticket, "source", None) or "app",
+        "email_thread_id": getattr(ticket, "email_thread_id", None),
         "closed_at": ticket.closed_at,
         "created_at": ticket.created_at,
         "updated_at": ticket.updated_at,
@@ -112,6 +125,7 @@ def ticket_to_dict(ticket: Ticket, db: Session) -> dict:
             "email": ticket.user.email,
         }
     attach_support_subscription(data, db, ticket.user_id)
+    attach_business_access(data, db, ticket)
     if ticket.assigned_operator:
         data["assigned_operator"] = {
             "id": ticket.assigned_operator.id,

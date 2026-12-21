@@ -41,6 +41,29 @@ SKILL_LIST = mcp_schema(
     }
 )
 PKG_ID = mcp_schema({"package_id": {"type": "integer", "minimum": 1}}, ["package_id"])
+SKILL_SEARCH = mcp_schema(
+    {
+        "query": {"type": "string", "maxLength": 120},
+        "take": {"type": "integer", "minimum": 1, "maximum": 50},
+    }
+)
+SKILL_LOAD = mcp_schema(
+    {
+        "skill_slug": {"type": "string", "minLength": 2, "maxLength": 80},
+        "package_id": {"type": "integer", "minimum": 1},
+    }
+)
+NATIVE_UPDATE = mcp_schema(
+    {
+        "package_id": {"type": "integer", "minimum": 1},
+        "skill_slug": {"type": "string", "minLength": 2, "maxLength": 80},
+        "title": {"type": "string", "minLength": 1, "maxLength": 160},
+        "description": {"type": "string", "minLength": 1, "maxLength": 2000},
+        "skill_body": {"type": "string", "minLength": 1, "maxLength": 200000},
+        "allowed_tool_names": {"type": "array", "maxItems": 80, "items": {"type": "string"}},
+        "tags": {"type": "array", "maxItems": 12, "items": {"type": "string"}},
+    }
+)
 ANTHROPIC = mcp_schema({"anthropic_skill_id": {"type": "string", "minLength": 1, "maxLength": 80}}, ["anthropic_skill_id"])
 NATIVE = mcp_schema(
     {
@@ -353,17 +376,37 @@ def list_owned_ai_skills_handler(args, context):
 
 
 def install_ai_skill_handler(args, context):
-    from app.services.ai.ai_skill_service import install_package, install_to_dict
+    from app.services.ai.ai_skill_service import (
+        _business_has_purchased,
+        install_package,
+        install_to_dict,
+    )
+    from adapters.db.models.ai_skill import AISkillPackage
+    from decimal import Decimal
+
+    db = mcp_db(context)
+    business_id = mcp_bid(context)
+    package_id = int(args["package_id"])
+    pkg = db.get(AISkillPackage, package_id)
+    if not pkg:
+        raise ValueError("SKILL_PACKAGE_NOT_FOUND")
+    price = Decimal(str(pkg.price_amount or 0))
+    if (
+        price > 0
+        and pkg.owner_business_id != business_id
+        and not _business_has_purchased(db, business_id, package_id)
+    ):
+        raise ValueError("SKILL_PURCHASE_REQUIRED")
 
     inst = mcp_run(
         install_package,
-        mcp_db(context),
-        business_id=mcp_bid(context),
+        db,
+        business_id=business_id,
         user_id=mcp_uid(context),
-        package_id=int(args["package_id"]),
+        package_id=package_id,
     )
     mcp_commit(context)
-    return mcp_jsonable(install_to_dict(inst, db=mcp_db(context)))
+    return mcp_jsonable(install_to_dict(inst, db=db))
 
 
 def install_anthropic_ai_skill_handler(args, context):
@@ -380,11 +423,47 @@ def install_anthropic_ai_skill_handler(args, context):
     return mcp_jsonable(install_to_dict(inst, db=mcp_db(context)))
 
 
-def create_native_ai_skill_handler(args, context):
-    from app.services.ai.ai_skill_service import create_native_skill, package_to_dict
+def search_ai_skills_handler(args, context):
+    from app.services.ai.ai_skill_service import search_skills_for_business
 
-    pkg = mcp_run(
-        create_native_skill,
+    rows = mcp_run(
+        search_skills_for_business,
+        mcp_db(context),
+        mcp_bid(context),
+        query=args.get("query"),
+        take=int(args.get("take") or 20),
+    )
+    return mcp_jsonable({"items": rows, "total": len(rows)})
+
+
+def load_ai_skill_handler(args, context):
+    from app.services.ai.ai_skill_runtime import (
+        MAX_ACTIVATED_BODY_CHARS,
+        record_turn_skill_activation,
+    )
+    from app.services.ai.ai_skill_service import load_skill_for_business
+
+    loaded = mcp_run(
+        load_skill_for_business,
+        mcp_db(context),
+        mcp_bid(context),
+        package_id=args.get("package_id"),
+        skill_slug=args.get("skill_slug"),
+        body_limit=MAX_ACTIVATED_BODY_CHARS,
+    )
+    record_turn_skill_activation(context, loaded)
+    return mcp_jsonable(loaded)
+
+
+def create_native_ai_skill_handler(args, context):
+    from app.services.ai.ai_skill_service import (
+        create_and_install_native_skill,
+        install_to_dict,
+        package_to_dict,
+    )
+
+    pkg, inst, updated = mcp_run(
+        create_and_install_native_skill,
         mcp_db(context),
         business_id=mcp_bid(context),
         user_id=mcp_uid(context),
@@ -396,7 +475,33 @@ def create_native_ai_skill_handler(args, context):
         tags=args.get("tags"),
     )
     mcp_commit(context)
-    return mcp_jsonable(package_to_dict(pkg, include_body=True))
+    payload = package_to_dict(pkg, include_body=True, business_id=mcp_bid(context), db=mcp_db(context))
+    payload["installed"] = True
+    payload["updated"] = bool(updated)
+    payload["install"] = install_to_dict(inst, db=mcp_db(context))
+    payload["reuse_ready"] = True
+    return mcp_jsonable(payload)
+
+
+def update_native_ai_skill_handler(args, context):
+    from app.services.ai.ai_skill_service import package_to_dict, update_native_skill
+
+    if not args.get("package_id") and not args.get("skill_slug"):
+        raise ValueError("SKILL_LOAD_TARGET_REQUIRED")
+    pkg = mcp_run(
+        update_native_skill,
+        mcp_db(context),
+        business_id=mcp_bid(context),
+        package_id=args.get("package_id"),
+        skill_slug=args.get("skill_slug"),
+        title=args.get("title"),
+        description=args.get("description"),
+        skill_body=args.get("skill_body"),
+        allowed_tool_names=args.get("allowed_tool_names"),
+        tags=args.get("tags"),
+    )
+    mcp_commit(context)
+    return mcp_jsonable(package_to_dict(pkg, include_body=True, business_id=mcp_bid(context), db=mcp_db(context)))
 
 
 def import_ai_skill_from_git_handler(args, context):
@@ -755,13 +860,16 @@ def register_mcp_ops3_functions(registry) -> None:
     registry.register(AIFunction(name="inquiry_fanava_invoice_status", description="استعلام نهایی صورتحساب فن‌آوا پس از موفقیت پردازش. نیازمند تأیید.", parameters_schema=FANAVA_ID, handler=inquiry_fanava_invoice_status_handler, allowed_roles=roles, required_permissions=["moadian.operate"], category="tax", requires_approval=True, risk_level="high", is_readonly=False))
     registry.register(AIFunction(name="test_tax_connection_stored", description="تست اتصال سامانه مودیان فقط با تنظیمات ذخیره‌شده؛ کلید خصوصی از MCP پذیرفته نمی‌شود.", parameters_schema=EMPTY, handler=test_tax_connection_stored_handler, allowed_roles=roles, required_permissions=["moadian.manage_settings"], category="tax", requires_approval=True, risk_level="medium", is_readonly=False))
     registry.register(AIFunction(name="list_ai_skill_marketplace", description="مهارت‌های منتشرشده مارکت‌پلیس هوش مصنوعی برای نصب در کسب‌وکار متصل.", parameters_schema=SKILL_LIST, handler=list_ai_skill_marketplace_handler, allowed_roles=roles, required_permissions=["settings.join"], category="business", is_readonly=True))
+    registry.register(AIFunction(name="search_ai_skills", description="جستجوی مهارت‌های نصب‌شده، متعلق به کسب‌وکار، و مارکت‌پلیس برای کار فعلی.", parameters_schema=SKILL_SEARCH, handler=search_ai_skills_handler, allowed_roles=roles, required_permissions=["settings.join"], category="business", is_readonly=True))
+    registry.register(AIFunction(name="load_ai_skill", description="بارگذاری دستورالعمل کامل یک مهارت برای استفاده در همین نوبت گفتگو.", parameters_schema=SKILL_LOAD, handler=load_ai_skill_handler, allowed_roles=roles, required_permissions=["settings.join"], category="business", is_readonly=True))
     registry.register(AIFunction(name="get_ai_skill_package", description="جزئیات و بدنه یک بسته مهارت متعلق یا قابل نصب برای کسب‌وکار متصل.", parameters_schema=PKG_ID, handler=get_ai_skill_package_handler, allowed_roles=roles, required_permissions=["settings.join"], category="business", is_readonly=True))
     registry.register(AIFunction(name="list_installed_ai_skills", description="مهارت‌های نصب‌شده روی کسب‌وکار متصل.", parameters_schema=EMPTY, handler=list_installed_ai_skills_handler, allowed_roles=roles, required_permissions=["settings.join"], category="business", is_readonly=True))
     registry.register(AIFunction(name="list_owned_ai_skills", description="مهارت‌های مالکیت کسب‌وکار برای انتشار در مارکت‌پلیس.", parameters_schema=EMPTY, handler=list_owned_ai_skills_handler, allowed_roles=roles, required_permissions=["settings.join"], category="business", is_readonly=True))
     registry.register(AIFunction(name="list_anthropic_skill_catalog", description="کاتالوگ مهارت‌های ازپیش‌ساخته Anthropic قابل نصب.", parameters_schema=EMPTY, handler=list_anthropic_skill_catalog_handler, allowed_roles=roles, required_permissions=["settings.join"], category="business", is_readonly=True))
-    registry.register(AIFunction(name="install_ai_skill", description="نصب بسته مهارت در کسب‌وکار متصل. نیازمند تأیید.", parameters_schema=PKG_ID, handler=install_ai_skill_handler, allowed_roles=roles, required_permissions=["settings.join"], category="business", requires_approval=True, risk_level="high", is_readonly=False))
+    registry.register(AIFunction(name="install_ai_skill", description="نصب بسته مهارت در کسب‌وکار متصل تا در گفتگوهای بعدی قابل استفاده باشد.", parameters_schema=PKG_ID, handler=install_ai_skill_handler, allowed_roles=roles, required_permissions=["settings.join"], category="business", requires_approval=True, risk_level="medium", is_readonly=False))
     registry.register(AIFunction(name="install_anthropic_ai_skill", description="نصب مهارت ازپیش‌ساخته Anthropic در کسب‌وکار. نیازمند تأیید.", parameters_schema=ANTHROPIC, handler=install_anthropic_ai_skill_handler, allowed_roles=roles, required_permissions=["settings.join"], category="business", requires_approval=True, risk_level="medium", is_readonly=False))
-    registry.register(AIFunction(name="create_native_ai_skill", description="ایجاد مهارت بومی حسابیکس با متن دستورالعمل. نیازمند تأیید.", parameters_schema=NATIVE, handler=create_native_ai_skill_handler, allowed_roles=roles, required_permissions=["settings.join"], category="business", requires_approval=True, risk_level="high", is_readonly=False))
+    registry.register(AIFunction(name="create_native_ai_skill", description="ایجاد مهارت بومی حسابیکس و نصب فعال آن روی کسب‌وکار برای استفاده در گفتگوهای بعدی.", parameters_schema=NATIVE, handler=create_native_ai_skill_handler, allowed_roles=roles, required_permissions=["settings.join"], category="business", requires_approval=True, risk_level="medium", is_readonly=False))
+    registry.register(AIFunction(name="update_native_ai_skill", description="ویرایش مهارت بومی متعلق به کسب‌وکار متصل.", parameters_schema=NATIVE_UPDATE, handler=update_native_ai_skill_handler, allowed_roles=roles, required_permissions=["settings.join"], category="business", requires_approval=True, risk_level="medium", is_readonly=False))
     registry.register(AIFunction(name="import_ai_skill_from_git", description="ورود مهارت از مخزن عمومی GitHub. نیازمند تأیید.", parameters_schema=GIT, handler=import_ai_skill_from_git_handler, allowed_roles=roles, required_permissions=["settings.join"], category="business", requires_approval=True, risk_level="high", is_readonly=False))
     registry.register(AIFunction(name="purchase_ai_skill", description="خرید مهارت پولی از کیف‌پول کسب‌وکار قبل از نصب. نیازمند تأیید.", parameters_schema=PKG_ID, handler=purchase_ai_skill_handler, allowed_roles=roles, required_permissions=["settings.join"], category="business", requires_approval=True, risk_level="high", is_readonly=False))
     registry.register(AIFunction(name="set_ai_skills_enabled", description="فعال یا غیرفعال کردن مهارت‌های نصب‌شده. نیازمند تأیید.", parameters_schema=ENABLE, handler=set_ai_skills_enabled_handler, allowed_roles=roles, required_permissions=["settings.join"], category="business", requires_approval=True, risk_level="medium", is_readonly=False))
