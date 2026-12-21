@@ -319,6 +319,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get voiceDictate => 'دیکته';
 
   @override
+  String get voiceStopDictate => 'توقف دیکته';
+
+  @override
   String get voiceUnavailable => 'میکروفون باز نشد.';
 
   @override
@@ -339,7 +342,16 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get voiceDictateHint =>
-      'دکمه را بزنید و حرف بزنید. با تمام، متن داخل پیام می‌نشیند.';
+      'میکروفون را بزنید و حرف بزنید. متن همان‌جا داخل پیام می‌نشیند.';
+
+  @override
+  String get voiceDictateConnecting => 'در حال اتصال…';
+
+  @override
+  String get voiceSpeakNow => 'اکنون صحبت کنید';
+
+  @override
+  String get voiceDictateRetry => 'ارتباط برقرار نشد، دوباره تلاش کنید';
 
   @override
   String get voiceCapture => 'شروع ضبط';

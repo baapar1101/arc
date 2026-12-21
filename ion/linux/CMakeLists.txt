@@ -70,6 +70,12 @@ set_target_properties(${BINARY_NAME}
 )
 
 
+# flutter_sound 9.30 Linux still names the target taudio_plugin.
+execute_process(
+  COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/../scripts/patch_flutter_sound_linux.sh"
+  WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+
 # Generated plugin build rules, which manage building the plugins and adding
 # them to the application.
 include(flutter/generated_plugins.cmake)

@@ -8,15 +8,138 @@ import android.provider.Settings
 import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
+import ir.hesabix.ion.speech.DictationSession
+import ir.hesabix.ion.speech.DictationStartException
+import ir.hesabix.ion.speech.GoogleDictation
+import ir.hesabix.ion.speech.S3
 import java.io.File
+import java.util.concurrent.Executors
 
 class MainActivity : FlutterActivity() {
     private val apkInstallerChannel = "ir.hesabix.ion/apk_installer"
     private val keepAliveChannel = "ir.hesabix.ion/run_keepalive"
+    private val dictationChannel = "ir.hesabix.ion/google_dictation"
+    private val dictationEventsChannel = "ir.hesabix.ion/google_dictation/events"
+    private val dictationExecutor = Executors.newSingleThreadExecutor()
+    private var dictationSession: DictationSession? = null
+    private var dictationSink: EventChannel.EventSink? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        S3.watchNetwork(applicationContext)
+        EventChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            dictationEventsChannel,
+        ).setStreamHandler(
+            object : EventChannel.StreamHandler {
+                override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
+                    dictationSink = events
+                }
+
+                override fun onCancel(arguments: Any?) {
+                    dictationSink = null
+                }
+            },
+        )
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            dictationChannel,
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "start" -> {
+                    val language = call.argument<String>("language") ?: "en-US"
+                    dictationExecutor.execute {
+                        try {
+                            dictationSession?.cancel()
+                            val session = DictationSession(
+                                language,
+                                object : DictationSession.Listener {
+                                    override fun onPartial(text: String) {
+                                        emitDictation("partial", text)
+                                    }
+
+                                    override fun onFinal(text: String) {
+                                        emitDictation("final", text)
+                                    }
+
+                                    override fun onLevel(level: Double) {
+                                        emitDictation("level", level.toString())
+                                    }
+
+                                    override fun onError(code: String, message: String) {
+                                        emitDictation("error", message, code)
+                                    }
+
+                                    override fun onEnded() {
+                                        emitDictation("ended", null)
+                                    }
+                                },
+                            )
+                            dictationSession = session
+                            session.start()
+                            runOnUiThread { result.success(null) }
+                        } catch (e: Exception) {
+                            dictationSession = null
+                            val code = (e as? DictationStartException)?.code ?: "STT"
+                            runOnUiThread {
+                                result.error(
+                                    code,
+                                    e.message ?: e.javaClass.simpleName,
+                                    null,
+                                )
+                            }
+                        }
+                    }
+                }
+                "stop" -> {
+                    dictationExecutor.execute {
+                        try {
+                            dictationSession?.stop()
+                        } finally {
+                            dictationSession = null
+                            runOnUiThread { result.success(null) }
+                        }
+                    }
+                }
+                "cancel" -> {
+                    dictationExecutor.execute {
+                        try {
+                            dictationSession?.cancel()
+                        } finally {
+                            dictationSession = null
+                            runOnUiThread { result.success(null) }
+                        }
+                    }
+                }
+                "transcribe" -> {
+                    val pcm = call.argument<ByteArray>("pcm")
+                    val language = call.argument<String>("language") ?: "en-US"
+                    if (pcm == null || pcm.isEmpty()) {
+                        result.error("ARG", "pcm required", null)
+                        return@setMethodCallHandler
+                    }
+                    dictationExecutor.execute {
+                        val outcome =
+                            GoogleDictation.transcribe(pcm, language, packageName)
+                        runOnUiThread {
+                            outcome.fold(
+                                onSuccess = { result.success(it) },
+                                onFailure = { e ->
+                                    result.error(
+                                        "STT",
+                                        e.message ?: e.javaClass.simpleName,
+                                        null,
+                                    )
+                                },
+                            )
+                        }
+                    }
+                }
+                else -> result.notImplemented()
+            }
+        }
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             keepAliveChannel,
@@ -80,6 +203,20 @@ class MainActivity : FlutterActivity() {
                     }
                 }
                 else -> result.notImplemented()
+            }
+        }
+    }
+
+    private fun emitDictation(type: String, text: String?, code: String? = null) {
+        val payload = hashMapOf<String, Any>("type" to type)
+        if (text != null) payload["text"] = text
+        if (code != null) payload["code"] = code
+        runOnUiThread {
+            val sink = dictationSink
+            if (sink == null) {
+                android.util.Log.w("IonDictation", "drop $type: no event sink")
+            } else {
+                sink.success(payload)
             }
         }
     }

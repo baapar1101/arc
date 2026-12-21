@@ -7,6 +7,7 @@ import 'package:ion/l10n/generated/app_localizations.dart';
 import 'package:ion/runtime/run_keepalive.dart';
 import 'package:ion/settings/chat_preferences.dart';
 import 'package:ion/shell/package_url.dart';
+import 'package:ion/voice/dictation_stt.dart';
 import 'package:ion/voice/voice_host.dart';
 import 'package:ion/workspace/quota_reset.dart';
 import 'package:ion/workspace/workspace_api.dart';
@@ -65,17 +66,29 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
   WorkspaceController({
     required this.api,
     required this.apiKey,
+    DictationStt? dictationStt,
     VoiceHost? voiceHost,
+    LiveDictation? liveDictation,
     this.chat,
     this.keepAlive = const RunKeepAlive(),
     this.networkChanges,
     Duration Function(int attempt)? reconnectDelay,
     this.stallTimeout = ionStreamStallTimeout,
-  }) : voiceHost = voiceHost ?? DeviceVoiceHost(),
-       _reconnectDelay = reconnectDelay ?? ionReconnectDelay;
+  }) : dictationStt = dictationStt ?? HesabixDictationStt(api),
+       voiceHost = voiceHost ?? DeviceVoiceHost(),
+       _reconnectDelay = reconnectDelay ?? ionReconnectDelay {
+    this.liveDictation =
+        liveDictation ??
+        PlatformLiveDictation(
+          stt: this.dictationStt,
+          voiceHost: this.voiceHost,
+        );
+  }
 
   final WorkspaceApi api;
+  final DictationStt dictationStt;
   final VoiceHost voiceHost;
+  late final LiveDictation liveDictation;
   final ChatPreferences? chat;
   final RunKeepAlive keepAlive;
   final Stream<void>? networkChanges;
@@ -151,11 +164,13 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
   double get creditPressure {
     var max = 0.0;
     for (final window in [credits?.daily, credits?.weekly, credits?.monthly]) {
-      if (window == null || !window.capped || (window.limit ?? 0) <= 0) continue;
+      if (window == null || !window.capped || (window.limit ?? 0) <= 0)
+        continue;
       if (window.percent > max) max = window.percent;
     }
     return max;
   }
+
   List<IonPlan> plans = const [];
   double walletBalance = 0;
   String walletCurrency = '';
@@ -169,6 +184,15 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
   String? voiceError;
   String dictatedText = '';
   bool voiceBusy = false;
+  bool dictating = false;
+
+  /// `connecting` until the recognizer is ready, then `listening`.
+  String dictationPhase = '';
+  final ValueNotifier<double> dictationLevel = ValueNotifier<double>(0);
+  final StreamController<DictationEvent> _dictationEvents =
+      StreamController<DictationEvent>.broadcast();
+  Stream<DictationEvent> get dictationEvents => _dictationEvents.stream;
+  int _dictationTicket = 0;
   Future<void> Function(Uri uri)? openUrl;
 
   bool _disposed = false;
@@ -220,6 +244,7 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final visible = _lifecycleVisible(state);
+    if (!visible && dictating) unawaited(stopDictation());
     if (_pageVisible == visible) {
       if (visible && sending) _maybeReconnectOnResume();
       return;
@@ -235,8 +260,7 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
   void _listenNetwork() {
     try {
       final stream =
-          networkChanges ??
-          Connectivity().onConnectivityChanged.map((_) {});
+          networkChanges ?? Connectivity().onConnectivityChanged.map((_) {});
       _networkSub = stream.listen((_) => _onNetworkPulse(), onError: (_) {});
     } catch (_) {}
   }
@@ -244,7 +268,8 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
   void _onNetworkPulse() {
     if (!sending) return;
     final last = _lastStreamAt;
-    if (last != null && DateTime.now().difference(last) < const Duration(seconds: 2)) {
+    if (last != null &&
+        DateTime.now().difference(last) < const Duration(seconds: 2)) {
       return;
     }
     _reconnectAttempt = 0;
@@ -254,7 +279,8 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
   void _maybeReconnectOnResume() {
     if (!sending) return;
     final last = _lastStreamAt;
-    if (last != null && DateTime.now().difference(last) < const Duration(seconds: 3)) {
+    if (last != null &&
+        DateTime.now().difference(last) < const Duration(seconds: 3)) {
       return;
     }
     _reconnectAttempt = 0;
@@ -316,7 +342,10 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
     errorMessage = null;
     _notify();
     try {
-      final list = await api.businesses(apiKey: apiKey, languageCode: languageCode);
+      final list = await api.businesses(
+        apiKey: apiKey,
+        languageCode: languageCode,
+      );
       if (_disposed) return;
       businesses = list;
       final preferences = await SharedPreferences.getInstance();
@@ -389,7 +418,10 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
         businessField: businessField,
       );
       if (_disposed) return;
-      businesses = [created, ...businesses.where((item) => item.id != created.id)];
+      businesses = [
+        created,
+        ...businesses.where((item) => item.id != created.id),
+      ];
       await selectBusiness(created);
     } catch (error) {
       _capture(error);
@@ -412,7 +444,10 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
         description: description,
       );
       if (_disposed) return;
-      businesses = [created, ...businesses.where((item) => item.id != created.id)];
+      businesses = [
+        created,
+        ...businesses.where((item) => item.id != created.id),
+      ];
       await selectBusiness(created);
     } catch (error) {
       _capture(error);
@@ -493,6 +528,11 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> showVoice(VoiceMode mode) async {
     if (!hasBusiness || sending || !packageActive || quotaBlocked) return;
+    if (mode == VoiceMode.dictate) {
+      await toggleDictation();
+      return;
+    }
+    if (dictating) await stopDictation();
     final ticket = ++_voiceTicket;
     voice = mode;
     voiceStatus = mode == VoiceMode.live ? 'connecting' : 'idle';
@@ -514,7 +554,10 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
         );
         if (_disposed || ticket != _voiceTicket) return;
         conversation = active;
-        conversations = [active, ...conversations.where((item) => item.id != active!.id)];
+        conversations = [
+          active,
+          ...conversations.where((item) => item.id != active!.id),
+        ];
       }
       await voiceHost.startLive(
         apiKey: apiKey,
@@ -526,14 +569,15 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
         onError: (message) => _onVoiceFailure(ticket, message),
       );
       if (_disposed || ticket != _voiceTicket) return;
-      if (voiceError == null && voiceStatus == 'connecting') voiceStatus = 'listening';
+      if (voiceError == null && voiceStatus == 'connecting')
+        voiceStatus = 'listening';
     } catch (error) {
       if (_disposed || ticket != _voiceTicket) return;
       voiceError = error is VoiceFailure
           ? error.message
           : (error is WorkspaceException && error.message.trim().isNotEmpty
-              ? error.message
-              : 'میکروفون باز نشد.');
+                ? error.message
+                : 'میکروفون باز نشد.');
       voiceStatus = 'failed';
     } finally {
       if (!_disposed && ticket == _voiceTicket) {
@@ -556,59 +600,133 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> startDictation() async {
-    if (voice != VoiceMode.dictate || voiceBusy) return;
+    if (!hasBusiness || sending || !packageActive || quotaBlocked) return;
+    if (dictating) return;
+    final current = business;
+    if (current == null) return;
+    if (voice == VoiceMode.live) hideVoice();
+    final ticket = ++_dictationTicket;
     voiceError = null;
-    voiceBusy = true;
-    voiceStatus = 'listening';
+    dictating = true;
+    dictationPhase = 'connecting';
+    dictationLevel.value = 0;
     _notify();
     try {
-      await voiceHost.startCapture();
-      voiceBusy = false;
-    } catch (error) {
-      voiceBusy = false;
-      voiceStatus = 'idle';
-      voiceError = error is VoiceFailure ? error.message : 'میکروفون باز نشد.';
-    } finally {
-      if (!_disposed) _notify();
+      await liveDictation.start(
+        languageCode: languageCode,
+        businessId: current.id,
+        apiKey: apiKey,
+        onEvent: (event) => _onDictationEvent(ticket, event),
+      );
+      if (_disposed || ticket != _dictationTicket) return;
+      if (dictating && dictationPhase == 'connecting') {
+        dictationPhase = 'listening';
+        _notify();
+      }
+    } on DictationException catch (error) {
+      if (_disposed || ticket != _dictationTicket) return;
+      dictating = false;
+      dictationPhase = '';
+      dictationLevel.value = 0;
+      voiceError = _dictationErrorMessage(error.code, error.message);
+      _emitDictation(DictationFailure(error.code, voiceError!));
+      _notify();
+    } on VoiceFailure catch (error) {
+      if (_disposed || ticket != _dictationTicket) return;
+      dictating = false;
+      dictationPhase = '';
+      dictationLevel.value = 0;
+      voiceError = error.message;
+      _emitDictation(DictationFailure('MIC', voiceError!));
+      _notify();
+    } catch (_) {
+      if (_disposed || ticket != _dictationTicket) return;
+      dictating = false;
+      dictationPhase = '';
+      dictationLevel.value = 0;
+      voiceError = 'میکروفون باز نشد.';
+      _emitDictation(const DictationFailure('MIC', 'میکروفون باز نشد.'));
+      _notify();
     }
   }
 
-  Future<void> finishDictation() async {
-    if (voice != VoiceMode.dictate) return;
-    final current = business;
-    voiceBusy = true;
-    voiceStatus = 'transcribing';
-    _notify();
+  Future<void> stopDictation() async {
+    final ticket = _dictationTicket;
     try {
-      final pcm = await voiceHost.stopCapture();
-      if (current == null || pcm.isEmpty) {
-        voiceError = 'صدایی شنیده نشد.';
-        voiceStatus = 'idle';
-        return;
-      }
-      final text = await api.transcribe(
-        apiKey: apiKey,
-        languageCode: languageCode,
-        businessId: current.id,
-        pcm: pcm,
-      );
-      if (_disposed) return;
-      if (text.trim().isEmpty) {
-        voiceError = 'صدایی شنیده نشد.';
-        voiceStatus = 'idle';
-        return;
-      }
-      dictatedText = text.trim();
-      voice = null;
-      voiceStatus = '';
-    } catch (error) {
-      voiceError = error is WorkspaceException && error.message.trim().isNotEmpty
-          ? error.message
-          : 'تبدیل صدا به متن انجام نشد.';
-      voiceStatus = 'idle';
+      await liveDictation.stop();
     } finally {
-      voiceBusy = false;
-      _notify();
+      if (!_disposed && ticket == _dictationTicket && dictating) {
+        dictating = false;
+        dictationPhase = '';
+        dictationLevel.value = 0;
+        _emitDictation(const DictationEnded());
+        _notify();
+      }
+    }
+  }
+
+  Future<void> cancelDictation() async {
+    _dictationTicket++;
+    dictating = false;
+    dictationPhase = '';
+    dictationLevel.value = 0;
+    try {
+      await liveDictation.cancel();
+    } catch (_) {}
+    if (!_disposed) _notify();
+  }
+
+  Future<void> toggleDictation() async {
+    if (dictating) {
+      await stopDictation();
+    } else {
+      await startDictation();
+    }
+  }
+
+  void _onDictationEvent(int ticket, DictationEvent event) {
+    if (_disposed || ticket != _dictationTicket) return;
+    if (event is DictationLevel) {
+      dictationLevel.value = event.level.clamp(0.0, 1.0);
+      return;
+    }
+    if (event is DictationFailure) {
+      voiceError = _dictationErrorMessage(event.code, event.message);
+      dictating = false;
+      dictationPhase = '';
+      dictationLevel.value = 0;
+    } else if (event is DictationEnded) {
+      dictating = false;
+      dictationPhase = '';
+      dictationLevel.value = 0;
+    } else if (event is DictationFinal && event.text.trim().isNotEmpty) {
+      dictatedText = event.text.trim();
+      if (dictationPhase == 'connecting') dictationPhase = 'listening';
+    } else if (event is DictationPartial && event.text.trim().isNotEmpty) {
+      dictatedText = event.text.trim();
+      if (dictationPhase == 'connecting') dictationPhase = 'listening';
+    }
+    _emitDictation(event);
+    _notify();
+  }
+
+  void _emitDictation(DictationEvent event) {
+    if (_dictationEvents.isClosed) return;
+    _dictationEvents.add(event);
+  }
+
+  String _dictationErrorMessage(String code, String message) {
+    switch (code) {
+      case 'MIC':
+      case 'MIC_DENIED':
+        return 'MIC_DENIED';
+      case 'EMPTY':
+        return message.trim().isNotEmpty ? message : 'صدایی شنیده نشد.';
+      case 'NETWORK':
+      case 'STT':
+        return 'DICTATION_RETRY';
+      default:
+        return message.trim().isNotEmpty ? message : 'DICTATION_RETRY';
     }
   }
 
@@ -623,7 +741,9 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> _readExecutionMode() async {
     final preferences = await SharedPreferences.getInstance();
-    executionMode = normalizeExecutionMode(preferences.getString(_executionModeKey));
+    executionMode = normalizeExecutionMode(
+      preferences.getString(_executionModeKey),
+    );
   }
 
   void consumeDictation() {
@@ -690,7 +810,10 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
         );
         if (_disposed) return false;
         conversation = active;
-        conversations = [active, ...conversations.where((item) => item.id != active!.id)];
+        conversations = [
+          active,
+          ...conversations.where((item) => item.id != active!.id),
+        ];
       }
       final uploaded = await api.uploadAttachment(
         apiKey: apiKey,
@@ -725,7 +848,9 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
     final current = business;
     final active = conversation;
     if (current == null || active == null) return;
-    attachments = attachments.where((item) => item.id != attachment.id).toList();
+    attachments = attachments
+        .where((item) => item.id != attachment.id)
+        .toList();
     _notify();
     try {
       await api.deleteAttachment(
@@ -799,9 +924,14 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
         final line = plainChatTitle(text.split('\n').first);
         final titled = line.isEmpty
             ? active
-            : active.copyWith(title: line.length > 42 ? '${line.substring(0, 42)}…' : line);
+            : active.copyWith(
+                title: line.length > 42 ? '${line.substring(0, 42)}…' : line,
+              );
         conversation = titled;
-        conversations = [titled, ...conversations.where((item) => item.id != titled.id)];
+        conversations = [
+          titled,
+          ...conversations.where((item) => item.id != titled.id),
+        ];
       }
       if (appendBubble) {
         messages = [
@@ -887,7 +1017,8 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
     final active = conversation;
     if (current == null || active == null) return;
     if (text.isEmpty && attachments.isEmpty) return;
-    final wantsSteer = mode == 'steer' && text.isNotEmpty && attachments.isEmpty;
+    final wantsSteer =
+        mode == 'steer' && text.isNotEmpty && attachments.isEmpty;
     if (wantsSteer) {
       try {
         final delivered = await api.steer(
@@ -899,7 +1030,8 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
         );
         if (delivered) {
           final already = messages.any(
-            (message) => message.fromUser && message.content == text && !message.queued,
+            (message) =>
+                message.fromUser && message.content == text && !message.queued,
           );
           if (!already) {
             messages = [...messages, IonMessage(role: 'user', content: text)];
@@ -969,7 +1101,9 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
     final current = business;
     if (current == null) return;
     if (conversation?.id == target.id) startNewChat();
-    conversations = conversations.where((item) => item.id != target.id).toList();
+    conversations = conversations
+        .where((item) => item.id != target.id)
+        .toList();
     archivedIds = {...archivedIds}..remove(target.id);
     unawaited(_saveArchive());
     _notify();
@@ -985,8 +1119,9 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
       _notify();
       await _loadConversations(current.id);
     } finally {
-      conversations =
-          conversations.where((item) => item.id != target.id).toList();
+      conversations = conversations
+          .where((item) => item.id != target.id)
+          .toList();
       if (conversation?.id == target.id) startNewChat();
       _notify();
     }
@@ -995,6 +1130,12 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
   @override
   void dispose() {
     _disposed = true;
+    _dictationTicket++;
+    dictating = false;
+    dictationPhase = '';
+    dictationLevel.dispose();
+    unawaited(liveDictation.cancel());
+    unawaited(_dictationEvents.close());
     if (sending || conversation != null) {
       _pageVisible = false;
       unawaited(_reportPresenceHidden());
@@ -1051,7 +1192,10 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
         businessId: businessId,
         conversationId: conversationId,
       );
-      if (_disposed || business?.id != businessId || conversation?.id != conversationId) return;
+      if (_disposed ||
+          business?.id != businessId ||
+          conversation?.id != conversationId)
+        return;
       messages = loaded;
       await _loadAttachments(businessId, conversationId);
       await _loadTodos(businessId, conversationId);
@@ -1067,7 +1211,9 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
         businessId: businessId,
         conversationId: conversationId,
       );
-      if (_disposed || business?.id != businessId || conversation?.id != conversationId) {
+      if (_disposed ||
+          business?.id != businessId ||
+          conversation?.id != conversationId) {
         return;
       }
       todos = loaded;
@@ -1101,7 +1247,9 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
           withPreview.add(item);
         }
       }
-      if (_disposed || business?.id != businessId || conversation?.id != conversationId) {
+      if (_disposed ||
+          business?.id != businessId ||
+          conversation?.id != conversationId) {
         return;
       }
       generatedFiles = [
@@ -1184,7 +1332,9 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> _loadArchive(int businessId) async {
     final preferences = await SharedPreferences.getInstance();
     archivedIds = {
-      for (final value in preferences.getStringList(_archiveKey(businessId)) ?? const <String>[])
+      for (final value
+          in preferences.getStringList(_archiveKey(businessId)) ??
+              const <String>[])
         if (int.tryParse(value) != null) int.parse(value),
     };
   }
@@ -1193,10 +1343,9 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
     final current = business;
     if (current == null) return;
     final preferences = await SharedPreferences.getInstance();
-    await preferences.setStringList(
-      _archiveKey(current.id),
-      [for (final id in archivedIds) '$id'],
-    );
+    await preferences.setStringList(_archiveKey(current.id), [
+      for (final id in archivedIds) '$id',
+    ]);
   }
 
   Future<void> _loadPackage(int businessId) async {
@@ -1258,7 +1407,9 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
         gatewayId: gatewayId,
       );
       if (_disposed || business?.id != current.id) return;
-      walletCurrency = result.currency.isEmpty ? walletCurrency : result.currency;
+      walletCurrency = result.currency.isEmpty
+          ? walletCurrency
+          : result.currency;
       if (result.active) {
         packageActive = true;
         paymentUrl = '';
@@ -1344,9 +1495,7 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
       );
       if (_disposed || business?.id != businessId) return;
       final active = conversation;
-      conversations = [
-        for (final item in list) _preferTitle(item, active),
-      ];
+      conversations = [for (final item in list) _preferTitle(item, active)];
       if (active != null) {
         for (final item in conversations) {
           if (item.id == active.id) conversation = item;
@@ -1387,9 +1536,13 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
             !current.last.fromUser &&
             (current.last.pending || reconnecting)) {
           final last = current.removeLast();
-          current.add(last.copyWith(content: last.content + event.text, pending: true));
+          current.add(
+            last.copyWith(content: last.content + event.text, pending: true),
+          );
         } else {
-          current.add(IonMessage(role: 'assistant', content: event.text, pending: true));
+          current.add(
+            IonMessage(role: 'assistant', content: event.text, pending: true),
+          );
         }
         messages = current;
         status = null;
@@ -1442,7 +1595,8 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
         final text = event.text.trim();
         if (text.isEmpty) break;
         final already = messages.any(
-          (message) => message.fromUser && message.content == text && !message.queued,
+          (message) =>
+              message.fromUser && message.content == text && !message.queued,
         );
         if (!already) {
           messages = [...messages, IonMessage(role: 'user', content: text)];
@@ -1482,12 +1636,17 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
     _notify();
   }
 
-  List<IonMessage> _withSubagent(List<IonMessage> current, IonSubagentCard card) {
+  List<IonMessage> _withSubagent(
+    List<IonMessage> current,
+    IonSubagentCard card,
+  ) {
     if (card.id.isEmpty) return current;
     final next = [...current];
     if (next.isNotEmpty && !next.last.fromUser) {
       final last = next.removeLast();
-      next.add(last.copyWith(subagents: upsertSubagentCard(last.subagents, card)));
+      next.add(
+        last.copyWith(subagents: upsertSubagentCard(last.subagents, card)),
+      );
       return next;
     }
     next.add(
@@ -1501,12 +1660,16 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
     return next;
   }
 
-  IonConversation _preferTitle(IonConversation incoming, IonConversation? active) {
+  IonConversation _preferTitle(
+    IonConversation incoming,
+    IonConversation? active,
+  ) {
     if (active == null || incoming.id != active.id) return incoming;
     if (incoming.title.isNotEmpty && incoming.title != _genericServerTitle) {
       return incoming;
     }
-    if (active.title.isEmpty || active.title == _genericServerTitle) return incoming;
+    if (active.title.isEmpty || active.title == _genericServerTitle)
+      return incoming;
     return incoming.copyWith(title: active.title);
   }
 
@@ -1632,6 +1795,7 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
       _reconnectQueued = false;
       unawaited(_attemptReconnect(ticket));
     }
+
     if (delay <= Duration.zero) {
       _reconnectQueued = true;
       scheduleMicrotask(run);
@@ -1674,8 +1838,7 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
         _liveRunId = runId;
         shouldContinue = !live.live && live.canContinue;
         lastEventId ??= ionReplayCursor(
-          uiHasAssistantPartial:
-              messages.isNotEmpty && !messages.last.fromUser,
+          uiHasAssistantPartial: messages.isNotEmpty && !messages.last.fromUser,
           serverLastEventId: live.lastEventId,
         );
         _lastEventId = lastEventId;
@@ -1814,10 +1977,7 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
     if (_keepAliveOn) return;
     _keepAliveOn = true;
     final l10n = lookupAppLocalizations(Locale(languageCode));
-    await keepAlive.start(
-      title: l10n.appTitle,
-      body: l10n.runKeepAliveBody,
-    );
+    await keepAlive.start(title: l10n.appTitle, body: l10n.runKeepAliveBody);
   }
 
   Future<void> _stopKeepAlive() async {

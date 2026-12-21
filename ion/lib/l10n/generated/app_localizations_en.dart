@@ -321,6 +321,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get voiceDictate => 'Dictate';
 
   @override
+  String get voiceStopDictate => 'Stop dictation';
+
+  @override
   String get voiceUnavailable => 'The microphone could not be opened.';
 
   @override
@@ -340,7 +343,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voiceDictateHint =>
-      'Tap the button and speak. Finish places the text in the message.';
+      'Tap the microphone and speak. Text appears in the message as you talk.';
+
+  @override
+  String get voiceDictateConnecting => 'Connecting…';
+
+  @override
+  String get voiceSpeakNow => 'Speak now';
+
+  @override
+  String get voiceDictateRetry => 'Couldn\'t connect. Try again.';
 
   @override
   String get voiceCapture => 'Start recording';

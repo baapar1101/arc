@@ -8,6 +8,7 @@ import 'package:ion/shell/chat_column.dart';
 import 'package:ion/shell/create_business_dialog.dart';
 import 'package:ion/shell/ion_sidebar.dart';
 import 'package:ion/theme/theme_controller.dart';
+import 'package:ion/voice/dictation_stt.dart';
 import 'package:ion/voice/voice_host.dart';
 import 'package:ion/runtime/run_keepalive.dart';
 import 'package:ion/workspace/workspace_api.dart';
@@ -25,6 +26,7 @@ class IonShell extends StatefulWidget {
     required this.api,
     required this.messengerApi,
     this.voiceHost,
+    this.liveDictation,
     super.key,
   });
 
@@ -35,6 +37,7 @@ class IonShell extends StatefulWidget {
   final WorkspaceApi api;
   final MessengerApi messengerApi;
   final VoiceHost? voiceHost;
+  final LiveDictation? liveDictation;
 
   @override
   State<IonShell> createState() => _IonShellState();
@@ -46,6 +49,7 @@ class _IonShellState extends State<IonShell> {
     api: widget.api,
     apiKey: widget.session.apiKey ?? '',
     voiceHost: widget.voiceHost,
+    liveDictation: widget.liveDictation,
     chat: widget.chat,
     keepAlive: DeviceRunKeepAlive(),
   );

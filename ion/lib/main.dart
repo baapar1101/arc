@@ -9,6 +9,7 @@ import 'package:ion/shell/ion_shell.dart';
 import 'package:ion/theme/ion_theme.dart';
 import 'package:ion/theme/theme_controller.dart';
 import 'package:ion/update/app_update_gate.dart';
+import 'package:ion/voice/dictation_stt.dart';
 import 'package:ion/voice/voice_host.dart';
 import 'package:ion/workspace/workspace_api.dart';
 import 'package:flutter/services.dart';
@@ -39,6 +40,7 @@ class IonApp extends StatelessWidget {
     this.workspaceApi,
     this.messengerApi,
     this.voiceHost,
+    this.liveDictation,
     ThemeController? themes,
     ChatPreferences? chat,
     super.key,
@@ -53,6 +55,7 @@ class IonApp extends StatelessWidget {
   final WorkspaceApi? workspaceApi;
   final MessengerApi? messengerApi;
   final VoiceHost? voiceHost;
+  final LiveDictation? liveDictation;
 
   @override
   Widget build(BuildContext context) {
@@ -101,6 +104,7 @@ class IonApp extends StatelessWidget {
                     api: workspaceApi ?? ArcWorkspaceApi(),
                     messengerApi: messengerApi ?? ArcMessengerApi(),
                     voiceHost: voiceHost,
+                    liveDictation: liveDictation,
                   )
                 : AuthPage(
                     locales: locales,

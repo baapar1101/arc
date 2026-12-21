@@ -701,6 +701,12 @@ abstract class AppLocalizations {
   /// **'دیکته'**
   String get voiceDictate;
 
+  /// No description provided for @voiceStopDictate.
+  ///
+  /// In fa, this message translates to:
+  /// **'توقف دیکته'**
+  String get voiceStopDictate;
+
   /// No description provided for @voiceUnavailable.
   ///
   /// In fa, this message translates to:
@@ -740,8 +746,26 @@ abstract class AppLocalizations {
   /// No description provided for @voiceDictateHint.
   ///
   /// In fa, this message translates to:
-  /// **'دکمه را بزنید و حرف بزنید. با تمام، متن داخل پیام می‌نشیند.'**
+  /// **'میکروفون را بزنید و حرف بزنید. متن همان‌جا داخل پیام می‌نشیند.'**
   String get voiceDictateHint;
+
+  /// No description provided for @voiceDictateConnecting.
+  ///
+  /// In fa, this message translates to:
+  /// **'در حال اتصال…'**
+  String get voiceDictateConnecting;
+
+  /// No description provided for @voiceSpeakNow.
+  ///
+  /// In fa, this message translates to:
+  /// **'اکنون صحبت کنید'**
+  String get voiceSpeakNow;
+
+  /// No description provided for @voiceDictateRetry.
+  ///
+  /// In fa, this message translates to:
+  /// **'ارتباط برقرار نشد، دوباره تلاش کنید'**
+  String get voiceDictateRetry;
 
   /// No description provided for @voiceCapture.
   ///

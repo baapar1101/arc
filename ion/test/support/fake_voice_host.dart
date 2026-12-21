@@ -35,4 +35,17 @@ class FakeVoiceHost implements VoiceHost {
 
   @override
   Future<List<int>> stopCapture() async => const [1, 2, 3];
+
+  void Function(List<int> chunk)? onPcm;
+
+  @override
+  Future<void> startCaptureStream(void Function(List<int> chunk) onChunk) async {
+    captures++;
+    onPcm = onChunk;
+  }
+
+  @override
+  Future<void> stopCaptureStream() async {
+    onPcm = null;
+  }
 }

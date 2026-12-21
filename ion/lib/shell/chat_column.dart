@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
@@ -13,6 +15,10 @@ import 'package:ion/shell/package_offer.dart';
 import 'package:ion/shell/quota_banner.dart';
 import 'package:ion/shell/upgrade_banner.dart';
 import 'package:ion/theme/ion_theme.dart';
+import 'package:ion/voice/dictation_cues.dart';
+import 'package:ion/voice/dictation_editor.dart';
+import 'package:ion/voice/dictation_stt.dart';
+import 'package:ion/voice/s3/dictation_log.dart';
 import 'package:ion/workspace/workspace_api.dart';
 import 'package:ion/workspace/workspace_controller.dart';
 import 'package:material_ui/material_ui.dart';
@@ -39,10 +45,27 @@ class _ChatColumnState extends State<ChatColumn> {
   final TextEditingController _input = TextEditingController();
   final FocusNode _focus = FocusNode();
   final ScrollController _scroll = ScrollController();
+  final DictationEditor _dictation = DictationEditor();
+  final DictationCues _cues = AssetDictationCues();
+  StreamSubscription<DictationEvent>? _dictationSub;
+  bool _applyingDictation = false;
+  bool _userInterruptedDictation = false;
   String _tail = '';
 
   @override
+  void initState() {
+    super.initState();
+    _input.addListener(_onInputChanged);
+    _listenDictation(widget.workspace);
+  }
+
+  @override
   void dispose() {
+    _dictationSub?.cancel();
+    _input.removeListener(_onInputChanged);
+    if (widget.workspace.dictating) {
+      unawaited(widget.workspace.cancelDictation());
+    }
     _input.dispose();
     _focus.dispose();
     _scroll.dispose();
@@ -52,17 +75,22 @@ class _ChatColumnState extends State<ChatColumn> {
   @override
   void didUpdateWidget(ChatColumn oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.workspace, widget.workspace)) {
+      _listenDictation(widget.workspace);
+    }
     final messages = widget.workspace.messages;
     final tail = messages.isEmpty ? '' : messages.last.content;
     final dictated = widget.workspace.dictatedText;
-    if (dictated.isNotEmpty) {
-      final next = _input.text.trim().isEmpty
-          ? dictated
-          : '${_input.text.trim()} $dictated';
-      _input.value = TextEditingValue(
-        text: next,
-        selection: TextSelection.collapsed(offset: next.length),
-      );
+    if (dictated.isNotEmpty && !widget.workspace.dictating) {
+      if (_input.text.trim() != dictated && !_input.text.contains(dictated)) {
+        final next = _input.text.trim().isEmpty
+            ? dictated
+            : '${_input.text.trim()} $dictated';
+        _input.value = TextEditingValue(
+          text: next,
+          selection: TextSelection.collapsed(offset: next.length),
+        );
+      }
       widget.workspace.consumeDictation();
     }
     if (tail != _tail ||
@@ -83,8 +111,69 @@ class _ChatColumnState extends State<ChatColumn> {
     });
   }
 
-  void _submit(String text) {
-    final value = text.trim();
+  void _listenDictation(WorkspaceController workspace) {
+    _dictationSub?.cancel();
+    _dictationSub = workspace.dictationEvents.listen(_onDictationEvent);
+  }
+
+  void _onDictationEvent(DictationEvent event) {
+    dictationLog(
+      'ui event $event interrupted=$_userInterruptedDictation mounted=$mounted',
+    );
+    if (!mounted) return;
+    if (_userInterruptedDictation) return;
+    if (event is DictationPartial) {
+      _dictation.onPartial(event.text);
+      _applyDictation();
+    } else if (event is DictationFinal) {
+      _dictation.onFinal(event.text);
+      _applyDictation();
+    } else if (event is DictationFailure) {
+      unawaited(_cues.playError());
+      _dictation.finish();
+      _applyDictation();
+    } else if (event is DictationEnded) {
+      _dictation.finish();
+      _applyDictation();
+    }
+  }
+
+  void _applyDictation() {
+    _applyingDictation = true;
+    _input.value = _dictation.value;
+    _applyingDictation = false;
+  }
+
+  void _onInputChanged() {
+    if (_applyingDictation || !widget.workspace.dictating) return;
+    // Focus and cursor moves notify the controller without changing text.
+    // Gboard only stops dictation on a real edit, not on setComposingText.
+    if (_input.text == _dictation.text) return;
+    dictationLog(
+      'ui interrupt input="${_input.text}" dictation="${_dictation.text}"',
+    );
+    _userInterruptedDictation = true;
+    unawaited(widget.workspace.cancelDictation());
+  }
+
+  Future<void> _toggleDictate() async {
+    if (widget.workspace.dictating) {
+      await widget.workspace.stopDictation();
+      return;
+    }
+    _userInterruptedDictation = false;
+    _dictation.begin(_input.value);
+    if (!_focus.hasFocus) _focus.requestFocus();
+    unawaited(_cues.playStart());
+    await widget.workspace.startDictation();
+  }
+
+  Future<void> _submit(String text) async {
+    if (widget.workspace.dictating) {
+      await widget.workspace.stopDictation();
+      if (!mounted) return;
+    }
+    final value = _input.text.trim();
     if (value.isEmpty && widget.workspace.attachments.isEmpty) return;
     _input.clear();
     widget.workspace.send(value, busySendMode: widget.chat.busySendMode);
@@ -239,7 +328,7 @@ class _ChatColumnState extends State<ChatColumn> {
                 sending: workspace.sending,
                 onSubmit: _submit,
                 onStop: workspace.stop,
-                onDictate: () => workspace.showVoice(VoiceMode.dictate),
+                onDictate: _toggleDictate,
                 onLive: () => workspace.showVoice(VoiceMode.live),
                 onAttach: _attach,
                 onCapture: chatCameraSupported ? _capture : null,
@@ -265,8 +354,8 @@ class _ChatColumnState extends State<ChatColumn> {
       return const Center(child: CircularProgressIndicator(strokeWidth: 2));
     }
     if (!workspace.hasBusiness) {
-      final failed = workspace.errorCode != null &&
-          workspace.errorCode != 'CHAT_NOTICE';
+      final failed =
+          workspace.errorCode != null && workspace.errorCode != 'CHAT_NOTICE';
       return _EmptyMessage(
         title: failed ? l10n.errorGeneric : l10n.noBusinessTitle,
         body: failed
@@ -278,7 +367,7 @@ class _ChatColumnState extends State<ChatColumn> {
             : () => showCreateBusinessDialog(context, workspace),
       );
     }
-    if (workspace.voice != null) {
+    if (workspace.voice == VoiceMode.live) {
       return _VoiceStage(workspace: workspace);
     }
     if (workspace.loadingMessages) {
@@ -294,6 +383,7 @@ class _ChatColumnState extends State<ChatColumn> {
         onSubmit: _submit,
         onAttach: _attach,
         onCapture: chatCameraSupported ? _capture : null,
+        onDictate: _toggleDictate,
       );
     }
     return ListView.builder(
@@ -404,6 +494,7 @@ class _Home extends StatelessWidget {
     required this.chat,
     required this.onSubmit,
     required this.onAttach,
+    required this.onDictate,
     this.onCapture,
   });
 
@@ -414,6 +505,7 @@ class _Home extends StatelessWidget {
   final ChatPreferences chat;
   final ValueChanged<String> onSubmit;
   final VoidCallback onAttach;
+  final VoidCallback onDictate;
   final VoidCallback? onCapture;
 
   @override
@@ -473,7 +565,7 @@ class _Home extends StatelessWidget {
                     sending: workspace.sending,
                     onSubmit: onSubmit,
                     onStop: workspace.stop,
-                    onDictate: () => workspace.showVoice(VoiceMode.dictate),
+                    onDictate: onDictate,
                     onLive: () => workspace.showVoice(VoiceMode.live),
                     onAttach: onAttach,
                     onCapture: onCapture,
@@ -957,10 +1049,11 @@ class _Composer extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     return ListenableBuilder(
-      listenable: Listenable.merge([controller, chat]),
+      listenable: Listenable.merge([controller, chat, workspace]),
       builder: (context, _) {
         final hasText = controller.text.trim().isNotEmpty;
         final canSend = hasText || workspace.attachments.isNotEmpty;
+        final dictating = workspace.dictating;
         return Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           child: DecoratedBox(
@@ -985,6 +1078,16 @@ class _Composer extends StatelessWidget {
                   if (workspace.uploadingAttachment ||
                       workspace.attachments.isNotEmpty)
                     _AttachmentStrip(workspace: workspace),
+                  if (dictating)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 4, 8, 2),
+                      child: Text(
+                        workspace.dictationPhase == 'connecting'
+                            ? l10n.voiceDictateConnecting
+                            : l10n.voiceSpeakNow,
+                        style: ionText(size: 13, color: scheme.primary),
+                      ),
+                    ),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
@@ -1000,7 +1103,8 @@ class _Composer extends StatelessWidget {
                               : TextInputAction.newline,
                           style: ionText(size: 16),
                           enabled: !workspace.quotaBlocked,
-                          onSubmitted: chat.enterToSend && !workspace.quotaBlocked
+                          onSubmitted:
+                              chat.enterToSend && !workspace.quotaBlocked
                               ? onSubmit
                               : null,
                           decoration: ionBareField(
@@ -1035,7 +1139,20 @@ class _Composer extends StatelessWidget {
                           filled: true,
                           onTap: onStop,
                         ),
-                      if (canSend)
+                      if (dictating)
+                        _DictationButton(
+                          tooltip: l10n.voiceStopDictate,
+                          level: workspace.dictationLevel,
+                          onTap: onDictate,
+                        ),
+                      if (!dictating && !sending)
+                        _RoundButton(
+                          key: const Key('voice-dictate'),
+                          tooltip: l10n.voiceDictate,
+                          icon: Icons.mic_none_rounded,
+                          onTap: onDictate,
+                        ),
+                      if (canSend && !sending)
                         _RoundButton(
                           key: const Key('chat-send'),
                           tooltip: l10n.sendLabel,
@@ -1043,13 +1160,7 @@ class _Composer extends StatelessWidget {
                           filled: true,
                           onTap: () => onSubmit(controller.text),
                         )
-                      else ...[
-                        _RoundButton(
-                          key: const Key('voice-dictate'),
-                          tooltip: l10n.voiceDictate,
-                          icon: Icons.mic_none_rounded,
-                          onTap: onDictate,
-                        ),
+                      else if (!dictating && !sending)
                         _RoundButton(
                           key: const Key('voice-live'),
                           tooltip: l10n.voiceLive,
@@ -1057,7 +1168,6 @@ class _Composer extends StatelessWidget {
                           filled: true,
                           onTap: onLive,
                         ),
-                      ],
                     ],
                   ),
                 ],
@@ -1178,6 +1288,134 @@ class _RoundButton extends StatelessWidget {
   }
 }
 
+class _DictationButton extends StatelessWidget {
+  const _DictationButton({
+    required this.tooltip,
+    required this.level,
+    required this.onTap,
+  });
+
+  final String tooltip;
+  final ValueNotifier<double> level;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4, left: 2, right: 2),
+      child: Tooltip(
+        message: tooltip,
+        child: Material(
+          color: scheme.primary,
+          shape: const CircleBorder(),
+          child: InkWell(
+            key: const Key('voice-dictate'),
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: SizedBox(
+              width: 40,
+              height: 40,
+              child: ValueListenableBuilder<double>(
+                valueListenable: level,
+                builder: (context, value, _) {
+                  return _DictationMeter(level: value, color: scheme.onPrimary);
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DictationMeter extends StatefulWidget {
+  const _DictationMeter({required this.level, required this.color});
+
+  final double level;
+  final Color color;
+
+  @override
+  State<_DictationMeter> createState() => _DictationMeterState();
+}
+
+class _DictationMeterState extends State<_DictationMeter>
+    with SingleTickerProviderStateMixin {
+  static const _bars = 5;
+  late final AnimationController _tick;
+  final _history = <double>[0.12, 0.12, 0.12, 0.12, 0.12];
+  final _shown = <double>[0.12, 0.12, 0.12, 0.12, 0.12];
+
+  @override
+  void initState() {
+    super.initState();
+    _tick = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 320),
+    )..repeat();
+    _tick.addListener(_advance);
+  }
+
+  @override
+  void didUpdateWidget(covariant _DictationMeter oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.level != oldWidget.level) {
+      _history.removeAt(0);
+      _history.add(widget.level.clamp(0.0, 1.0));
+    }
+  }
+
+  void _advance() {
+    final phase = _tick.value * math.pi * 2;
+    var changed = false;
+    for (var i = 0; i < _bars; i++) {
+      final wobble = 0.08 * math.sin(phase + i * 0.9);
+      final target = (0.16 + _history[i] * 0.84 + wobble * (0.35 + _history[i]))
+          .clamp(0.12, 1.0);
+      final next = _shown[i] + (target - _shown[i]) * 0.38;
+      if ((next - _shown[i]).abs() > 0.004) changed = true;
+      _shown[i] = next;
+    }
+    if (changed && mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _tick
+      ..removeListener(_advance)
+      ..dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        for (var i = 0; i < _bars; i++)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 1.1),
+            child: SizedBox(
+              width: 3,
+              height: 24,
+              child: Align(
+                alignment: Alignment.center,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: widget.color,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                  child: SizedBox(width: 3, height: 5 + 18 * _shown[i]),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 class _VoiceStage extends StatelessWidget {
   const _VoiceStage({required this.workspace});
 
@@ -1187,8 +1425,6 @@ class _VoiceStage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final live = workspace.voice == VoiceMode.live;
-    final title = live ? l10n.voiceLive : l10n.voiceDictate;
     final status = _voiceStatus(l10n, workspace);
     return Center(
       child: SingleChildScrollView(
@@ -1197,7 +1433,7 @@ class _VoiceStage extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              title,
+              l10n.voiceLive,
               style: ionText(size: 22, weight: FontWeight.w600, height: 1.45),
             ),
             const SizedBox(height: 28),
@@ -1210,7 +1446,7 @@ class _VoiceStage extends StatelessWidget {
                 width: 148,
                 height: 148,
                 child: Icon(
-                  live ? Icons.graphic_eq_rounded : Icons.mic_none_rounded,
+                  Icons.graphic_eq_rounded,
                   size: 48,
                   color: scheme.onSurface,
                 ),
@@ -1226,23 +1462,6 @@ class _VoiceStage extends StatelessWidget {
                 color: _voiceFailed(workspace) ? scheme.error : null,
               ),
             ),
-            if (!live &&
-                workspace.voiceStatus != 'listening' &&
-                workspace.voiceStatus != 'transcribing') ...[
-              const SizedBox(height: 8),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 360),
-                child: Text(
-                  l10n.voiceDictateHint,
-                  textAlign: TextAlign.center,
-                  style: ionText(
-                    size: 13,
-                    height: 1.6,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ],
             if (workspace.voiceTranscript.isNotEmpty) ...[
               const SizedBox(height: 16),
               ConstrainedBox(
@@ -1270,24 +1489,6 @@ class _VoiceStage extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 18),
-            if (!live && workspace.voiceStatus != 'listening')
-              FilledButton(
-                key: const Key('voice-capture'),
-                onPressed: workspace.voiceBusy
-                    ? null
-                    : workspace.startDictation,
-                child: Text(
-                  workspace.voiceBusy
-                      ? l10n.voiceTranscribing
-                      : l10n.voiceCapture,
-                ),
-              )
-            else if (!live)
-              FilledButton(
-                key: const Key('voice-finish'),
-                onPressed: workspace.finishDictation,
-                child: Text(l10n.voiceFinish),
-              ),
             TextButton(
               onPressed: workspace.hideVoice,
               child: Text(l10n.voiceClose),
@@ -1312,6 +1513,7 @@ String _voiceLine(
   final error = workspace.voiceError?.trim() ?? '';
   if (error == 'MIC_DENIED') return l10n.voiceMicDenied;
   if (error == 'MIC_OPEN_FAILED') return l10n.voiceUnavailable;
+  if (error == 'DICTATION_RETRY') return l10n.voiceDictateRetry;
   if (error.isNotEmpty) return error;
   return status;
 }
@@ -1334,13 +1536,18 @@ String _voiceStatus(AppLocalizations l10n, WorkspaceController workspace) {
     case 'failed':
       return '';
     default:
-      return workspace.voice == VoiceMode.live
-          ? l10n.voiceConnecting
-          : l10n.voiceCapture;
+      return l10n.voiceConnecting;
   }
 }
 
 String? _notice(AppLocalizations l10n, WorkspaceController workspace) {
+  if (workspace.voice == null) {
+    final voiceError = workspace.voiceError?.trim() ?? '';
+    if (voiceError == 'MIC_DENIED') return l10n.voiceMicDenied;
+    if (voiceError == 'MIC_OPEN_FAILED') return l10n.voiceUnavailable;
+    if (voiceError == 'DICTATION_RETRY') return l10n.voiceDictateRetry;
+    if (voiceError.isNotEmpty) return voiceError;
+  }
   final code = workspace.errorCode;
   if (code == null || code.isEmpty) return null;
   if (code == 'QUOTA_EXCEEDED' || code == 'CREDIT') return null;

@@ -29,6 +29,11 @@ abstract class VoiceHost {
   Future<void> startCapture();
 
   Future<List<int>> stopCapture();
+
+  /// Live PCM16 mono 16 kHz chunks for streaming dictation.
+  Future<void> startCaptureStream(void Function(List<int> chunk) onChunk);
+
+  Future<void> stopCaptureStream();
 }
 
 class DeviceVoiceHost implements VoiceHost {
@@ -174,6 +179,17 @@ class DeviceVoiceHost implements VoiceHost {
     return _captured.takeBytes();
   }
 
+  @override
+  Future<void> startCaptureStream(void Function(List<int> chunk) onChunk) async {
+    await stopLive();
+    _closing = false;
+    await _ensureMicrophone();
+    await _startRecorder(onChunk);
+  }
+
+  @override
+  Future<void> stopCaptureStream() => _stopRecorder();
+
   Future<void> _ensureMicrophone() async {
     PermissionStatus status;
     try {
@@ -245,26 +261,30 @@ class DeviceVoiceHost implements VoiceHost {
   }
 
   Future<void> _startRecorder(void Function(List<int> chunk) onChunk) async {
-    try {
-      await _recorder.openRecorder();
-      await _pcmIn?.close();
-      _pcmIn = StreamController<Uint8List>();
-      _pcmIn!.stream.listen((chunk) {
-        if (chunk.isNotEmpty) onChunk(chunk);
-      });
-      await _recorder.startRecorder(
-        toStream: _pcmIn!.sink,
-        codec: Codec.pcm16,
-        numChannels: _channels,
-        sampleRate: _sampleRate,
-        bufferSize: _bufferSize,
-      );
-      _soundRecorder = true;
-      return;
-    } catch (_) {
-      await _closeSoundRecorder();
-      if (Platform.isAndroid || Platform.isIOS) {
-        throw VoiceFailure('MIC_OPEN_FAILED');
+    // Linux flutter_sound 9.30 is a stub (getPlatformVersion only). Capture
+    // goes through pw-record/arecord so dictation can stream on desktop.
+    if (!Platform.isLinux) {
+      try {
+        await _recorder.openRecorder();
+        await _pcmIn?.close();
+        _pcmIn = StreamController<Uint8List>();
+        _pcmIn!.stream.listen((chunk) {
+          if (chunk.isNotEmpty) onChunk(chunk);
+        });
+        await _recorder.startRecorder(
+          toStream: _pcmIn!.sink,
+          codec: Codec.pcm16,
+          numChannels: _channels,
+          sampleRate: _sampleRate,
+          bufferSize: _bufferSize,
+        );
+        _soundRecorder = true;
+        return;
+      } catch (_) {
+        await _closeSoundRecorder();
+        if (Platform.isAndroid || Platform.isIOS) {
+          throw VoiceFailure('MIC_OPEN_FAILED');
+        }
       }
     }
     final process = await _openCapture();
