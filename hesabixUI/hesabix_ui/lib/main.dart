@@ -1157,9 +1157,7 @@ class _MyAppState extends State<MyApp> {
             );
             if (businessId == null) {
               return Scaffold(
-                body: Center(
-                  child: Text(appL10n().invalidBusinessId),
-                ),
+                body: Center(child: Text(appL10n().invalidBusinessId)),
               );
             }
             return PublicWarrantyActivationPage(businessId: businessId);
@@ -1440,7 +1438,8 @@ class _MyAppState extends State<MyApp> {
             GoRoute(
               path: '/user/profile/businesses',
               name: 'profile_businesses',
-              builder: (context, state) => BusinessesPage(authStore: _authStore!),
+              builder: (context, state) =>
+                  BusinessesPage(authStore: _authStore!),
             ),
             GoRoute(
               path: '/user/profile/support',
@@ -1456,9 +1455,8 @@ class _MyAppState extends State<MyApp> {
             GoRoute(
               path: '/user/profile/ai-subscription',
               name: 'profile_ai_subscription',
-              builder: (context, state) => AISubscriptionPaymentResultPage(
-                authStore: _authStore!,
-              ),
+              builder: (context, state) =>
+                  AISubscriptionPaymentResultPage(authStore: _authStore!),
             ),
             GoRoute(
               path: '/user/profile/support/new',
@@ -1522,9 +1520,8 @@ class _MyAppState extends State<MyApp> {
             GoRoute(
               path: '/user/profile/appearance-settings',
               name: 'profile_appearance_settings',
-              builder: (context, state) => AppearanceSettingsPage(
-                themeController: themeController,
-              ),
+              builder: (context, state) =>
+                  AppearanceSettingsPage(themeController: themeController),
             ),
             GoRoute(
               path: '/user/profile/marketing',
@@ -1780,7 +1777,8 @@ class _MyAppState extends State<MyApp> {
                   name: 'system_settings_operations',
                   builder: (context, state) {
                     if (_authStore == null ||
-                        !(_authStore!.isSuperAdmin || _authStore!.hasAppPermission('system_settings'))) {
+                        !(_authStore!.isSuperAdmin ||
+                            _authStore!.hasAppPermission('system_settings'))) {
                       return PermissionGuard.buildAccessDeniedPage();
                     }
                     return const AdminOperationsHomePage();
@@ -1791,7 +1789,8 @@ class _MyAppState extends State<MyApp> {
                   name: 'system_settings_audit_log',
                   builder: (context, state) {
                     if (_authStore == null ||
-                        !(_authStore!.isSuperAdmin || _authStore!.hasAppPermission('system_settings'))) {
+                        !(_authStore!.isSuperAdmin ||
+                            _authStore!.hasAppPermission('system_settings'))) {
                       return PermissionGuard.buildAccessDeniedPage();
                     }
                     return const AdminAuditLogPage();
@@ -1802,7 +1801,8 @@ class _MyAppState extends State<MyApp> {
                   name: 'system_settings_schedules',
                   builder: (context, state) {
                     if (_authStore == null ||
-                        !(_authStore!.isSuperAdmin || _authStore!.hasAppPermission('system_settings'))) {
+                        !(_authStore!.isSuperAdmin ||
+                            _authStore!.hasAppPermission('system_settings'))) {
                       return PermissionGuard.buildAccessDeniedPage();
                     }
                     return const AdminSchedulesPage();
@@ -1813,7 +1813,8 @@ class _MyAppState extends State<MyApp> {
                   name: 'system_settings_wallets',
                   builder: (context, state) {
                     if (_authStore == null ||
-                        !(_authStore!.isSuperAdmin || _authStore!.hasAppPermission('system_settings'))) {
+                        !(_authStore!.isSuperAdmin ||
+                            _authStore!.hasAppPermission('system_settings'))) {
                       return PermissionGuard.buildAccessDeniedPage();
                     }
                     return const AdminWalletsPage();
@@ -1824,7 +1825,8 @@ class _MyAppState extends State<MyApp> {
                   name: 'system_settings_hscript_runs',
                   builder: (context, state) {
                     if (_authStore == null ||
-                        !(_authStore!.isSuperAdmin || _authStore!.hasAppPermission('system_settings'))) {
+                        !(_authStore!.isSuperAdmin ||
+                            _authStore!.hasAppPermission('system_settings'))) {
                       return PermissionGuard.buildAccessDeniedPage();
                     }
                     return const AdminHscriptRunsPage();
@@ -1835,7 +1837,8 @@ class _MyAppState extends State<MyApp> {
                   name: 'system_settings_license_expiry',
                   builder: (context, state) {
                     if (_authStore == null ||
-                        !(_authStore!.isSuperAdmin || _authStore!.hasAppPermission('system_settings'))) {
+                        !(_authStore!.isSuperAdmin ||
+                            _authStore!.hasAppPermission('system_settings'))) {
                       return PermissionGuard.buildAccessDeniedPage();
                     }
                     return const AdminLicenseExpiryPage();
@@ -1856,7 +1859,8 @@ class _MyAppState extends State<MyApp> {
                   name: 'system_settings_ai_hub',
                   builder: (context, state) {
                     if (_authStore == null ||
-                        !(_authStore!.isSuperAdmin || _authStore!.hasAppPermission('system_settings'))) {
+                        !(_authStore!.isSuperAdmin ||
+                            _authStore!.hasAppPermission('system_settings'))) {
                       return PermissionGuard.buildAccessDeniedPage();
                     }
                     return const AIAdminHubPage();
@@ -1867,7 +1871,8 @@ class _MyAppState extends State<MyApp> {
                   name: 'system_settings_reports_storage',
                   builder: (context, state) {
                     if (_authStore == null ||
-                        !(_authStore!.isSuperAdmin || _authStore!.hasAppPermission('system_settings'))) {
+                        !(_authStore!.isSuperAdmin ||
+                            _authStore!.hasAppPermission('system_settings'))) {
                       return PermissionGuard.buildAccessDeniedPage();
                     }
                     final t = appL10n();
@@ -1883,7 +1888,8 @@ class _MyAppState extends State<MyApp> {
                   name: 'system_settings_reports_inactive_businesses',
                   builder: (context, state) {
                     if (_authStore == null ||
-                        !(_authStore!.isSuperAdmin || _authStore!.hasAppPermission('system_settings'))) {
+                        !(_authStore!.isSuperAdmin ||
+                            _authStore!.hasAppPermission('system_settings'))) {
                       return PermissionGuard.buildAccessDeniedPage();
                     }
                     final t = appL10n();
@@ -1899,7 +1905,8 @@ class _MyAppState extends State<MyApp> {
                   name: 'system_settings_reports_failed_logins',
                   builder: (context, state) {
                     if (_authStore == null ||
-                        !(_authStore!.isSuperAdmin || _authStore!.hasAppPermission('system_settings'))) {
+                        !(_authStore!.isSuperAdmin ||
+                            _authStore!.hasAppPermission('system_settings'))) {
                       return PermissionGuard.buildAccessDeniedPage();
                     }
                     final t = appL10n();
@@ -1915,7 +1922,8 @@ class _MyAppState extends State<MyApp> {
                   name: 'system_settings_reports_support_revenue',
                   builder: (context, state) {
                     if (_authStore == null ||
-                        !(_authStore!.isSuperAdmin || _authStore!.hasAppPermission('system_settings'))) {
+                        !(_authStore!.isSuperAdmin ||
+                            _authStore!.hasAppPermission('system_settings'))) {
                       return PermissionGuard.buildAccessDeniedPage();
                     }
                     final t = appL10n();
@@ -3192,7 +3200,8 @@ class _MyAppState extends State<MyApp> {
                                     businessId: businessId,
                                     authStore: _authStore!,
                                     calendarController: _calendarController!,
-                                    initialReport: state.uri.queryParameters['report'],
+                                    initialReport:
+                                        state.uri.queryParameters['report'],
                                   ),
                                 ),
                               );
@@ -3261,7 +3270,9 @@ class _MyAppState extends State<MyApp> {
                                 state.pathParameters['business_id']!,
                               );
                               final extra = state.extra;
-                              final positionId = extra is Map ? extra['positionId'] as int? : null;
+                              final positionId = extra is Map
+                                  ? extra['positionId'] as int?
+                                  : null;
                               return hesabixNoTransitionPage(
                                 state,
                                 OfficeAutomationPluginGate(
@@ -3432,7 +3443,9 @@ class _MyAppState extends State<MyApp> {
                                 state.pathParameters['letter_id']!,
                               );
                               final extra = state.extra;
-                              final positionId = extra is Map ? extra['positionId'] as int? : null;
+                              final positionId = extra is Map
+                                  ? extra['positionId'] as int?
+                                  : null;
                               return hesabixNoTransitionPage(
                                 state,
                                 OfficeAutomationPluginGate(
@@ -4142,8 +4155,9 @@ class _MyAppState extends State<MyApp> {
                                       personIdRaw.trim().isNotEmpty
                                   ? int.tryParse(personIdRaw.trim())
                                   : null;
-                              final productionOrderRaw =
-                                  state.uri.queryParameters['production_order_id'];
+                              final productionOrderRaw = state
+                                  .uri
+                                  .queryParameters['production_order_id'];
                               final initialProductionOrderId =
                                   productionOrderRaw != null &&
                                       productionOrderRaw.trim().isNotEmpty
@@ -4683,8 +4697,17 @@ class _MyAppState extends State<MyApp> {
                                   child: DistributionReportsDashboardPage(
                                     businessId: businessId,
                                     calendarController: _calendarController!,
-                                    canSelectVisitor: _authStore?.hasBusinessPermission('distribution', 'manage') == true ||
-                                        _authStore?.hasBusinessPermission('distribution', 'reports_team') == true,
+                                    canSelectVisitor:
+                                        _authStore?.hasBusinessPermission(
+                                              'distribution',
+                                              'manage',
+                                            ) ==
+                                            true ||
+                                        _authStore?.hasBusinessPermission(
+                                              'distribution',
+                                              'reports_team',
+                                            ) ==
+                                            true,
                                   ),
                                 ),
                               );
@@ -5090,7 +5113,8 @@ class _MyAppState extends State<MyApp> {
                                 state.pathParameters['business_id']!,
                               );
                               final kind =
-                                  state.uri.queryParameters['kind'] ?? 'register';
+                                  state.uri.queryParameters['kind'] ??
+                                  'register';
                               return hesabixNoTransitionPage(
                                 state,
                                 FixedAssetsPluginGate(
@@ -5579,46 +5603,110 @@ class _MyAppState extends State<MyApp> {
                           GoRoute(
                             path: 'settings/sepidar',
                             pageBuilder: (context, state) {
-                              final businessId = int.parse(state.pathParameters['business_id']!);
-                              if (!_authStore!.hasBusinessPermission('settings', 'join') &&
-                                  _authStore!.currentBusiness?.isOwner != true) {
-                                return hesabixNoTransitionPage(state, PermissionGuard.buildAccessDeniedPage());
+                              final businessId = int.parse(
+                                state.pathParameters['business_id']!,
+                              );
+                              if (!_authStore!.hasBusinessPermission(
+                                    'settings',
+                                    'join',
+                                  ) &&
+                                  _authStore!.currentBusiness?.isOwner !=
+                                      true) {
+                                return hesabixNoTransitionPage(
+                                  state,
+                                  PermissionGuard.buildAccessDeniedPage(),
+                                );
                               }
                               return hesabixNoTransitionPage(
                                 state,
-                                SepidarImportSettingsPage(businessId: businessId),
+                                SepidarImportSettingsPage(
+                                  businessId: businessId,
+                                ),
                               );
                             },
                           ),
                           GoRoute(
                             path: 'advanced-plugins',
                             name: 'business_advanced_plugins',
-                            pageBuilder: (context, state) => hesabixNoTransitionPage(state, AdvancedPluginsPage(businessId: int.parse(state.pathParameters['business_id']!))),
+                            pageBuilder: (context, state) =>
+                                hesabixNoTransitionPage(
+                                  state,
+                                  AdvancedPluginsPage(
+                                    businessId: int.parse(
+                                      state.pathParameters['business_id']!,
+                                    ),
+                                  ),
+                                ),
                           ),
                           GoRoute(
                             path: 'fixed-assets',
                             name: 'business_fixed_assets',
-                            pageBuilder: (context, state) => hesabixNoTransitionPage(state, AdvancedPluginsPage(businessId: int.parse(state.pathParameters['business_id']!), initialCode: 'fixed_assets')),
+                            pageBuilder: (context, state) =>
+                                hesabixNoTransitionPage(
+                                  state,
+                                  AdvancedPluginsPage(
+                                    businessId: int.parse(
+                                      state.pathParameters['business_id']!,
+                                    ),
+                                    initialCode: 'fixed_assets',
+                                  ),
+                                ),
                           ),
                           GoRoute(
                             path: 'contracting',
                             name: 'business_contracting',
-                            pageBuilder: (context, state) => hesabixNoTransitionPage(state, AdvancedPluginsPage(businessId: int.parse(state.pathParameters['business_id']!), initialCode: 'contracting')),
+                            pageBuilder: (context, state) =>
+                                hesabixNoTransitionPage(
+                                  state,
+                                  AdvancedPluginsPage(
+                                    businessId: int.parse(
+                                      state.pathParameters['business_id']!,
+                                    ),
+                                    initialCode: 'contracting',
+                                  ),
+                                ),
                           ),
                           GoRoute(
                             path: 'payroll-calendar-tax',
                             name: 'business_payroll_calendar_tax',
-                            pageBuilder: (context, state) => hesabixNoTransitionPage(state, AdvancedPluginsPage(businessId: int.parse(state.pathParameters['business_id']!), initialCode: 'payroll_calendar_tax')),
+                            pageBuilder: (context, state) =>
+                                hesabixNoTransitionPage(
+                                  state,
+                                  AdvancedPluginsPage(
+                                    businessId: int.parse(
+                                      state.pathParameters['business_id']!,
+                                    ),
+                                    initialCode: 'payroll_calendar_tax',
+                                  ),
+                                ),
                           ),
                           GoRoute(
                             path: 'conditional-pricing',
                             name: 'business_conditional_pricing',
-                            pageBuilder: (context, state) => hesabixNoTransitionPage(state, AdvancedPluginsPage(businessId: int.parse(state.pathParameters['business_id']!), initialCode: 'conditional_pricing')),
+                            pageBuilder: (context, state) =>
+                                hesabixNoTransitionPage(
+                                  state,
+                                  AdvancedPluginsPage(
+                                    businessId: int.parse(
+                                      state.pathParameters['business_id']!,
+                                    ),
+                                    initialCode: 'conditional_pricing',
+                                  ),
+                                ),
                           ),
                           GoRoute(
                             path: 'inventory-trace-cost',
                             name: 'business_inventory_trace_cost',
-                            pageBuilder: (context, state) => hesabixNoTransitionPage(state, AdvancedPluginsPage(businessId: int.parse(state.pathParameters['business_id']!), initialCode: 'inventory_trace_cost')),
+                            pageBuilder: (context, state) =>
+                                hesabixNoTransitionPage(
+                                  state,
+                                  AdvancedPluginsPage(
+                                    businessId: int.parse(
+                                      state.pathParameters['business_id']!,
+                                    ),
+                                    initialCode: 'inventory_trace_cost',
+                                  ),
+                                ),
                           ),
                           GoRoute(
                             path: 'settings/woocommerce',
@@ -5997,8 +6085,12 @@ class _MyAppState extends State<MyApp> {
                                 state.pathParameters['business_id']!,
                               );
                               final auth = _authStore!;
-                              final canOpenPayPage = auth.currentBusiness?.isOwner == true ||
-                                  auth.hasBusinessPermission('settings', 'join') ||
+                              final canOpenPayPage =
+                                  auth.currentBusiness?.isOwner == true ||
+                                  auth.hasBusinessPermission(
+                                    'settings',
+                                    'join',
+                                  ) ||
                                   auth.canReadSection('people_transactions');
                               if (!canOpenPayPage) {
                                 return hesabixNoTransitionPage(
@@ -6008,9 +6100,7 @@ class _MyAppState extends State<MyApp> {
                               }
                               return hesabixNoTransitionPage(
                                 state,
-                                PayPageSettingsPage(
-                                  businessId: businessId,
-                                ),
+                                PayPageSettingsPage(businessId: businessId),
                               );
                             },
                           ),
@@ -6328,11 +6418,18 @@ class _MyAppState extends State<MyApp> {
                           GoRoute(
                             path: 'projects/:project_id/workspace',
                             pageBuilder: (context, state) {
-                              final businessId = int.parse(state.pathParameters['business_id']!);
-                              final projectId = int.parse(state.pathParameters['project_id']!);
+                              final businessId = int.parse(
+                                state.pathParameters['business_id']!,
+                              );
+                              final projectId = int.parse(
+                                state.pathParameters['project_id']!,
+                              );
                               return hesabixNoTransitionPage(
                                 state,
-                                ProjectWorkspacePage(businessId: businessId, projectId: projectId),
+                                ProjectWorkspacePage(
+                                  businessId: businessId,
+                                  projectId: projectId,
+                                ),
                               );
                             },
                           ),
@@ -6919,7 +7016,11 @@ class _MyAppState extends State<MyApp> {
     );
 
     return AnimatedBuilder(
-      animation: Listenable.merge([controller, themeController, BrandConfig.changes]),
+      animation: Listenable.merge([
+        controller,
+        themeController,
+        BrandConfig.changes,
+      ]),
       builder: (context, _) {
         return UrlTracker(
           authStore: _authStore!,
@@ -6962,14 +7063,14 @@ class _MyAppState extends State<MyApp> {
                               authStore: _authStore!,
                               lockController: _biometricLockController,
                               child: MessengerLinkPromptGate(
-                              authStore: _authStore!,
-                              lockController: _biometricLockController,
-                              child: DefaultTextStyle(
-                                style: baseStyle,
-                                child: KeyboardShortcutListener(
-                                  child: child ?? const SizedBox(),
+                                authStore: _authStore!,
+                                lockController: _biometricLockController,
+                                child: DefaultTextStyle(
+                                  style: baseStyle,
+                                  child: KeyboardShortcutListener(
+                                    child: child ?? const SizedBox(),
+                                  ),
                                 ),
-                              ),
                               ),
                             ),
                           ),
