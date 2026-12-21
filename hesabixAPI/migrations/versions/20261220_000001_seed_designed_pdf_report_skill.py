@@ -12,10 +12,12 @@ depends_on = None
 
 
 def upgrade() -> None:
-    from adapters.db.session import SessionLocal
+    from alembic import op
+    from sqlalchemy.orm import Session
     from app.services.ai.ai_skill_service import seed_official_skills
 
-    db = SessionLocal()
+    # The previous revisions can hold locks on tables used while seeding.
+    db = Session(bind=op.get_bind())
     try:
         seed_official_skills(db)
     finally:
