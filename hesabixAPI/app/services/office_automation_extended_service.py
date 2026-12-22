@@ -1552,9 +1552,21 @@ def summarize_letter(
 		raise ApiError("OA_EMPTY_LETTER", "Letter has no text to summarize.", http_status=400)
 	summary = ""
 	try:
+		from adapters.db.models.user import User
+		from app.core.auth_dependency import AuthContext
 		from app.services.ai.ai_service import AIService
 
-		ai = AIService(db=db, user_id=user_id, business_id=business_id)
+		user = db.get(User, int(user_id))
+		if user is None:
+			raise ApiError("USER_NOT_FOUND", "USER_NOT_FOUND", http_status=404)
+		auth_ctx = AuthContext(
+			user=user,
+			api_key_id=0,
+			language=lang or "fa",
+			business_id=business_id,
+			db=db,
+		)
+		ai = AIService(db, auth_ctx, business_id=business_id)
 		prompt = (
 			"Summarize this official letter in the same language as the source. "
 			"Return 3 to 6 short bullet points of the request, deadline, and action needed.\n\n"
@@ -1565,8 +1577,22 @@ def summarize_letter(
 			use_function_calling=False,
 			max_tokens_override=400,
 			session_business_id=business_id,
+			user_query=prompt[:500],
 		)
-		summary = str((result or {}).get("content") or (result or {}).get("message") or "").strip()
+		message = (result or {}).get("message")
+		if isinstance(message, dict):
+			summary = str(message.get("content") or "").strip()
+		else:
+			summary = str((result or {}).get("content") or message or "").strip()
+		usage = (result or {}).get("usage") or {}
+		input_tokens = int(usage.get("input_tokens", 0) or 0)
+		output_tokens = int(usage.get("output_tokens", 0) or 0)
+		if summary and (input_tokens or output_tokens):
+			ai._charge_and_log_usage(
+				input_tokens=input_tokens,
+				output_tokens=output_tokens,
+				usage={**usage, "source": "oa_letter_summary", "letter_id": letter_id},
+			)
 	except Exception:
 		logger.debug("OA AI summary fallback", exc_info=True)
 	if not summary:

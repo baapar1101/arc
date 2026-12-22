@@ -513,7 +513,11 @@ class WorkflowEngine:
         node_config = node.get("config", {})
         
         # بررسی cache
-        cache_enabled = node_config.get("cache_enabled", self.cache_enabled)
+        default_cache = self.cache_enabled
+        if node_type == "action" and node_config.get("action_type") == "ai_agent":
+            # خروجی مدل به تاریخ و دادهٔ زنده وابسته است؛ کش پیش‌فرض خاموش است.
+            default_cache = False
+        cache_enabled = node_config.get("cache_enabled", default_cache)
         if cache_enabled and node_type in ["action", "condition"]:
             cache_key = self._get_cache_key(node, context, node_results)
             cached_result = self._get_cached_result(cache_key)

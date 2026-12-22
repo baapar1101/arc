@@ -417,6 +417,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         model: Optional[str] = None,
         user_query: Optional[str] = None,
         history_messages: Optional[List[Dict[str, Any]]] = None,
+        reserve: bool = True,
     ) -> Dict[str, Any]:
         """
         بررسی اینکه آیا کاربر می‌تواند از AI استفاده کند
@@ -683,7 +684,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                         ],
                     },
                 }
-            if not getattr(self, "_credit_reservation_id", None):
+            if reserve and not getattr(self, "_credit_reservation_id", None):
                 reservation = reserve_credits(
                     self.db,
                     user_id=self.ctx.get_user_id(),
@@ -868,6 +869,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         model: Optional[str] = None,
         user_query: Optional[str] = None,
         history_messages: Optional[List[Dict[str, Any]]] = None,
+        reserve: bool = True,
     ) -> Dict[str, Any]:
         """پیش‌چک اجباری؛ در صورت عدم امکان استفاده، ApiError می‌اندازد."""
         availability = self.check_availability(
@@ -875,6 +877,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
             model=model,
             user_query=user_query,
             history_messages=history_messages,
+            reserve=reserve,
         )
         if availability.get("can_use"):
             return availability
@@ -887,6 +890,47 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
             http_status=400,
             details=details,
         )
+
+    def _estimate_turn_tokens(
+        self,
+        messages: Optional[List[Dict[str, Any]]] = None,
+        user_query: Optional[str] = None,
+        max_tokens_override: Optional[int] = None,
+    ) -> int:
+        text_len = len(user_query or "")
+        for message in messages or []:
+            content = message.get("content") if isinstance(message, dict) else None
+            if isinstance(content, str):
+                text_len += min(len(content), 4000)
+        estimated = max(1000, text_len // 2)
+        if max_tokens_override:
+            estimated = max(estimated, int(max_tokens_override))
+        return min(estimated, 16000)
+
+    def _ensure_turn_entitlement(
+        self,
+        *,
+        messages: Optional[List[Dict[str, Any]]] = None,
+        user_query: Optional[str] = None,
+        model: Optional[str] = None,
+        max_tokens_override: Optional[int] = None,
+    ) -> Dict[str, Any]:
+        """هر نوبت LLM باید پکیج فعال یا BYOK آماده داشته باشد."""
+        if getattr(self, "_turn_entitlement_ok", False):
+            return {"can_use": True, "reason": None, "details": {}}
+        # زیر‌عامل داخل نوبت والد است؛ پکیج دوباره چک می‌شود ولی کردیت جدا رزرو نمی‌شود.
+        reserve = int(getattr(self, "_subagent_depth", 0) or 0) <= 0
+        availability = self.ensure_availability_or_raise(
+            estimated_tokens=self._estimate_turn_tokens(
+                messages, user_query, max_tokens_override
+            ),
+            model=model,
+            user_query=user_query,
+            history_messages=messages,
+            reserve=reserve,
+        )
+        self._turn_entitlement_ok = True
+        return availability
 
     
     
@@ -2093,6 +2137,9 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         max_iterations: int = MAX_AGENT_ITERATIONS,
         execution_mode: Optional[str] = None,
         approve_writes: bool = False,
+        channel: str = "chat",
+        user_query: Optional[str] = None,
+        iteration_cap: Optional[int] = None,
     ) -> Dict[str, Any]:
         """
         نسخه sync برای استفاده در workflow engine
@@ -2110,6 +2157,9 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                     max_iterations=max_iterations,
                     execution_mode=execution_mode,
                     approve_writes=approve_writes,
+                    channel=channel,
+                    user_query=user_query,
+                    iteration_cap=iteration_cap,
                 )
             )
 
@@ -2160,6 +2210,12 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
             self.set_request_model(request_model)
         self._validate_request_model_if_set()
         effective_user_query = user_query or self._last_user_query(messages)
+        self._ensure_turn_entitlement(
+            messages=messages,
+            user_query=effective_user_query,
+            model=request_model,
+            max_tokens_override=max_tokens_override,
+        )
         chat_language = self._resolve_chat_language(
             session_business_id or self.business_id,
             user_query=effective_user_query,

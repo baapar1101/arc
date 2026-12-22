@@ -1017,7 +1017,7 @@ def suggest_support_ticket_reply_handler(args, context):
         )
         if grant_prompt:
             ai_messages[0]["content"] = f"{ai_messages[0].get('content') or ''}{grant_prompt}"
-        return await ai_service.chat_completion(
+        response = await ai_service.chat_completion(
             ai_messages,
             tools=tools,
             use_function_calling=bool(tools),
@@ -1028,6 +1028,16 @@ def suggest_support_ticket_reply_handler(args, context):
             channel="ticket",
             tool_user_context=owner_ctx,
         )
+        usage = response.get("usage") or {}
+        input_tokens = int(usage.get("input_tokens", 0) or 0)
+        output_tokens = int(usage.get("output_tokens", 0) or 0)
+        if input_tokens or output_tokens:
+            ai_service._charge_and_log_usage(
+                input_tokens=input_tokens,
+                output_tokens=output_tokens,
+                usage={**usage, "source": "mcp_ticket_suggest", "ticket_id": ticket.id},
+            )
+        return response
 
     response = mcp_await(_complete())
     message = response.get("message") if isinstance(response, dict) else None

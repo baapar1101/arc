@@ -14,6 +14,32 @@ from app.services.workflow.logging_decorators import log_action_execution
 logger = logging.getLogger(__name__)
 
 
+def _runtime_context_block(context: Dict[str, Any], user: Any) -> str:
+    from datetime import datetime
+
+    import pytz
+
+    trigger_data = context.get("trigger_data") or {}
+    tz_name = "Asia/Tehran"
+    if isinstance(trigger_data, dict) and trigger_data.get("timezone"):
+        tz_name = str(trigger_data.get("timezone"))
+    try:
+        tz = pytz.timezone(tz_name)
+    except Exception:
+        tz = pytz.timezone("Asia/Tehran")
+        tz_name = "Asia/Tehran"
+    now_local = datetime.now(tz)
+    actor = getattr(user, "id", None)
+    return (
+        "زمینهٔ اجرای خودکار:\n"
+        f"- زمان فعلی ({tz_name}): {now_local.strftime('%Y-%m-%d %H:%M')}\n"
+        f"- تاریخ امروز: {now_local.strftime('%Y-%m-%d')}\n"
+        f"- business_id: {context.get('business_id')}\n"
+        f"- run_as_user_id: {actor}\n"
+        "عبارت‌هایی مثل امروز، دیروز، این هفته و ماه قبل را نسبت به همین زمان تفسیر کن."
+    )
+
+
 def _resolve_template(template: str, context: Dict[str, Any], node_results: Dict[str, Any]) -> str:
     """
     حل template با placeholderهای $node_id.field و {{ variable }}
@@ -174,6 +200,23 @@ class AIAgentAction(ActionHandler):
                     "default": True,
                     "required": False,
                 },
+                "inject_runtime_context": {
+                    "type": "boolean",
+                    "description": "افزودن زمان اجرا، منطقهٔ زمانی و هویت اجرا به دستور سیستم",
+                    "default": True,
+                    "required": False,
+                },
+                "run_as_user_id": {
+                    "type": "string",
+                    "description": "کاربری که عامل با دسترسی او داده را می‌خواند. خالی = کاربر اجرای ورک‌فلو یا سازنده/مالک",
+                    "required": False,
+                },
+                "cache_enabled": {
+                    "type": "boolean",
+                    "description": "کش نتیجهٔ نود. برای گزارش و پرامپت زمان‌بندی‌شده خاموش بماند.",
+                    "default": False,
+                    "required": False,
+                },
             },
         }
 
@@ -200,24 +243,34 @@ class AIAgentAction(ActionHandler):
         if not db or not business_id:
             raise ValueError("AI Agent requires db and business_id in context")
 
-        # ساخت AuthContext برای AIService
         from adapters.db.models.user import User
         from app.core.auth_dependency import AuthContext
+        from app.services.workflow.unattended_runtime import resolve_workflow_actor_user_id
 
-        user = None
-        if user_id:
-            user = db.get(User, user_id)
+        run_as_raw = config.get("run_as_user_id")
+        run_as_resolved = WorkflowEngine._resolve_value_static(run_as_raw, context, node_results) if run_as_raw else None
+        explicit_user_id = None
+        if run_as_resolved not in (None, ""):
+            try:
+                explicit_user_id = int(run_as_resolved)
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"AI Agent: run_as_user_id نامعتبر است: {run_as_resolved}") from exc
+        elif user_id:
+            explicit_user_id = int(user_id)
+
+        workflow = context.get("_workflow")
+        actor_id = resolve_workflow_actor_user_id(
+            db,
+            business_id=int(business_id),
+            explicit_user_id=explicit_user_id,
+            workflow=workflow,
+        )
+        user = db.get(User, actor_id) if actor_id else None
         if not user:
-            # استفاده از کاربر سیستمی یا owner کسب‌وکار
-            from adapters.db.models.business import Business
-            business = db.get(Business, business_id)
-            if business and business.owner_id:
-                user = db.get(User, business.owner_id)
-            if not user:
-                system_user = db.query(User).filter(User.email.ilike("%system%")).first()
-                if not system_user:
-                    system_user = db.query(User).filter(User.app_permissions.isnot(None)).first()
-                user = system_user
+            system_user = db.query(User).filter(User.email.ilike("%system%")).first()
+            if not system_user:
+                system_user = db.query(User).filter(User.app_permissions.isnot(None)).first()
+            user = system_user
         if not user:
             raise ValueError("AI Agent: No user found for workflow context")
 
@@ -235,15 +288,12 @@ class AIAgentAction(ActionHandler):
 
         ai_service = AIService(db=db, user_context=auth_ctx, business_id=business_id)
 
-        # بررسی امکان استفاده از AI
-        check = ai_service.check_availability(estimated_tokens=500)
-        if not check.get("can_use", True):
-            reason = check.get("reason", "UNKNOWN")
-            raise ApiError(
-                f"AI_{reason}",
-                check.get("details", {}).get("message", "امکان استفاده از AI وجود ندارد"),
-                http_status=403
-            )
+        max_tokens = int(config.get("max_tokens", 2000))
+        # پکیج فعال یا BYOK آماده الزامی است؛ پیش‌فرض can_use اجازه عبور نمی‌دهد.
+        ai_service.ensure_availability_or_raise(
+            estimated_tokens=max(2000, max_tokens),
+            user_query=str(config.get("user_prompt") or "")[:500],
+        )
 
         # حل templateها
         system_prompt = _resolve_template(
@@ -261,6 +311,8 @@ class AIAgentAction(ActionHandler):
         # اضافه کردن context به system prompt
         if config.get("inject_trigger_data", True) and trigger_data:
             system_prompt += f"\n\nداده‌های trigger:\n```json\n{json.dumps(trigger_data, ensure_ascii=False)}\n```"
+        if config.get("inject_runtime_context", True):
+            system_prompt += "\n\n" + _runtime_context_block(context, user)
         if config.get("inject_node_results", True) and node_results:
             summary = {}
             for nid, res in node_results.items():
@@ -316,7 +368,6 @@ class AIAgentAction(ActionHandler):
             use_function_calling = False
 
         max_iterations = min(int(config.get("max_iterations", 5)), 15)
-        max_tokens = int(config.get("max_tokens", 2000))
         temperature = float(config.get("temperature", 0.3))
 
         try:
@@ -331,6 +382,9 @@ class AIAgentAction(ActionHandler):
                 max_iterations=max_iterations,
                 execution_mode="analyzer" if not config.get("allow_writes") else "supervised",
                 approve_writes=False,
+                channel="workflow",
+                user_query=user_prompt or system_prompt,
+                iteration_cap=max_iterations,
             )
         except ApiError:
             raise
@@ -363,14 +417,28 @@ class AIAgentAction(ActionHandler):
                     },
                 )
             except Exception as e:
-                logger.warning(f"AI Agent: Failed to charge/log usage: {e}")
+                logger.error(f"AI Agent: Failed to charge/log usage: {e}", exc_info=True)
+                raise ApiError(
+                    "AI_CHARGE_FAILED",
+                    "ثبت مصرف هوش مصنوعی ناموفق بود و نتیجه بدون کسر سهمیه تحویل نمی‌شود",
+                    http_status=400,
+                ) from e
+
+        if response.get("awaiting_approval"):
+            raise ValueError(
+                "AI Agent در اجرای خودکار به تأیید نوشتن نیاز داشت و متوقف شد. "
+                "برای کارهای زمان‌بندی‌شده allow_writes را خاموش کنید یا تأیید را از مسیر تعاملی بگیرید."
+            )
+        if response.get("error"):
+            raise ValueError(str(response.get("error")))
 
         content = response.get("message", {}).get("content") or ""
+        if not str(content).strip():
+            raise ValueError("AI Agent خروجی خالی برگرداند")
 
-        # خروجی
         output_mode = config.get("output_mode", "text")
         parsed = None
-        if output_mode == "json" and content.strip():
+        if output_mode == "json":
             try:
                 content_clean = content.strip()
                 if content_clean.startswith("```"):
@@ -378,8 +446,8 @@ class AIAgentAction(ActionHandler):
                     if match:
                         content_clean = match.group(1).strip()
                 parsed = json.loads(content_clean)
-            except json.JSONDecodeError:
-                parsed = {"raw": content, "parse_error": True}
+            except json.JSONDecodeError as exc:
+                raise ValueError("AI Agent خروجی JSON معتبر برنگرداند") from exc
 
         result = {
             "success": True,
@@ -388,8 +456,6 @@ class AIAgentAction(ActionHandler):
         }
         if response.get("_function_calls"):
             result["function_calls"] = response.get("_function_calls")
-        if response.get("awaiting_approval"):
-            result["awaiting_approval"] = True
         if parsed is not None:
             result["parsed"] = parsed
             result["response"] = parsed

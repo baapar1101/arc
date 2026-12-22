@@ -40,12 +40,12 @@ def test_every_sample_is_valid_and_keeps_template_refs_after_sanitize():
         cleaned, _settings = sanitize_workflow_for_marketplace(sample["workflow_data"], None)
         assert validate_workflow_data(cleaned) == []
         raw = str(sample["workflow_data"])
-        if "$tr." in raw or "$backup." in raw:
-            assert "$tr." in str(cleaned) or "$backup." in str(cleaned)
+        if "$tr." in raw or "$backup." in raw or "$ai." in raw:
+            assert "$tr." in str(cleaned) or "$backup." in str(cleaned) or "$ai." in str(cleaned)
         for node in cleaned["nodes"]:
             cfg = node.get("config") or {}
             assert "user_id" not in cfg
-    assert len(titles) == len(set(titles)) == 29
+    assert len(titles) == len(set(titles)) == 31
 
 
 def test_receipt_and_payment_filters_do_not_cross():
@@ -118,6 +118,21 @@ def test_amount_and_document_gates():
     assert engine._execute_simple_condition(doc_gate["config"], {}, {"tr": {"document_type": "expense"}}) is True
     assert engine._execute_simple_condition(doc_gate["config"], {}, {"tr": {"document_type": "income"}}) is True
     assert engine._execute_simple_condition(doc_gate["config"], {}, {"tr": {"document_type": "receipt"}}) is False
+
+
+def test_scheduled_ai_prompt_sample_wires_output_to_notification():
+    sample = _by_title("اجرای زمان‌بندی‌شده پرامپت و اعلان داخلی")
+    trigger = _trigger_node(sample)
+    assert trigger["config"]["trigger_type"] == "scheduled"
+    ai = next(n for n in sample["workflow_data"]["nodes"] if n["id"] == "ai")
+    assert ai["config"]["action_type"] == "ai_agent"
+    assert ai["config"]["cache_enabled"] is False
+    assert ai["config"]["allow_writes"] is False
+    note = next(n for n in sample["workflow_data"]["nodes"] if n["id"] == "note")
+    resolved = WorkflowEngine._resolve_value_static(
+        note["config"]["message"], {}, {"ai": {"content": "خلاصه آماده است"}}
+    )
+    assert resolved == "خلاصه آماده است"
 
 
 def test_backup_schedule_is_daily_morning_and_attaches_file():

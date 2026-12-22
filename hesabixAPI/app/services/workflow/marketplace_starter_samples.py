@@ -756,6 +756,105 @@ def starter_workflow_samples() -> List[Dict[str, Any]]:
                 _chain("tr", "backup", "bale"),
             ),
         ),
+        _sample(
+            title="اجرای زمان‌بندی‌شده پرامپت و اعلان داخلی",
+            short="در زمان مقرر، یک پرامپت با دستیار هوشمند اجرا می‌شود و نتیجه به‌صورت اعلان داخلی می‌رسد.",
+            long_text=(
+                "این نمونه الگوی عمومی است: تریگر زمان‌بندی، نود AI با پرامپت قابل ویرایش، و اعلان داخل برنامه. "
+                "بعد از نصب، پرامپت، ساعت، و در صورت نیاز کانال تحویل را عوض کنید. "
+                "برای تلگرام یا بله، نود ارسال مربوط را اضافه کنید و کاربر متصل را انتخاب کنید. "
+                "ورک‌فلو را پس از ویرایش فعال کنید."
+            ),
+            tags=["هوش مصنوعی", "زمان‌بندی"],
+            workflow_data=_graph(
+                [
+                    _trigger(
+                        "tr",
+                        "هر روز ساعت ۹",
+                        "scheduled",
+                        {
+                            "schedule_mode": "simple",
+                            "simple_repeat": "daily",
+                            "simple_time": "09:00",
+                            "timezone": "Asia/Tehran",
+                        },
+                    ),
+                    {
+                        "id": "ai",
+                        "type": "action",
+                        "label": "اجرای پرامپت",
+                        "key": "ai_agent",
+                        "position": {"x": 420, "y": 80},
+                        "config": {
+                            "action_type": "ai_agent",
+                            "system_prompt": (
+                                "تو دستیار کسب‌وکار هستی. فقط از داده‌های همین کسب‌وکار استفاده کن. "
+                                "پاسخ را کوتاه، دقیق و قابل ارسال بنویس."
+                            ),
+                            "user_prompt": (
+                                "خلاصهٔ وضعیت مهم کسب‌وکار را برای امروز تهیه کن. "
+                                "اگر داده کافی نبود همان را بگو."
+                            ),
+                            "tools_mode": "all",
+                            "allow_writes": False,
+                            "output_mode": "text",
+                            "cache_enabled": False,
+                            "max_iterations": 5,
+                        },
+                    },
+                    _notify(
+                        "note",
+                        "نتیجه اجرای زمان‌بندی‌شده",
+                        "$ai.content",
+                        y=260,
+                    ),
+                ],
+                _chain("tr", "ai", "note"),
+            ),
+        ),
+        _sample(
+            title="تحلیل رویداد با هوش مصنوعی و اعلان",
+            short="وقتی فاکتور فروش ثبت شود، دستیار خلاصه می‌سازد و نتیجه داخل برنامه اعلام می‌شود.",
+            long_text=(
+                "الگوی رویداد + تحلیل: تریگر فاکتور فروش، نود AI با دادهٔ همان رویداد، سپس اعلان. "
+                "پرامپت و شرط‌ها را بعد از نصب می‌توانید عوض کنید."
+            ),
+            tags=["هوش مصنوعی", "فروش"],
+            workflow_data=_graph(
+                [
+                    _trigger("tr", "فاکتور فروش جدید", "invoice.sales.created"),
+                    {
+                        "id": "ai",
+                        "type": "action",
+                        "label": "تحلیل فاکتور",
+                        "key": "ai_agent",
+                        "position": {"x": 420, "y": 80},
+                        "config": {
+                            "action_type": "ai_agent",
+                            "system_prompt": (
+                                "رویداد فاکتور را خلاصه کن. عددها را از دادهٔ تریگر یا ابزار خواندنی بگیر."
+                            ),
+                            "user_prompt": (
+                                "فاکتور فروش {{ trigger_data.invoice_number }} ثبت شد. "
+                                "یک خلاصهٔ کوتاه برای مدیر بنویس."
+                            ),
+                            "tools_mode": "category",
+                            "tools_category": "invoices",
+                            "allow_writes": False,
+                            "output_mode": "text",
+                            "cache_enabled": False,
+                        },
+                    },
+                    _notify(
+                        "note",
+                        "فاکتور فروش جدید",
+                        "$ai.content",
+                        y=260,
+                    ),
+                ],
+                _chain("tr", "ai", "note"),
+            ),
+        ),
     ]
     return samples
 

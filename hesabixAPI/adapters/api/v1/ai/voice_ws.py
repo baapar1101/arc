@@ -414,7 +414,10 @@ async def ai_voice_ws(websocket: WebSocket):
 			ctx = AuthContext(user=user, api_key_id=api_key_id or 0, language=locale, db=db_utterance)
 			ai_service = AIService(db_utterance, ctx, business_id)
 			estimated_tokens = max(100, len(text) * 2)
-			availability = ai_service.check_availability(estimated_tokens=estimated_tokens)
+			availability = ai_service.check_availability(
+				estimated_tokens=estimated_tokens,
+				reserve=False,
+			)
 			if not availability["can_use"]:
 				reason = availability.get("reason")
 				details = availability.get("details", {}) or {}
@@ -859,7 +862,10 @@ async def ai_voice_ws(websocket: WebSocket):
 						
 						# Check availability before starting session
 						ai_service_check = AIService(db2, ctx_check, ai_session.business_id)
-						availability = ai_service_check.check_availability(estimated_tokens=1000)
+						availability = ai_service_check.check_availability(
+							estimated_tokens=1000,
+							reserve=False,
+						)
 						
 						if not availability["can_use"]:
 							reason = availability.get("reason")

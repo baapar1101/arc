@@ -103,8 +103,19 @@ def _tick_scheduled_workflows(db: Session, now_utc: Optional[datetime] = None) -
         dedup = (int(wf.id), minute_key)
         if dedup in _scheduled_fired:
             continue
+        from app.services.workflow.unattended_runtime import scheduled_slot_already_recorded
+
+        if scheduled_slot_already_recorded(db, workflow_id=int(wf.id), slot_key=minute_key):
+            _scheduled_fired.add(dedup)
+            continue
         _scheduled_fired.add(dedup)
-        fired += run_scheduled_workflow_fire(db, wf.business_id, wf.id, user_id=None)
+        fired += run_scheduled_workflow_fire(
+            db,
+            wf.business_id,
+            wf.id,
+            user_id=None,
+            scheduled_slot=minute_key,
+        )
     return fired
 
 

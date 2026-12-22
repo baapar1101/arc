@@ -20,6 +20,18 @@ from app.services.workflow.workflow_engine import WorkflowEngine
 
 logger = logging.getLogger(__name__)
 
+
+def _scheduled_workflow_timezone(workflow: Workflow) -> str:
+    data = workflow.workflow_data or {}
+    for node in data.get("nodes") or []:
+        if not isinstance(node, dict) or node.get("type") != "trigger":
+            continue
+        cfg = node.get("config") or {}
+        if cfg.get("trigger_type") == "scheduled":
+            tz = cfg.get("timezone") or "Asia/Tehran"
+            return str(tz)
+    return "Asia/Tehran"
+
 _workflow_trigger_stack_depth: contextvars.ContextVar[int] = contextvars.ContextVar(
     "_workflow_trigger_stack_depth", default=0
 )
@@ -888,6 +900,7 @@ def run_scheduled_workflow_fire(
     business_id: int,
     workflow_id: int,
     user_id: Optional[int] = None,
+    scheduled_slot: Optional[str] = None,
 ) -> int:
     """
     اجرای یک ورک‌فلو با تریگر زمان‌بندی‌شده (پس از تطبیق cron در job بیرونی).
@@ -902,12 +915,23 @@ def run_scheduled_workflow_fire(
     workflow = db.execute(stmt).scalar_one_or_none()
     if not workflow:
         return 0
+    from app.services.workflow.unattended_runtime import resolve_workflow_actor_user_id
+
+    actor_id = resolve_workflow_actor_user_id(
+        db,
+        business_id=int(business_id),
+        explicit_user_id=user_id,
+        workflow=workflow,
+    )
     trigger_data = {
         "_from_scheduler": True,
         "scheduled_at": datetime.utcnow().isoformat(),
+        "timezone": _scheduled_workflow_timezone(workflow),
     }
+    if scheduled_slot:
+        trigger_data["scheduled_slot"] = str(scheduled_slot)
     try:
-        engine = WorkflowEngine(db, business_id, user_id)
+        engine = WorkflowEngine(db, business_id, actor_id)
         execution = engine.execute_workflow(workflow, trigger_data)
         return 1 if execution.status == WorkflowExecutionStatus.COMPLETED else 0
     except Exception as e:

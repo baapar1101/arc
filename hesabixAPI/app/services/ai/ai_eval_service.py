@@ -303,6 +303,15 @@ async def run_eval_suite(
                 session_business_id=eff_business,
                 max_iterations=8 if case.use_tools else 1,
             )
+            usage = response.get("usage") or {}
+            input_tokens = int(usage.get("input_tokens", 0) or 0)
+            output_tokens = int(usage.get("output_tokens", 0) or 0)
+            if input_tokens or output_tokens:
+                ai._charge_and_log_usage(
+                    input_tokens=input_tokens,
+                    output_tokens=output_tokens,
+                    usage={**usage, "source": "ai_eval", "case_id": case.id},
+                )
             content = response.get("message", {}).get("content") or ""
             function_calls = response.get("_function_calls") or (
                 (response.get("message") or {}).get("function_calls")

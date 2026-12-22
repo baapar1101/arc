@@ -64,7 +64,10 @@ async def speak_with_agent(
 	with get_db_session() as db:
 		ctx = AuthContext(user=user, api_key_id=api_key_id or 0, language=locale, db=db)
 		ai_service = AIService(db, ctx, business_id)
-		availability = ai_service.check_availability(estimated_tokens=max(100, len(text) * 2))
+		availability = ai_service.check_availability(
+			estimated_tokens=max(100, len(text) * 2),
+			reserve=False,
+		)
 		if not availability["can_use"]:
 			reason = availability.get("reason")
 			details = availability.get("details", {}) or {}

@@ -79,24 +79,17 @@ async def suggest_ai_reply(
     ai_service = AIService(db, ctx)
     
     # چک اعتبار قبل از ارسال
-    try:
-        availability = ai_service.check_availability(estimated_tokens=1500)
-        if not availability["can_use"]:
-            reason = availability.get("reason")
-            details = availability.get("details", {})
-            message = details.get("message", "امکان استفاده از AI وجود ندارد")
-            
-            raise ApiError(
-                reason or "AI_UNAVAILABLE",
-                message,
-                http_status=400,
-                extra_data=details
-            )
-    except ApiError:
-        raise
-    except Exception as e:
-        logger.warning(f"Error checking AI availability: {e}")
-        # در صورت خطا، اجازه ادامه بده
+    availability = ai_service.check_availability(estimated_tokens=1500)
+    if not availability.get("can_use"):
+        reason = availability.get("reason")
+        details = availability.get("details", {})
+        message = details.get("message", "امکان استفاده از AI وجود ندارد")
+        raise ApiError(
+            reason or "AI_UNAVAILABLE",
+            message,
+            http_status=400,
+            extra_data=details
+        )
     
     from app.services.ai.ticket_business_ai_access import resolve_ticket_suggest_business_tools
 

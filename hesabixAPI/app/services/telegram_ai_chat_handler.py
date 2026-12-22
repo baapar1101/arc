@@ -817,6 +817,7 @@ async def handle_suggest_reply(
 		# ایجاد AI Service
 		# توجه: برای اپراتورها نیازی به business_id نیست چون دسترسی سیستمی دارند
 		ai_service = AIService(db, user_context)
+		ai_service.ensure_availability_or_raise(estimated_tokens=1500)
 		
 		user_name = f"{ticket.user.first_name or ''} {ticket.user.last_name or ''}".strip()
 		system_prompt = get_prompt_by_key(
@@ -942,6 +943,7 @@ async def handle_auto_reply(
 		# ایجاد AI Service
 		# توجه: برای اپراتورها نیازی به business_id نیست چون دسترسی سیستمی دارند
 		ai_service = AIService(db, user_context)
+		ai_service.ensure_availability_or_raise(estimated_tokens=1500)
 		
 		user_name = f"{ticket.user.first_name or ''} {ticket.user.last_name or ''}".strip()
 		system_prompt = get_prompt_by_key(

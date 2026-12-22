@@ -59,6 +59,7 @@ def _ensure_chat_availability(
         model=model,
         user_query=user_text,
         history_messages=messages,
+        reserve=False,
     )
 
 

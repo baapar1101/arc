@@ -12,6 +12,36 @@ from app.services.workflow.logging_decorators import log_action_execution
 logger = logging.getLogger(__name__)
 
 
+def _resolve_delivery_user_id(
+    config: Dict[str, Any],
+    context: Dict[str, Any],
+    node_results: Dict[str, Any],
+) -> Optional[int]:
+    """user_id از کانفیگ، وگرنه کاربر اجرای ورک‌فلو."""
+    raw = config.get("user_id")
+    if raw in (None, ""):
+        raw = context.get("user_id")
+    resolved = WorkflowEngine._resolve_value_static(raw, context, node_results)
+    if resolved in (None, ""):
+        return None
+    try:
+        return int(resolved)
+    except (TypeError, ValueError):
+        raise ValueError(f"user_id نامعتبر: {resolved}")
+
+
+def _send_chunked_text(send_one, text: str) -> bool:
+    from app.services.workflow.message_chunking import split_messenger_text
+
+    chunks = split_messenger_text(text)
+    if not chunks:
+        return False
+    for chunk in chunks:
+        if not send_one(chunk):
+            return False
+    return True
+
+
 class SendEmailAction(ActionHandler):
     """ارسال ایمیل"""
     
@@ -169,25 +199,17 @@ class SendEmailAction(ActionHandler):
                     **retry_config
                 )
             except Exception as e:
-                return {
-                    "success": False,
-                    "error": str(e),
-                    "to": to_email,
-                    "subject": subject
-                }
+                raise ValueError(f"ارسال ایمیل ناموفق بود: {e}") from e
         else:
             try:
                 success = _send_email()
             except Exception as e:
-                return {
-                    "success": False,
-                    "error": str(e),
-                    "to": to_email,
-                    "subject": subject
-                }
+                raise ValueError(f"ارسال ایمیل ناموفق بود: {e}") from e
         
+        if not success:
+            raise ValueError(f"ارسال ایمیل به {to_email} ناموفق بود")
         return {
-            "success": success,
+            "success": True,
             "to": to_email,
             "subject": subject
         }
@@ -203,8 +225,8 @@ class SendTelegramAction(ActionHandler):
             "config_schema": {
                 "user_id": {
                     "type": "string",
-                    "description": "شناسه کاربر عضو کسب و کار که به ربات تلگرام متصل است (می‌تواند از نودهای قبلی باشد: $node_id.user_id)",
-                    "required": True,
+                    "description": "شناسه کاربر عضو کسب و کار که به ربات تلگرام متصل است. خالی = کاربر اجرای ورک‌فلو. می‌تواند $node_id.user_id باشد.",
+                    "required": False,
                     "ui_type": "telegram_user_selector",
                     "ui_config": {
                         "filter": "telegram_connected",
@@ -282,36 +304,11 @@ class SendTelegramAction(ActionHandler):
         
         business_id = context.get("business_id")
         if not business_id:
-            return {
-                "success": False,
-                "error": "business_id در context موجود نیست"
-            }
+            raise ValueError("business_id در context موجود نیست")
         
-        # حل کردن user_id (ممکن است از نودهای قبلی باشد)
-        user_id_raw = config.get("user_id")
-        if not user_id_raw:
-            return {
-                "success": False,
-                "error": "user_id مشخص نشده است"
-            }
-        
-        # حل کردن reference اگر باشد
-        user_id_resolved = WorkflowEngine._resolve_value_static(user_id_raw, context, node_results)
-        
-        # تبدیل به integer
-        try:
-            user_id = int(user_id_resolved) if user_id_resolved else None
-        except (ValueError, TypeError):
-            return {
-                "success": False,
-                "error": f"user_id نامعتبر: {user_id_resolved}"
-            }
-        
+        user_id = _resolve_delivery_user_id(config, context, node_results)
         if not user_id:
-            return {
-                "success": False,
-                "error": "user_id مشخص نشده است"
-            }
+            raise ValueError("user_id مشخص نشده است")
         
         # بررسی اینکه کاربر عضو کسب و کار است
         permission_repo = BusinessPermissionRepository(db)
@@ -330,24 +327,14 @@ class SendTelegramAction(ActionHandler):
                 is_member = True
         
         if not is_owner and not is_member:
-            return {
-                "success": False,
-                "error": f"کاربر {user_id} عضو کسب و کار {business_id} نیست"
-            }
+            raise ValueError(f"کاربر {user_id} عضو کسب و کار {business_id} نیست")
         
-        # دریافت کاربر و بررسی اتصال به تلگرام
         user = db.get(User, user_id)
         if not user:
-            return {
-                "success": False,
-                "error": f"کاربر {user_id} یافت نشد"
-            }
+            raise ValueError(f"کاربر {user_id} یافت نشد")
         
         if not user.telegram_chat_id:
-            return {
-                "success": False,
-                "error": f"کاربر {user_id} به ربات تلگرام متصل نیست"
-            }
+            raise ValueError(f"کاربر {user_id} به ربات تلگرام متصل نیست")
         
         # دریافت تنظیمات تلگرام
         notify_cfg = get_effective_notifications_settings(db)
@@ -357,51 +344,41 @@ class SendTelegramAction(ActionHandler):
         )
         
         if not telegram.is_configured():
-            return {
-                "success": False,
-                "error": "ربات تلگرام پیکربندی نشده است"
-            }
+            raise ValueError("ربات تلگرام پیکربندی نشده است")
         
-        # حل کردن متن پیام
         message = WorkflowEngine._resolve_value_static(config.get("message"), context, node_results)
         if not message:
-            return {
-                "success": False,
-                "error": "متن پیام مشخص نشده است"
-            }
+            raise ValueError("متن پیام مشخص نشده است")
         
         parse_mode = config.get("parse_mode", "None")
         if parse_mode == "None":
             parse_mode = None
-        
-        def _send_telegram():
-            # استفاده از send_text با telegram_chat_id
-            return telegram.send_text(
-                chat_id=int(user.telegram_chat_id),
-                text=str(message),
-                parse_mode=parse_mode
-            )
-        
-        # ارسال با retry mechanism
+
         retry_on_failure = config.get("retry_on_failure", True)
-        
-        try:
+        retry_config = get_retry_config_from_action_config(config) if retry_on_failure else None
+
+        def _send_one(chunk: str) -> bool:
+            def _send():
+                return telegram.send_text(
+                    chat_id=int(user.telegram_chat_id),
+                    text=str(chunk),
+                    parse_mode=parse_mode,
+                )
             if retry_on_failure:
-                retry_config = get_retry_config_from_action_config(config)
-                success = execute_with_retry(_send_telegram, **retry_config)
-            else:
-                success = _send_telegram()
+                return bool(execute_with_retry(_send, **retry_config))
+            return bool(_send())
+
+        try:
+            success = _send_chunked_text(_send_one, str(message))
         except Exception as e:
             logger.error(f"Error sending telegram message: {e}", exc_info=True)
-            return {
-                "success": False,
-                "error": str(e),
-                "user_id": user_id,
-                "telegram_chat_id": user.telegram_chat_id
-            }
+            raise ValueError(f"ارسال تلگرام ناموفق بود: {e}") from e
+
+        if not success:
+            raise ValueError("ارسال تلگرام ناموفق بود")
         
         return {
-            "success": success,
+            "success": True,
             "user_id": user_id,
             "telegram_chat_id": user.telegram_chat_id,
             "message": message
@@ -418,8 +395,8 @@ class SendBaleAction(ActionHandler):
             "config_schema": {
                 "user_id": {
                     "type": "string",
-                    "description": "شناسه کاربر عضو کسب و کار که به ربات بله متصل است (می‌تواند از نودهای قبلی باشد: $node_id.user_id)",
-                    "required": True,
+                    "description": "شناسه کاربر عضو کسب و کار که به ربات بله متصل است. خالی = کاربر اجرای ورک‌فلو. می‌تواند $node_id.user_id باشد.",
+                    "required": False,
                     "ui_type": "bale_user_selector",
                     "ui_config": {
                         "filter": "bale_connected",
@@ -504,32 +481,11 @@ class SendBaleAction(ActionHandler):
 
         business_id = context.get("business_id")
         if not business_id:
-            return {
-                "success": False,
-                "error": "business_id در context موجود نیست"
-            }
+            raise ValueError("business_id در context موجود نیست")
 
-        user_id_raw = config.get("user_id")
-        if not user_id_raw:
-            return {
-                "success": False,
-                "error": "user_id مشخص نشده است"
-            }
-
-        user_id_resolved = WorkflowEngine._resolve_value_static(user_id_raw, context, node_results)
-        try:
-            user_id = int(user_id_resolved) if user_id_resolved else None
-        except (ValueError, TypeError):
-            return {
-                "success": False,
-                "error": f"user_id نامعتبر: {user_id_resolved}"
-            }
-
+        user_id = _resolve_delivery_user_id(config, context, node_results)
         if not user_id:
-            return {
-                "success": False,
-                "error": "user_id مشخص نشده است"
-            }
+            raise ValueError("user_id مشخص نشده است")
 
         permission_repo = BusinessPermissionRepository(db)
         is_owner = False
@@ -544,33 +500,21 @@ class SendBaleAction(ActionHandler):
                 is_member = True
 
         if not is_owner and not is_member:
-            return {
-                "success": False,
-                "error": f"کاربر {user_id} عضو کسب و کار {business_id} نیست"
-            }
+            raise ValueError(f"کاربر {user_id} عضو کسب و کار {business_id} نیست")
 
         user = db.get(User, user_id)
         if not user:
-            return {
-                "success": False,
-                "error": f"کاربر {user_id} یافت نشد"
-            }
+            raise ValueError(f"کاربر {user_id} یافت نشد")
 
         bale_chat_id = getattr(user, "bale_chat_id", None)
         if not bale_chat_id:
-            return {
-                "success": False,
-                "error": f"کاربر {user_id} به ربات بله متصل نیست"
-            }
+            raise ValueError(f"کاربر {user_id} به ربات بله متصل نیست")
 
         notify_cfg = get_effective_notifications_settings(db)
         bale = BaleProvider(bot_token=notify_cfg.get("bale_bot_token"))
 
         if not bale.is_configured():
-            return {
-                "success": False,
-                "error": "ربات بله پیکربندی نشده است"
-            }
+            raise ValueError("ربات بله پیکربندی نشده است")
 
         _sf = WorkflowEngine._resolve_value_static(
             config.get("send_file_attachment"), context, node_results
@@ -594,31 +538,16 @@ class SendBaleAction(ActionHandler):
         if send_file:
             att_raw = config.get("attachment_file_id")
             if att_raw is None or (isinstance(att_raw, str) and not att_raw.strip()):
-                return {
-                    "success": False,
-                    "error": "برای ارسال فایل، attachment_file_id الزامی است (مثلاً $node_id.file_id)",
-                    "user_id": user_id,
-                    "bale_chat_id": bale_chat_id,
-                }
+                raise ValueError("برای ارسال فایل، attachment_file_id الزامی است (مثلاً $node_id.file_id)")
             fid_resolved = WorkflowEngine._resolve_value_static(att_raw, context, node_results)
             if fid_resolved is None or str(fid_resolved).strip() == "":
-                return {
-                    "success": False,
-                    "error": "شناسه فایل نامعتبر است",
-                    "user_id": user_id,
-                    "bale_chat_id": bale_chat_id,
-                }
+                raise ValueError("شناسه فایل نامعتبر است")
             from uuid import UUID
 
             try:
                 fid = UUID(str(fid_resolved).strip())
-            except ValueError:
-                return {
-                    "success": False,
-                    "error": f"attachment_file_id نامعتبر: {fid_resolved}",
-                    "user_id": user_id,
-                    "bale_chat_id": bale_chat_id,
-                }
+            except ValueError as exc:
+                raise ValueError(f"attachment_file_id نامعتبر: {fid_resolved}") from exc
 
             from adapters.db.session import get_db_session
             from app.services.async_isolated import run_coroutine_isolated
@@ -633,12 +562,7 @@ class SendBaleAction(ActionHandler):
                 blob = run_coroutine_isolated(lambda: _dl())
             except Exception as e:
                 logger.error("bale workflow download attachment: %s", e, exc_info=True)
-                return {
-                    "success": False,
-                    "error": f"دانلود فایل برای ارسال: {e}",
-                    "user_id": user_id,
-                    "bale_chat_id": bale_chat_id,
-                }
+                raise ValueError(f"دانلود فایل برای ارسال: {e}") from e
 
             content = blob.get("content") or b""
             fname = (blob.get("filename") or "attachment.bin").strip() or "attachment.bin"
@@ -661,15 +585,13 @@ class SendBaleAction(ActionHandler):
                     success = _send_bale_doc()
             except Exception as e:
                 logger.error(f"Error sending bale document: {e}", exc_info=True)
-                return {
-                    "success": False,
-                    "error": str(e),
-                    "user_id": user_id,
-                    "bale_chat_id": bale_chat_id,
-                }
+                raise ValueError(f"ارسال فایل بله ناموفق بود: {e}") from e
+
+            if not success:
+                raise ValueError("ارسال فایل بله ناموفق بود")
 
             return {
-                "success": success,
+                "success": True,
                 "user_id": user_id,
                 "bale_chat_id": bale_chat_id,
                 "message": message,
@@ -679,36 +601,33 @@ class SendBaleAction(ActionHandler):
             }
 
         if not message:
-            return {
-                "success": False,
-                "error": "متن پیام مشخص نشده است (یا send_file_attachment را فعال کنید)",
-            }
-
-        def _send_bale():
-            return bale.send_text(
-                chat_id=int(bale_chat_id),
-                text=str(message).strip(),
-                parse_mode=parse_mode
-            )
+            raise ValueError("متن پیام مشخص نشده است (یا send_file_attachment را فعال کنید)")
 
         retry_on_failure = config.get("retry_on_failure", True)
-        try:
+        retry_config = get_retry_config_from_action_config(config) if retry_on_failure else None
+
+        def _send_one(chunk: str) -> bool:
+            def _send():
+                return bale.send_text(
+                    chat_id=int(bale_chat_id),
+                    text=str(chunk).strip(),
+                    parse_mode=parse_mode,
+                )
             if retry_on_failure:
-                retry_config = get_retry_config_from_action_config(config)
-                success = execute_with_retry(_send_bale, **retry_config)
-            else:
-                success = _send_bale()
+                return bool(execute_with_retry(_send, **retry_config))
+            return bool(_send())
+
+        try:
+            success = _send_chunked_text(_send_one, str(message))
         except Exception as e:
             logger.error(f"Error sending bale message: {e}", exc_info=True)
-            return {
-                "success": False,
-                "error": str(e),
-                "user_id": user_id,
-                "bale_chat_id": bale_chat_id
-            }
+            raise ValueError(f"ارسال بله ناموفق بود: {e}") from e
+
+        if not success:
+            raise ValueError("ارسال بله ناموفق بود")
 
         return {
-            "success": success,
+            "success": True,
             "user_id": user_id,
             "bale_chat_id": bale_chat_id,
             "message": message

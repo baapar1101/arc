@@ -8,6 +8,7 @@ from typing import Any, Dict, Optional
 from sqlalchemy.orm import Session
 
 from app.core.auth_dependency import AuthContext
+from app.core.responses import ApiError
 from app.core.ai_mcp_plugin_dependency import (
     STATUS_TOOL_NAME,
     get_ai_mcp_plugin_access,
@@ -528,6 +529,15 @@ async def handle_mcp_request(
                     execution_mode="analyzer",
                     max_iterations=8,
                 )
+                usage = result.get("usage") if isinstance(result, dict) else {}
+                input_tokens = int((usage or {}).get("input_tokens", 0) or 0)
+                output_tokens = int((usage or {}).get("output_tokens", 0) or 0)
+                if input_tokens or output_tokens:
+                    service._charge_and_log_usage(
+                        input_tokens=input_tokens,
+                        output_tokens=output_tokens,
+                        usage={**(usage or {}), "source": "mcp_agent"},
+                    )
                 message = result.get("message") if isinstance(result, dict) else None
                 answer = message.get("content") if isinstance(message, dict) else None
                 rendered = answer if isinstance(answer, str) and answer.strip() else "Agent task completed without a text answer."
@@ -580,6 +590,18 @@ async def handle_mcp_request(
                 name,
             )
             return _jsonrpc_result(req_id, {"content": [{"type": "text", "text": "Permission denied for this tool."}], "isError": True})
+        except ApiError as exc:
+            from app.services.ai.ai_db_helpers import safe_db_rollback
+
+            safe_db_rollback(db)
+            err = {}
+            if isinstance(exc.detail, dict):
+                err = exc.detail.get("error") or {}
+            message = err.get("message") or str(exc)
+            return _jsonrpc_result(
+                req_id,
+                {"content": [{"type": "text", "text": str(message)}], "isError": True},
+            )
         except Exception:
             from app.services.ai.ai_db_helpers import safe_db_rollback
 
