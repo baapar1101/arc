@@ -7,6 +7,10 @@ class BomItem {
   final bool isOptional;
   final String? substituteGroup;
   final int? suggestedWarehouseId;
+  final String? componentProductName;
+  final String? componentProductCode;
+  final String? componentProductMainUnit;
+  final String? componentProductSecondaryUnit;
 
   const BomItem({
     required this.lineNo,
@@ -17,6 +21,10 @@ class BomItem {
     this.isOptional = false,
     this.substituteGroup,
     this.suggestedWarehouseId,
+    this.componentProductName,
+    this.componentProductCode,
+    this.componentProductMainUnit,
+    this.componentProductSecondaryUnit,
   });
 
   factory BomItem.fromJson(Map<String, dynamic> json) {
@@ -29,6 +37,10 @@ class BomItem {
       isOptional: (json['is_optional'] ?? false) as bool,
       substituteGroup: json['substitute_group'] as String?,
       suggestedWarehouseId: json['suggested_warehouse_id'] as int?,
+      componentProductName: json['component_product_name'] as String?,
+      componentProductCode: json['component_product_code'] as String?,
+      componentProductMainUnit: json['component_product_main_unit'] as String?,
+      componentProductSecondaryUnit: json['component_product_secondary_unit'] as String?,
     );
   }
 
@@ -55,6 +67,7 @@ class BomOutput {
   final String? outputProductCode;
   final double? ratioMainUnit;
   final String? mainUnit;
+  final String? secondaryUnit;
 
   const BomOutput({
     required this.lineNo,
@@ -65,6 +78,7 @@ class BomOutput {
     this.outputProductCode,
     this.ratioMainUnit,
     this.mainUnit,
+    this.secondaryUnit,
   });
 
   factory BomOutput.fromJson(Map<String, dynamic> json) {
@@ -76,7 +90,8 @@ class BomOutput {
       outputProductName: json['output_product_name'] as String?,
       outputProductCode: json['output_product_code'] as String?,
       ratioMainUnit: json['ratio_main_unit'] != null ? double.tryParse(json['ratio_main_unit'].toString()) : null,
-      mainUnit: json['main_unit'] as String?,
+      mainUnit: (json['main_unit'] ?? json['output_product_main_unit']) as String?,
+      secondaryUnit: (json['secondary_unit'] ?? json['output_product_secondary_unit']) as String?,
     );
   }
 
@@ -90,8 +105,32 @@ class BomOutput {
       if (outputProductCode != null) 'output_product_code': outputProductCode,
       if (ratioMainUnit != null) 'ratio_main_unit': ratioMainUnit,
       if (mainUnit != null) 'main_unit': mainUnit,
+      if (secondaryUnit != null) 'secondary_unit': secondaryUnit,
     };
   }
+}
+
+/// کالای انتخاب‌شده برای فرم فرمول تولید. اگر فقط شناسه باشد، جعبه انتخاب نام را از سرور می‌گیرد.
+Map<String, dynamic>? bomEditorSelectedProduct({
+  required int productId,
+  String? name,
+  String? code,
+  String? mainUnit,
+  String? secondaryUnit,
+}) {
+  if (productId <= 0) return null;
+  final trimmedName = name?.trim();
+  final trimmedCode = code?.trim();
+  final trimmedMainUnit = mainUnit?.trim();
+  final trimmedSecondaryUnit = secondaryUnit?.trim();
+  return <String, dynamic>{
+    'id': productId,
+    if (trimmedName != null && trimmedName.isNotEmpty) 'name': trimmedName,
+    if (trimmedCode != null && trimmedCode.isNotEmpty) 'code': trimmedCode,
+    if (trimmedMainUnit != null && trimmedMainUnit.isNotEmpty) 'main_unit': trimmedMainUnit,
+    if (trimmedSecondaryUnit != null && trimmedSecondaryUnit.isNotEmpty)
+      'secondary_unit': trimmedSecondaryUnit,
+  };
 }
 
 class BomOperation {

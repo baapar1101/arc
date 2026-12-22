@@ -80,8 +80,26 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
     _items = List<BomItem>.from(widget.bom.items);
     _outputs = List<BomOutput>.from(widget.bom.outputs);
     _operations = List<BomOperation>.from(widget.bom.operations);
-    _itemSelectedProducts = List<Map<String, dynamic>?>.filled(_items.length, null);
-    _outputSelectedProducts = List<Map<String, dynamic>?>.filled(_outputs.length, null);
+    _itemSelectedProducts = [
+      for (final item in _items)
+        bomEditorSelectedProduct(
+          productId: item.componentProductId,
+          name: item.componentProductName,
+          code: item.componentProductCode,
+          mainUnit: item.componentProductMainUnit,
+          secondaryUnit: item.componentProductSecondaryUnit,
+        ),
+    ];
+    _outputSelectedProducts = [
+      for (final output in _outputs)
+        bomEditorSelectedProduct(
+          productId: output.outputProductId,
+          name: output.outputProductName,
+          code: output.outputProductCode,
+          mainUnit: output.mainUnit,
+          secondaryUnit: output.secondaryUnit,
+        ),
+    ];
     _tabController = TabController(length: 3, vsync: this);
     
     // Initialize controllers for existing items
@@ -719,6 +737,10 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           isOptional: item.isOptional,
           substituteGroup: item.substituteGroup,
           suggestedWarehouseId: item.suggestedWarehouseId,
+          componentProductName: item.componentProductName,
+          componentProductCode: item.componentProductCode,
+          componentProductMainUnit: item.componentProductMainUnit,
+          componentProductSecondaryUnit: item.componentProductSecondaryUnit,
         );
       }
       return item;
@@ -738,6 +760,8 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           uom: output.uom,
           outputProductName: output.outputProductName,
           outputProductCode: output.outputProductCode,
+          mainUnit: output.mainUnit,
+          secondaryUnit: output.secondaryUnit,
         );
       }
       return output;
@@ -2269,16 +2293,30 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
       return;
     }
     final current = _items[index];
+    final selected = _itemSelectedProducts[index];
+    final nextProductId = componentProductId ?? current.componentProductId;
     setState(() {
       _items[index] = BomItem(
         lineNo: lineNo ?? current.lineNo,
-        componentProductId: componentProductId != null ? componentProductId : current.componentProductId,
+        componentProductId: nextProductId,
         qtyPer: qtyPer ?? current.qtyPer,
         uom: uom ?? current.uom,
         wastagePercent: wastagePercent ?? current.wastagePercent,
         isOptional: isOptional ?? current.isOptional,
         substituteGroup: substituteGroup ?? current.substituteGroup,
         suggestedWarehouseId: suggestedWarehouseId ?? current.suggestedWarehouseId,
+        componentProductName: nextProductId > 0
+            ? (selected?['name']?.toString() ?? current.componentProductName)
+            : null,
+        componentProductCode: nextProductId > 0
+            ? (selected?['code']?.toString() ?? current.componentProductCode)
+            : null,
+        componentProductMainUnit: nextProductId > 0
+            ? (selected?['main_unit']?.toString() ?? current.componentProductMainUnit)
+            : null,
+        componentProductSecondaryUnit: nextProductId > 0
+            ? (selected?['secondary_unit']?.toString() ?? current.componentProductSecondaryUnit)
+            : null,
       );
     });
   }
@@ -2288,14 +2326,26 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
       return;
     }
     final current = _outputs[index];
+    final selected = _outputSelectedProducts[index];
+    final nextProductId = outputProductId ?? current.outputProductId;
     setState(() {
       _outputs[index] = BomOutput(
         lineNo: lineNo ?? current.lineNo,
-        outputProductId: outputProductId != null ? outputProductId : current.outputProductId,
+        outputProductId: nextProductId,
         ratio: ratio ?? current.ratio,
         uom: uom ?? current.uom,
-        outputProductName: current.outputProductName,
-        outputProductCode: current.outputProductCode,
+        outputProductName: nextProductId > 0
+            ? (selected?['name']?.toString() ?? current.outputProductName)
+            : null,
+        outputProductCode: nextProductId > 0
+            ? (selected?['code']?.toString() ?? current.outputProductCode)
+            : null,
+        mainUnit: nextProductId > 0
+            ? (selected?['main_unit']?.toString() ?? current.mainUnit)
+            : null,
+        secondaryUnit: nextProductId > 0
+            ? (selected?['secondary_unit']?.toString() ?? current.secondaryUnit)
+            : null,
       );
     });
   }
@@ -2553,10 +2603,19 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           outputProductId: widget.bom.productId,
           ratio: 1.0, // نسبت پیش‌فرض 1
           uom: mainUnit,
+          outputProductName: productName,
+          mainUnit: mainUnit,
         );
         
         _outputs = [..._outputs, newOutput];
-        _outputSelectedProducts = [..._outputSelectedProducts, null];
+        _outputSelectedProducts = [
+          ..._outputSelectedProducts,
+          bomEditorSelectedProduct(
+            productId: widget.bom.productId,
+            name: productName,
+            mainUnit: mainUnit,
+          ),
+        ];
         _addOutputController(newIndex, newOutput);
         _outputsListKey++;
         
