@@ -6260,6 +6260,9 @@ msgstr "أُنشئ في {now}"
 msgid "UI_ROWS"
 msgstr "عدد الصفوف"
 
+msgid "UI_ROW_NUMBER"
+msgstr "م"
+
 msgid "UI_TOTAL_OF_AMOUNTS"
 msgstr "مجموع المبلغ الإجمالي"
 

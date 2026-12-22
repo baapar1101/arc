@@ -42,3 +42,13 @@ def test_translator_falls_back_for_missing_key():
 	tr = Translator("tr")
 	assert tr.locale == "tr"
 	assert tr.t("OK") in {"OK", "Tamam"}
+
+
+def test_row_number_label_is_distinct_from_boolean_no():
+	assert Translator("fa").t("UI_ROW_NUMBER") == "ردیف"
+	assert Translator("fa").t("UI_NO") == "خیر"
+	assert Translator("fa-AF").t("UI_ROW_NUMBER") == "ردیف"
+	assert Translator("en").t("UI_ROW_NUMBER") == "No."
+	assert Translator("en").t("UI_NO") == "No"
+	assert Translator("ar").t("UI_ROW_NUMBER") == "م"
+	assert Translator("ar").t("UI_NO") == "لا"

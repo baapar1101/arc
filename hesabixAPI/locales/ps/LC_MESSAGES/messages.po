@@ -6512,6 +6512,9 @@ msgstr "تولید شوی په {now}"
 msgid "UI_ROWS"
 msgstr "شمېر ردیف"
 
+msgid "UI_ROW_NUMBER"
+msgstr "ردیف"
+
 msgid "UI_TOTAL_OF_AMOUNTS"
 msgstr "مجموعه مبلغ کل"
 
