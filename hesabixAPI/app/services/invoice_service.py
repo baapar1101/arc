@@ -13460,6 +13460,9 @@ def _is_account_payment_line(line: DocumentLine) -> bool:
     if line_extra.get("is_check_target_account") or line_extra.get("is_check_source_account"):
         return False
     tt = str(line_extra.get("transaction_type") or "").strip().lower()
+    # تسویه از نوع شخص روی حساب دریافتنی/پرداختنی همان شخص ثبت می‌شود و person_id دارد.
+    if tt == "person" and line.person_id is not None:
+        return True
     is_wallet_line = line.person_id is None and tt == "wallet"
     if line.person_id is None and (
         line.bank_account_id is not None
@@ -13496,6 +13499,9 @@ def _sum_receipt_doc_payments_for_invoice(doc: Document, invoice_id: int, *, via
             if line.person_id is None:
                 continue
             extra = line.extra_info or {}
+            # خط تسویه از نوع شخص طرف مقابل فاکتور نیست و نباید با تخصیص شخص جمع شود.
+            if str(extra.get("transaction_type") or "").strip().lower() == "person":
+                continue
             raw_inv = extra.get("invoice_id")
             line_matches = False
             if raw_inv is not None:
