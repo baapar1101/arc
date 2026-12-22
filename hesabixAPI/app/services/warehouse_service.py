@@ -1369,6 +1369,30 @@ def validate_invoice_warehouse_lines_quantities(
 		raise ApiError("NO_POSITIVE_LINES", "NO_POSITIVE_LINES", http_status=400)
 
 
+def invoice_lines_have_untracked_positive_products(
+	db: Session,
+	business_id: int,
+	lines: List[Dict[str, Any]],
+) -> bool:
+	"""آیا ردیف با تعداد مثبت وجود دارد که فقط به‌خاطر خاموش بودن کنترل موجودی از حواله کنار گذاشته شود؟"""
+	from app.services.fixed_asset_capital_purchase import invoice_line_skips_warehouse
+
+	for ln in lines:
+		pid = ln.get("product_id")
+		try:
+			qty = Decimal(str(ln.get("quantity") or 0))
+		except Exception:
+			qty = Decimal(0)
+		if not pid or qty <= 0:
+			continue
+		if invoice_line_skips_warehouse(ln.get("extra_info") or {}):
+			continue
+		product = db.query(Product).filter(and_(Product.id == int(pid), Product.business_id == business_id)).first()
+		if product and not getattr(product, "track_inventory", False):
+			return True
+	return False
+
+
 def invoice_lines_have_trackable_inventory_products(
 	db: Session,
 	business_id: int,
@@ -1792,6 +1816,12 @@ def create_from_invoice(
 	if lines_added == 0:
 		db.delete(wh)
 		db.flush()
+		if invoice_lines_have_untracked_positive_products(db, business_id, lines):
+			raise ApiError(
+				"NO_TRACKABLE_INVENTORY_LINES",
+				"NO_TRACKABLE_INVENTORY_LINES",
+				http_status=400,
+			)
 		raise ApiError("NO_POSITIVE_LINES", "NO_POSITIVE_LINES", http_status=400)
 
 	db.flush()

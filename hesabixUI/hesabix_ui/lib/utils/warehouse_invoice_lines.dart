@@ -97,9 +97,36 @@ List<Map<String, dynamic>> extractWarehouseLinesFromInvoice(
       'warehouse_id': warehouseId,
       'movement': movement,
       'extra_info': extra,
+      'track_inventory': map['track_inventory'] ?? extra['track_inventory'],
     });
   }
   return result;
+}
+
+/// اگر payload قدیمی فیلد کنترل موجودی نداشته باشد، خط را قابل حواله فرض می‌کند.
+bool warehouseInvoiceLineTracksInventory(Map<String, dynamic> line) {
+  final extra = line['extra_info'];
+  final raw = line['track_inventory'] ??
+      (extra is Map ? extra['track_inventory'] : null);
+  if (raw == null) return true;
+  if (raw is bool) return raw;
+  if (raw is num) return raw != 0;
+  final text = raw.toString().trim().toLowerCase();
+  if (text.isEmpty) return true;
+  return text != 'false' && text != '0';
+}
+
+List<Map<String, dynamic>> trackableWarehouseInvoiceLines(
+  List<Map<String, dynamic>> lines,
+) {
+  return [
+    for (final line in lines)
+      if (warehouseInvoiceLineTracksInventory(line)) line,
+  ];
+}
+
+bool warehouseInvoiceLinesHaveRemaining(List<Map<String, dynamic>> lines) {
+  return lines.any((line) => _toDouble(line['quantity']) > 0);
 }
 
 double _toDouble(dynamic value) {

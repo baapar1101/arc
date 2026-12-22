@@ -23335,6 +23335,7 @@
   "fySetPleaseEnterTheFiscalYearTitle": "لطفاً عنوان سال مالی را وارد کنید",
   "fySetCreateFiscalYear": "ایجاد سال مالی",
   "whDocsThisInvoiceHasNoProducts": "هیچ کالایی برای این بل ثبت نشده است",
+  "whDocsInvoiceHasNoTrackableInventory": "اجناس این بل کنترل موجودی ندارند. برای صدور حواله انبار، در تعریف جنس گزینه کنترل موجودی را فعال کنید و دوباره حواله را ثبت کنید.",
   "whDocsAllItemsOnThisInvoiceHave": "همه اقلام این بل قبلاً حواله شده‌اند",
   "whDocsErrorLoadingInvoiceP0": "خطا در دریافت بل: {p0}",
   "@whDocsErrorLoadingInvoiceP0": {
@@ -26829,6 +26830,7 @@
   "bizShellRetryLoad": "کوشش مجدد برای بارگذاری",
   "bizShellLoadingInfo": "در حال بارگذاری اطلاعات تجارت و دسترسی‌ها...",
   "bizShellNoInvoiceItems": "هیچ کالایی برای این بل ثبت نشده است",
+  "bizShellInvoiceHasNoTrackableInventory": "اجناس این بل کنترل موجودی ندارند. برای صدور حواله انبار، در تعریف جنس گزینه کنترل موجودی را فعال کنید و دوباره حواله را ثبت کنید.",
   "bizShellInvoiceAlreadyTransferred": "همه اقلام این بل قبلاً حواله شده‌اند",
   "bizShellInvoiceLoadErrorP0": "خطا در دریافت بل: {p0}",
   "@bizShellInvoiceLoadErrorP0": {

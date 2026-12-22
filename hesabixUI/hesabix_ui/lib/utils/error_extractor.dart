@@ -168,6 +168,9 @@ class ErrorExtractor {
       case 'SOFTPHONE_INVALID_SESSION':
         return t.telephonyGoOnlineFirst;
 
+      case 'NO_TRACKABLE_INVENTORY_LINES':
+        return t.whDocsInvoiceHasNoTrackableInventory;
+
       default:
         return null;
     }

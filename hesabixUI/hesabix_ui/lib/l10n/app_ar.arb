@@ -23302,6 +23302,7 @@
   "fySetPleaseEnterTheFiscalYearTitle": "يرجى إدخال عنوان السنة المالية",
   "fySetCreateFiscalYear": "إنشاء السنة المالية",
   "whDocsThisInvoiceHasNoProducts": "لا توجد منتجات في هذه الفاتورة",
+  "whDocsInvoiceHasNoTrackableInventory": "منتجات هذه الفاتورة لا تتتبع المخزون. فعّل تتبع المخزون في تعريف المنتج ثم أصدر إذن المستودع مرة أخرى.",
   "whDocsAllItemsOnThisInvoiceHave": "أُصدرت أذون المستودع لجميع أصناف هذه الفاتورة مسبقًا",
   "whDocsErrorLoadingInvoiceP0": "خطأ في تحميل الفاتورة: {p0}",
   "@whDocsErrorLoadingInvoiceP0": {
@@ -26759,6 +26760,7 @@
   "bizShellRetryLoad": "إعادة التحميل",
   "bizShellLoadingInfo": "جارٍ تحميل معلومات المنشأة والصلاحيات...",
   "bizShellNoInvoiceItems": "لا توجد منتجات مسجّلة في هذه الفاتورة",
+  "bizShellInvoiceHasNoTrackableInventory": "منتجات هذه الفاتورة لا تتتبع المخزون. فعّل تتبع المخزون في تعريف المنتج ثم أصدر إذن المستودع مرة أخرى.",
   "bizShellInvoiceAlreadyTransferred": "نُقلت جميع بنود هذه الفاتورة مسبقًا",
   "bizShellInvoiceLoadErrorP0": "خطأ في تحميل الفاتورة: {p0}",
   "@bizShellInvoiceLoadErrorP0": {

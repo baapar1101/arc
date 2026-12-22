@@ -49255,6 +49255,10 @@ class AppLocalizationsFa extends AppLocalizations {
       'هیچ کالایی برای این فاکتور ثبت نشده است';
 
   @override
+  String get whDocsInvoiceHasNoTrackableInventory =>
+      'کالاهای این فاکتور کنترل موجودی ندارند. برای صدور حواله انبار، در تعریف کالا گزینه کنترل موجودی را فعال کنید و دوباره حواله را ثبت کنید.';
+
+  @override
   String get whDocsAllItemsOnThisInvoiceHave =>
       'همه اقلام این فاکتور قبلاً حواله شده‌اند';
 
@@ -54760,6 +54764,10 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get bizShellNoInvoiceItems =>
       'هیچ کالایی برای این فاکتور ثبت نشده است';
+
+  @override
+  String get bizShellInvoiceHasNoTrackableInventory =>
+      'کالاهای این فاکتور کنترل موجودی ندارند. برای صدور حواله انبار، در تعریف کالا گزینه کنترل موجودی را فعال کنید و دوباره حواله را ثبت کنید.';
 
   @override
   String get bizShellInvoiceAlreadyTransferred =>
@@ -105720,6 +105728,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
       'هیچ کالایی برای این بل ثبت نشده است';
 
   @override
+  String get whDocsInvoiceHasNoTrackableInventory =>
+      'اجناس این بل کنترل موجودی ندارند. برای صدور حواله انبار، در تعریف جنس گزینه کنترل موجودی را فعال کنید و دوباره حواله را ثبت کنید.';
+
+  @override
   String get whDocsAllItemsOnThisInvoiceHave =>
       'همه اقلام این بل قبلاً حواله شده‌اند';
 
@@ -111216,6 +111228,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get bizShellNoInvoiceItems => 'هیچ کالایی برای این بل ثبت نشده است';
+
+  @override
+  String get bizShellInvoiceHasNoTrackableInventory =>
+      'اجناس این بل کنترل موجودی ندارند. برای صدور حواله انبار، در تعریف جنس گزینه کنترل موجودی را فعال کنید و دوباره حواله را ثبت کنید.';
 
   @override
   String get bizShellInvoiceAlreadyTransferred =>
