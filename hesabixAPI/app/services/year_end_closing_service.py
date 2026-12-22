@@ -337,6 +337,43 @@ def _treasury_gl_code_for_cash_bank_line(
     return None
 
 
+_PERSON_CONTROL_ACCOUNT_CODES = ("10401", "13101", "20201", "21101")
+_TREASURY_GL_ACCOUNT_CODES = ("10201", "10202", "10203")
+
+
+def _code_matches_prefixes(code: Optional[str], prefixes: Tuple[str, ...]) -> bool:
+    code_clean = str(code or "").strip()
+    if not code_clean:
+        return False
+    return any(code_clean == prefix or code_clean.startswith(prefix) for prefix in prefixes)
+
+
+def _is_person_control_account_code(code: Optional[str]) -> bool:
+    return _code_matches_prefixes(code, _PERSON_CONTROL_ACCOUNT_CODES)
+
+
+def _is_treasury_gl_account_code(code: Optional[str]) -> bool:
+    return _code_matches_prefixes(code, _TREASURY_GL_ACCOUNT_CODES)
+
+
+def _person_control_account_ids(db: Session, business_id: int) -> set[int]:
+    rows = (
+        db.query(Account.id, Account.code)
+        .filter(
+            or_(
+                Account.business_id == None,  # noqa: E711
+                Account.business_id == int(business_id),
+            )
+        )
+        .all()
+    )
+    return {
+        int(account_id)
+        for account_id, code in rows
+        if _is_person_control_account_code(code)
+    }
+
+
 def _calculate_account_balance(
     db: Session,
     business_id: int,
@@ -1535,10 +1572,12 @@ def _create_opening_balance_for_new_fiscal_year(
     ایجاد سند تراز افتتاحیه برای سال مالی جدید
 
     برای جلوگیری از دوبارشماری در دفتر کل، هر مانده فقط یک بار منتقل می‌شود:
-    - مانده تجمیعی حساب‌های کنترلی بدهکاران/بستانکاران (13101، 21101) در حلقهٔ ماندهٔ دائمی
-      لحاظ نمی‌شود؛ فقط سطرهای ریز به تفکیک شخص ثبت می‌شوند.
-    - حساب‌هایی که سطرشان دارای بانک/صندوق/تنخواه است از ماندهٔ تجمیعی کنار گذاشته می‌شوند و
-      فقط به صورت ریز (با همان شناسه‌های فرعی) منتقل می‌شوند.
+    - مانده اشخاص فقط از سطرهای حساب‌های کنترلی دریافتنی/پرداختنی
+      (۱۰۴۰۱، ۱۳۱۰۱، ۲۰۲۰۱، ۲۱۱۰۱) به تفکیک شخص منتقل می‌شود.
+      سطرهای دارای شخص روی حساب‌های دیگر مثل حقوق پرداختنی در این جمع نمی‌آیند.
+    - مانده بدون شخص همان حساب‌های کنترلی به‌صورت تجمیعی منتقل می‌شود.
+    - مانده بانک/صندوق/تنخواه دارای شناسه فرعی به تفکیک همان شناسه منتقل می‌شود.
+      مانده همان حساب‌ها که شناسه فرعی ندارد جداگانه و تجمیعی می‌ماند تا حذف نشود.
     - اگر برای موجودی، ارزش ریالی از محاسبهٔ انبار (خطوط موجودی) داشته باشیم، ماندهٔ تجمیعی
       12101 از حلقهٔ دائمی حذف می‌شود و «upsert_opening_balance» همان ارزش را یک‌جا بدهکار می‌کند
       (همراه با خطوط کالا؛ دیگر بدهکار تک‌تک به ازای کالا تکرار نمی‌شود).
@@ -1559,44 +1598,17 @@ def _create_opening_balance_for_new_fiscal_year(
     ap_account = _get_fixed_account_by_code(db, "21101")
     person_ar_account = _business_or_global_account(db, business_id, "10401") or ar_account
     person_ap_account = _business_or_global_account(db, business_id, "20201") or ap_account
+    person_control_ids = _person_control_account_ids(db, business_id)
+    person_control_ids.update({
+        int(ar_account.id),
+        int(ap_account.id),
+        int(person_ar_account.id),
+        int(person_ap_account.id),
+    })
     inventory_account_fixed = _get_fixed_account_by_code(db, "12101")
     bank_gl_account = _get_fixed_account_by_code(db, "10203")
     cash_gl_account = _get_fixed_account_by_code(db, "10202")
     petty_gl_account = _get_fixed_account_by_code(db, "10201")
-
-    # فقط حساب‌های خزانهٔ بانک/صندوق/تنخواه که واقعاً با همان شناسهٔ فرعی منتقل می‌شوند
-    # از ماندهٔ تجمیعی حلقهٔ دائمی کنار گذاشته می‌شوند (نه حساب‌های موقت مثل ۷۰۹۰۲).
-    treasury_subledger_rows = (
-        db.query(DocumentLine.account_id, DocumentLine.bank_account_id, DocumentLine.cash_register_id, DocumentLine.petty_cash_id, Account.code)
-        .join(Document, DocumentLine.document_id == Document.id)
-        .join(Account, Account.id == DocumentLine.account_id)
-        .filter(
-            and_(
-                Document.business_id == business_id,
-                Document.fiscal_year_id == old_fiscal_year_id,
-                Document.document_date <= date_to,
-                Document.is_proforma == False,
-                or_(
-                    DocumentLine.bank_account_id.isnot(None),
-                    DocumentLine.cash_register_id.isnot(None),
-                    DocumentLine.petty_cash_id.isnot(None),
-                ),
-            )
-        )
-        .distinct()
-        .all()
-    )
-    bank_cash_gl_account_ids: set[int] = set()
-    for account_id, bank_id, cash_id, petty_id, acc_code in treasury_subledger_rows:
-        if account_id is None:
-            continue
-        if _treasury_gl_code_for_cash_bank_line(
-            bank_account_id=bank_id,
-            cash_register_id=cash_id,
-            petty_cash_id=petty_id,
-            account_code=acc_code,
-        ):
-            bank_cash_gl_account_ids.add(int(account_id))
     
     # دریافت تمام حساب‌های دائمی (گروه 1، 2، 3)
     permanent_accounts = db.query(Account).filter(
@@ -1674,10 +1686,6 @@ def _create_opening_balance_for_new_fiscal_year(
             continue
 
         acc_id = account.id
-        if acc_id in {ar_account.id, ap_account.id, person_ar_account.id, person_ap_account.id}:
-            continue
-        if acc_id in bank_cash_gl_account_ids:
-            continue
         if omit_inventory_gl_aggregate and acc_id == inventory_account_fixed.id:
             continue
             
@@ -1693,6 +1701,24 @@ def _create_opening_balance_for_new_fiscal_year(
                 Document.is_proforma == False,
             )
         ).all()
+
+        if acc_id in person_control_ids:
+            # مانده اشخاص جدا منتقل می‌شود؛ فقط مانده بدون شخص این حساب می‌ماند.
+            account_rows = [
+                (line, doc) for line, doc in account_rows if line.person_id is None
+            ]
+        elif _is_treasury_gl_account_code(account.code):
+            # مانده دارای شناسه بانک/صندوق/تنخواه جدا منتقل می‌شود.
+            account_rows = [
+                (line, doc)
+                for line, doc in account_rows
+                if _treasury_gl_code_for_cash_bank_line(
+                    bank_account_id=line.bank_account_id,
+                    cash_register_id=line.cash_register_id,
+                    petty_cash_id=line.petty_cash_id,
+                    account_code=account.code,
+                ) is None
+            ]
 
         total_debit = Decimal(0)
         total_credit = Decimal(0)
@@ -1749,6 +1775,7 @@ def _create_opening_balance_for_new_fiscal_year(
                 Document.business_id == business_id,
                 Document.fiscal_year_id == old_fiscal_year_id,
                 DocumentLine.person_id == person.id,
+                DocumentLine.account_id.in_(sorted(person_control_ids) or [-1]),
                 Document.document_date <= date_to,
                 Document.is_proforma == False,
             )
