@@ -1,5 +1,6 @@
 import 'studio_appearance.dart';
 import 'studio_document.dart';
+import 'studio_paper.dart';
 
 typedef _Json = Map<String, dynamic>;
 
@@ -13,6 +14,7 @@ class StudioSnapshotException implements Exception {
 
 Map<String, dynamic> encodeStudioSnapshot(StudioSnapshot snapshot) => {
   'schema_version': studioSnapshotVersion,
+  if (snapshot.paper != const StudioPaper()) 'paper': snapshot.paper.toJson(),
   'nodes': [
     for (final id in (snapshot.nodes.keys.toList()..sort()))
       _encodeNode(snapshot.nodes[id]!),
@@ -130,7 +132,13 @@ StudioSnapshot decodeStudioSnapshot(Object? raw) {
       pending.addAll(node.children.map((child) => (child, depth + 1)));
     }
     if (seen.length != nodes.length) throw const FormatException();
-    return StudioSnapshot(nodes, null);
+    return StudioSnapshot(
+      nodes,
+      null,
+      paper: raw.containsKey('paper')
+          ? StudioPaper.fromJson(raw['paper'])
+          : const StudioPaper(),
+    );
   } on TypeError {
     throw const StudioSnapshotException();
   } on ArgumentError {

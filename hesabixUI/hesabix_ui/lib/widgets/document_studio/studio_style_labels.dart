@@ -1,6 +1,8 @@
 import '../../l10n/app_localizations.dart';
 
 String studioDesignLabel(AppLocalizations t, String label) => switch (label) {
+  'layout' => t.docStudioLayout,
+  'advanced' => t.advancedSettings,
   'rowReverse' => t.studioStyleRowReverse,
   'columnReverse' => t.studioStyleColumnReverse,
   'flexContainer' => t.studioStyleFlexContainer,

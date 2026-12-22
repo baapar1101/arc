@@ -188,6 +188,26 @@ def _create(client, business, **values):
     )
 
 
+def test_schema_exposes_catalog_without_changing_sample_or_business_access(studio):
+    _, first, second, _ = studio
+    owner = _client(studio, "owner")
+    url = f"/api/v1/report-templates/business/{first}/schema"
+    detail = owner.get(url, params=SCOPE).raise_for_status().json()
+    assert detail["sample_context"]["buyer"] == {"name": "مشتری نمونه"}
+    assert "buyer" in {key["name"] for key in detail["keys"]}
+    fields = {field["id"]: field for field in detail["studio_fields"]}
+    assert fields["buyer.address"]["title_fa"] == "آدرس خریدار"
+    assert fields["payments[].total_amount"]["collection"] == "payments"
+
+    receipt = owner.get(url, params={**SCOPE, "subtype": "receipt"}).raise_for_status().json()
+    assert receipt["studio_fields"] == detail["studio_fields"]
+    listing = owner.get(url, params={**SCOPE, "subtype": "list"}).raise_for_status().json()
+    assert "buyer.address" not in {field["id"] for field in listing["studio_fields"]}
+    assert _client(studio, "viewer").get(url, params=SCOPE).status_code == 200
+    other_url = f"/api/v1/report-templates/business/{second}/schema"
+    assert _client(studio, "owner").get(other_url, params=SCOPE).status_code == 403
+
+
 def test_round_trip_scope_and_legacy_templates(studio):
     _, first, second, _ = studio
     owner = _client(studio, "owner")
@@ -249,6 +269,37 @@ def test_round_trip_scope_and_legacy_templates(studio):
     legacy_path = f"/api/v1/report-templates/{legacy_id}/business/{first}"
     owner.put(legacy_path, json={"content_html": "<p>Updated</p>"}).raise_for_status()
     assert owner.get(legacy_path).json()["content_html"] == "<p>Updated</p>"
+
+
+def test_paper_settings_round_trip_independently_for_same_scope(studio):
+    _, first, _, _ = studio
+    owner = _client(studio, "owner")
+    sheet = {
+        "preset": "A5",
+        "orientation": "landscape",
+        "margins_mm": {"top": 12, "right": 15, "bottom": 10, "left": 8},
+    }
+    roll = {
+        "preset": "customRoll",
+        "orientation": "portrait",
+        "width_mm": 80.5,
+        "margins_mm": {"top": 3, "right": 4, "bottom": 4, "left": 0},
+    }
+    drafts = [
+        _create(owner, first, design={**DESIGN, "paper": paper})
+        .raise_for_status().json()
+        for paper in (sheet, roll)
+    ]
+    assert drafts[0]["id"] != drafts[1]["id"]
+    for saved, expected in zip(drafts, (sheet, roll), strict=True):
+        response = _client(studio, "owner").get(f"{_path(first)}/{saved['id']}", params=SCOPE)
+        assert response.raise_for_status().json()["design"]["paper"] == expected
+
+    path = f"{_path(first)}/{drafts[1]['id']}"
+    invalid = {**roll, "margins_mm": {**roll["margins_mm"], "left": 76.5}}
+    body = {"name": "فیش", "expected_version": 1, "design": {**DESIGN, "paper": invalid}}
+    assert owner.put(path, params=SCOPE, json=body).status_code == 400
+    assert owner.get(path, params=SCOPE).raise_for_status().json() == drafts[1]
 
 
 def test_html_and_visual_are_versioned_together(studio):

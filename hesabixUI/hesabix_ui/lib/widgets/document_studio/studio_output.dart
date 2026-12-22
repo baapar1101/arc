@@ -7,6 +7,7 @@ import 'studio_block_html.dart' show studioScreenBreakpoints;
 import 'studio_catalog.dart';
 import 'studio_document.dart';
 import 'studio_html_canvas_script.dart';
+import 'studio_paper.dart';
 import 'studio_render_style.dart';
 import 'studio_style_css.dart';
 
@@ -82,6 +83,35 @@ const studioPdfFonts = '''
 @font-face { font-family: StudioPrint; src: url('{{ fa_font_url_regular }}'); }
 @font-face { font-family: StudioPrint; src: url('{{ fa_font_url_bold }}'); font-weight: bold; }
 ''';
+
+// A block flow lets WeasyPrint fragment a long receipt table and repeat its
+// header. The ordinary sheet path keeps the existing print layout.
+const _studioRollPrintCss = '''
+.studio-paper { display: block; }
+.studio-paper > .studio-node + .studio-node { margin-block-start: 12px; }
+''';
+
+String studioPdfCss(StudioPaper paper, String fonts) =>
+    studioPdfFonts +
+    fonts +
+    studioOutputCss +
+    (paper.isRoll ? _studioRollPrintCss : '');
+
+String studioPrintPreview(String output, StudioPaper paper, String fonts) {
+  final padding = paper.marginValues
+      .map((value) => '${studioMm(value)}mm')
+      .join(' ');
+  final printStyle =
+      '''
+$fonts
+$studioOutputCss
+${paper.isRoll ? _studioRollPrintCss : ''}
+.studio-paper { padding: $padding; min-height: ${studioMm(paper.height)}mm; }
+.studio-print-row { display: table; table-layout: fixed; }
+.studio-print-row-member { display: table-cell; }
+''';
+  return output.replaceFirst('</head>', '<style>$printStyle</style></head>');
+}
 
 final _leadingDoctype = RegExp(
   r'^\s*<!doctype\s+html\s*>',
@@ -469,6 +499,10 @@ String studioPreviewTab({
   required String mobile,
   required bool rtl,
   StudioViewport viewport = StudioViewport.desktop,
+  String? printContent,
+  String? printLabel,
+  StudioPaper? paper,
+  bool showPrint = false,
 }) =>
     '''
 <!doctype html><html dir="${rtl ? 'rtl' : 'ltr'}">
@@ -483,11 +517,16 @@ iframe { display:block; margin:0 auto; border:1px solid #ccd7da; border-radius:6
   box-sizing:content-box; width:1200px; height:calc(100vh - 105px); }
 #tablet:checked ~ iframe { width:768px; }
 #mobile:checked ~ iframe { width:390px; }
+#studio-print-page { display:none; }
+#studio-print:checked ~ iframe { display:none; }
+#studio-print:checked ~ #studio-print-page { display:block; width:${(paper?.width ?? 210) * studioPixelsPerMm}px; }
 </style></head>
 <body><header>${_escape(title)}</header>
-<input type="radio" name="viewport" id="desktop"${viewport == StudioViewport.desktop ? ' checked' : ''}><label for="desktop">${_escape(desktop)}</label>
+<input type="radio" name="viewport" id="desktop"${viewport == StudioViewport.desktop && !showPrint ? ' checked' : ''}><label for="desktop">${_escape(desktop)}</label>
 ${tablet.isEmpty ? '' : '<input type="radio" name="viewport" id="tablet"${viewport == StudioViewport.tablet ? ' checked' : ''}><label for="tablet">${_escape(tablet)}</label>'}
 <input type="radio" name="viewport" id="mobile"${viewport == StudioViewport.mobile ? ' checked' : ''}><label for="mobile">${_escape(mobile)}</label>
+${printContent != null && printLabel != null ? '<input type="radio" name="viewport" id="studio-print"${showPrint ? ' checked' : ''}><label for="studio-print">${_escape(printLabel)}</label>' : ''}
 <iframe sandbox="" referrerpolicy="no-referrer" title="${_escape(title)}" srcdoc="${_escape(content)}"></iframe>
+${printContent != null && printLabel != null ? '<iframe id="studio-print-page" sandbox="" referrerpolicy="no-referrer" title="${_escape(printLabel)}" srcdoc="${_escape(printContent)}"></iframe>' : ''}
 </body></html>
 ''';

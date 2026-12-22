@@ -88,7 +88,7 @@ String studioCellText(
 }
 
 final _cellTokens = RegExp(
-  r'\{\{([A-Za-z_]\w*\[\]\.[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\}\}',
+  r'\{\{([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*\[\]\.[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\}\}',
 );
 
 String? studioColor(Object? source) =>

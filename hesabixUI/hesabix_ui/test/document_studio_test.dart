@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
@@ -12,6 +13,7 @@ import 'package:hesabix_ui/widgets/document_studio/studio_catalog.dart';
 import 'package:hesabix_ui/widgets/document_studio/studio_document.dart';
 import 'package:hesabix_ui/widgets/document_studio/studio_html_frame.dart';
 import 'package:hesabix_ui/widgets/document_studio/studio_output.dart';
+import 'package:hesabix_ui/widgets/document_studio/studio_paper.dart';
 import 'package:hesabix_ui/widgets/document_studio/studio_snapshot_codec.dart';
 
 const _schema = <String, dynamic>{
@@ -40,7 +42,53 @@ const _documentSchema = <String, dynamic>{
   'sample_context': {'title_text': 'Sample accounting document'},
 };
 
+Map<String, String> _declaredField(
+  String path,
+  String kind, {
+  String? collection,
+  String titleFa = 'آدرس خریدار',
+  String titleEn = 'Buyer address',
+  String descriptionFa = 'نشانی ثبت‌شدهٔ طرف‌حساب این فاکتور، در صورت ثبت',
+  String descriptionEn = 'Registered address of the invoice counterparty',
+}) => {
+  'id': collection == null ? path : '$collection[].$path',
+  'path': path,
+  'type': kind,
+  'group': collection ?? 'buyer',
+  'group_fa': collection ?? 'خریدار',
+  'group_en': collection ?? 'Buyer',
+  'title_fa': titleFa,
+  'title_en': titleEn,
+  'description_fa': descriptionFa,
+  'description_en': descriptionEn,
+  'collection': ?collection,
+};
+
+Map<String, dynamic> get _explicitCatalogSchema => {
+  ..._schema,
+  'sample_context': {
+    'buyer': {'name': 'Old buyer binding'},
+    'lines': [],
+    'payments': [],
+  },
+  'studio_fields': [
+    _declaredField('buyer.address', 'text'),
+    _declaredField('product_code', 'text', collection: 'lines'),
+    _declaredField('description', 'text', collection: 'lines'),
+    _declaredField('total_amount', 'number', collection: 'payments'),
+    _declaredField(
+      'total',
+      'number',
+      collection: 'installment_plan.data.schedule',
+    ),
+  ],
+};
+
 class _Api implements ApiClient {
+  _Api({this.invoiceSchema = _schema});
+
+  final Map<String, dynamic> invoiceSchema;
+
   @override
   Future<Response<T>> get<T>(
     String path, {
@@ -54,7 +102,7 @@ class _Api implements ApiClient {
         (path.endsWith('/schema')
                 ? (query?['module_key'] == 'documents'
                       ? _documentSchema
-                      : _schema)
+                      : invoiceSchema)
                 : <String, dynamic>{
                     'items': [
                       {
@@ -161,6 +209,378 @@ class _DraftApi extends _Api {
 }
 
 void main() {
+  test(
+    'declared bindings survive missing values and render the correct rows',
+    () {
+      final schema = _explicitCatalogSchema;
+      final empty = StudioCatalog.fromSchema(schema);
+      expect(empty.insertableFields.map((field) => field.id), [
+        'buyer.address',
+        'lines[].product_code',
+        'lines[].description',
+        'payments[].total_amount',
+        'installment_plan.data.schedule[].total',
+      ]);
+      expect(empty.value('buyer.address'), isNull);
+      expect(empty.rows('lines'), isEmpty);
+      expect(empty.rows('payments'), isEmpty);
+      expect(
+        empty.valueKind('payments[].total_amount'),
+        StudioValueKind.number,
+      );
+      expect(empty.fields['buyer.name']?.insertable, isFalse);
+      expect(empty.resolveText('{{buyer.name}}'), 'Old buyer binding');
+
+      final design = readStudioBlockHtml(
+        '''
+<p style="color: #126f72">{{buyer.address}}</p>
+<table data-studio-collection="lines" data-studio-columns="lines[].product_code,lines[].description"></table>
+<table data-studio-collection="payments" data-studio-columns="payments[].total_amount"></table>
+<table data-studio-collection="installment_plan.data.schedule"
+  data-studio-columns="installment_plan.data.schedule[].total"></table>
+''',
+        StudioDocument().current,
+        empty,
+      );
+      final saved = decodeStudioSnapshot(encodeStudioSnapshot(design));
+      expect(studioBlockHtml(saved, rtl: true), contains('{{buyer.address}}'));
+      expect(studioBlockHtml(saved, rtl: true), contains('#126f72'));
+
+      final filled = StudioCatalog.fromSchema({
+        ...schema,
+        'sample_context': {
+          'buyer': {'address': 'نشانی ثبت‌شده'},
+          'lines': [
+            {'product_code': 'SVC-731', 'description': 'شرح خدمت نمونه'},
+          ],
+          'payments': [
+            {'total_amount': 369750},
+          ],
+          'installment_plan': {
+            'data': {
+              'schedule': [
+                {'total': 719500},
+              ],
+            },
+          },
+        },
+      });
+      for (final browser in [true, false]) {
+        final output = studioOutput(
+          design: saved,
+          catalog: filled,
+          rtl: true,
+          fieldLabel: (id) => id,
+          title: 'Preview',
+          noRows: '',
+          noImage: '',
+          browser: browser,
+        );
+        expect(output, contains('نشانی ثبت‌شده'));
+        expect(output, contains('>SVC-731</td>'));
+        expect(output, contains('>شرح خدمت نمونه</td>'));
+        expect(output, contains('>369750</td>'));
+        expect(output, contains('>719500</td>'));
+        expect(output, isNot(contains('{{installment_plan.data.schedule')));
+      }
+    },
+  );
+
+  testWidgets('searches collapsed variable groups and restores their state', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(620, 880));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('fa'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: DocumentStudioPage(
+          businessId: 7,
+          api: _Api(invoiceSchema: _explicitCatalogSchema),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Finder keyed(String id) => find.byKey(ValueKey(id));
+    final t = AppLocalizations.of(
+      tester.element(find.byType(DocumentStudioPage)),
+    );
+    final address = keyed('studio-field-buyer.address');
+    final buyer = keyed('studio-variable-group-root-buyer');
+    final payments = keyed('studio-variable-group-row-payments-payments');
+    final searchBox = keyed('studio-picker-search');
+    bool? expanded(Finder group) => tester
+        .getSemantics(group)
+        .getSemanticsData()
+        .flagsCollection
+        .isExpanded
+        .toBoolOrNull();
+    Future<void> tap(Finder item) async {
+      await tester.ensureVisible(item);
+      await tester.tap(item);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> openPicker() async {
+      await tap(keyed('studio-slot-0-0'));
+      await tap(find.text(t.docStudioVariables));
+    }
+
+    await openPicker();
+    expect(expanded(buyer), isFalse);
+    expect(expanded(payments), isFalse);
+    expect(address, findsNothing);
+    await tester.showKeyboard(searchBox);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(expanded(buyer), isTrue);
+    expect(address, findsOneWidget);
+    await tap(payments);
+    expect(expanded(buyer), isTrue);
+    expect(expanded(payments), isTrue);
+    await tap(buyer);
+    expect(expanded(buyer), isFalse);
+
+    for (final search in [
+      'آدرس خریدار',
+      'طرف‌حساب این فاکتور',
+      'buyer.address',
+    ]) {
+      await tester.enterText(searchBox, search);
+      await tester.pumpAndSettle();
+      expect(address, findsOneWidget);
+      final resultHeading = tester.getSemantics(buyer).getSemanticsData();
+      expect(resultHeading.flagsCollection.isExpanded.toBoolOrNull(), isTrue);
+      expect(resultHeading.headingLevel, 3);
+      expect(resultHeading.label, contains(t.docStudioVariableGroupCount(1)));
+      expect(payments, findsNothing);
+    }
+    expect(
+      find.text('نشانی ثبت‌شدهٔ طرف‌حساب این فاکتور، در صورت ثبت'),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: address, matching: find.text('buyer.address')),
+      findsOneWidget,
+    );
+    await tester.enterText(searchBox, '');
+    await tester.pumpAndSettle();
+    expect(expanded(buyer), isFalse);
+    expect(expanded(payments), isTrue);
+    expect(address, findsNothing);
+
+    await tap(find.byTooltip(t.docStudioClose));
+    await openPicker();
+    expect(expanded(buyer), isFalse);
+    expect(expanded(payments), isTrue);
+    await tester.enterText(searchBox, 'buyer.address');
+    await tester.pumpAndSettle();
+    await tap(address);
+    await tap(find.text(t.docStudioHtmlTab));
+    final source = tester.widget<TextField>(keyed('studio-html-source'));
+    expect(source.controller!.text, contains('{{buyer.address}}'));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('column group counts only remaining fields in its collection', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1400, 960));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: DocumentStudioPage(
+          businessId: 7,
+          api: _Api(invoiceSchema: _explicitCatalogSchema),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final t = AppLocalizations.of(
+      tester.element(find.byType(DocumentStudioPage)),
+    );
+    Finder keyed(String id) => find.byKey(ValueKey(id));
+    Future<void> tap(Finder item) async {
+      await tester.ensureVisible(item);
+      await tester.tap(item);
+      await tester.pumpAndSettle();
+    }
+
+    await tap(keyed('studio-slot-0-0'));
+    await tap(find.text(t.docStudioVariables));
+    final search = keyed('studio-picker-search');
+    await tester.enterText(search, 'lines[].product_code');
+    await tester.pumpAndSettle();
+    await tap(keyed('studio-field-lines[].product_code'));
+    await tap(find.text(t.docStudioAddColumn));
+    final lines = keyed('studio-variable-group-row-lines-lines');
+    expect(lines, findsOneWidget);
+    expect(
+      find.descendant(of: lines, matching: find.text('1')),
+      findsOneWidget,
+    );
+    expect(keyed('studio-variable-group-root-buyer'), findsNothing);
+    expect(keyed('studio-variable-group-row-payments-payments'), findsNothing);
+    expect(keyed('studio-field-lines[].description'), findsNothing);
+    await tap(lines);
+    expect(keyed('studio-field-lines[].product_code'), findsNothing);
+    await tap(keyed('studio-field-lines[].description'));
+    await tap(find.text(t.docStudioHtmlTab));
+    final source = tester.widget<TextField>(keyed('studio-html-source'));
+    expect(
+      source.controller!.text,
+      contains('lines[].product_code,lines[].description'),
+    );
+  });
+
+  testWidgets(
+    'paper settings reject an empty area and RTL panel controls preserve the sheet',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1400, 960));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final api = _DraftApi();
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('fa'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: DocumentStudioPage(businessId: 7, api: api),
+        ),
+      );
+      await tester.pumpAndSettle();
+      Finder keyed(String id) => find.byKey(ValueKey(id));
+      Future<void> tap(Finder item) async {
+        await tester.ensureVisible(item);
+        await tester.tap(item);
+        await tester.pumpAndSettle();
+      }
+
+      final t = AppLocalizations.of(
+        tester.element(find.byType(DocumentStudioPage)),
+      );
+      await tap(keyed('studio-paper-settings'));
+      await tap(find.text(t.productTaxRoll));
+      expect(find.text(t.studioPaperArea('76', '290')), findsOneWidget);
+      final right = keyed('studio-paper-margin-right');
+      await tester.ensureVisible(right);
+      await tester.enterText(right, '۴');
+      await tester.pumpAndSettle();
+      expect(find.text(t.studioPaperArea('74', '290')), findsOneWidget);
+      await tester.enterText(right, '78');
+      await tester.pumpAndSettle();
+      expect(find.text(t.studioPaperNoArea), findsWidgets);
+      await tap(find.widgetWithText(FilledButton, t.apply));
+      expect(right, findsOneWidget);
+      await tester.ensureVisible(right);
+      await tester.enterText(right, '4');
+      await tap(find.widgetWithText(FilledButton, t.apply));
+      final sheet = keyed('studio-paper');
+      expect(tester.getSize(sheet).width, closeTo(80 * studioPixelsPerMm, .01));
+      final properties = keyed('studio-resize-properties');
+      final start = tester.getCenter(properties).dx;
+      await tester.drag(properties, const Offset(70, 0));
+      await tester.pumpAndSettle();
+      expect(tester.getCenter(properties).dx, greaterThan(start));
+      expect(tester.getSize(sheet).width, closeTo(80 * studioPixelsPerMm, .01));
+      await tap(properties);
+      await tester.sendKeyEvent(LogicalKeyboardKey.home);
+      await tester.pumpAndSettle();
+      expect(tester.getCenter(properties).dx, closeTo(start, .5));
+      await tap(find.byTooltip(t.docStudioUndo));
+      expect(
+        tester.getSize(sheet).width,
+        closeTo(210 * studioPixelsPerMm, .01),
+      );
+      await tap(find.byTooltip(t.docStudioRedo));
+      expect(tester.getSize(sheet).width, closeTo(80 * studioPixelsPerMm, .01));
+
+      await tester.binding.setSurfaceSize(const Size(620, 880));
+      await tester.pumpAndSettle();
+      final structure = keyed('studio-resize-structure');
+      expect(sheet, findsOneWidget);
+      expect(properties, findsOneWidget);
+      expect(structure, findsNothing);
+      await tap(find.byTooltip(t.docStudioToggleStructure));
+      expect(structure, findsOneWidget);
+      expect(properties, findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  test('paper participates in block history and saved drafts', () {
+    final catalog = StudioCatalog.fromSchema(_schema);
+    final document = StudioDocument();
+    final legacy = decodeStudioSnapshot(encodeStudioSnapshot(document.current));
+    expect(legacy.paper, const StudioPaper());
+
+    const sheet = StudioPaper(
+      preset: 'A5',
+      landscape: true,
+      margins: (top: 12, right: 15, bottom: 10, left: 8),
+    );
+    document.updatePaper(sheet);
+    expect((sheet.width, sheet.height), (210, 148));
+    expect((sheet.contentWidth, sheet.contentHeight), (187, 126));
+    expect(sheet.pdfSize, 'A5');
+    final edited = readStudioBlockHtml(
+      '<p>{{invoice.code}} برای {{buyer.name}}</p>',
+      document.current,
+      catalog,
+    );
+    document.applyHtmlSnapshot(edited);
+    expect(document.current.paper, sheet);
+    expect(
+      () => readStudioBlockHtml(
+        '<style>@page {size: A4}</style><p>{{invoice.code}}</p>',
+        edited,
+        catalog,
+      ),
+      throwsA(
+        isA<FormatException>().having((e) => e.message, 'message', '@page'),
+      ),
+    );
+    const receipt = StudioPaper(
+      preset: '80mm',
+      margins: (top: 3, right: 4, bottom: 4, left: 2),
+    );
+    document.updatePaper(receipt);
+    expect(receipt.contentWidth, 74);
+    expect(receipt.pdfSize, '80mm');
+    expect(document.current.root.children.single, edited.root.children.single);
+    document.undo();
+    expect(document.current.paper, sheet);
+    document.redo();
+    expect(document.current.paper, receipt);
+    final saved = encodeStudioSnapshot(document.current);
+    expect(decodeStudioSnapshot(saved).paper, receipt);
+    final paper = saved['paper'] as Map<String, dynamic>;
+    expect(
+      () => decodeStudioSnapshot({
+        ...saved,
+        'paper': {
+          ...paper,
+          'margins_mm': {...receipt.marginsJson, 'left': 76},
+        },
+      }),
+      throwsA(isA<StudioSnapshotException>()),
+    );
+    const custom = StudioPaper(
+      preset: 'customSheet',
+      customWidth: 111.5,
+      customHeight: 139,
+      landscape: true,
+      margins: (top: 0, right: 0, bottom: 0, left: 0),
+    );
+    expect(StudioPaper.fromJson(custom.toJson()), custom);
+    expect(custom.pdfSize, '139mm 111.5mm');
+  });
+
   test(
     'style CSS keeps ranges, dividers and inherited device values in block drafts',
     () {

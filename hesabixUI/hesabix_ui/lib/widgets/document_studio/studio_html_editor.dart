@@ -102,6 +102,15 @@ extension _StudioHtmlEditor on _DocumentStudioPageState {
             ],
           ),
           Text(_t.docStudioVisualHtmlHint),
+          if (!_draft.useHtml) ...[
+            Text(_t.studioPaperHtmlNote),
+            Text(
+              _t.studioPaperPhysical(
+                studioMm(_design.paper.width),
+                studioMm(_design.paper.height),
+              ),
+            ),
+          ],
           if (_draft.blockHtmlError case final error? when error.isNotEmpty)
             Text(
               _t.studioStyleHtmlError(error),

@@ -328,7 +328,7 @@ extension _StudioInspector on _DocumentStudioPageState {
     if (key == StudioPaintKey.backgroundImage) {
       return _styleChoice(id, label, value as String?, {
         for (final field in _catalog!.fields.values)
-          if (field.isImage && _catalog!.image(field.id) != null)
+          if (field.isImage && (field.insertable || field.id == value))
             field.id: _field(field.id),
       }, set);
     }
@@ -684,6 +684,14 @@ extension _StudioInspector on _DocumentStudioPageState {
               StudioPaintKey.backgroundPosition,
               StudioPaintKey.backgroundRepeat,
             ],
+          ],
+          paint,
+          update,
+        ),
+      ]),
+      _studioSection('advanced', [
+        ..._paintControls(
+          [
             StudioPaintKey.opacity,
             StudioPaintKey.shadowColor,
             StudioPaintKey.shadowX,
@@ -950,7 +958,8 @@ extension _StudioInspector on _DocumentStudioPageState {
           styles.footerField.isEmpty ? null : styles.footerField,
           {
             for (final field in data.fields.values)
-              if (field.collection == null &&
+              if ((field.insertable || field.id == styles.footerField) &&
+                  field.collection == null &&
                   data.valueKind(field.id) == StudioValueKind.number)
                 field.id: _field(field.id),
           },
@@ -982,7 +991,7 @@ extension _StudioInspector on _DocumentStudioPageState {
           _label('cellInsert'),
           null,
           {
-            for (final field in data.fields.values)
+            for (final field in data.insertableFields)
               if (field.collection == node.collection && !field.isImage)
                 field.id: _field(field.id),
           },
