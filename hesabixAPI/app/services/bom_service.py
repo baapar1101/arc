@@ -197,6 +197,8 @@ def _to_bom_dict(bom: ProductBOM, db: Session) -> Dict[str, Any]:
                 "component_product_id": it.component_product_id,
                 "component_product_name": (lambda p: p.name if p else None)(products_by_id.get(it.component_product_id)),
                 "component_product_code": (lambda p: p.code if p else None)(products_by_id.get(it.component_product_id)),
+                "component_product_main_unit": (lambda p: p.main_unit if p else None)(products_by_id.get(it.component_product_id)),
+                "component_product_secondary_unit": (lambda p: p.secondary_unit if p else None)(products_by_id.get(it.component_product_id)),
                 "qty_per": it.qty_per,
                 "uom": it.uom,
                 "wastage_percent": it.wastage_percent,
@@ -212,6 +214,8 @@ def _to_bom_dict(bom: ProductBOM, db: Session) -> Dict[str, Any]:
                 "output_product_id": ot.output_product_id,
                 "output_product_name": (lambda p: p.name if p else None)(products_by_id.get(ot.output_product_id)),
                 "output_product_code": (lambda p: p.code if p else None)(products_by_id.get(ot.output_product_id)),
+                "output_product_main_unit": (lambda p: p.main_unit if p else None)(products_by_id.get(ot.output_product_id)),
+                "output_product_secondary_unit": (lambda p: p.secondary_unit if p else None)(products_by_id.get(ot.output_product_id)),
                 "ratio": ot.ratio,
                 "uom": ot.uom,
             }
