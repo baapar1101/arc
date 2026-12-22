@@ -25,14 +25,34 @@ class StudioField {
     this.group, {
     this.collection,
     this.isImage = false,
+    this.kind,
+    this.titleFa,
+    this.titleEn,
+    this.descriptionFa,
+    this.descriptionEn,
+    this.groupFa,
+    this.groupEn,
+    this.insertable = true,
   });
 
   final String path;
   final String group;
   final String? collection;
   final bool isImage;
+  final StudioValueKind? kind;
+  final String? titleFa,
+      titleEn,
+      descriptionFa,
+      descriptionEn,
+      groupFa,
+      groupEn;
+  final bool insertable;
 
   String get id => collection == null ? path : '$collection[].$path';
+
+  String? title(bool persian) => persian ? titleFa : titleEn;
+  String? description(bool persian) => persian ? descriptionFa : descriptionEn;
+  String? groupLabel(bool persian) => persian ? groupFa : groupEn;
 }
 
 class StudioCatalog {
@@ -44,6 +64,43 @@ class StudioCatalog {
     );
     final fields = <String, StudioField>{};
     final allowedPath = RegExp(r'^[A-Za-z_]\w*(\.[A-Za-z_]\w*)*$');
+    final definitions = schema['studio_fields'];
+    final hasDefinitions = definitions is List;
+    if (hasDefinitions) {
+      for (final entry in definitions.whereType<Map>()) {
+        final path = entry['path'];
+        final collection = entry['collection'];
+        final group = entry['group'];
+        if (path is! String ||
+            !allowedPath.hasMatch(path) ||
+            group is! String) {
+          continue;
+        }
+        if (collection != null &&
+            (collection is! String || !allowedPath.hasMatch(collection))) {
+          continue;
+        }
+        final image = entry['type'] == 'image';
+        final kind = StudioValueKind.values
+            .where((kind) => kind.name == entry['type'])
+            .firstOrNull;
+        if ((image && collection != null) || (!image && kind == null)) continue;
+        final field = StudioField(
+          path,
+          group,
+          collection: collection as String?,
+          isImage: image,
+          kind: kind,
+          titleFa: entry['title_fa'] as String?,
+          titleEn: entry['title_en'] as String?,
+          descriptionFa: entry['description_fa'] as String?,
+          descriptionEn: entry['description_en'] as String?,
+          groupFa: entry['group_fa'] as String?,
+          groupEn: entry['group_en'] as String?,
+        );
+        if (field.id == entry['id']) fields.putIfAbsent(field.id, () => field);
+      }
+    }
     final names = <String>{};
     for (final entry in schema['keys'] as List? ?? const []) {
       if (entry is Map && entry['name'] is String) {
@@ -56,17 +113,23 @@ class StudioCatalog {
       context['business_logo_data_uri'] = _demoLogo;
     }
 
-    void collect(String path, Object? value, {String? collection}) {
+    // Keep old draft bindings readable. When the explicit contract is present,
+    // sample-only fields are retained for existing designs, outside the picker.
+    void collectLegacy(String path, Object? value, {String? collection}) {
       if (!allowedPath.hasMatch(path)) return;
       if (value is Map) {
         for (final entry in value.entries) {
-          collect('$path.${entry.key}', entry.value, collection: collection);
+          collectLegacy(
+            '$path.${entry.key}',
+            entry.value,
+            collection: collection,
+          );
         }
       } else if (value is List) {
         if (collection != null) return;
         for (final row in value.whereType<Map>()) {
           for (final entry in row.entries) {
-            collect(entry.key.toString(), entry.value, collection: path);
+            collectLegacy(entry.key.toString(), entry.value, collection: path);
           }
         }
       } else {
@@ -76,19 +139,22 @@ class StudioCatalog {
           group == path ? '' : group,
           collection: collection,
           isImage: studioImage(value) != null || path.endsWith('_data_uri'),
+          insertable: !hasDefinitions,
         );
         fields.putIfAbsent(field.id, () => field);
       }
     }
 
     for (final name in names) {
-      collect(name, studioValue(context, name));
+      collectLegacy(name, studioValue(context, name));
     }
     return StudioCatalog._(Map.unmodifiable(context), Map.unmodifiable(fields));
   }
 
   final Map<String, dynamic> context;
   final Map<String, StudioField> fields;
+  Iterable<StudioField> get insertableFields =>
+      fields.values.where((field) => field.insertable);
 
   Object? value(String id, [Map? row]) {
     final field = fields[id];
@@ -97,6 +163,8 @@ class StudioCatalog {
 
   StudioValueKind valueKind(String id) {
     final field = fields[id];
+    final kind = field?.kind;
+    if (kind != null) return kind;
     final example = field?.collection == null
         ? value(id)
         : rows(field!.collection!)

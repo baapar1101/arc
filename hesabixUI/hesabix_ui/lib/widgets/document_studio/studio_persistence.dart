@@ -30,6 +30,7 @@ _StudioContent _decodeStudioContent(Object? raw) {
       snapshot: decodeStudioSnapshot({
         'schema_version': studioSnapshotVersion,
         'nodes': raw['nodes'],
+        if (raw.containsKey('paper')) 'paper': raw['paper'],
       }),
       htmlSource: html,
       useHtml: mode == 'html',
@@ -75,6 +76,7 @@ class _StudioDraft {
       savedName != name ||
       saved.htmlSource != htmlSource ||
       saved.useHtml != useHtml ||
+      saved.snapshot.paper != document.current.paper ||
       !mapEquals(saved.snapshot.nodes, document.current.nodes);
 }
 

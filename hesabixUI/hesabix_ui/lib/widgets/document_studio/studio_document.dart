@@ -1,4 +1,5 @@
 import 'studio_appearance.dart';
+import 'studio_paper.dart';
 
 enum StudioKind {
   row,
@@ -228,11 +229,15 @@ class StudioBlueprint {
 }
 
 class StudioSnapshot {
-  StudioSnapshot(Map<int, StudioNode> nodes, this.selection)
-    : nodes = Map.unmodifiable(nodes);
+  StudioSnapshot(
+    Map<int, StudioNode> nodes,
+    this.selection, {
+    this.paper = const StudioPaper(),
+  }) : nodes = Map.unmodifiable(nodes);
 
   final Map<int, StudioNode> nodes;
   final int? selection;
+  final StudioPaper paper;
 
   StudioNode get root => nodes[0]!;
 }
@@ -265,7 +270,7 @@ class StudioDocument {
   void select(int? id) {
     if (id == rootId || (id != null && !_current.nodes.containsKey(id))) return;
     if (id != _current.selection) {
-      _current = StudioSnapshot(_current.nodes, id);
+      _current = StudioSnapshot(_current.nodes, id, paper: _current.paper);
     }
   }
 
@@ -508,7 +513,13 @@ class StudioDocument {
     for (final id in snapshot.nodes.keys) {
       if (id >= _nextId) _nextId = id + 1;
     }
-    _commit(snapshot.nodes, snapshot.selection);
+    _commit(snapshot.nodes, snapshot.selection, paper: snapshot.paper);
+  }
+
+  void updatePaper(StudioPaper paper) {
+    if (paper.valid && paper != _current.paper) {
+      _commit(_current.nodes, _current.selection, paper: paper);
+    }
   }
 
   void _insertChild(Map<int, StudioNode> nodes, StudioSlot slot, int id) {
@@ -522,13 +533,14 @@ class StudioDocument {
     Map<int, StudioNode> nodes,
     int? selection, {
     bool coalesce = false,
+    StudioPaper? paper,
   }) {
     if (!coalesce) {
       _undo.add(_current);
       if (_undo.length > _historyLimit) _undo.removeAt(0);
     }
     _redo.clear();
-    _current = StudioSnapshot(nodes, selection);
+    _current = StudioSnapshot(nodes, selection, paper: paper ?? _current.paper);
   }
 }
 

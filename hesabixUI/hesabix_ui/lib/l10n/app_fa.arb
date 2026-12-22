@@ -19670,5 +19670,16 @@
   "studioStyleBorderLeftStyle": "نوع کادر چپ",
   "studioStyleBorderLeftColor": "رنگ کادر چپ",
   "studioStyleHtmlError": "بلوک یا ویژگی نامعتبر: {detail}",
-  "studioStyleShadowOpacity": "شفافیت سایه (درصد)"
+  "studioStyleShadowOpacity": "شفافیت سایه (درصد)",
+  "studioPaperTitle": "کاغذ و چاپ",
+  "studioPaperPrintView": "نمای چاپ",
+  "studioPaperPhysical": "کاغذ: {width} × {height} میلی‌متر",
+  "studioPaperArea": "ناحیهٔ طراحی: {width} × {height} میلی‌متر",
+  "studioPaperRollPaging": "فایل PDF رول از صفحه‌های ۲۹۷ میلی‌متری تشکیل می‌شود. بوم محتوا را پیوسته نشان می‌دهد.",
+  "studioPaperDimensionRange": "اندازه‌ای از ۲۰ تا {maximum} میلی‌متر وارد کنید.",
+  "studioPaperInvalidMargin": "حاشیه‌ای از صفر تا ۱۰۰ میلی‌متر وارد کنید.",
+  "studioPaperNoArea": "با این حاشیه‌ها فضایی برای چاپ باقی نمی‌ماند.",
+  "studioPaperHtmlNote": "اندازهٔ کاغذ و حاشیه‌ها در «کاغذ و چاپ» تنظیم می‌شوند. اعمال HTML بلوکی این تنظیمات را حفظ می‌کند.",
+  "studioPanelResize": "تغییر عرض {panel}. با کلیدهای جهت عرض را تغییر دهید. با Home یا دوبار کلیک عرض پیش‌فرض برمی‌گردد.",
+  "docStudioVariableGroupCount": "{count} متغیر"
 }

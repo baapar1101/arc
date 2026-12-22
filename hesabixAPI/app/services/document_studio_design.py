@@ -3,13 +3,14 @@
 import json
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from adapters.db.models.business import Business
 from adapters.db.models.report_template import DOCUMENT_STUDIO_ENGINE, ReportTemplate
 from app.core.responses import ApiError
+from app.services.pdf.page_size import RECEIPT_PAGE_HEIGHT, canonical_receipt_width
 from app.services.report_template_scope_registry import ScopeMeta
 
 _Container = Literal["row", "column", "rowReverse", "columnReverse", "grid"]
@@ -89,8 +90,70 @@ class _Node(_WireModel):
     ] = Field(default_factory=dict)
 
 
+_SHEETS = {
+    "A3": (297, 420), "A4": (210, 297), "A5": (148, 210), "A6": (105, 148),
+    "Letter": (215.9, 279.4), "Legal": (215.9, 355.6),
+}
+_Margin = Annotated[float, Field(ge=0, le=100)]
+
+
+class _Margins(_WireModel):
+    top: _Margin
+    right: _Margin
+    bottom: _Margin
+    left: _Margin
+
+
+class _Paper(_WireModel):
+    preset: Literal[
+        "A3", "A4", "A5", "A6", "Letter", "Legal", "58mm", "60mm", "80mm",
+        "100mm", "customSheet", "customRoll",
+    ]
+    orientation: Literal["portrait", "landscape"]
+    width_mm: float | None = Field(default=None, ge=20, le=2000)
+    height_mm: float | None = Field(default=None, ge=20, le=2000)
+    margins_mm: _Margins
+
+    @model_validator(mode="after")
+    def printable(self) -> "_Paper":
+        if self.preset == "customSheet":
+            if self.width_mm is None or self.height_mm is None:
+                raise ValueError("Missing sheet dimensions")
+            width, height = self.width_mm, self.height_mm
+        elif self.preset == "customRoll":
+            if self.width_mm is None or self.height_mm is not None or self.width_mm > 500:
+                raise ValueError("Invalid roll dimensions")
+            width, height = self.width_mm, float(RECEIPT_PAGE_HEIGHT.removesuffix("mm"))
+        else:
+            if self.width_mm is not None or self.height_mm is not None:
+                raise ValueError("Preset dimensions cannot be overridden")
+            if self.preset in _SHEETS:
+                width, height = _SHEETS[self.preset]
+            else:
+                token = canonical_receipt_width(self.preset)
+                if token is None:
+                    raise ValueError("Invalid roll preset")
+                width = float(token.removesuffix("mm"))
+                height = float(RECEIPT_PAGE_HEIGHT.removesuffix("mm"))
+        if self.orientation == "landscape":
+            if self.preset == "customRoll" or self.preset.endswith("mm"):
+                raise ValueError("Roll orientation must be portrait")
+            width, height = height, width
+        margins = self.margins_mm
+        if margins.left + margins.right >= width or margins.top + margins.bottom >= height:
+            raise ValueError("No printable area")
+        return self
+
+
 class _Snapshot(_WireModel):
     nodes: list[_Node] = Field(min_length=1, max_length=1000)
+    paper: _Paper | None = None
+
+    @model_validator(mode="after")
+    def paper_is_object_when_present(self) -> "_Snapshot":
+        if "paper" in self.model_fields_set and self.paper is None:
+            raise ValueError("Paper must be an object")
+        return self
 
 
 class _VisualSnapshot(_Snapshot):

@@ -1511,7 +1511,10 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                 icon: const Icon(Icons.dashboard_customize_outlined),
                 onPressed: () => Navigator.of(context, rootNavigator: true).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => DocumentStudioPage(businessId: widget.businessId),
+                    builder: (_) => DocumentStudioPage(
+                      businessId: widget.businessId,
+                      userId: widget.authStore.currentUserId,
+                    ),
                   ),
                 ),
               ),

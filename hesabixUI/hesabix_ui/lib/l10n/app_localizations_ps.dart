@@ -56812,4 +56812,55 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get studioStyleShadowOpacity => 'Shadow opacity (%)';
+
+  @override
+  String get studioPaperTitle => 'Paper and print';
+
+  @override
+  String get studioPaperPrintView => 'Print view';
+
+  @override
+  String studioPaperPhysical(String width, String height) {
+    return 'Paper: $width × $height mm';
+  }
+
+  @override
+  String studioPaperArea(String width, String height) {
+    return 'Design area: $width × $height mm';
+  }
+
+  @override
+  String get studioPaperRollPaging =>
+      'Roll PDFs use 297 mm pages. The canvas shows the content continuously.';
+
+  @override
+  String studioPaperDimensionRange(String maximum) {
+    return 'Enter a size from 20 to $maximum mm.';
+  }
+
+  @override
+  String get studioPaperInvalidMargin => 'Enter a margin from 0 to 100 mm.';
+
+  @override
+  String get studioPaperNoArea => 'These margins leave no printable area.';
+
+  @override
+  String get studioPaperHtmlNote =>
+      'Paper size and margins are managed in Paper and print. Applying block HTML keeps those settings.';
+
+  @override
+  String studioPanelResize(String panel) {
+    return 'Resize $panel. Use the arrow keys to resize. Press Home or double-click to reset.';
+  }
+
+  @override
+  String docStudioVariableGroupCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count variables',
+      one: '1 variable',
+    );
+    return '$_temp0';
+  }
 }
