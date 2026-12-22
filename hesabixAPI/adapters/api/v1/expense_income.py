@@ -531,7 +531,7 @@ async def get_expense_income_pdf_endpoint(
     from fastapi.responses import Response
     from weasyprint import HTML
     from weasyprint.text.fonts import FontConfiguration
-    from app.core.i18n import negotiate_locale
+    from app.core.i18n import get_translator, negotiate_locale
     from html import escape
     import datetime, re
 

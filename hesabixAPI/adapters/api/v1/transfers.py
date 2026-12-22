@@ -1443,7 +1443,7 @@ async def export_transfers_pdf(
     from weasyprint import HTML
     from weasyprint.text.fonts import FontConfiguration
     from html import escape
-    from app.core.i18n import negotiate_locale
+    from app.core.i18n import ARABIC_SCRIPT_LOCALES, apply_format, get_translator, negotiate_locale
     from app.core.calendar import CalendarConverter, get_calendar_type_from_header
     from pathlib import Path
 

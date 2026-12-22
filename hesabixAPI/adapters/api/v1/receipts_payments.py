@@ -543,7 +543,7 @@ async def export_single_receipt_payment_pdf(
     """خروجی PDF تک سند دریافت/پرداخت"""
     from weasyprint import HTML, CSS
     from weasyprint.text.fonts import FontConfiguration
-    from app.core.i18n import negotiate_locale
+    from app.core.i18n import negotiate_locale, get_translator, apply_format
     from html import escape
     
     # دریافت سند
@@ -818,7 +818,7 @@ async def export_receipts_payments_pdf(
     """خروجی PDF لیست اسناد دریافت و پرداخت"""
     from weasyprint import HTML, CSS
     from weasyprint.text.fonts import FontConfiguration
-    from app.core.i18n import negotiate_locale
+    from app.core.i18n import negotiate_locale, get_translator, apply_format
     from html import escape
     
     # Build query dict from flat body

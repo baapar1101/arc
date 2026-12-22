@@ -30,7 +30,7 @@ from app.core.permissions import (
 )
 from app.core.quick_sales_plugin_dependency import ensure_quick_sales_plugin_active
 from app.core.responses import success_response, format_datetime_fields
-from app.core.i18n import get_translator, negotiate_locale
+from app.core.i18n import ARABIC_SCRIPT_LOCALES, apply_format, get_translator, negotiate_locale
 from app.core.cache import get_cache
 from app.core.transaction_lock import acquire_transaction_lock
 from adapters.api.v1.schemas import QueryInfo, InvoiceListQuery
@@ -1498,7 +1498,7 @@ async def export_single_invoice_pdf(
     """
     from weasyprint import HTML
     from weasyprint.text.fonts import FontConfiguration
-    from app.core.i18n import ARABIC_SCRIPT_LOCALES, get_translator, negotiate_locale
+    from app.core.i18n import ARABIC_SCRIPT_LOCALES, apply_format, get_translator, negotiate_locale
     from html import escape
     import datetime
 

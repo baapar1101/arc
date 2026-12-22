@@ -337,7 +337,7 @@ async def export_cash_registers_pdf(
     from fastapi.responses import Response
     from weasyprint import HTML
     from weasyprint.text.fonts import FontConfiguration
-    from app.core.i18n import negotiate_locale
+    from app.core.i18n import ARABIC_SCRIPT_LOCALES, get_translator, negotiate_locale
 
     query_dict = {
         "take": int(body.get("take", 1000)),
@@ -662,7 +662,7 @@ async def cash_petty_turnover_report_endpoint(
     
     result['items'] = items
     
-    from app.core.i18n import negotiate_locale
+    from app.core.i18n import get_translator, negotiate_locale
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     return success_response(
         data=result,
@@ -688,7 +688,7 @@ async def export_cash_petty_turnover_excel(
     from openpyxl import Workbook
     from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
     import io
-    from app.core.i18n import negotiate_locale
+    from app.core.i18n import ARABIC_SCRIPT_LOCALES, get_translator, negotiate_locale
     
     max_export_records = 10000
     

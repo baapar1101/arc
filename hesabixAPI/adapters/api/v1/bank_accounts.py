@@ -350,7 +350,7 @@ async def export_bank_accounts_pdf(
     from fastapi.responses import Response
     from weasyprint import HTML, CSS
     from weasyprint.text.fonts import FontConfiguration
-    from app.core.i18n import negotiate_locale
+    from app.core.i18n import ARABIC_SCRIPT_LOCALES, get_translator, negotiate_locale
 
     # Build query dict similar to persons export
     query_dict = {
@@ -764,7 +764,7 @@ async def bank_accounts_turnover_report_endpoint(
     
     result['items'] = items
     
-    from app.core.i18n import negotiate_locale
+    from app.core.i18n import get_translator, negotiate_locale
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     return success_response(
         data=result,
@@ -791,7 +791,7 @@ async def export_bank_accounts_turnover_excel(
     from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
     import io
     import datetime
-    from app.core.i18n import negotiate_locale
+    from app.core.i18n import ARABIC_SCRIPT_LOCALES, get_translator, negotiate_locale
     
     max_export_records = 10000
     
