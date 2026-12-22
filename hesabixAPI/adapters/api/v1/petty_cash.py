@@ -334,7 +334,7 @@ async def export_petty_cash_pdf(
     from fastapi.responses import Response
     from weasyprint import HTML
     from weasyprint.text.fonts import FontConfiguration
-    from app.core.i18n import negotiate_locale
+    from app.core.i18n import ARABIC_SCRIPT_LOCALES, get_translator, negotiate_locale
 
     query_dict = {
         "take": int(body.get("take", 1000)),
