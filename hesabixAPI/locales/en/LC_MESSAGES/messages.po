@@ -5040,6 +5040,12 @@ msgstr "Share Revoked"
 msgid "SIGNATURE_NOT_SET"
 msgstr "Signature Not Set"
 
+msgid "AVATAR_NOT_SET"
+msgstr "Profile photo is not set"
+
+msgid "INVALID_AVATAR_IMAGE"
+msgstr "Profile photo is not a valid image"
+
 msgid "SKILL_PACKAGE_NOT_FOUND"
 msgstr "Skill Package Not Found"
 

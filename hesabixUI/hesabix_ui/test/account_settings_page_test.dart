@@ -31,6 +31,12 @@ void main() {
             body: Text('appearance-destination'),
           ),
         ),
+        GoRoute(
+          path: '/user/profile/avatar',
+          builder: (context, state) => const Scaffold(
+            body: Text('avatar-destination'),
+          ),
+        ),
       ],
     );
 
@@ -53,11 +59,13 @@ void main() {
     expect(find.text('Notifications'), findsWidgets);
     expect(find.text('Security and access'), findsOneWidget);
     expect(find.text('Appearance'), findsOneWidget);
+    expect(find.text('Profile photo'), findsOneWidget);
+    expect(find.text('Signature'), findsOneWidget);
     expect(find.text('Change password'), findsOneWidget);
 
-    await tester.tap(find.text('Appearance'));
+    await tester.tap(find.text('Profile photo'));
     await tester.pumpAndSettle();
-    expect(find.text('appearance-destination'), findsOneWidget);
+    expect(find.text('avatar-destination'), findsOneWidget);
   });
 
   testWidgets('narrow account settings keeps the same destinations', (tester) async {

@@ -16504,11 +16504,69 @@ class AppLocalizationsTr extends AppLocalizations {
       'Notification channel settings and configuration';
 
   @override
-  String get accountSettingsSignatureTitle => 'Signature & Profile Picture';
+  String get accountSettingsAvatarTitle => 'Profile photo';
+
+  @override
+  String get accountSettingsAvatarDescription =>
+      'Choose, crop, and show your profile photo';
+
+  @override
+  String get accountSettingsSignatureTitle => 'Signature';
 
   @override
   String get accountSettingsSignatureDescription =>
-      'Upload and manage personal signature and profile picture';
+      'Upload and manage your personal signature';
+
+  @override
+  String get avatarPageTitle => 'Profile photo';
+
+  @override
+  String get avatarSetPhoto => 'Set photo';
+
+  @override
+  String get avatarChangePhoto => 'Change photo';
+
+  @override
+  String get avatarRemovePhoto => 'Remove photo';
+
+  @override
+  String get avatarChooseGallery => 'Choose from gallery';
+
+  @override
+  String get avatarTakePhoto => 'Take photo';
+
+  @override
+  String get avatarCropTitle => 'Move and scale';
+
+  @override
+  String get avatarCropHint =>
+      'Drag and pinch so the face sits inside the circle.';
+
+  @override
+  String get avatarSaved => 'Profile photo saved';
+
+  @override
+  String get avatarRemoved => 'Profile photo removed';
+
+  @override
+  String avatarUploadError(String p0) {
+    return 'Could not save the profile photo: $p0';
+  }
+
+  @override
+  String get avatarRemoveConfirmTitle => 'Remove profile photo?';
+
+  @override
+  String get avatarRemoveConfirmMessage =>
+      'Your account will go back to the default icon.';
+
+  @override
+  String get avatarNoPhoto =>
+      'No profile photo yet. Add one to show it on your account.';
+
+  @override
+  String get avatarCameraUnavailable =>
+      'The camera is unavailable. Choose a photo from the gallery.';
 
   @override
   String get accountSettingsApiKeysTitle => 'API Keys';

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:ion/l10n/generated/app_localizations.dart';
 import 'package:ion/shell/package_offer.dart';
 import 'package:ion/theme/ion_theme.dart';
@@ -12,11 +14,13 @@ class IonSidebar extends StatefulWidget {
     required this.workspace,
     required this.displayName,
     required this.onOpenSettings,
+    this.avatarBytes,
     super.key,
   });
 
   final WorkspaceController workspace;
   final String displayName;
+  final Uint8List? avatarBytes;
   final VoidCallback onOpenSettings;
 
   @override
@@ -84,6 +88,7 @@ class _IonSidebarState extends State<IonSidebar> {
               ),
               child: _UserRow(
                 name: widget.displayName,
+                avatarBytes: widget.avatarBytes,
                 onTap: widget.onOpenSettings,
               ),
             ),
@@ -484,9 +489,14 @@ class _ConversationTile extends StatelessWidget {
 }
 
 class _UserRow extends StatelessWidget {
-  const _UserRow({required this.name, required this.onTap});
+  const _UserRow({
+    required this.name,
+    required this.onTap,
+    this.avatarBytes,
+  });
 
   final String name;
+  final Uint8List? avatarBytes;
   final VoidCallback onTap;
 
   @override
@@ -496,6 +506,7 @@ class _UserRow extends StatelessWidget {
     final letter = trimmed.isEmpty
         ? '•'
         : String.fromCharCode(trimmed.runes.first);
+    final photo = avatarBytes;
     return InkWell(
       key: const Key('open-settings'),
       onTap: onTap,
@@ -504,12 +515,17 @@ class _UserRow extends StatelessWidget {
         child: Row(
           children: [
             CircleAvatar(
+              key: const Key('sidebar-avatar'),
               radius: 16,
               backgroundColor: scheme.surfaceContainerHighest,
-              child: Text(
-                letter,
-                style: ionText(size: 13, weight: FontWeight.w700),
-              ),
+              backgroundImage:
+                  photo != null && photo.isNotEmpty ? MemoryImage(photo) : null,
+              child: photo != null && photo.isNotEmpty
+                  ? null
+                  : Text(
+                      letter,
+                      style: ionText(size: 13, weight: FontWeight.w700),
+                    ),
             ),
             const SizedBox(width: 10),
             Expanded(

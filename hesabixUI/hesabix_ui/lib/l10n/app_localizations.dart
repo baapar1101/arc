@@ -30528,17 +30528,119 @@ abstract class AppLocalizations {
   /// **'Notification channel settings and configuration'**
   String get accountSettingsNotificationsDescription;
 
+  /// No description provided for @accountSettingsAvatarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo'**
+  String get accountSettingsAvatarTitle;
+
+  /// No description provided for @accountSettingsAvatarDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose, crop, and show your profile photo'**
+  String get accountSettingsAvatarDescription;
+
   /// No description provided for @accountSettingsSignatureTitle.
   ///
   /// In en, this message translates to:
-  /// **'Signature & Profile Picture'**
+  /// **'Signature'**
   String get accountSettingsSignatureTitle;
 
   /// No description provided for @accountSettingsSignatureDescription.
   ///
   /// In en, this message translates to:
-  /// **'Upload and manage personal signature and profile picture'**
+  /// **'Upload and manage your personal signature'**
   String get accountSettingsSignatureDescription;
+
+  /// No description provided for @avatarPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo'**
+  String get avatarPageTitle;
+
+  /// No description provided for @avatarSetPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Set photo'**
+  String get avatarSetPhoto;
+
+  /// No description provided for @avatarChangePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get avatarChangePhoto;
+
+  /// No description provided for @avatarRemovePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get avatarRemovePhoto;
+
+  /// No description provided for @avatarChooseGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get avatarChooseGallery;
+
+  /// No description provided for @avatarTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get avatarTakePhoto;
+
+  /// No description provided for @avatarCropTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move and scale'**
+  String get avatarCropTitle;
+
+  /// No description provided for @avatarCropHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag and pinch so the face sits inside the circle.'**
+  String get avatarCropHint;
+
+  /// No description provided for @avatarSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo saved'**
+  String get avatarSaved;
+
+  /// No description provided for @avatarRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo removed'**
+  String get avatarRemoved;
+
+  /// No description provided for @avatarUploadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the profile photo: {p0}'**
+  String avatarUploadError(String p0);
+
+  /// No description provided for @avatarRemoveConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove profile photo?'**
+  String get avatarRemoveConfirmTitle;
+
+  /// No description provided for @avatarRemoveConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account will go back to the default icon.'**
+  String get avatarRemoveConfirmMessage;
+
+  /// No description provided for @avatarNoPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'No profile photo yet. Add one to show it on your account.'**
+  String get avatarNoPhoto;
+
+  /// No description provided for @avatarCameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera is unavailable. Choose a photo from the gallery.'**
+  String get avatarCameraUnavailable;
 
   /// No description provided for @accountSettingsApiKeysTitle.
   ///

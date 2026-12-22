@@ -5072,6 +5072,12 @@ msgstr "عُطّل هذا الرابط"
 msgid "SIGNATURE_NOT_SET"
 msgstr "لم تُسجَّل توقيعة لهذا المستخدم"
 
+msgid "AVATAR_NOT_SET"
+msgstr "لم تُسجَّل صورة شخصية لهذا المستخدم"
+
+msgid "INVALID_AVATAR_IMAGE"
+msgstr "الصورة الشخصية غير صالحة"
+
 msgid "SKILL_PACKAGE_NOT_FOUND"
 msgstr "لم يُعثر على الحزمة"
 

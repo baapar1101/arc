@@ -11,6 +11,7 @@ import 'calendar_switcher.dart';
 import 'language_switcher.dart';
 import 'theme_mode_switcher.dart';
 import 'theme_palette_switcher.dart';
+import 'user_avatar.dart';
 
 class CombinedUserMenuButton extends StatelessWidget {
   final AuthStore authStore;
@@ -86,24 +87,30 @@ class CombinedUserMenuButton extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final double avatarR = denseToolbar ? 12 : 16;
     final double iconSz = denseToolbar ? 14 : 18;
-    return IconButton(
-      visualDensity:
-          denseToolbar ? VisualDensity.compact : VisualDensity.standard,
-      style: denseToolbar
-          ? IconButton.styleFrom(
-              minimumSize: const Size(34, 34),
-              padding: const EdgeInsets.all(4),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            )
-          : null,
-      icon: CircleAvatar(
-        radius: avatarR,
-        backgroundColor: cs.surfaceContainerHighest,
-        foregroundColor: cs.onSurface,
-        child: Icon(Icons.person, size: iconSz),
-      ),
-      onPressed: () => _showUserMenu(context),
-      tooltip: appL10n().profile,
+    return ListenableBuilder(
+      listenable: authStore,
+      builder: (context, _) {
+        return IconButton(
+          visualDensity:
+              denseToolbar ? VisualDensity.compact : VisualDensity.standard,
+          style: denseToolbar
+              ? IconButton.styleFrom(
+                  minimumSize: const Size(34, 34),
+                  padding: const EdgeInsets.all(4),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                )
+              : null,
+          icon: UserAvatar(
+            radius: avatarR,
+            bytes: authStore.avatarBytes,
+            backgroundColor: cs.surfaceContainerHighest,
+            foregroundColor: cs.onSurface,
+            fallback: Icon(Icons.person, size: iconSz),
+          ),
+          onPressed: () => _showUserMenu(context),
+          tooltip: appL10n().profile,
+        );
+      },
     );
   }
 }
@@ -133,7 +140,10 @@ class _UserAccountDialog extends StatelessWidget {
     final displayName =
         userName?.isNotEmpty == true ? userName! : t.profile;
 
-    return Dialog(
+    return ListenableBuilder(
+      listenable: authStore,
+      builder: (context, _) {
+        return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: ConstrainedBox(
@@ -147,11 +157,18 @@ class _UserAccountDialog extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
                 child: Row(
                   children: [
-                    CircleAvatar(
-                      radius: 20,
-                      backgroundColor: cs.primary.withValues(alpha: 0.12),
-                      foregroundColor: cs.primary,
-                      child: const Icon(Icons.person_outline, size: 22),
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.of(context).pop();
+                        context.go('/user/profile/avatar');
+                      },
+                      child: UserAvatar(
+                        radius: 20,
+                        bytes: authStore.avatarBytes,
+                        backgroundColor: cs.primary.withValues(alpha: 0.12),
+                        foregroundColor: cs.primary,
+                        fallback: const Icon(Icons.person_outline, size: 22),
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -272,6 +289,8 @@ class _UserAccountDialog extends StatelessWidget {
           ),
         ),
       ),
+        );
+      },
     );
   }
 

@@ -9,6 +9,7 @@ import 'business_switcher_prefs.dart';
 import 'mobile_launcher_prefs.dart';
 import 'biometric_lock_prefs.dart';
 import '../models/business_dashboard_models.dart';
+import '../services/user_avatar_api.dart';
 
 class AuthStore with ChangeNotifier {
   static const _kApiKey = 'auth_api_key';
@@ -37,6 +38,8 @@ class AuthStore with ChangeNotifier {
   int? _selectedCurrencyId; // شناسه ارز در دیتابیس
   String? _currentUserName;
   String? _currentUserMobile;
+  Uint8List? _avatarBytes;
+  int _avatarEpoch = 0;
 
   String? get apiKey => _apiKey;
   String get deviceId => _deviceId ?? '';
@@ -46,6 +49,8 @@ class AuthStore with ChangeNotifier {
   int? get currentUserId => _currentUserId;
   String? get currentUserName => _currentUserName;
   String? get currentUserMobile => _currentUserMobile;
+  Uint8List? get avatarBytes => _avatarBytes;
+  int get avatarEpoch => _avatarEpoch;
   BusinessWithPermission? get currentBusiness => _currentBusiness;
 
   /// When true, GoRouter must not leave `/login` after api key is saved.
@@ -186,6 +191,9 @@ class AuthStore with ChangeNotifier {
     if (_apiKey != null && _apiKey!.isNotEmpty && (_appPermissions == null || _appPermissions!.isEmpty)) {
       await _fetchPermissionsFromServer();
     }
+    if (_apiKey != null && _apiKey!.isNotEmpty) {
+      await refreshAvatar();
+    }
     
     notifyListeners();
   }
@@ -261,6 +269,8 @@ class AuthStore with ChangeNotifier {
       await BiometricLockPrefs.clearForUser(uid);
       await _clearDistributionOfflinePrefs(uid);
       // پاک کردن دسترسی‌ها و آخرین URL هنگام خروج
+      _avatarBytes = null;
+      _avatarEpoch++;
       await _clearAppPermissions();
       await clearCurrentBusiness();
       await clearLastUrl();
@@ -334,6 +344,30 @@ class AuthStore with ChangeNotifier {
         await prefs.setInt(_kCurrentUserId, userId);
       }
     }
+    notifyListeners();
+    if (_apiKey != null && _apiKey!.isNotEmpty) {
+      await refreshAvatar();
+    }
+  }
+
+  Future<void> refreshAvatar() async {
+    if (_apiKey == null || _apiKey!.isEmpty) {
+      if (_avatarBytes != null) {
+        _avatarBytes = null;
+        _avatarEpoch++;
+        notifyListeners();
+      }
+      return;
+    }
+    final bytes = await UserAvatarApi().fetch(small: true);
+    _avatarBytes = bytes;
+    _avatarEpoch++;
+    notifyListeners();
+  }
+
+  void setAvatarBytes(Uint8List? bytes) {
+    _avatarBytes = bytes;
+    _avatarEpoch++;
     notifyListeners();
   }
 
@@ -460,6 +494,7 @@ class AuthStore with ChangeNotifier {
             userName: userName,
             userMobile: userMobile,
           );
+          await refreshAvatar();
         }
       }
     } catch (e) {

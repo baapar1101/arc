@@ -16360,11 +16360,69 @@ class AppLocalizationsAr extends AppLocalizations {
       'إعدادات قنوات الإشعار وضبطها';
 
   @override
-  String get accountSettingsSignatureTitle => 'التوقيع والصورة الشخصية';
+  String get accountSettingsAvatarTitle => 'الصورة الشخصية';
+
+  @override
+  String get accountSettingsAvatarDescription =>
+      'اختيار الصورة الشخصية وقصها وعرضها';
+
+  @override
+  String get accountSettingsSignatureTitle => 'التوقيع';
 
   @override
   String get accountSettingsSignatureDescription =>
-      'رفع التوقيع الشخصي والصورة الشخصية وإدارتهما';
+      'رفع التوقيع الشخصي وإدارته';
+
+  @override
+  String get avatarPageTitle => 'الصورة الشخصية';
+
+  @override
+  String get avatarSetPhoto => 'تعيين الصورة';
+
+  @override
+  String get avatarChangePhoto => 'تغيير الصورة';
+
+  @override
+  String get avatarRemovePhoto => 'حذف الصورة';
+
+  @override
+  String get avatarChooseGallery => 'اختيار من المعرض';
+
+  @override
+  String get avatarTakePhoto => 'التقاط صورة';
+
+  @override
+  String get avatarCropTitle => 'التحريك والتكبير';
+
+  @override
+  String get avatarCropHint =>
+      'اسحب الصورة وكبّرها حتى يقع الوجه داخل الدائرة.';
+
+  @override
+  String get avatarSaved => 'تم حفظ الصورة الشخصية';
+
+  @override
+  String get avatarRemoved => 'تم حذف الصورة الشخصية';
+
+  @override
+  String avatarUploadError(String p0) {
+    return 'تعذر حفظ الصورة الشخصية: $p0';
+  }
+
+  @override
+  String get avatarRemoveConfirmTitle => 'حذف الصورة الشخصية؟';
+
+  @override
+  String get avatarRemoveConfirmMessage =>
+      'سيعود الحساب إلى الأيقونة الافتراضية.';
+
+  @override
+  String get avatarNoPhoto =>
+      'لا توجد صورة شخصية بعد. أضف واحدة لتظهر على حسابك.';
+
+  @override
+  String get avatarCameraUnavailable =>
+      'الكاميرا غير متاحة. اختر صورة من المعرض.';
 
   @override
   String get accountSettingsApiKeysTitle => 'مفاتيح API';

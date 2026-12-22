@@ -5249,6 +5249,12 @@ msgstr "دا لینک غیرفعال شوی دی"
 msgid "SIGNATURE_NOT_SET"
 msgstr "امضایی لپاره دا کارن ثبت نشوه دی"
 
+msgid "AVATAR_NOT_SET"
+msgstr "د دې کارن لپاره د پروفایل انځور نه دی ثبت شوی"
+
+msgid "INVALID_AVATAR_IMAGE"
+msgstr "د پروفایل انځور سم نه دی"
+
 msgid "SKILL_PACKAGE_NOT_FOUND"
 msgstr "بسته ونه موندل شو"
 

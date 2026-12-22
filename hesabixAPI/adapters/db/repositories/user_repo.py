@@ -259,6 +259,7 @@ class UserRepository(BaseRepository[User]):
 			"created_at": user.created_at,
 			"updated_at": user.updated_at,
 			"signature_file_id": getattr(user, "signature_file_id", None),
+			"avatar_file_id": getattr(user, "avatar_file_id", None),
 		}
 		
 		if include_extended:

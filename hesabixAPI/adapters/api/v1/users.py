@@ -646,6 +646,131 @@ async def get_my_signature(
 	)
 
 
+async def _delete_avatar_file(storage: FileStorageService, file_id: str | None) -> None:
+	if not file_id:
+		return
+	try:
+		await storage.delete_file(UUID(str(file_id)))
+	except Exception:
+		pass
+
+
+@router.post(
+	"/me/avatar",
+	summary="آپلود تصویر پروفایل کاربر جاری",
+	response_model=SuccessResponse,
+)
+async def upload_my_avatar(
+	request: Request,
+	file: UploadFile = File(...),
+	ctx: AuthContext = Depends(get_current_user),
+	db: Session = Depends(get_db),
+):
+	"""آپلود تصویر پروفایل و ذخیره نسخه مربع در User.avatar_file_id"""
+	from app.services.file_storage_service import read_upload_bounded
+	from app.services.system_settings_service import get_max_file_size_mb
+	from app.services.user_avatar_service import normalize_avatar_image
+	from starlette.datastructures import Headers
+
+	repo = UserRepository(db)
+	user = repo.get_by_id(ctx.get_user_id())
+	if not user:
+		raise ApiError("USER_NOT_FOUND", "USER_NOT_FOUND", http_status=404)
+
+	max_file_size_bytes = get_max_file_size_mb(db) * 1024 * 1024
+	raw = await read_upload_bounded(file, max_file_size_bytes)
+	jpeg = normalize_avatar_image(raw, file.content_type)
+
+	storage = FileStorageService(db)
+	upload = UploadFile(
+		file=io.BytesIO(jpeg),
+		filename="avatar.jpg",
+		headers=Headers({"content-type": "image/jpeg"}),
+	)
+	saved = await storage.upload_file(
+		file=upload,
+		user_id=ctx.get_user_id(),
+		module_context="user_avatar",
+		context_id=None,
+		developer_data={"user_id": ctx.get_user_id()},
+		is_temporary=False,
+		expires_in_days=3650,
+	)
+
+	previous = getattr(user, "avatar_file_id", None)
+	user.avatar_file_id = saved.get("file_id")
+	db.commit()
+	if previous and previous != user.avatar_file_id:
+		await _delete_avatar_file(storage, previous)
+		db.commit()
+
+	return success_response(
+		{
+			"avatar_file_id": user.avatar_file_id,
+			"file": saved,
+		},
+		request,
+	)
+
+
+@router.get(
+	"/me/avatar",
+	summary="دریافت تصویر پروفایل کاربر جاری",
+)
+async def get_my_avatar(
+	request: Request,
+	size: Literal["full", "small"] = Query("full"),
+	ctx: AuthContext = Depends(get_current_user),
+	db: Session = Depends(get_db),
+):
+	repo = UserRepository(db)
+	user = repo.get_by_id(ctx.get_user_id())
+	if not user or not getattr(user, "avatar_file_id", None):
+		raise ApiError("AVATAR_NOT_SET", "AVATAR_NOT_SET", http_status=404)
+
+	storage = FileStorageService(db)
+	file_id = UUID(str(user.avatar_file_id))
+	if size == "small":
+		file_data = await storage.download_image_thumbnail(file_id, size="small")
+	else:
+		file_data = await storage.download_file(file_id)
+
+	return StreamingResponse(
+		content=io.BytesIO(file_data["content"]),
+		media_type=file_data["mime_type"] or "image/jpeg",
+		headers={
+			"Content-Disposition": 'inline; filename="avatar.jpg"',
+			"Cache-Control": "private, max-age=60",
+		},
+	)
+
+
+@router.delete(
+	"/me/avatar",
+	summary="حذف تصویر پروفایل کاربر جاری",
+	response_model=SuccessResponse,
+)
+async def delete_my_avatar(
+	request: Request,
+	ctx: AuthContext = Depends(get_current_user),
+	db: Session = Depends(get_db),
+):
+	repo = UserRepository(db)
+	user = repo.get_by_id(ctx.get_user_id())
+	if not user:
+		raise ApiError("USER_NOT_FOUND", "USER_NOT_FOUND", http_status=404)
+
+	previous = getattr(user, "avatar_file_id", None)
+	user.avatar_file_id = None
+	db.commit()
+	if previous:
+		storage = FileStorageService(db)
+		await _delete_avatar_file(storage, previous)
+		db.commit()
+
+	return success_response({"avatar_file_id": None}, request)
+
+
 @router.get("/{user_id}", 
 	summary="دریافت اطلاعات یک کاربر", 
 	description="""

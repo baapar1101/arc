@@ -16408,11 +16408,69 @@ class AppLocalizationsFa extends AppLocalizations {
       'تنظیمات کانال‌های اعلان‌رسانی و نوتیفیکیشن';
 
   @override
-  String get accountSettingsSignatureTitle => 'امضا و تصویر کاربر';
+  String get accountSettingsAvatarTitle => 'تصویر پروفایل';
+
+  @override
+  String get accountSettingsAvatarDescription =>
+      'انتخاب، برش و نمایش تصویر پروفایل';
+
+  @override
+  String get accountSettingsSignatureTitle => 'امضای کاربر';
 
   @override
   String get accountSettingsSignatureDescription =>
-      'بارگذاری و مدیریت امضای شخصی و تصویر پروفایل';
+      'بارگذاری و مدیریت امضای شخصی';
+
+  @override
+  String get avatarPageTitle => 'تصویر پروفایل';
+
+  @override
+  String get avatarSetPhoto => 'گذاشتن عکس';
+
+  @override
+  String get avatarChangePhoto => 'تغییر عکس';
+
+  @override
+  String get avatarRemovePhoto => 'حذف عکس';
+
+  @override
+  String get avatarChooseGallery => 'انتخاب از گالری';
+
+  @override
+  String get avatarTakePhoto => 'گرفتن عکس';
+
+  @override
+  String get avatarCropTitle => 'جابه‌جایی و بزرگ‌نمایی';
+
+  @override
+  String get avatarCropHint =>
+      'عکس را بکشید و بزرگ کنید تا چهره داخل دایره قرار بگیرد.';
+
+  @override
+  String get avatarSaved => 'تصویر پروفایل ذخیره شد';
+
+  @override
+  String get avatarRemoved => 'تصویر پروفایل حذف شد';
+
+  @override
+  String avatarUploadError(String p0) {
+    return 'ذخیره تصویر پروفایل انجام نشد: $p0';
+  }
+
+  @override
+  String get avatarRemoveConfirmTitle => 'تصویر پروفایل حذف شود؟';
+
+  @override
+  String get avatarRemoveConfirmMessage =>
+      'حساب دوباره با نماد پیش‌فرض نمایش داده می‌شود.';
+
+  @override
+  String get avatarNoPhoto =>
+      'هنوز تصویر پروفایل ندارید. یکی اضافه کنید تا روی حساب دیده شود.';
+
+  @override
+  String get avatarCameraUnavailable =>
+      'دوربین در دسترس نیست. عکس را از گالری انتخاب کنید.';
 
   @override
   String get accountSettingsApiKeysTitle => 'کلیدهای API';
@@ -73051,11 +73109,69 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
       'تنظیمات کانال‌های اعلان‌رسانی و نوتیفیکیشن';
 
   @override
-  String get accountSettingsSignatureTitle => 'امضا و تصویر کاربر';
+  String get accountSettingsAvatarTitle => 'تصویر پروفایل';
+
+  @override
+  String get accountSettingsAvatarDescription =>
+      'انتخاب، برش و نمایش تصویر پروفایل';
+
+  @override
+  String get accountSettingsSignatureTitle => 'امضای کاربر';
 
   @override
   String get accountSettingsSignatureDescription =>
-      'بارگذاری و مدیریت امضای شخصی و تصویر پروفایل';
+      'بارگذاری و مدیریت امضای شخصی';
+
+  @override
+  String get avatarPageTitle => 'تصویر پروفایل';
+
+  @override
+  String get avatarSetPhoto => 'گذاشتن عکس';
+
+  @override
+  String get avatarChangePhoto => 'تغییر عکس';
+
+  @override
+  String get avatarRemovePhoto => 'حذف عکس';
+
+  @override
+  String get avatarChooseGallery => 'انتخاب از گالری';
+
+  @override
+  String get avatarTakePhoto => 'گرفتن عکس';
+
+  @override
+  String get avatarCropTitle => 'جابه‌جایی و بزرگ‌نمایی';
+
+  @override
+  String get avatarCropHint =>
+      'عکس را بکشید و بزرگ کنید تا چهره داخل دایره قرار بگیرد.';
+
+  @override
+  String get avatarSaved => 'تصویر پروفایل ذخیره شد';
+
+  @override
+  String get avatarRemoved => 'تصویر پروفایل حذف شد';
+
+  @override
+  String avatarUploadError(String p0) {
+    return 'ذخیره تصویر پروفایل انجام نشد: $p0';
+  }
+
+  @override
+  String get avatarRemoveConfirmTitle => 'تصویر پروفایل حذف شود؟';
+
+  @override
+  String get avatarRemoveConfirmMessage =>
+      'حساب دوباره با نماد پیش‌فرض نمایش داده می‌شود.';
+
+  @override
+  String get avatarNoPhoto =>
+      'هنوز تصویر پروفایل ندارید. یکی اضافه کنید تا روی حساب دیده شود.';
+
+  @override
+  String get avatarCameraUnavailable =>
+      'دوربین در دسترس نیست. عکس را از گالری انتخاب کنید.';
 
   @override
   String get accountSettingsApiKeysTitle => 'کلیدهای API';

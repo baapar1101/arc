@@ -22,7 +22,9 @@ enum _CameraProblem {
 }
 
 class ProductPhotoCaptureDialog extends StatefulWidget {
-  const ProductPhotoCaptureDialog({super.key});
+  const ProductPhotoCaptureDialog({super.key, this.title});
+
+  final String? title;
 
   @override
   State<ProductPhotoCaptureDialog> createState() =>
@@ -229,7 +231,7 @@ class _ProductPhotoCaptureDialogState extends State<ProductPhotoCaptureDialog>
     final problem = _problem;
     final ready = camera?.value.isInitialized == true;
     return AlertDialog(
-      title: Text(t.productPhoto),
+      title: Text(widget.title ?? t.productPhoto),
       content: SizedBox(
         width: 480,
         height: math.min(380, MediaQuery.sizeOf(context).height * 0.50),

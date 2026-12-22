@@ -1,3 +1,4 @@
+import 'package:ion/auth/arc_auth_api.dart';
 import 'package:ion/auth/auth_session.dart';
 import 'package:ion/locale/locale_controller.dart';
 import 'package:ion/messenger/messenger_api.dart';
@@ -25,6 +26,7 @@ class IonShell extends StatefulWidget {
     required this.session,
     required this.api,
     required this.messengerApi,
+    this.authApi,
     this.voiceHost,
     this.liveDictation,
     super.key,
@@ -36,6 +38,7 @@ class IonShell extends StatefulWidget {
   final AuthSession session;
   final WorkspaceApi api;
   final MessengerApi messengerApi;
+  final ArcAuthApi? authApi;
   final VoiceHost? voiceHost;
   final LiveDictation? liveDictation;
 
@@ -64,10 +67,23 @@ class _IonShellState extends State<IonShell> {
     _workspace.attachLifecycle();
     _workspace.load();
     _workspace.addListener(_maybeShowBusinessPrompt);
+    widget.session.addListener(_onSession);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _maybeShowMessengerPrompt();
       _maybeShowBusinessPrompt();
+      _refreshAvatar();
     });
+  }
+
+  void _onSession() {
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _refreshAvatar() async {
+    await widget.session.refreshAvatar(
+      languageCode: widget.locales.locale.languageCode,
+      api: widget.authApi,
+    );
   }
 
   Future<void> _maybeShowMessengerPrompt() async {
@@ -116,6 +132,7 @@ class _IonShellState extends State<IonShell> {
 
   @override
   void dispose() {
+    widget.session.removeListener(_onSession);
     _workspace.removeListener(_maybeShowBusinessPrompt);
     _workspace.dispose();
     super.dispose();
@@ -149,6 +166,7 @@ class _IonShellState extends State<IonShell> {
             final sidebar = IonSidebar(
               workspace: _workspace,
               displayName: widget.session.displayName,
+              avatarBytes: widget.session.avatarBytes,
               onOpenSettings: _openSettings,
             );
             return Scaffold(

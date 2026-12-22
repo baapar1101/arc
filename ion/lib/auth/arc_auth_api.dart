@@ -239,6 +239,33 @@ class ArcAuthApi {
     );
   }
 
+  Future<Uint8List?> fetchAvatar({
+    required String apiKey,
+    required String languageCode,
+  }) async {
+    try {
+      final response = await _client
+          .get(
+            _uri('/api/v1/users/me/avatar', {'size': 'small'}),
+            headers: {
+              'Accept': 'image/*',
+              'Accept-Language': languageCode,
+              'Authorization': 'ApiKey $apiKey',
+              'User-Agent': 'Ion/0.1.0',
+            },
+          )
+          .timeout(const Duration(seconds: 12));
+      if (response.statusCode == 404) return null;
+      if (response.statusCode >= 400) return null;
+      if (response.bodyBytes.isEmpty) return null;
+      final type = response.headers['content-type'] ?? '';
+      if (type.contains('application/json')) return null;
+      return response.bodyBytes;
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<Map<String, dynamic>> _get(
     String path, {
     required String languageCode,

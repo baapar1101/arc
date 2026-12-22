@@ -16444,11 +16444,68 @@ class AppLocalizationsPs extends AppLocalizations {
       'د خبرتیا کانالونو تنظیمات';
 
   @override
-  String get accountSettingsSignatureTitle => 'لاسلیک او انځور';
+  String get accountSettingsAvatarTitle => 'د پروفایل انځور';
+
+  @override
+  String get accountSettingsAvatarDescription =>
+      'د پروفایل انځور وټاکئ، پرې کړئ او وښایاست';
+
+  @override
+  String get accountSettingsSignatureTitle => 'لاسلیک';
 
   @override
   String get accountSettingsSignatureDescription =>
-      'شخصي لاسلیک او د پروفایل انځور پورته او اداره کړئ';
+      'شخصي لاسلیک پورته او اداره کړئ';
+
+  @override
+  String get avatarPageTitle => 'د پروفایل انځور';
+
+  @override
+  String get avatarSetPhoto => 'انځور کېښودل';
+
+  @override
+  String get avatarChangePhoto => 'انځور بدلول';
+
+  @override
+  String get avatarRemovePhoto => 'انځور لرې کول';
+
+  @override
+  String get avatarChooseGallery => 'له ګالري څخه ټاکل';
+
+  @override
+  String get avatarTakePhoto => 'انځور اخیستل';
+
+  @override
+  String get avatarCropTitle => 'خوځول او لویول';
+
+  @override
+  String get avatarCropHint =>
+      'انځور کش کړئ او لوی یې کړئ چې مخ په دایره کې راشي.';
+
+  @override
+  String get avatarSaved => 'د پروفایل انځور خوندي شو';
+
+  @override
+  String get avatarRemoved => 'د پروفایل انځور لرې شو';
+
+  @override
+  String avatarUploadError(String p0) {
+    return 'د پروفایل انځور خوندي نه شو: $p0';
+  }
+
+  @override
+  String get avatarRemoveConfirmTitle => 'د پروفایل انځور لرې شي؟';
+
+  @override
+  String get avatarRemoveConfirmMessage =>
+      'حساب به بیا له تلوالیز نښې سره وښودل شي.';
+
+  @override
+  String get avatarNoPhoto =>
+      'تر اوسه د پروفایل انځور نشته. یو ورزیات کړئ چې په حساب کې وښودل شي.';
+
+  @override
+  String get avatarCameraUnavailable => 'کامره نشته. انځور له ګالري څخه وټاکئ.';
 
   @override
   String get accountSettingsApiKeysTitle => 'API کلیدونه';

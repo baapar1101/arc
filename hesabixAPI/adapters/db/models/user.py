@@ -44,6 +44,8 @@ class User(Base):
 	last_activity_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, index=True)
 	# شناسه فایل ذخیره‌سازی شده برای امضای کاربر (ارجاع به جدول file_storage)
 	signature_file_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+	# شناسه فایل تصویر پروفایل کاربر (جدا از امضای اسناد)
+	avatar_file_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
 	
 	# Support relationships
 	tickets = relationship("Ticket", foreign_keys="Ticket.user_id", back_populates="user")

@@ -5060,6 +5060,12 @@ msgstr "این لینک غیرفعال شده است"
 msgid "SIGNATURE_NOT_SET"
 msgstr "امضایی برای این کاربر ثبت نشده است"
 
+msgid "AVATAR_NOT_SET"
+msgstr "تصویر پروفایلی برای این کاربر ثبت نشده است"
+
+msgid "INVALID_AVATAR_IMAGE"
+msgstr "تصویر پروفایل معتبر نیست"
+
 msgid "SKILL_PACKAGE_NOT_FOUND"
 msgstr "بسته یافت نشد"
 

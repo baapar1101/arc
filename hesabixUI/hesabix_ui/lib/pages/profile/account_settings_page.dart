@@ -42,6 +42,12 @@ class AccountSettingsPage extends StatelessWidget {
             route: '/user/profile/appearance-settings',
           ),
           _AccountSettingsItem(
+            title: t.accountSettingsAvatarTitle,
+            description: t.accountSettingsAvatarDescription,
+            icon: Icons.account_circle_outlined,
+            route: '/user/profile/avatar',
+          ),
+          _AccountSettingsItem(
             title: t.accountSettingsSignatureTitle,
             description: t.accountSettingsSignatureDescription,
             icon: Icons.draw_outlined,

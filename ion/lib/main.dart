@@ -103,6 +103,7 @@ class IonApp extends StatelessWidget {
                     session: session,
                     api: workspaceApi ?? ArcWorkspaceApi(),
                     messengerApi: messengerApi ?? ArcMessengerApi(),
+                    authApi: authApi,
                     voiceHost: voiceHost,
                     liveDictation: liveDictation,
                   )

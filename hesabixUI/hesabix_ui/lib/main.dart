@@ -22,6 +22,7 @@ import 'pages/profile/profile_dashboard_page.dart';
 import 'pages/profile/new_business_page.dart';
 import 'pages/profile/businesses_page.dart';
 import 'pages/profile/user_signature_page.dart';
+import 'pages/profile/user_avatar_page.dart';
 import 'pages/profile/support_page.dart';
 import 'pages/profile/support_ticket_detail_page.dart';
 import 'pages/profile/create_ticket_page.dart';
@@ -608,6 +609,7 @@ class _MyAppState extends State<MyApp> {
       SupportPage(calendarController: calendarController);
       MarketingPage(calendarController: calendarController);
       const UserSignaturePage();
+      UserAvatarPage(authStore: authStore);
       const ChangePasswordPage();
       UserNotificationsPage(calendarController: calendarController);
       OperatorTicketsPage(calendarController: calendarController);
@@ -1529,6 +1531,12 @@ class _MyAppState extends State<MyApp> {
               path: '/user/profile/signature',
               name: 'profile_signature',
               builder: (context, state) => const UserSignaturePage(),
+            ),
+            GoRoute(
+              path: '/user/profile/avatar',
+              name: 'profile_avatar',
+              builder: (context, state) =>
+                  UserAvatarPage(authStore: _authStore!),
             ),
             GoRoute(
               path: '/user/profile/change-password',

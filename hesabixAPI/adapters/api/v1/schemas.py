@@ -525,6 +525,7 @@ class UserResponse(BaseModel):
 	created_at: str = Field(..., description="تاریخ ایجاد")
 	updated_at: str = Field(..., description="تاریخ آخرین بروزرسانی")
 	signature_file_id: Optional[str] = Field(default=None, description="شناسه فایل امضای کاربر (در صورت تنظیم)")
+	avatar_file_id: Optional[str] = Field(default=None, description="شناسه فایل تصویر پروفایل کاربر (در صورت تنظیم)")
 
 
 class CaptchaResponse(BaseModel):

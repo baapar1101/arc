@@ -423,6 +423,7 @@ class AuthContext:
 				"app_permissions": self.app_permissions,
 				"created_at": self.user.created_at.isoformat() if self.user.created_at else None,
 				"updated_at": self.user.updated_at.isoformat() if self.user.updated_at else None,
+				"avatar_file_id": getattr(self.user, "avatar_file_id", None),
 			},
 			"api_key_id": self.api_key_id,
 			"permissions": {

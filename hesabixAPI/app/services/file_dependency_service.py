@@ -148,6 +148,28 @@ class FileDependencyService:
             self.db.flush()
         return deps
 
+    def _collect_user_avatar(self, file_storage: FileStorage) -> List[FileDependency]:
+        deps: List[FileDependency] = []
+        user = self.db.query(User).filter(User.avatar_file_id == str(file_storage.id)).first()
+        if user:
+            deps.append(
+                FileDependency(
+                    module="user_avatar",
+                    entity_type="user",
+                    entity_id=str(user.id),
+                    description=f"تصویر پروفایل کاربر: {user.full_name or user.username or user.id}",
+                )
+            )
+        return deps
+
+    def _cleanup_user_avatar(self, file_storage: FileStorage) -> List[FileDependency]:
+        deps = self._collect_user_avatar(file_storage)
+        user = self.db.query(User).filter(User.avatar_file_id == str(file_storage.id)).first()
+        if user:
+            user.avatar_file_id = None
+            self.db.flush()
+        return deps
+
     # ---- Helpers ----
 
     def _get_product(self, file_storage: FileStorage) -> Optional[Product]:
