@@ -511,10 +511,17 @@ class _BomExplosionWidgetState extends State<BomExplosionWidget> {
                 productId: item.componentProductId,
               )
             : null;
+        final linkedCost = linkedMaterial?.standardUnitCost;
+        final catalogCost = (product?['base_purchase_price'] as num?)?.toDouble();
+        final explosionCost = item.unitCost;
         final costPrice =
-            linkedMaterial?.standardUnitCost ??
-            (product?['base_purchase_price'] as num?)?.toDouble() ??
-            0.0;
+            (linkedCost != null && linkedCost > 0)
+                ? linkedCost
+                : (explosionCost != null && explosionCost > 0)
+                    ? explosionCost
+                    : (catalogCost != null && catalogCost > 0)
+                        ? catalogCost
+                        : 0.0;
         final inventoryQty = item.requiredQtyMainUnit ?? item.requiredQty;
         final itemCost = inventoryQty * costPrice;
         totalMaterialsCost += itemCost;
@@ -525,8 +532,8 @@ class _BomExplosionWidgetState extends State<BomExplosionWidget> {
         orderMaterialIds.add(linkedMaterial?.id);
         linkedMaterials.add(linkedMaterial);
       } catch (e) {
-        // در صورت خطا، از 0 استفاده می‌کنیم
-        productCosts[item.componentProductId] = 0.0;
+        productCosts[item.componentProductId] =
+            (item.unitCost != null && item.unitCost! > 0) ? item.unitCost! : 0.0;
         orderMaterialIds.add(linkedMaterial?.id);
         linkedMaterials.add(linkedMaterial);
       }

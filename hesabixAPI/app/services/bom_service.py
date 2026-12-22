@@ -640,6 +640,30 @@ def explode_bom(db: Session, business_id: int, req: BOMExplosionRequest) -> Dict
 
     _walk(bom, qty, tuple(), str(bom.id), False, 1)
 
+    from app.services.invoice_remittance_stock import (
+        effective_purchase_unit_cost,
+        last_purchase_unit_costs,
+    )
+
+    last_costs = last_purchase_unit_costs(
+        db,
+        business_id,
+        [int(item["component_product_id"]) for item in explosion_items],
+        as_of_date=as_of_date,
+    )
+    for item in explosion_items:
+        component_product = _product(int(item["component_product_id"]))
+        if component_product is None:
+            item["unit_cost"] = 0.0
+            item["unit_cost_source"] = "missing"
+            continue
+        unit_cost, unit_cost_source = effective_purchase_unit_cost(
+            component_product,
+            last_costs.get(int(item["component_product_id"])),
+        )
+        item["unit_cost"] = float(unit_cost)
+        item["unit_cost_source"] = unit_cost_source
+
     # outputs scaling
     out_scaled = []
     for ot in outputs:
@@ -706,6 +730,8 @@ def produce_draft(db: Session, business_id: int, req: ProductionDraftRequest) ->
                 "suggested_warehouse_id": it.get("suggested_warehouse_id"),
                 "is_optional": it.get("is_optional"),
                 "substitute_group": it.get("substitute_group"),
+                "unit_price": it.get("unit_cost") or 0,
+                "cost_price": it.get("unit_cost") or 0,
             },
         })
 

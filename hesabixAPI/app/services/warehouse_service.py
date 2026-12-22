@@ -483,22 +483,17 @@ def warehouse_documents_filtered_query(db: Session, business_id: int, body: Dict
 	except Exception:
 		pass
 
+	from app.services.invoice_remittance_stock import warehouse_document_matches_warehouses
+
 	if warehouse_id:
-		q = q.filter(
-			or_(
-				WarehouseDocument.warehouse_id_from == int(warehouse_id),
-				WarehouseDocument.warehouse_id_to == int(warehouse_id),
-			)
-		)
+		match = warehouse_document_matches_warehouses([int(warehouse_id)])
+		if match is not None:
+			q = q.filter(match)
 	elif isinstance(warehouse_ids, list) and warehouse_ids:
 		wh_ids = [int(w) for w in warehouse_ids if w]
-		if wh_ids:
-			q = q.filter(
-				or_(
-					WarehouseDocument.warehouse_id_from.in_(wh_ids),
-					WarehouseDocument.warehouse_id_to.in_(wh_ids),
-				)
-			)
+		match = warehouse_document_matches_warehouses(wh_ids)
+		if match is not None:
+			q = q.filter(match)
 
 	q = _apply_warehouse_documents_text_search(
 		q,
@@ -1610,6 +1605,13 @@ def create_from_invoice(
 		if not warehouse_id:
 			raise ApiError("WAREHOUSE_REQUIRED", "WAREHOUSE_REQUIRED", http_status=400)
 
+		if mv == "out" and not warehouse_id_from:
+			warehouse_id_from = warehouse_id
+			wh.warehouse_id_from = warehouse_id
+		elif mv == "in" and not warehouse_id_to:
+			warehouse_id_to = warehouse_id
+			wh.warehouse_id_to = warehouse_id
+
 		# بررسی و ایجاد instance های کالای یونیک (فقط برای حواله ورود)
 		instance_data = ln.get("instance_data")
 		instance_ids = []
@@ -1824,6 +1826,12 @@ def create_from_invoice(
 			)
 		raise ApiError("NO_POSITIVE_LINES", "NO_POSITIVE_LINES", http_status=400)
 
+	from app.services.invoice_remittance_stock import fill_warehouse_document_header_from_lines
+
+	created_lines = db.query(WarehouseDocumentLine).filter(
+		WarehouseDocumentLine.warehouse_document_id == wh.id
+	).all()
+	fill_warehouse_document_header_from_lines(wh, created_lines)
 	db.flush()
 	return wh
 
@@ -3681,6 +3689,13 @@ def post_warehouse_document(
 	lines = lines_query.all()
 	if not lines:
 		raise ApiError("NO_LINES", "NO_LINES", http_status=400)
+	from app.services.invoice_remittance_stock import (
+		fill_warehouse_document_header_from_lines,
+		stamp_invoice_lines_from_posted_remittance,
+	)
+
+	fill_warehouse_document_header_from_lines(wh, lines)
+	stamp_invoice_lines_from_posted_remittance(db, wh, lines)
 	if purchase_invoice is not None:
 		_validate_purchase_receipt_post_limit(db, purchase_invoice, lines)
 	if wh.doc_type == "transfer":
@@ -4272,10 +4287,27 @@ def warehouse_document_to_dict(db: Session, wh: WarehouseDocument) -> Dict[str, 
 	for ln in lines:
 		if ln.warehouse_id is not None:
 			wh_ids.add(int(ln.warehouse_id))
-	if wh.warehouse_id_from is not None:
-		wh_ids.add(int(wh.warehouse_id_from))
-	if wh.warehouse_id_to is not None:
-		wh_ids.add(int(wh.warehouse_id_to))
+	display_warehouse_id_from = wh.warehouse_id_from
+	display_warehouse_id_to = wh.warehouse_id_to
+	if display_warehouse_id_from is None or display_warehouse_id_to is None:
+		inbound_ids = {
+			int(ln.warehouse_id)
+			for ln in lines
+			if ln.warehouse_id is not None and str(ln.movement or "").lower() == "in"
+		}
+		outbound_ids = {
+			int(ln.warehouse_id)
+			for ln in lines
+			if ln.warehouse_id is not None and str(ln.movement or "").lower() == "out"
+		}
+		if display_warehouse_id_to is None and len(inbound_ids) == 1:
+			display_warehouse_id_to = next(iter(inbound_ids))
+		if display_warehouse_id_from is None and len(outbound_ids) == 1:
+			display_warehouse_id_from = next(iter(outbound_ids))
+	if display_warehouse_id_from is not None:
+		wh_ids.add(int(display_warehouse_id_from))
+	if display_warehouse_id_to is not None:
+		wh_ids.add(int(display_warehouse_id_to))
 
 	products_map: Dict[int, Product] = {}
 	if product_ids:
@@ -4397,10 +4429,10 @@ def warehouse_document_to_dict(db: Session, wh: WarehouseDocument) -> Dict[str, 
 		"document_date": wh.document_date.isoformat() if wh.document_date else None,
 		"status": wh.status,
 		"doc_type": wh.doc_type,
-		"warehouse_id_from": wh.warehouse_id_from,
-		"warehouse_id_to": wh.warehouse_id_to,
-		"warehouse_name_from": _warehouse_label(wh.warehouse_id_from),
-		"warehouse_name_to": _warehouse_label(wh.warehouse_id_to),
+		"warehouse_id_from": display_warehouse_id_from,
+		"warehouse_id_to": display_warehouse_id_to,
+		"warehouse_name_from": _warehouse_label(display_warehouse_id_from),
+		"warehouse_name_to": _warehouse_label(display_warehouse_id_to),
 		"source_type": wh.source_type,
 		"source_type_label_fa": source_type_label_fa,
 		"source_document_id": wh.source_document_id,

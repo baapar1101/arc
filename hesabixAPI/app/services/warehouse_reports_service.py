@@ -100,12 +100,11 @@ def get_warehouse_documents_summary_report(
     
     # فیلتر انبار
     if warehouse_ids:
-        query = query.filter(
-            or_(
-                WarehouseDocument.warehouse_id_from.in_(warehouse_ids),
-                WarehouseDocument.warehouse_id_to.in_(warehouse_ids),
-            )
-        )
+        from app.services.invoice_remittance_stock import warehouse_document_matches_warehouses
+
+        match = warehouse_document_matches_warehouses(warehouse_ids)
+        if match is not None:
+            query = query.filter(match)
     
     # فیلتر وضعیت
     if status:
@@ -163,14 +162,31 @@ def get_warehouse_documents_summary_report(
     
     items = []
     for doc in documents:
+        warehouse_from_id = doc.warehouse_id_from
+        warehouse_to_id = doc.warehouse_id_to
+        if warehouse_from_id is None or warehouse_to_id is None:
+            inbound_ids = {
+                int(line.warehouse_id)
+                for line in doc.lines
+                if line.warehouse_id is not None and str(line.movement or "").lower() == "in"
+            }
+            outbound_ids = {
+                int(line.warehouse_id)
+                for line in doc.lines
+                if line.warehouse_id is not None and str(line.movement or "").lower() == "out"
+            }
+            if warehouse_to_id is None and len(inbound_ids) == 1:
+                warehouse_to_id = next(iter(inbound_ids))
+            if warehouse_from_id is None and len(outbound_ids) == 1:
+                warehouse_from_id = next(iter(outbound_ids))
         items.append({
             "id": doc.id,
             "code": doc.code,
             "document_date": doc.document_date,
             "doc_type": doc.doc_type,
             "status": doc.status,
-            "warehouse_from_id": doc.warehouse_id_from,
-            "warehouse_to_id": doc.warehouse_id_to,
+            "warehouse_from_id": warehouse_from_id,
+            "warehouse_to_id": warehouse_to_id,
             "items_count": len(doc.lines),
             "total_quantity": sum(_line_qty_main(line, products_by_id) for line in doc.lines),
         })
@@ -620,14 +636,13 @@ def get_warehouse_performance_report(
     items = []
     for warehouse in warehouses:
         # Query حواله‌های این انبار
+        from app.services.invoice_remittance_stock import warehouse_document_matches_warehouses
+
         docs_query = db.query(WarehouseDocument).filter(
             and_(
                 WarehouseDocument.business_id == business_id,
                 WarehouseDocument.status == "posted",
-                or_(
-                    WarehouseDocument.warehouse_id_from == warehouse.id,
-                    WarehouseDocument.warehouse_id_to == warehouse.id,
-                )
+                warehouse_document_matches_warehouses([warehouse.id]),
             )
         )
         
@@ -908,6 +923,10 @@ def get_inventory_valuation_report(
             or getattr(product, "cost_price", None)
             or getattr(product, "purchase_price", None)
         )
+        if base_cost <= 0:
+            last_cost = last_purchase_costs.get(int(product.id))
+            if last_cost is not None and last_cost > 0:
+                return last_cost, last_cost, base_currency_id, "last_purchase_invoice"
         return base_cost, base_cost, base_currency_id, "base_purchase_price"
 
     meta = {
@@ -931,6 +950,14 @@ def get_inventory_valuation_report(
         query = query.filter(Product.category_id.in_(category_ids))
     
     products = query.all()
+    from app.services.invoice_remittance_stock import last_purchase_unit_costs
+
+    last_purchase_costs = last_purchase_unit_costs(
+        db,
+        business_id,
+        [int(product.id) for product in products],
+        as_of_date=as_of_date_obj,
+    )
     
     if not products:
         return {
@@ -1048,12 +1075,11 @@ def get_pending_documents_report(
     
     # فیلتر انبار
     if warehouse_ids:
-        query = query.filter(
-            or_(
-                WarehouseDocument.warehouse_id_from.in_(warehouse_ids),
-                WarehouseDocument.warehouse_id_to.in_(warehouse_ids),
-            )
-        )
+        from app.services.invoice_remittance_stock import warehouse_document_matches_warehouses
+
+        match = warehouse_document_matches_warehouses(warehouse_ids)
+        if match is not None:
+            query = query.filter(match)
     
     total = query.count()
     documents = query.order_by(

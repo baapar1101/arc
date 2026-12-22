@@ -69,4 +69,14 @@ void main() {
     );
     expect(bomEditorSelectedProduct(productId: -1), isNull);
   });
+
+  test('BomExplosionItem reads unit cost from the explosion payload', () {
+    final item = BomExplosionItem.fromJson({
+      'component_product_id': 12,
+      'required_qty': 3,
+      'unit_cost': 1500,
+    });
+
+    expect(item.unitCost, 1500);
+  });
 }

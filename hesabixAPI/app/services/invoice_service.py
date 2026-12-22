@@ -1296,6 +1296,15 @@ def _iter_product_movements(
         InvoiceItemLine.id.asc(),
     ).all()
 
+    from app.services.invoice_remittance_stock import load_posted_invoice_remittance_coverage
+
+    remittance_coverage = load_posted_invoice_remittance_coverage(
+        db,
+        business_id,
+        tracked_ids,
+        as_of_date=up_to_date,
+    )
+
     for line, doc in iil_rows:
         info = line.extra_info or {}
         from app.services.fixed_asset_capital_purchase import invoice_line_skips_inventory_kardex
@@ -1308,15 +1317,20 @@ def _iter_product_movements(
                 continue
         except Exception:
             pass
-        if info.get("inventory_tracked") is False:
+        from app.services.invoice_remittance_stock import (
+            invoice_line_counts_toward_stock,
+            resolve_invoice_line_warehouse_id,
+        )
+
+        cover = remittance_coverage.cover_for(
+            invoice_item_line_id=int(line.id),
+            document_id=int(doc.id),
+            product_id=int(line.product_id),
+        )
+        if not invoice_line_counts_toward_stock(info, cover):
             continue
         movement = info.get("movement") or None
-        wh_id_raw = info.get("warehouse_id")
-        wh_id: Optional[int]
-        try:
-            wh_id = int(wh_id_raw) if wh_id_raw is not None else None
-        except Exception:
-            wh_id = None
+        wh_id = resolve_invoice_line_warehouse_id(info, cover)
         if movement is None:
             inv_move, _ = _movement_from_type(doc.document_type)
             movement = inv_move
@@ -5178,11 +5192,29 @@ def _iter_profit_movements_from_invoice_lines(
     rate_cache: Dict[int, Decimal] = {}
     from app.services.woo_return_source_service import return_quantity_main
 
+    from app.services.invoice_remittance_stock import (
+        invoice_line_counts_toward_stock,
+        load_posted_invoice_remittance_coverage,
+        resolve_invoice_line_warehouse_id,
+    )
+
+    remittance_coverage = load_posted_invoice_remittance_coverage(
+        db,
+        business_id,
+        [int(product_id)],
+        as_of_date=as_of_date,
+    )
+
     for line, doc in rows:
         info = extra_info_dict(line.extra_info)
         if invoice_line_skips_inventory_kardex(info):
             continue
-        if info.get("inventory_tracked") is False and not include_untracked:
+        cover = remittance_coverage.cover_for(
+            invoice_item_line_id=int(line.id),
+            document_id=int(doc.id),
+            product_id=int(product_id),
+        )
+        if not include_untracked and not invoice_line_counts_toward_stock(info, cover):
             continue
         movement = (info.get("movement") or None)
         if movement is None:
@@ -5194,12 +5226,7 @@ def _iter_profit_movements_from_invoice_lines(
         )
         if qty <= 0:
             continue
-        wh_id_raw = info.get("warehouse_id")
-        wh_id: Optional[int]
-        try:
-            wh_id = int(wh_id_raw) if wh_id_raw is not None else None
-        except Exception:
-            wh_id = None
+        wh_id = resolve_invoice_line_warehouse_id(info, cover)
         if warehouse_id is not None:
             if wh_id is None or int(wh_id) != int(warehouse_id):
                 continue
@@ -10747,8 +10774,27 @@ def invoice_document_to_dict(
         .all()
     )
     product_lines: List[Dict[str, Any]] = []
+    from app.services.invoice_remittance_stock import (
+        load_posted_invoice_remittance_coverage,
+        resolve_invoice_line_warehouse_id,
+    )
+
+    remittance_coverage = load_posted_invoice_remittance_coverage(
+        db,
+        int(document.business_id),
+        [int(it.product_id) for it, _product in item_rows if it.product_id],
+    )
     for it, product in item_rows:
         line_extra = dict(it.extra_info or {})
+        if line_extra.get("warehouse_id") in (None, ""):
+            cover = remittance_coverage.cover_for(
+                invoice_item_line_id=int(it.id),
+                document_id=int(document.id),
+                product_id=int(it.product_id) if it.product_id else None,
+            )
+            filled_warehouse_id = resolve_invoice_line_warehouse_id(line_extra, cover)
+            if filled_warehouse_id is not None:
+                line_extra["warehouse_id"] = filled_warehouse_id
         from app.services.inventory_lot_allocation_service import invoice_lot_allocations_payload
         from adapters.db.models.inventory_lot import InvoiceItemLineLotAllocation
 

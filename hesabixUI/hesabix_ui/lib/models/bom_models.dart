@@ -279,6 +279,7 @@ class BomExplosionItem {
   final String? componentProductMainUnit;
   final double? requiredQtyMainUnit;
   final String? mainUnit;
+  final double? unitCost;
 
   const BomExplosionItem({
     required this.componentProductId,
@@ -292,6 +293,7 @@ class BomExplosionItem {
     this.componentProductMainUnit,
     this.requiredQtyMainUnit,
     this.mainUnit,
+    this.unitCost,
   });
 
   factory BomExplosionItem.fromJson(Map<String, dynamic> json) {
@@ -307,6 +309,7 @@ class BomExplosionItem {
       componentProductMainUnit: json['component_product_main_unit'] as String?,
       requiredQtyMainUnit: json['required_qty_main_unit'] != null ? double.tryParse(json['required_qty_main_unit'].toString()) : null,
       mainUnit: json['main_unit'] as String?,
+      unitCost: json['unit_cost'] != null ? double.tryParse(json['unit_cost'].toString()) : null,
     );
   }
 }
