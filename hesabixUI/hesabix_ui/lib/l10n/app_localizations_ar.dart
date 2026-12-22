@@ -16337,6 +16337,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountSettingsSubtitle => 'إدارة جميع جوانب حسابك وضبطها';
 
   @override
+  String get accountSettingsSectionGeneral => 'الحساب والمظهر';
+
+  @override
+  String get accountSettingsSectionNotifications => 'الإشعارات';
+
+  @override
+  String get accountSettingsSectionSecurity => 'الأمان والوصول';
+
+  @override
+  String get accountSettingsSectionApplication => 'التطبيق';
+
+  @override
   String get accountSettingsMarketingDescription =>
       'إدارة روابط الإحالة وتقارير التسويق';
 

@@ -16481,6 +16481,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Manage and configure all aspects of your account';
 
   @override
+  String get accountSettingsSectionGeneral => 'Account and appearance';
+
+  @override
+  String get accountSettingsSectionNotifications => 'Notifications';
+
+  @override
+  String get accountSettingsSectionSecurity => 'Security and access';
+
+  @override
+  String get accountSettingsSectionApplication => 'Application';
+
+  @override
   String get accountSettingsMarketingDescription =>
       'Manage referral links and marketing reports';
 

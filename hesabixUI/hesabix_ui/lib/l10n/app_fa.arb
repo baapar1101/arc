@@ -6401,6 +6401,10 @@
   
   "accountSettingsTitle": "تنظیمات حساب کاربری",
   "accountSettingsSubtitle": "مدیریت و تنظیم تمام بخش‌های حساب کاربری شما",
+  "accountSettingsSectionGeneral": "حساب و ظاهر",
+  "accountSettingsSectionNotifications": "اعلان‌ها",
+  "accountSettingsSectionSecurity": "امنیت و دسترسی",
+  "accountSettingsSectionApplication": "برنامه",
   "accountSettingsMarketingDescription": "مدیریت لینک معرفی و گزارش‌های بازاریابی",
   "accountSettingsNotificationsTitle": "اعلان‌ها و نوتیفیکیشن",
   "accountSettingsNotificationsDescription": "تنظیمات کانال‌های اعلان‌رسانی و نوتیفیکیشن",

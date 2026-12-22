@@ -30486,6 +30486,30 @@ abstract class AppLocalizations {
   /// **'Manage and configure all aspects of your account'**
   String get accountSettingsSubtitle;
 
+  /// No description provided for @accountSettingsSectionGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'Account and appearance'**
+  String get accountSettingsSectionGeneral;
+
+  /// No description provided for @accountSettingsSectionNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get accountSettingsSectionNotifications;
+
+  /// No description provided for @accountSettingsSectionSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security and access'**
+  String get accountSettingsSectionSecurity;
+
+  /// No description provided for @accountSettingsSectionApplication.
+  ///
+  /// In en, this message translates to:
+  /// **'Application'**
+  String get accountSettingsSectionApplication;
+
   /// No description provided for @accountSettingsMarketingDescription.
   ///
   /// In en, this message translates to:

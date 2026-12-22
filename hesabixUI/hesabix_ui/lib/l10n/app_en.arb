@@ -6358,6 +6358,10 @@
   
   "accountSettingsTitle": "Account Settings",
   "accountSettingsSubtitle": "Manage and configure all aspects of your account",
+  "accountSettingsSectionGeneral": "Account and appearance",
+  "accountSettingsSectionNotifications": "Notifications",
+  "accountSettingsSectionSecurity": "Security and access",
+  "accountSettingsSectionApplication": "Application",
   "accountSettingsMarketingDescription": "Manage referral links and marketing reports",
   "accountSettingsNotificationsTitle": "Notifications",
   "accountSettingsNotificationsDescription": "Notification channel settings and configuration",

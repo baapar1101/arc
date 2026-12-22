@@ -16385,6 +16385,18 @@ class AppLocalizationsFa extends AppLocalizations {
       'مدیریت و تنظیم تمام بخش‌های حساب کاربری شما';
 
   @override
+  String get accountSettingsSectionGeneral => 'حساب و ظاهر';
+
+  @override
+  String get accountSettingsSectionNotifications => 'اعلان‌ها';
+
+  @override
+  String get accountSettingsSectionSecurity => 'امنیت و دسترسی';
+
+  @override
+  String get accountSettingsSectionApplication => 'برنامه';
+
+  @override
   String get accountSettingsMarketingDescription =>
       'مدیریت لینک معرفی و گزارش‌های بازاریابی';
 
@@ -73014,6 +73026,18 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   @override
   String get accountSettingsSubtitle =>
       'مدیریت و تنظیم تمام بخش‌های حساب کاربری شما';
+
+  @override
+  String get accountSettingsSectionGeneral => 'حساب و ظاهر';
+
+  @override
+  String get accountSettingsSectionNotifications => 'اعلان‌ها';
+
+  @override
+  String get accountSettingsSectionSecurity => 'امنیت و دسترسی';
+
+  @override
+  String get accountSettingsSectionApplication => 'برنامه';
 
   @override
   String get accountSettingsMarketingDescription =>

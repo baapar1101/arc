@@ -16421,6 +16421,18 @@ class AppLocalizationsPs extends AppLocalizations {
   String get accountSettingsSubtitle => 'خپل حساب ټولې برخې اداره او تنظیم کړئ';
 
   @override
+  String get accountSettingsSectionGeneral => 'حساب او بڼه';
+
+  @override
+  String get accountSettingsSectionNotifications => 'خبرتیاوې';
+
+  @override
+  String get accountSettingsSectionSecurity => 'امنیت او لاسرسی';
+
+  @override
+  String get accountSettingsSectionApplication => 'اپلیکیشن';
+
+  @override
   String get accountSettingsMarketingDescription =>
       'د معرفي لینکونو او بازارموندنې راپورونو مدیریت';
 
