@@ -1397,6 +1397,9 @@ class Hesabix_V2_Native_Variation_Sync
 		if ($parent_id < 1) {
 			return array('status' => 'failed');
 		}
+		if (method_exists($sync, 'apply_hesabix_product_images')) {
+			$sync->apply_hesabix_product_images($product, $p);
+		}
 
 		$db->save_mapping(
 			'product',

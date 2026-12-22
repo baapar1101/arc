@@ -15,6 +15,7 @@ from ..models.category import BusinessCategory
 
 from app.services.product_general_barcode_service import split_raw_general_barcodes
 from app.services.product_catalog_profile_service import catalog_profile_from_product
+from app.services.product_media_service import product_media_payload
 from adapters.db.repositories.product_list_filters import (
     _apply_product_list_filters,
     _column_contains_all_tokens,
@@ -369,6 +370,7 @@ class ProductRepository(BaseRepository[Product]):
                 "woocommerce_sync_enabled": bool(getattr(p, "woocommerce_sync_enabled", True)),
                 "catalog_public_uuid": getattr(p, "catalog_public_uuid", None),
                 **catalog_profile_from_product(p),
+                **product_media_payload(p),
                 "created_at": p.created_at,
                 "updated_at": p.updated_at,
             }
@@ -451,6 +453,7 @@ class ProductRepository(BaseRepository[Product]):
             "catalog_country_of_origin",
             "catalog_video_url",
             "catalog_gallery_file_ids",
+            "product_media",
         }
         # فیلدهای بولی NOT NULL: فقط با مقدار bool واقعی به‌روزرسانی شوند (None = بدون تغییر)
         boolean_fields = {"is_public_catalog", "woocommerce_sync_enabled", "is_active", "track_inventory", "track_serial", "track_barcode", "is_sales_taxable", "is_purchase_taxable"}

@@ -14,7 +14,6 @@ import '../../../services/catalog_spec_field_service.dart';
 import '../../../utils/catalog_business_contact_validator.dart';
 import '../../../utils/responsive_helper.dart';
 import '../../../utils/snackbar_helper.dart';
-import '../catalog_gallery_editor.dart';
 import '../catalog_html_editor.dart';
 
 class ProductSupplyNetworkSection extends StatefulWidget {
@@ -443,12 +442,6 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
             label: appL10n().psnExpertReview,
             helperText: appL10n().psnRichHtmlTextShownInThe,
             onChanged: (v) => _update(widget.formData.copyWith(catalogExpertReview: v)),
-          ),
-          SizedBox(height: spacing * 2),
-          CatalogGalleryEditor(
-            businessId: widget.businessId,
-            fileIds: widget.formData.catalogGalleryFileIds,
-            onChanged: (ids) => _update(widget.formData.copyWith(catalogGalleryFileIds: ids)),
           ),
           SizedBox(height: spacing * 2),
           Row(

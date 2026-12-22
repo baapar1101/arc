@@ -4713,6 +4713,22 @@ class AppLocalizationsTr extends AppLocalizations {
   String get productPhoto => 'Product photo';
 
   @override
+  String get productMediaHint =>
+      'Choose whether each photo goes to the supply catalog, WooCommerce, or Basalam. The main photo is the product list image.';
+
+  @override
+  String get productMediaPrimary => 'Main photo';
+
+  @override
+  String get productMediaCatalog => 'Supply catalog';
+
+  @override
+  String get productMediaWoo => 'WooCommerce';
+
+  @override
+  String get productMediaBasalam => 'Basalam';
+
+  @override
   String get productPhotoTake => 'Take photo';
 
   @override

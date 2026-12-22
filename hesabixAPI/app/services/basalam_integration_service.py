@@ -2082,6 +2082,70 @@ def _basalam_local_stock(db: Session, business_id: int, local_product: Product, 
         return 1
 
 
+def _run_storage_download(db: Session, file_id: str) -> Dict[str, Any]:
+    import asyncio
+    from uuid import UUID
+    from app.services.file_storage_service import FileStorageService
+
+    async def _download() -> Dict[str, Any]:
+        return await FileStorageService(db).download_file(UUID(str(file_id)))
+
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return asyncio.run(_download())
+    import concurrent.futures
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+        return pool.submit(lambda: asyncio.run(_download())).result()
+
+
+def _basalam_photo_ids_for_product(
+    db: Session,
+    business_id: int,
+    local_product: Product,
+    settings: Dict[str, Any],
+) -> List[int]:
+    from adapters.db.models.file_storage import FileStorage
+    from app.services.product_media_service import media_file_ids_for_channel
+
+    photo_ids: List[int] = []
+    client = _get_basalam_sdk_client(settings)
+    for file_id in media_file_ids_for_channel(local_product, "basalam"):
+        fs = db.get(FileStorage, str(file_id))
+        if not fs or (fs.business_id is not None and int(fs.business_id) != int(business_id)):
+            continue
+        try:
+            downloaded = _run_storage_download(db, str(fs.id))
+            content = downloaded.get("content")
+            if not isinstance(content, (bytes, bytearray)) or not content:
+                continue
+            from basalam_sdk.upload.models import UserUploadFileTypeEnum
+
+            with io.BytesIO(bytes(content)) as bio:
+                uploaded = client.upload.upload_file_sync(
+                    file=bio,
+                    file_type=UserUploadFileTypeEnum.PRODUCT_PHOTO,
+                )
+            parsed = _sdk_to_dict(uploaded)
+            uploaded_id = None
+            if isinstance(parsed, dict):
+                uploaded_id = parsed.get("id")
+                if uploaded_id is None and isinstance(parsed.get("data"), dict):
+                    uploaded_id = parsed["data"].get("id")
+            if uploaded_id is not None and str(uploaded_id).isdigit():
+                photo_ids.append(int(uploaded_id))
+        except Exception:
+            logger.warning(
+                "basalam_product_photo_upload_failed",
+                business_id=business_id,
+                product_id=getattr(local_product, "id", None),
+                file_id=file_id,
+                exc_info=True,
+            )
+    return photo_ids
+
+
 def _build_basalam_product_request_from_local(
     local_product: Product,
     item: Dict[str, Any],
@@ -2127,6 +2191,11 @@ def _build_basalam_product_request_from_local(
         category_id = settings.get("default_basalam_category_id")
     if str(category_id or "").isdigit():
         req_payload["category_id"] = int(category_id)
+    if db is not None:
+        photo_ids = _basalam_photo_ids_for_product(db, bid, local_product, settings)
+        if photo_ids:
+            req_payload["photo"] = photo_ids[0]
+            req_payload["photos"] = photo_ids
     clean = {k: v for k, v in req_payload.items() if v is not None}
     return ProductRequestSchema(**clean)
 

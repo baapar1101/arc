@@ -200,6 +200,11 @@ class ProductCatalogProfileMixin(BaseModel):
         description="شناسه‌های فایل گالری کاتالوگ (حداکثر ۱۲ تصویر)",
         max_length=12,
     )
+    product_media: Optional[List[Dict[str, Any]]] = Field(
+        None,
+        description="گالری عکس کالا؛ هر مورد file_id، is_primary و channels دارد",
+        max_length=12,
+    )
 
 
 class ProductCreateRequest(ProductCatalogProfileMixin, ProductMeasurementsMixin):
@@ -677,6 +682,8 @@ class ProductResponse(BaseModel):
     catalog_country_of_origin: Optional[str] = None
     catalog_video_url: Optional[str] = None
     catalog_gallery_file_ids: Optional[List[str]] = None
+    product_media: Optional[List[Dict[str, Any]]] = None
+    woocommerce_images: Optional[List[Dict[str, Any]]] = None
     
     # اطلاعات موجودی (اختیاری - بسته به درخواست)
     inventory: Optional[List[ProductInventoryInfo]] = Field(

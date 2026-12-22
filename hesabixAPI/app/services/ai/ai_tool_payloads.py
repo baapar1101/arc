@@ -2739,6 +2739,18 @@ _PRODUCT_WRITE_FIELDS_SCHEMA: Dict[str, Any] = {
         "items": {"type": "string"},
         "description": "شناسه فایل‌های گالری کاتالوگ (حداکثر ۱۲)",
     },
+    "product_media": {
+        "type": "array",
+        "description": "گالری عکس کالا. هر مورد file_id و channels دارد: catalog، woocommerce، basalam.",
+        "items": {
+            "type": "object",
+            "properties": {
+                "file_id": {"type": "string"},
+                "is_primary": {"type": "boolean"},
+                "channels": {"type": "array", "items": {"type": "string"}},
+            },
+        },
+    },
     "suppliers": {
         "type": "array",
         "description": "تأمین‌کنندگان کالا. در ویرایش اگر ارسال شود جایگزین کامل است.",
@@ -3024,6 +3036,8 @@ def _apply_product_write_fields(args: Dict[str, Any], payload: Dict[str, Any]) -
         payload["catalog_gallery_file_ids"] = (
             _str_id_list(args.get("catalog_gallery_file_ids"), "catalog_gallery_file_ids") or []
         )
+    if "product_media" in args:
+        payload["product_media"] = args.get("product_media") or []
     if "catalog_specifications" in args:
         payload["catalog_specifications"] = (
             _normalize_catalog_specifications(args.get("catalog_specifications")) or []

@@ -4688,6 +4688,22 @@ class AppLocalizationsFa extends AppLocalizations {
   String get productPhoto => 'عکس کالا';
 
   @override
+  String get productMediaHint =>
+      'برای هر عکس مشخص کنید به شبکه تأمین، ووکامرس یا باسلام برود. عکس اصلی تصویر فهرست کالا است.';
+
+  @override
+  String get productMediaPrimary => 'عکس اصلی';
+
+  @override
+  String get productMediaCatalog => 'شبکه تأمین';
+
+  @override
+  String get productMediaWoo => 'ووکامرس';
+
+  @override
+  String get productMediaBasalam => 'باسلام';
+
+  @override
   String get productPhotoTake => 'گرفتن عکس';
 
   @override

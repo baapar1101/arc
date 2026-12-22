@@ -208,6 +208,11 @@ class Product(Base):
         nullable=True,
         comment="شناسه‌های فایل گالری کاتالوگ",
     )
+    product_media: Mapped[List[Dict[str, Any]] | None] = mapped_column(
+        JSON,
+        nullable=True,
+        comment="گالری عکس کالا با مقصد انتشار هر تصویر",
+    )
 
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)

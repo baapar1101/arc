@@ -1,8 +1,5 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:file_picker/file_picker.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../category/category_picker_field.dart';
@@ -11,15 +8,10 @@ import '../../../models/product_measurement.dart';
 import '../../../utils/number_normalizer.dart';
 import '../../../utils/product_form_validator.dart';
 import '../../../controllers/product_form_controller.dart';
-import '../../../config/app_config.dart';
 import '../../../core/auth_store.dart';
-import '../../../utils/image_cache.dart';
-import '../../../utils/error_extractor.dart';
-import '../../../utils/snackbar_helper.dart';
 import '../../../utils/responsive_helper.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 import '../product_variant_inventory_section.dart';
-import '../product_photo_capture_dialog.dart';
+import '../product_media_editor.dart';
 import '../../quick_sales/quick_sales_personal_pin_toggle.dart';
 
 
@@ -50,7 +42,6 @@ class ProductBasicInfoSection extends StatefulWidget {
 }
 
 class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
-  final ProductImageCache _imageCache = GlobalImageCache.instance;
   late final TextEditingController _codeController;
 
   @override
@@ -82,80 +73,6 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
         text: next,
         selection: TextSelection.collapsed(offset: next.length),
       );
-    }
-  }
-
-  /// دانلود تصویر با استفاده از Dio (با headerهای authentication)
-  Future<Uint8List?> _loadImageWithAuth(String url) async {
-    // استفاده از cache برای جلوگیری از دانلود مجدد
-    final cached = _imageCache.get(url);
-    if (cached != null) {
-      return cached;
-    }
-    
-    try {
-      // تشخیص اینکه آیا URL کامل است یا نسبی
-      final isFullUrl = url.startsWith('http://') || url.startsWith('https://');
-      
-      // ساخت Dio instance
-      final dio = Dio(BaseOptions(
-        baseUrl: isFullUrl ? '' : AppConfig.apiBaseUrl.replaceAll(RegExp(r'/+$'), ''),
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      ));
-      
-      // اضافه کردن interceptor برای headerهای authentication
-      // استفاده از ApiClient که قبلاً AuthStore را bind کرده است
-      dio.interceptors.add(InterceptorsWrapper(
-        onRequest: (options, handler) async {
-          // استفاده از ApiClient برای دریافت headerهای authentication
-          // ApiClient به صورت خودکار headerها را اضافه می‌کند
-          // اما برای Dio instance جدید باید دستی اضافه کنیم
-          final authStore = AuthStore();
-          await authStore.load();
-          
-          final apiKey = authStore.apiKey;
-          if (apiKey != null && apiKey.isNotEmpty) {
-            options.headers['Authorization'] = 'ApiKey $apiKey';
-          }
-          final deviceId = authStore.deviceId;
-          if (deviceId.isNotEmpty) {
-            options.headers['X-Device-Id'] = deviceId;
-          }
-          final currentBusiness = authStore.currentBusiness;
-          if (currentBusiness != null) {
-            options.headers['X-Business-ID'] = currentBusiness.id.toString();
-          } else {
-            // اضافه کردن business_id از widget
-            options.headers['X-Business-ID'] = widget.businessId.toString();
-          }
-          // اضافه کردن business_id از URL اگر موجود باشد
-          final urlToCheck = isFullUrl ? url : (options.baseUrl + url);
-          if (urlToCheck.contains('/business/')) {
-            final match = RegExp(r'/business/(\d+)').firstMatch(urlToCheck);
-            if (match != null) {
-              options.headers['X-Business-ID'] = match.group(1);
-            }
-          }
-          handler.next(options);
-        },
-      ));
-      
-      final response = await dio.get<List<int>>(
-        url,
-        options: Options(
-          responseType: ResponseType.bytes,
-        ),
-      );
-      
-      final imageData = Uint8List.fromList(response.data ?? []);
-      if (imageData.isNotEmpty) {
-        _imageCache.put(url, imageData);
-      }
-      return imageData;
-    } catch (e) {
-      return null;
     }
   }
 
@@ -673,171 +590,20 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
   }
   
   Widget _buildImagePicker(BuildContext context) {
-    final t = appL10n();
-    final controller = widget.controller;
-    final hasImage = widget.controller?.hasSelectedImage == true || widget.formData.imageUrl != null;
-    Uint8List? imageBytes;
-    
-    if (widget.controller?.hasSelectedImage == true && widget.controller?.selectedImageBytes != null) {
-      imageBytes = Uint8List.fromList(widget.controller!.selectedImageBytes!);
-    }
-    
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          t.productPhoto,
-          style: Theme.of(context).textTheme.titleSmall,
-        ),
-        const SizedBox(height: 8),
-        Container(
-          width: double.infinity,
-          height: ResponsiveHelper.isMobile(context) ? 150 : 200,
-          decoration: BoxDecoration(
-            border: Border.all(color: Theme.of(context).dividerColor),
-            borderRadius: BorderRadius.circular(8),
-            color: Theme.of(context).cardColor,
-          ),
-          child: hasImage
-              ? Stack(
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: imageBytes != null
-                          ? Image.memory(
-                              imageBytes,
-                              width: double.infinity,
-                              height: 200,
-                              fit: BoxFit.cover,
-                            )
-                          : widget.formData.imageUrl != null
-                              ? FutureBuilder<Uint8List?>(
-                                  future: _loadImageWithAuth(_getImageUrl(widget.formData.imageUrl!)),
-                                  builder: (context, snapshot) {
-                                    if (snapshot.connectionState == ConnectionState.waiting) {
-                                      return const Center(
-                                        child: CircularProgressIndicator(),
-                                      );
-                                    }
-                                    if (snapshot.hasError || !snapshot.hasData || snapshot.data == null) {
-                                      return const Center(
-                                        child: Icon(Icons.broken_image, size: 48),
-                                      );
-                                    }
-                                    return Image.memory(
-                                      snapshot.data!,
-                                      width: double.infinity,
-                                      height: 200,
-                                      fit: BoxFit.cover,
-                                    );
-                                  },
-                                )
-                              : const Center(
-                                  child: Icon(Icons.image, size: 48),
-                                ),
-                    ),
-                    PositionedDirectional(
-                      top: 8,
-                      end: 8,
-                      child: IconButton(
-                        icon: Icon(Icons.delete, size: 20, color: SemanticColorResolver.negative(context)),
-                        onPressed: controller?.clearProductImage,
-                        tooltip: t.productPhotoRemove,
-                        style: IconButton.styleFrom(
-                          backgroundColor: Colors.white.withValues(alpha: 0.8),
-                          padding: const EdgeInsets.all(8),
-                        ),
-                      ),
-                    ),
-                  ],
-                )
-              : Center(
-                  child: Icon(
-                    Icons.add_photo_alternate,
-                    size: 48,
-                    color: Theme.of(context).textTheme.bodySmall?.color,
-                  ),
-                ),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            OutlinedButton.icon(
-              onPressed: controller == null ? null : _pickImage,
-              icon: const Icon(Icons.upload_file),
-              label: Text(t.chooseFile),
-            ),
-            OutlinedButton.icon(
-              onPressed: controller == null ? null : _captureImage,
-              icon: const Icon(Icons.photo_camera_outlined),
-              label: Text(t.productPhotoTake),
-            ),
-          ],
-        ),
-        if (hasImage && widget.controller?.selectedImageFilename != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Text(
-              widget.controller!.selectedImageFilename!,
-              style: Theme.of(context).textTheme.bodySmall,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-      ],
+    return ProductMediaEditor(
+      businessId: widget.businessId,
+      items: widget.formData.productMedia,
+      onChanged: (items) {
+        final primary = items.where((e) => e.isPrimary).map((e) => e.fileId).firstOrNull;
+        _updateFormData(widget.formData.copyWith(
+          productMedia: items,
+          imageFileId: primary,
+          imageUrl: primary == null
+              ? null
+              : '/api/v1/business/${widget.businessId}/storage/files/$primary/download',
+        ));
+      },
     );
   }
-  
-  String _getImageUrl(String imageUrl) {
-    // اگر URL نسبی است، باید base URL را اضافه کنیم
-    if (!imageUrl.startsWith('http://') && !imageUrl.startsWith('https://')) {
-      final baseUrl = AppConfig.apiBaseUrl.replaceAll(RegExp(r'/+$'), '');
-      return '$baseUrl${imageUrl.startsWith('/') ? imageUrl : '/$imageUrl'}';
-    }
-    return imageUrl;
-  }
-  
-  Future<void> _pickImage() async {
-    try {
-      final result = await FilePicker.platform.pickFiles(
-        type: FileType.image,
-        withData: true,
-      );
-      if (!mounted || result == null || result.files.isEmpty) return;
-      final file = result.files.first;
-      _selectProductImage(file.bytes, file.name);
-    } catch (e) {
-      if (mounted) {
-        final t = appL10n();
-        SnackBarHelper.showError(
-          context,
-          message: '${t.pickFileError}\n${ErrorExtractor.forContext(e, context)}',
-        );
-      }
-    }
-  }
 
-  Future<void> _captureImage() async {
-    final photo = await showDialog<CapturedProductPhoto>(
-      context: context,
-      builder: (_) => const ProductPhotoCaptureDialog(),
-    );
-    if (mounted && photo != null) _selectProductImage(photo.bytes, photo.filename);
-  }
-
-  void _selectProductImage(Uint8List? bytes, String filename) {
-    final t = appL10n();
-    if (bytes == null || bytes.isEmpty) {
-      SnackBarHelper.showError(context, message: t.productPhotoEmpty);
-      return;
-    }
-    const extensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp'];
-    if (!extensions.any(filename.toLowerCase().endsWith)) {
-      SnackBarHelper.showError(context, message: t.productPhotoInvalidFormat);
-      return;
-    }
-    widget.controller?.setProductImage(bytes, filename);
-  }
 }

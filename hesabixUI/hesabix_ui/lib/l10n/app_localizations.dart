@@ -8850,6 +8850,36 @@ abstract class AppLocalizations {
   /// **'Product photo'**
   String get productPhoto;
 
+  /// No description provided for @productMediaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose whether each photo goes to the supply catalog, WooCommerce, or Basalam. The main photo is the product list image.'**
+  String get productMediaHint;
+
+  /// No description provided for @productMediaPrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'Main photo'**
+  String get productMediaPrimary;
+
+  /// No description provided for @productMediaCatalog.
+  ///
+  /// In en, this message translates to:
+  /// **'Supply catalog'**
+  String get productMediaCatalog;
+
+  /// No description provided for @productMediaWoo.
+  ///
+  /// In en, this message translates to:
+  /// **'WooCommerce'**
+  String get productMediaWoo;
+
+  /// No description provided for @productMediaBasalam.
+  ///
+  /// In en, this message translates to:
+  /// **'Basalam'**
+  String get productMediaBasalam;
+
   /// No description provided for @productPhotoTake.
   ///
   /// In en, this message translates to:

@@ -35,6 +35,11 @@ from app.services.product_catalog_profile_service import (
     normalize_catalog_specifications,
     validate_catalog_profile_for_publish,
 )
+from app.services.product_media_service import (
+    legacy_fields_from_media,
+    normalize_product_media,
+    product_media_payload,
+)
 from app.services.product_supplier_service import (
     load_product_suppliers,
     upsert_product_suppliers,
@@ -66,6 +71,11 @@ def _catalog_profile_create_kwargs(payload: ProductCreateRequest) -> Dict[str, A
     gallery = None
     if payload.catalog_gallery_file_ids is not None:
         gallery = normalize_catalog_gallery_file_ids(payload.catalog_gallery_file_ids)
+    media_fields: Dict[str, Any] = {}
+    if getattr(payload, "product_media", None) is not None:
+        media = normalize_product_media(payload.product_media) or []
+        media_fields = legacy_fields_from_media(media)
+        gallery = media_fields["catalog_gallery_file_ids"]
     return {
         "catalog_short_description": (payload.catalog_short_description or "").strip() or None,
         "catalog_expert_review": (payload.catalog_expert_review or "").strip() or None,
@@ -75,6 +85,7 @@ def _catalog_profile_create_kwargs(payload: ProductCreateRequest) -> Dict[str, A
         "catalog_country_of_origin": (payload.catalog_country_of_origin or "").strip() or None,
         "catalog_video_url": (payload.catalog_video_url or "").strip() or None,
         "catalog_gallery_file_ids": gallery,
+        **({"product_media": media_fields.get("product_media")} if media_fields else {}),
     }
 
 
@@ -107,6 +118,12 @@ def _catalog_profile_update_kwargs(payload: ProductUpdateRequest, fields_set: se
             out["catalog_gallery_file_ids"] = None
         else:
             out["catalog_gallery_file_ids"] = normalize_catalog_gallery_file_ids(payload.catalog_gallery_file_ids)
+    if "product_media" in fields_set:
+        media = normalize_product_media(payload.product_media) or []
+        synced = legacy_fields_from_media(media)
+        out["product_media"] = synced["product_media"]
+        out["catalog_gallery_file_ids"] = synced["catalog_gallery_file_ids"]
+        out["image_file_id"] = synced["image_file_id"]
     return out
 
 
@@ -565,7 +582,11 @@ def create_product(
                 tax_type_id=payload.tax_type_id,
                 tax_code=payload.tax_code,
                 tax_unit_id=payload.tax_unit_id,
-                image_file_id=payload.image_file_id,
+                image_file_id=(
+                    legacy_fields_from_media(normalize_product_media(payload.product_media) or []).get("image_file_id")
+                    if payload.product_media is not None
+                    else payload.image_file_id
+                ),
                 default_warehouse_id=payload.default_warehouse_id,
                 is_active=payload.is_active if payload.is_active is not None else True,  # پیش‌فرض True
                 general_barcodes=stored_gb_create,
@@ -923,6 +944,7 @@ def update_product(
         catalog_uuid_kw["catalog_public_uuid"] = str(uuid_module.uuid4())
 
     catalog_profile_kw = _catalog_profile_update_kwargs(payload, fields_set)
+    media_image_file_id = catalog_profile_kw.pop("image_file_id", None) if "product_media" in fields_set else None
     effective_public = (
         bool(payload.is_public_catalog)
         if "is_public_catalog" in fields_set and payload.is_public_catalog is not None
@@ -990,7 +1012,11 @@ def update_product(
         tax_type_id=payload.tax_type_id if 'tax_type_id' in fields_set else None,
         tax_code=payload.tax_code if 'tax_code' in fields_set else None,
         tax_unit_id=payload.tax_unit_id if 'tax_unit_id' in fields_set else None,
-        image_file_id=payload.image_file_id if 'image_file_id' in fields_set else None,
+        image_file_id=(
+            media_image_file_id
+            if "product_media" in fields_set and media_image_file_id
+            else (payload.image_file_id if 'image_file_id' in fields_set else None)
+        ),
         is_active=(
             payload.is_active if payload.is_active is not None else True
         ) if 'is_active' in fields_set else None,
@@ -1017,6 +1043,8 @@ def update_product(
     )
     if not updated:
         return None
+    if "product_media" in fields_set:
+        updated.image_file_id = media_image_file_id
     new_track_expiry = bool(getattr(updated, "track_expiry", False))
     if (not old_track_expiry) and new_track_expiry and str(getattr(updated, "inventory_mode", None) or "bulk") != "unique":
         from app.services.inventory_lot_service import ensure_undated_lots_for_product
@@ -1556,6 +1584,7 @@ def _to_dict(obj: Product, db: Optional[Session] = None) -> Dict[str, Any]:
         "woocommerce_sync_enabled": bool(getattr(obj, "woocommerce_sync_enabled", True)),
         "catalog_public_uuid": getattr(obj, "catalog_public_uuid", None),
         **catalog_profile_from_product(obj),
+        **product_media_payload(obj),
         "suppliers": load_product_suppliers(db, obj.id) if db is not None else [],
         "created_at": obj.created_at,
         "updated_at": obj.updated_at,

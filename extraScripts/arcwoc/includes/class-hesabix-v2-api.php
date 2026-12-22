@@ -744,6 +744,24 @@ class Hesabix_V2_Api
 	}
 
 	/**
+	 * Download a business storage file as raw bytes.
+	 *
+	 * @param string $file_id
+	 * @return array
+	 */
+	public function download_storage_file($file_id)
+	{
+		$file_id = rawurlencode((string) $file_id);
+		return $this->request(
+			'GET',
+			"/business/{$this->business_id}/storage/files/{$file_id}/download",
+			null,
+			60,
+			array('raw' => true)
+		);
+	}
+
+	/**
 	 * Search products
 	 *
 	 * @since    2.0.0

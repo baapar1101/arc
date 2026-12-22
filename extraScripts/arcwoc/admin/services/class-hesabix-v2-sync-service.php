@@ -3278,6 +3278,93 @@ class Hesabix_V2_Sync_Service
 			$product->set_status('publish');
 		}
 		$product->save();
+		$this->apply_hesabix_product_images($product, $p);
+	}
+
+	/**
+	 * Attach Hesabix photos selected for WooCommerce.
+	 *
+	 * @param WC_Product $product
+	 * @param array      $p
+	 * @return void
+	 */
+	public function apply_hesabix_product_images($product, array $p)
+	{
+		if (!is_object($product) || !method_exists($product, 'get_id')) {
+			return;
+		}
+		$product_id = (int) $product->get_id();
+		if ($product_id < 1 || !array_key_exists('woocommerce_images', $p) || !is_array($p['woocommerce_images'])) {
+			return;
+		}
+		$images = $p['woocommerce_images'];
+		if (empty($images)) {
+			return;
+		}
+		if (!function_exists('media_handle_sideload')) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+			require_once ABSPATH . 'wp-admin/includes/media.php';
+			require_once ABSPATH . 'wp-admin/includes/image.php';
+		}
+		$attachment_ids = array();
+		foreach ($images as $image) {
+			if (!is_array($image)) {
+				continue;
+			}
+			$file_id = isset($image['file_id']) ? sanitize_text_field((string) $image['file_id']) : '';
+			if ($file_id === '') {
+				continue;
+			}
+			$existing = get_posts(
+				array(
+					'post_type' => 'attachment',
+					'post_status' => 'inherit',
+					'posts_per_page' => 1,
+					'fields' => 'ids',
+					'meta_key' => '_hesabix_file_id',
+					'meta_value' => $file_id,
+				)
+			);
+			if (!empty($existing)) {
+				$attachment_ids[] = (int) $existing[0];
+				continue;
+			}
+			$download = $this->api->download_storage_file($file_id);
+			if (empty($download['success']) || empty($download['body']) || !is_string($download['body'])) {
+				continue;
+			}
+			$tmp = wp_tempnam('hesabix-product-' . $file_id);
+			if (!$tmp) {
+				continue;
+			}
+			file_put_contents($tmp, $download['body']);
+			$extension = 'jpg';
+			$content_type = isset($download['content_type']) ? strtolower((string) $download['content_type']) : '';
+			if (strpos($content_type, 'png') !== false) {
+				$extension = 'png';
+			} elseif (strpos($content_type, 'webp') !== false) {
+				$extension = 'webp';
+			} elseif (strpos($content_type, 'gif') !== false) {
+				$extension = 'gif';
+			}
+			$file_array = array(
+				'name' => 'hesabix-' . $file_id . '.' . $extension,
+				'tmp_name' => $tmp,
+			);
+			$attachment_id = media_handle_sideload($file_array, $product_id);
+			if (is_wp_error($attachment_id)) {
+				@unlink($tmp);
+				continue;
+			}
+			update_post_meta((int) $attachment_id, '_hesabix_file_id', $file_id);
+			$attachment_ids[] = (int) $attachment_id;
+		}
+		if (empty($attachment_ids)) {
+			return;
+		}
+		$product->set_image_id($attachment_ids[0]);
+		$product->set_gallery_image_ids(array_slice($attachment_ids, 1));
+		$product->save();
 	}
 }
 

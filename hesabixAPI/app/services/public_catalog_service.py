@@ -18,6 +18,7 @@ from adapters.db.models.public_catalog_contact_message import PublicCatalogConta
 from app.core.cache import get_cache
 from app.services.public_catalog_utils import normalize_catalog_public_uuid
 from app.services.product_catalog_profile_service import catalog_profile_from_product
+from app.services.product_media_service import catalog_cover_enabled, catalog_gallery_ids_for_public
 
 logger = logging.getLogger(__name__)
 
@@ -90,9 +91,11 @@ def _business_contact_block(b: Business) -> Dict[str, Any]:
 
 
 def _catalog_gallery_urls(p: Product) -> List[str]:
+	from app.services.product_media_service import catalog_gallery_ids_for_public
+
 	uuid = getattr(p, "catalog_public_uuid", None)
-	ids = getattr(p, "catalog_gallery_file_ids", None) or []
-	if not uuid or not isinstance(ids, list):
+	ids = catalog_gallery_ids_for_public(p)
+	if not uuid or not ids:
 		return []
 	out: List[str] = []
 	for idx, _ in enumerate(ids):
@@ -129,12 +132,12 @@ def _product_public_core(p: Product, cat: BusinessCategory | None, b: Business) 
 		"updated_at": p.updated_at.isoformat() if p.updated_at else None,
 		"image_url": (
 			f"/api/v1/public/catalog/products/{p.catalog_public_uuid}/image"
-			if p.catalog_public_uuid and p.image_file_id
+			if p.catalog_public_uuid and catalog_cover_enabled(p)
 			else None
 		),
 		"thumbnail_url": (
 			f"/api/v1/public/catalog/products/{p.catalog_public_uuid}/image?size=small"
-			if p.catalog_public_uuid and p.image_file_id
+			if p.catalog_public_uuid and catalog_cover_enabled(p)
 			else None
 		),
 		"gallery_urls": gallery_urls or None,
@@ -354,7 +357,7 @@ def resolve_public_catalog_product_image(
 		)
 		.first()
 	)
-	if not p or not p.image_file_id:
+	if not p or not p.image_file_id or not catalog_cover_enabled(p):
 		return None, None
 	return p, str(p.image_file_id)
 
@@ -384,8 +387,8 @@ def resolve_public_catalog_gallery_image(
 	)
 	if not p:
 		return None, None
-	ids = getattr(p, "catalog_gallery_file_ids", None) or []
-	if not isinstance(ids, list) or index >= len(ids):
+	ids = catalog_gallery_ids_for_public(p)
+	if index >= len(ids):
 		return None, None
 	fid = str(ids[index] or "").strip()
 	if not fid:

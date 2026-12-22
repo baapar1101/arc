@@ -1,5 +1,6 @@
 import 'catalog_specification_item.dart';
 import 'product_measurement.dart';
+import 'product_media_item.dart';
 import 'product_supplier_item.dart';
 
 const Object _kProductFormCodeUnset = Object();
@@ -95,6 +96,7 @@ class ProductFormData {
   String? catalogCountryOfOrigin;
   String? catalogVideoUrl;
   List<String> catalogGalleryFileIds;
+  List<ProductMediaItem> productMedia;
 
   /// تأمین‌کنندگان کالا
   List<ProductSupplierItem> suppliers;
@@ -156,11 +158,13 @@ class ProductFormData {
     this.catalogCountryOfOrigin,
     this.catalogVideoUrl,
     List<String>? catalogGalleryFileIds,
+    List<ProductMediaItem>? productMedia,
     List<ProductSupplierItem>? suppliers,
   })  : selectedAttributeIds = selectedAttributeIds ?? <int>{},
         inventoryDimensionAttributeIds = inventoryDimensionAttributeIds ?? <int>{},
         catalogSpecifications = catalogSpecifications ?? <CatalogSpecificationItem>[],
         catalogGalleryFileIds = catalogGalleryFileIds ?? <String>[],
+        productMedia = productMedia ?? <ProductMediaItem>[],
         suppliers = suppliers ?? <ProductSupplierItem>[];
 
   ProductFormData copyWith({
@@ -220,6 +224,7 @@ class ProductFormData {
     Object? catalogCountryOfOrigin = _kProductFormFieldUnset,
     Object? catalogVideoUrl = _kProductFormFieldUnset,
     Object? catalogGalleryFileIds = _kProductFormFieldUnset,
+    Object? productMedia = _kProductFormFieldUnset,
     Object? suppliers = _kProductFormFieldUnset,
   }) {
     return ProductFormData(
@@ -289,6 +294,9 @@ class ProductFormData {
       catalogGalleryFileIds: identical(catalogGalleryFileIds, _kProductFormFieldUnset)
           ? this.catalogGalleryFileIds
           : List<String>.from((catalogGalleryFileIds as List<String>?) ?? const <String>[]),
+      productMedia: identical(productMedia, _kProductFormFieldUnset)
+          ? this.productMedia
+          : List<ProductMediaItem>.from((productMedia as List<ProductMediaItem>?) ?? const <ProductMediaItem>[]),
       suppliers: identical(suppliers, _kProductFormFieldUnset)
           ? this.suppliers
           : List<ProductSupplierItem>.from(
@@ -351,7 +359,8 @@ class ProductFormData {
       'tax_code': taxCode,
       'tax_unit_id': taxUnitId,
       'attribute_ids': selectedAttributeIds.toList(), // همیشه لیست ارسال می‌شود (حتی اگر خالی باشد) تا بک‌اند بتواند ویژگی‌ها را به‌روزرسانی کند
-      'image_file_id': imageFileId,
+      'image_file_id': productMedia.where((e) => e.isPrimary).map((e) => e.fileId).firstOrNull ?? imageFileId,
+      'product_media': productMedia.map((e) => e.toJson()).toList(),
       'default_warehouse_id': defaultWarehouseId,
       'is_public_catalog': isPublicCatalog,
       'woocommerce_sync_enabled': woocommerceSyncEnabled,
@@ -370,7 +379,15 @@ class ProductFormData {
           ? null
           : catalogCountryOfOrigin?.trim(),
       'catalog_video_url': catalogVideoUrl?.trim().isEmpty == true ? null : catalogVideoUrl?.trim(),
-      'catalog_gallery_file_ids': catalogGalleryFileIds.isEmpty ? null : catalogGalleryFileIds,
+      'catalog_gallery_file_ids': () {
+        final primary = productMedia.where((e) => e.isPrimary).map((e) => e.fileId).firstOrNull;
+        final ids = productMedia
+            .where((e) => e.fileId != primary && e.channels.contains('catalog'))
+            .map((e) => e.fileId)
+            .toList();
+        if (ids.isNotEmpty) return ids;
+        return catalogGalleryFileIds.isEmpty ? null : catalogGalleryFileIds;
+      }(),
       'suppliers': suppliers.isEmpty
           ? []
           : suppliers
@@ -457,6 +474,7 @@ class ProductFormData {
       catalogCountryOfOrigin: product['catalog_country_of_origin']?.toString(),
       catalogVideoUrl: product['catalog_video_url']?.toString(),
       catalogGalleryFileIds: _parseStringList(product['catalog_gallery_file_ids']),
+      productMedia: ProductMediaItem.fromProduct(product),
       suppliers: _parseSuppliers(product['suppliers']),
     );
   }
