@@ -56740,6 +56740,53 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get studioStyleShadowOpacity => 'شفافیت سایه (درصد)';
+
+  @override
+  String get studioPaperTitle => 'کاغذ و چاپ';
+
+  @override
+  String get studioPaperPrintView => 'نمای چاپ';
+
+  @override
+  String studioPaperPhysical(String width, String height) {
+    return 'کاغذ: $width × $height میلی‌متر';
+  }
+
+  @override
+  String studioPaperArea(String width, String height) {
+    return 'ناحیهٔ طراحی: $width × $height میلی‌متر';
+  }
+
+  @override
+  String get studioPaperRollPaging =>
+      'فایل PDF رول از صفحه‌های ۲۹۷ میلی‌متری تشکیل می‌شود. بوم محتوا را پیوسته نشان می‌دهد.';
+
+  @override
+  String studioPaperDimensionRange(String maximum) {
+    return 'اندازه‌ای از ۲۰ تا $maximum میلی‌متر وارد کنید.';
+  }
+
+  @override
+  String get studioPaperInvalidMargin =>
+      'حاشیه‌ای از صفر تا ۱۰۰ میلی‌متر وارد کنید.';
+
+  @override
+  String get studioPaperNoArea =>
+      'با این حاشیه‌ها فضایی برای چاپ باقی نمی‌ماند.';
+
+  @override
+  String get studioPaperHtmlNote =>
+      'اندازهٔ کاغذ و حاشیه‌ها در «کاغذ و چاپ» تنظیم می‌شوند. اعمال HTML بلوکی این تنظیمات را حفظ می‌کند.';
+
+  @override
+  String studioPanelResize(String panel) {
+    return 'تغییر عرض $panel. با کلیدهای جهت عرض را تغییر دهید. با Home یا دوبار کلیک عرض پیش‌فرض برمی‌گردد.';
+  }
+
+  @override
+  String docStudioVariableGroupCount(int count) {
+    return '$count متغیر';
+  }
 }
 
 /// The translations for Persian, as used in Afghanistan (`fa_AF`).
@@ -113245,4 +113292,49 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get studioStyleShadowOpacity => 'Shadow opacity (%)';
+
+  @override
+  String get studioPaperTitle => 'Paper and print';
+
+  @override
+  String get studioPaperPrintView => 'Print view';
+
+  @override
+  String studioPaperPhysical(String width, String height) {
+    return 'Paper: $width × $height mm';
+  }
+
+  @override
+  String studioPaperArea(String width, String height) {
+    return 'Design area: $width × $height mm';
+  }
+
+  @override
+  String get studioPaperRollPaging =>
+      'Roll PDFs use 297 mm pages. The canvas shows the content continuously.';
+
+  @override
+  String studioPaperDimensionRange(String maximum) {
+    return 'Enter a size from 20 to $maximum mm.';
+  }
+
+  @override
+  String get studioPaperInvalidMargin => 'Enter a margin from 0 to 100 mm.';
+
+  @override
+  String get studioPaperNoArea => 'These margins leave no printable area.';
+
+  @override
+  String get studioPaperHtmlNote =>
+      'Paper size and margins are managed in Paper and print. Applying block HTML keeps those settings.';
+
+  @override
+  String studioPanelResize(String panel) {
+    return 'Resize $panel. Use the arrow keys to resize. Press Home or double-click to reset.';
+  }
+
+  @override
+  String docStudioVariableGroupCount(int count) {
+    return '$count متغیر';
+  }
 }

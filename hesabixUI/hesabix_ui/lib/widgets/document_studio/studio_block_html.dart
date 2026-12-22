@@ -190,6 +190,14 @@ StudioSnapshot readStudioBlockHtml(
   Never invalid() => invalidStudioCss('HTML');
   if (source.length > 1000000) invalid();
   final page = html.parse(source);
+  if (page
+      .querySelectorAll('style')
+      .any(
+        (style) =>
+            RegExp(r'@page\b', caseSensitive: false).hasMatch(style.text),
+      )) {
+    throw const FormatException('@page');
+  }
   final media = page.head!.children
       .where(
         (node) =>
@@ -483,6 +491,7 @@ StudioSnapshot readStudioBlockHtml(
   final result = StudioSnapshot(
     nodes,
     nodes.containsKey(previous.selection) ? previous.selection : null,
+    paper: previous.paper,
   );
   decodeStudioSnapshot(encodeStudioSnapshot(result));
   return result;

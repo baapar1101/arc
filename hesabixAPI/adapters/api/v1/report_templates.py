@@ -12,6 +12,7 @@ from adapters.db.models.report_template_status_event import ReportTemplateStatus
 from app.core.auth_dependency import get_current_user, AuthContext
 from app.core.permissions import require_business_access
 from app.core.responses import ApiError, success_response
+from app.services.document_studio_fields import studio_field_catalog
 from app.services.report_template_service import ReportTemplateService
 from app.services.report_template_scope_registry import (
 	catalog as scope_catalog,
@@ -809,6 +810,7 @@ async def report_template_schema(
 					"amount_without_tax": 950000,
 					"tax_total": 85500,
 					"payable_total": 1035500,
+					"final_payable_total": 1035500,
 				},
 				"lines": [
 					{
@@ -842,7 +844,7 @@ async def report_template_schema(
 				],
 				"buyer": {"name": "مشتری نمونه"},
 				"seller": {"name": "فروشنده نمونه"},
-				"payments": [{"method_name": "نقد", "amount": 500000}],
+				"payments": [{"method_name": "نقد", "amount": 500000, "methods": "نقد", "total_amount": 500000}],
 				"invoice_footer_note": "این یک پیش‌نمایش نمونه است.",
 				"show_invoice_verify_qr": False,
 				"show_line_discount_column": True,
@@ -1066,6 +1068,7 @@ async def report_template_schema(
 		]
 		data["sample_context"] = {**data["sample_context"], **sc}
 	meta = get_scope_meta(module_key, subtype)
+	data["studio_fields"] = studio_field_catalog(module_key, subtype)
 	data["scope"] = {
 		"module_key": module_key,
 		"subtype": subtype,

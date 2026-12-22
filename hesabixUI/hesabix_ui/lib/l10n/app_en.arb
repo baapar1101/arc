@@ -19695,5 +19695,58 @@
       }
     }
   },
-  "studioStyleShadowOpacity": "Shadow opacity (%)"
+  "studioStyleShadowOpacity": "Shadow opacity (%)",
+  "studioPaperTitle": "Paper and print",
+  "studioPaperPrintView": "Print view",
+  "studioPaperPhysical": "Paper: {width} × {height} mm",
+  "studioPaperArea": "Design area: {width} × {height} mm",
+  "studioPaperRollPaging": "Roll PDFs use 297 mm pages. The canvas shows the content continuously.",
+  "studioPaperDimensionRange": "Enter a size from 20 to {maximum} mm.",
+  "studioPaperInvalidMargin": "Enter a margin from 0 to 100 mm.",
+  "studioPaperNoArea": "These margins leave no printable area.",
+  "studioPaperHtmlNote": "Paper size and margins are managed in Paper and print. Applying block HTML keeps those settings.",
+  "studioPanelResize": "Resize {panel}. Use the arrow keys to resize. Press Home or double-click to reset.",
+  "@studioPaperPhysical": {
+    "placeholders": {
+      "width": {
+        "type": "String"
+      },
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "@studioPaperArea": {
+    "placeholders": {
+      "width": {
+        "type": "String"
+      },
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "@studioPaperDimensionRange": {
+    "placeholders": {
+      "maximum": {
+        "type": "String"
+      }
+    }
+  },
+  "@studioPanelResize": {
+    "placeholders": {
+      "panel": {
+        "type": "String"
+      }
+    }
+  },
+  "docStudioVariableGroupCount": "{count, plural, one{1 variable} other{{count} variables}}",
+  "@docStudioVariableGroupCount": {
+    "description": "Number of variables shown for a group in the document studio picker.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

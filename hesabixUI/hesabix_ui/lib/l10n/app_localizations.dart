@@ -100919,6 +100919,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shadow opacity (%)'**
   String get studioStyleShadowOpacity;
+
+  /// No description provided for @studioPaperTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper and print'**
+  String get studioPaperTitle;
+
+  /// No description provided for @studioPaperPrintView.
+  ///
+  /// In en, this message translates to:
+  /// **'Print view'**
+  String get studioPaperPrintView;
+
+  /// No description provided for @studioPaperPhysical.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper: {width} × {height} mm'**
+  String studioPaperPhysical(String width, String height);
+
+  /// No description provided for @studioPaperArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Design area: {width} × {height} mm'**
+  String studioPaperArea(String width, String height);
+
+  /// No description provided for @studioPaperRollPaging.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll PDFs use 297 mm pages. The canvas shows the content continuously.'**
+  String get studioPaperRollPaging;
+
+  /// No description provided for @studioPaperDimensionRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a size from 20 to {maximum} mm.'**
+  String studioPaperDimensionRange(String maximum);
+
+  /// No description provided for @studioPaperInvalidMargin.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a margin from 0 to 100 mm.'**
+  String get studioPaperInvalidMargin;
+
+  /// No description provided for @studioPaperNoArea.
+  ///
+  /// In en, this message translates to:
+  /// **'These margins leave no printable area.'**
+  String get studioPaperNoArea;
+
+  /// No description provided for @studioPaperHtmlNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper size and margins are managed in Paper and print. Applying block HTML keeps those settings.'**
+  String get studioPaperHtmlNote;
+
+  /// No description provided for @studioPanelResize.
+  ///
+  /// In en, this message translates to:
+  /// **'Resize {panel}. Use the arrow keys to resize. Press Home or double-click to reset.'**
+  String studioPanelResize(String panel);
+
+  /// Number of variables shown for a group in the document studio picker.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 variable} other{{count} variables}}'**
+  String docStudioVariableGroupCount(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -12,13 +12,16 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:html/dom.dart' as html_dom;
 import 'package:html/parser.dart' as html_parser;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/api_client.dart';
+import '../../constants/report_template_constants.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/pdf_output_service.dart';
 import '../../theme/tokens/typography.dart';
 import '../../utils/error_extractor.dart';
+import '../../utils/number_normalizer.dart' show toEnglishDigits;
 import '../../utils/web/web_utils.dart' as web_utils;
 import 'studio_catalog.dart';
 import 'studio_appearance.dart';
@@ -26,6 +29,7 @@ import 'studio_block_html.dart';
 import 'studio_document.dart';
 import 'studio_html_frame.dart';
 import 'studio_output.dart';
+import 'studio_paper.dart';
 import 'studio_paint_widget.dart';
 import 'studio_render_style.dart';
 import 'studio_snapshot_codec.dart';
@@ -38,10 +42,14 @@ part 'studio_canvas_appearance.dart';
 part 'studio_html_editor.dart';
 part 'studio_html_design.dart';
 part 'studio_persistence.dart';
+part 'studio_paper_controls.dart';
+part 'studio_workspace.dart';
 
 typedef _Json = Map<String, dynamic>;
 
 enum _PickMode { add, text, image, column }
+
+typedef _VariableGroup = (String?, String);
 
 enum _StudioMenu { copy, inside, before, after, style, duplicate, delete }
 
@@ -72,9 +80,15 @@ class _Pick {
 }
 
 class DocumentStudioPage extends StatefulWidget {
-  const DocumentStudioPage({super.key, required this.businessId, this.api});
+  const DocumentStudioPage({
+    super.key,
+    required this.businessId,
+    this.userId,
+    this.api,
+  });
 
   final int businessId;
+  final int? userId;
   final ApiClient? api;
 
   @override
@@ -85,6 +99,7 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
     with SingleTickerProviderStateMixin {
   late final _api = widget.api ?? ApiClient();
   final _drafts = <String, _StudioDraft>{};
+  final _openVariableGroups = <String, Set<_VariableGroup>>{};
   _StudioDraft _draft = _StudioDraft();
   StudioDocument get _document => _draft.document;
   final _search = TextEditingController();
@@ -115,6 +130,12 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
   bool _variables = false;
   bool _showTree = true;
   bool _showProperties = true;
+  bool _printView = false;
+  bool _preferStructure = false;
+  double _structureWidth = _defaultStructureWidth;
+  double _propertiesWidth = _defaultPropertiesWidth;
+  SharedPreferences? _workspacePreferences;
+  bool _workspaceChanged = false;
   bool _pdfBusy = false;
   bool _persistenceBusy = false;
   bool _persistenceLoading = false;
@@ -131,6 +152,7 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
     super.initState();
     _tabs = TabController(length: 2, vsync: this);
     _text.addListener(_captureSelection);
+    unawaited(_loadWorkspace());
     if (kIsWeb) {
       unawaited(_loadPreviewFonts());
       if (BrowserContextMenu.enabled) {
@@ -261,7 +283,13 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
     StudioKind.table => Icons.table_chart_outlined,
   };
 
-  String _field(String id) => switch (id) {
+  bool get _persianFields =>
+      Localizations.localeOf(context).languageCode == 'fa';
+
+  String _field(String id) =>
+      _catalog?.fields[id]?.title(_persianFields) ?? _legacyFieldLabel(id);
+
+  String _legacyFieldLabel(String id) => switch (id) {
     'invoice.code' => _t.docStudioInvoiceNumber,
     'buyer.name' => _t.docStudioBuyerName,
     'seller.name' => _t.docStudioSellerName,
@@ -272,7 +300,14 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
     _ => id,
   };
 
-  String _group(String name) => switch (name) {
+  String _group(String name) =>
+      _catalog?.insertableFields
+          .where((field) => field.group == name || field.collection == name)
+          .firstOrNull
+          ?.groupLabel(_persianFields) ??
+      _legacyGroupLabel(name);
+
+  String _legacyGroupLabel(String name) => switch (name) {
     'invoice' => _t.docStudioInvoice,
     'buyer' => _t.docStudioBuyer,
     'seller' => _t.docStudioSeller,
@@ -656,6 +691,7 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
 
   void _preview() {
     if (!_applyPendingBlockHtml()) return;
+    final paper = _design.paper;
     final html = studioPreviewTab(
       content: _draft.useHtml ? _sandboxedCustomHtml : _output(browser: true),
       title: _t.docStudioPreview,
@@ -664,6 +700,12 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
       mobile: _t.docStudioMobile,
       rtl: Directionality.of(context) == TextDirection.rtl,
       viewport: _viewport,
+      printContent: _draft.useHtml
+          ? null
+          : studioPrintPreview(_output(browser: false), paper, _browserFonts),
+      printLabel: _t.studioPaperPrintView,
+      paper: paper,
+      showPrint: _printView && !_draft.useHtml,
     );
     final url = web_utils.createObjectUrlFromBytes(
       utf8.encode(html),
@@ -675,13 +717,14 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
 
   Future<void> _download() async {
     if (!_applyPendingBlockHtml() || _draft.useHtml) return;
+    final paper = _design.paper;
     final body = {
       'engine': 'jinja2',
       'content_html': _output(browser: false),
-      'content_css': studioPdfFonts + _browserFonts + studioOutputCss,
-      'paper_size': 'A4',
-      'orientation': 'portrait',
-      'margins': {'top': 12, 'right': 12, 'bottom': 12, 'left': 12},
+      'content_css': studioPdfCss(paper, _browserFonts),
+      'paper_size': paper.pdfSize,
+      'orientation': paper.orientation,
+      'margins': paper.marginsJson,
       'context': {'is_fa': true},
     };
     setState(() => _pdfBusy = true);
@@ -707,7 +750,7 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
 
   void _suggest() {
     final catalog = _catalog!;
-    final textFields = catalog.fields.values.where(
+    final textFields = catalog.insertableFields.where(
       (field) => field.collection == null && !field.isImage,
     );
     final first = [
@@ -722,7 +765,7 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
       'code',
       'document_date',
     ].where(catalog.fields.containsKey).where((id) => id != first);
-    final image = catalog.fields.values
+    final image = catalog.insertableFields
         .where(
           (field) =>
               field.collection == null && catalog.image(field.id) != null,
@@ -772,14 +815,13 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
                 tooltip: _t.docStudioToggleStructure,
                 isSelected: _showTree,
                 icon: const Icon(Icons.account_tree_outlined),
-                onPressed: () => setState(() => _showTree = !_showTree),
+                onPressed: () => _togglePanel(structure: true),
               ),
               IconButton(
                 tooltip: _t.docStudioToggleProperties,
                 isSelected: _showProperties,
                 icon: const Icon(Icons.tune),
-                onPressed: () =>
-                    setState(() => _showProperties = !_showProperties),
+                onPressed: () => _togglePanel(structure: false),
               ),
               if (!custom) ...[
                 IconButton(
@@ -865,6 +907,18 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
                 ),
               ),
             _viewportPicker(),
+            if (!custom)
+              Semantics(
+                identifier: 'studio-paper-settings',
+                child: OutlinedButton.icon(
+                  key: const ValueKey('studio-paper-settings'),
+                  onPressed: _pick == null && !_persistenceBusy
+                      ? _editPaper
+                      : null,
+                  icon: const Icon(Icons.description_outlined),
+                  label: Text(_t.studioPaperTitle),
+                ),
+              ),
             if (!custom && _tabs.index == 0)
               IconButton(
                 tooltip: _t.docStudioSuggested,
@@ -903,20 +957,42 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
           for (final viewport in StudioViewport.values)
             Semantics(
               identifier: 'studio-viewport-${viewport.name}',
-              selected: viewport == _viewport,
+              selected: viewport == _viewport && !_printView,
               child: IconButton(
                 key: ValueKey('studio-viewport-${viewport.name}'),
-                isSelected: viewport == _viewport,
+                isSelected: viewport == _viewport && !_printView,
                 tooltip: _viewportLabel(viewport),
                 icon: Icon(_viewportIcon(viewport)),
                 style: IconButton.styleFrom(
-                  backgroundColor: viewport == _viewport
+                  backgroundColor: viewport == _viewport && !_printView
                       ? _studioSelected
                       : null,
                 ),
                 onPressed: _pick == null
                     ? () => setState(() {
                         _viewport = viewport;
+                        _printView = false;
+                        _hovered = null;
+                      })
+                    : null,
+              ),
+            ),
+          if (!_draft.useHtml)
+            Semantics(
+              identifier: 'studio-viewport-print',
+              selected: _printView,
+              child: IconButton(
+                key: const ValueKey('studio-viewport-print'),
+                tooltip: _t.studioPaperPrintView,
+                isSelected: _printView,
+                icon: const Icon(Icons.print_outlined),
+                style: IconButton.styleFrom(
+                  backgroundColor: _printView ? _studioSelected : null,
+                ),
+                onPressed: _pick == null
+                    ? () => _refresh(() {
+                        _viewport = StudioViewport.desktop;
+                        _printView = true;
                         _hovered = null;
                       })
                     : null,
@@ -1584,89 +1660,131 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
     identifier: 'studio-canvas',
     child: ColoredBox(
       color: const Color(0xffe9eef1),
-      child: SizedBox.expand(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final paperWidth = math.min(
-              _viewport.width,
-              constraints.maxWidth - 36,
-            );
-            final empty = _design.root.children.isEmpty;
-            return SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(18, 30, 18, 30),
-              child: Center(
-                child: SizedBox(
-                  key: const ValueKey('studio-paper'),
-                  width: paperWidth,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: _deselect,
-                    child: Material(
-                      color: Colors.white,
-                      elevation: 1,
-                      shadowColor: const Color(0xffa4b7c0),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(5),
-                        side: const BorderSide(color: _studioBorder),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final available = math.max(1.0, constraints.maxWidth - 36);
+          final paper = _design.paper;
+          final empty = _design.root.children.isEmpty;
+          final margins = paper.margins;
+          final width = _printView
+              ? paper.width * studioPixelsPerMm
+              : math.min(_viewport.width, available);
+          final padding = _printView
+              ? EdgeInsets.fromLTRB(
+                  margins.left * studioPixelsPerMm,
+                  margins.top * studioPixelsPerMm,
+                  margins.right * studioPixelsPerMm,
+                  margins.bottom * studioPixelsPerMm,
+                )
+              : _viewport == StudioViewport.mobile
+              ? const EdgeInsets.symmetric(horizontal: 18, vertical: 24)
+              : const EdgeInsets.symmetric(horizontal: 32, vertical: 30);
+          final sheet = SizedBox(
+            key: const ValueKey('studio-paper'),
+            width: width,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _deselect,
+              child: Material(
+                color: Colors.white,
+                elevation: 1,
+                shadowColor: const Color(0xffa4b7c0),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(_printView ? 0 : 5),
+                  side: const BorderSide(color: _studioBorder),
+                ),
+                child: Padding(
+                  padding: padding,
+                  child: DecoratedBox(
+                    position: DecorationPosition.foreground,
+                    decoration: BoxDecoration(
+                      border: _printView
+                          ? Border.all(color: const Color(0x66849daa))
+                          : null,
+                    ),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: _printView
+                            ? paper.contentHeight * studioPixelsPerMm
+                            : 460,
                       ),
-                      child: Padding(
-                        padding: _viewport == StudioViewport.mobile
-                            ? const EdgeInsets.symmetric(
-                                horizontal: 18,
-                                vertical: 24,
-                              )
-                            : const EdgeInsets.symmetric(
-                                horizontal: 32,
-                                vertical: 30,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (empty) ...[
+                            const SizedBox(height: 52),
+                            const Icon(
+                              Icons.description_outlined,
+                              color: _studioAccent,
+                              size: 30,
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              _t.docStudioEmptyCanvas,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: _studioInk,
                               ),
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(minHeight: 460),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              if (empty) ...[
-                                const SizedBox(height: 80),
-                                const Icon(
-                                  Icons.description_outlined,
-                                  color: _studioAccent,
-                                  size: 30,
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 7),
+                              child: Text(
+                                _t.docStudioEmptyHint,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: _studioMuted,
                                 ),
-                                const SizedBox(height: 12),
-                                Text(
-                                  _t.docStudioEmptyCanvas,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                    color: _studioInk,
-                                  ),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 7,
-                                  ),
-                                  child: Text(
-                                    _t.docStudioEmptyHint,
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: _studioMuted,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                              _children(_design.root),
-                            ],
-                          ),
-                        ),
+                              ),
+                            ),
+                          ],
+                          _children(_design.root),
+                        ],
                       ),
                     ),
                   ),
                 ),
               ),
-            );
-          },
-        ),
+            ),
+          );
+          return SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(18, 22, 18, 30),
+            child: Column(
+              children: [
+                if (_printView)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Semantics(
+                      identifier: 'studio-paper-canvas-size',
+                      child: Text(
+                        _t.studioPaperPhysical(
+                          studioMm(paper.width),
+                          studioMm(paper.height),
+                        ),
+                        style: const TextStyle(
+                          color: _studioMuted,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  ),
+                if (_printView)
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: available),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.topCenter,
+                      child: sheet,
+                    ),
+                  )
+                else
+                  sheet,
+              ],
+            ),
+          );
+        },
       ),
     ),
   );
@@ -1727,24 +1845,40 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
     String title,
     List<Widget> children, {
     required bool structure,
+    String? selection,
   }) => Material(
     color: const Color(0xfffbfcfd),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          height: 39,
+        Container(
+          color: const Color(0xfff0f5f6),
           child: Padding(
-            padding: const EdgeInsetsDirectional.only(start: 12, end: 3),
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 3, 4),
             child: Row(
               children: [
                 Expanded(
-                  child: Text(
-                    title,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: _studioInk,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: _studioInk,
+                        ),
+                      ),
+                      if (selection != null)
+                        Text(
+                          selection,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: _studioAccent,
+                            fontSize: 12,
+                          ),
+                        ),
+                    ],
                   ),
                 ),
                 IconButton(
@@ -1755,13 +1889,7 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
                     structure ? Icons.first_page : Icons.last_page,
                     textDirection: Directionality.of(context),
                   ),
-                  onPressed: () => setState(() {
-                    if (structure) {
-                      _showTree = false;
-                    } else {
-                      _showProperties = false;
-                    }
-                  }),
+                  onPressed: () => _togglePanel(structure: structure),
                 ),
               ],
             ),
@@ -1917,144 +2045,155 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
                       .map((id) => _weight(_design.nodes[id]!))
                       .reduce((a, b) => a + b))
               .round();
-    return _sidebar(_t.docStudioProperties, [
-      Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              _kind(style.layout),
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            Row(
-              children: [
-                IconButton(
-                  tooltip: _t.docStudioMoveUp,
-                  icon: const Icon(Icons.arrow_upward),
-                  onPressed: location.index == 0
-                      ? null
-                      : () => _move(node.id, (
-                          parent: location.parent,
-                          index: location.index - 1,
-                        )),
+    return _sidebar(
+      _t.docStudioProperties,
+      [
+        Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  IconButton(
+                    tooltip: _t.docStudioMoveUp,
+                    icon: const Icon(Icons.arrow_upward),
+                    onPressed: location.index == 0
+                        ? null
+                        : () => _move(node.id, (
+                            parent: location.parent,
+                            index: location.index - 1,
+                          )),
+                  ),
+                  IconButton(
+                    tooltip: _t.docStudioMoveDown,
+                    icon: const Icon(Icons.arrow_downward),
+                    onPressed: location.index == siblings.length - 1
+                        ? null
+                        : () => _move(node.id, (
+                            parent: location.parent,
+                            index: location.index + 2,
+                          )),
+                  ),
+                ],
+              ),
+              _studioSection('layout', [
+                _number(
+                  node,
+                  StudioProperty.width,
+                  _t.docStudioWidth,
+                  pair == null ? width : width.clamp(10, 90),
+                  10,
+                  pair == null ? 100 : 90,
                 ),
-                IconButton(
-                  tooltip: _t.docStudioMoveDown,
-                  icon: const Icon(Icons.arrow_downward),
-                  onPressed: location.index == siblings.length - 1
-                      ? null
-                      : () => _move(node.id, (
-                          parent: location.parent,
-                          index: location.index + 2,
-                        )),
-                ),
-              ],
-            ),
-            _number(
-              node,
-              StudioProperty.width,
-              _t.docStudioWidth,
-              pair == null ? width : width.clamp(10, 90),
-              10,
-              pair == null ? 100 : 90,
-            ),
-            if (node.kind.isContainer) ...[
-              _propertyHeading(node, StudioProperty.layout, _t.docStudioLayout),
-              Semantics(
-                identifier: 'studio-layout',
-                child: DropdownButton<StudioKind>(
-                  key: const ValueKey('studio-layout'),
+                if (node.kind.isContainer) ...[
+                  _propertyHeading(
+                    node,
+                    StudioProperty.layout,
+                    _t.docStudioLayout,
+                  ),
+                  Semantics(
+                    identifier: 'studio-layout',
+                    child: DropdownButton<StudioKind>(
+                      key: const ValueKey('studio-layout'),
+                      isExpanded: true,
+                      isDense: true,
+                      value: style.layout,
+                      items: [
+                        for (final kind in StudioKind.values.where(
+                          (kind) => kind.isContainer,
+                        ))
+                          DropdownMenuItem(
+                            value: kind,
+                            child: Text(_kind(kind)),
+                          ),
+                      ],
+                      onChanged: (kind) =>
+                          _setProperty(node.id, StudioProperty.layout, kind),
+                    ),
+                  ),
+                  _number(
+                    node,
+                    StudioProperty.gap,
+                    _t.docStudioGap,
+                    style.gap,
+                    0,
+                    40,
+                  ),
+                ],
+                Text(_t.docStudioAlignment),
+                DropdownButton<StudioAlignment>(
                   isExpanded: true,
                   isDense: true,
-                  value: style.layout,
+                  value: node.alignment,
                   items: [
-                    for (final kind in StudioKind.values.where(
-                      (kind) => kind.isContainer,
-                    ))
-                      DropdownMenuItem(value: kind, child: Text(_kind(kind))),
-                  ],
-                  onChanged: (kind) =>
-                      _setProperty(node.id, StudioProperty.layout, kind),
-                ),
-              ),
-              _number(
-                node,
-                StudioProperty.gap,
-                _t.docStudioGap,
-                style.gap,
-                0,
-                40,
-              ),
-            ],
-            Text(_t.docStudioAlignment),
-            DropdownButton<StudioAlignment>(
-              isExpanded: true,
-              isDense: true,
-              value: node.alignment,
-              items: [
-                DropdownMenuItem(
-                  value: StudioAlignment.start,
-                  child: Text(_t.docStudioStart),
-                ),
-                DropdownMenuItem(
-                  value: StudioAlignment.center,
-                  child: Text(_t.docStudioCenter),
-                ),
-                DropdownMenuItem(
-                  value: StudioAlignment.end,
-                  child: Text(_t.docStudioEnd),
-                ),
-              ],
-              onChanged: (alignment) =>
-                  update(node.copyWith(alignment: alignment)),
-            ),
-            if (node.kind == StudioKind.text) ...[
-              _number(
-                node,
-                StudioProperty.fontSize,
-                _t.docStudioFont,
-                style.fontSize,
-                10,
-                42,
-              ),
-            ],
-            if (node.kind == StudioKind.image)
-              OutlinedButton(
-                onPressed: () => _choose(_Pick(_PickMode.image, node: node.id)),
-                child: Text(_t.docStudioChooseImage),
-              ),
-            if (node.kind == StudioKind.table) ...[
-              if (node.collection.isNotEmpty)
-                ListTile(
-                  dense: true,
-                  title: Text(_t.docStudioCollection),
-                  subtitle: Text(_group(node.collection)),
-                ),
-              for (final id in node.columns)
-                Row(
-                  children: [
-                    Expanded(child: Text(_field(id))),
-                    IconButton(
-                      tooltip: _t.docStudioDelete,
-                      onPressed: () => update(
-                        node.copyWith(columns: [...node.columns]..remove(id)),
-                      ),
-                      icon: const Icon(Icons.close, size: 16),
+                    DropdownMenuItem(
+                      value: StudioAlignment.start,
+                      child: Text(_t.docStudioStart),
+                    ),
+                    DropdownMenuItem(
+                      value: StudioAlignment.center,
+                      child: Text(_t.docStudioCenter),
+                    ),
+                    DropdownMenuItem(
+                      value: StudioAlignment.end,
+                      child: Text(_t.docStudioEnd),
                     ),
                   ],
+                  onChanged: (alignment) =>
+                      update(node.copyWith(alignment: alignment)),
                 ),
-              OutlinedButton(
-                onPressed: () =>
-                    _choose(_Pick(_PickMode.column, node: node.id)),
-                child: Text(_t.docStudioAddColumn),
-              ),
+                if (node.kind == StudioKind.text) ...[
+                  _number(
+                    node,
+                    StudioProperty.fontSize,
+                    _t.docStudioFont,
+                    style.fontSize,
+                    10,
+                    42,
+                  ),
+                ],
+              ], open: true),
+              if (node.kind == StudioKind.image)
+                OutlinedButton(
+                  onPressed: () =>
+                      _choose(_Pick(_PickMode.image, node: node.id)),
+                  child: Text(_t.docStudioChooseImage),
+                ),
+              if (node.kind == StudioKind.table) ...[
+                if (node.collection.isNotEmpty)
+                  ListTile(
+                    dense: true,
+                    title: Text(_t.docStudioCollection),
+                    subtitle: Text(_group(node.collection)),
+                  ),
+                for (final id in node.columns)
+                  Row(
+                    children: [
+                      Expanded(child: Text(_field(id))),
+                      IconButton(
+                        tooltip: _t.docStudioDelete,
+                        onPressed: () => update(
+                          node.copyWith(columns: [...node.columns]..remove(id)),
+                        ),
+                        icon: const Icon(Icons.close, size: 16),
+                      ),
+                    ],
+                  ),
+                OutlinedButton(
+                  onPressed: () =>
+                      _choose(_Pick(_PickMode.column, node: node.id)),
+                  child: Text(_t.docStudioAddColumn),
+                ),
+              ],
+              ..._designControls(node),
             ],
-            ..._designControls(node),
-          ],
+          ),
         ),
-      ),
-    ], structure: false);
+      ],
+      structure: false,
+      selection: _kind(style.layout),
+    );
   }
 
   bool _fieldAllowed(StudioField field, _Pick pick) {
@@ -2066,22 +2205,97 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
       _PickMode.column =>
         field.collection != null &&
             !field.isImage &&
-            (node!.columns.isEmpty || node.collection == field.collection),
+            !node!.columns.contains(field.id) &&
+            (node.columns.isEmpty || node.collection == field.collection),
     };
+  }
+
+  Widget _variableGroupHeader({
+    required _VariableGroup group,
+    required String title,
+    required String? subtitle,
+    required int count,
+    required bool expanded,
+    required VoidCallback? toggle,
+  }) {
+    final (collection, name) = group;
+    final key =
+        'studio-variable-group-${collection == null ? 'root' : 'row-$collection'}-$name';
+    final theme = Theme.of(context);
+    final searchResult = toggle == null;
+    final countLabel = _t.docStudioVariableGroupCount(count);
+    return Semantics(
+      key: ValueKey(key),
+      identifier: key,
+      expanded: expanded,
+      button: searchResult ? null : true,
+      container: searchResult,
+      headingLevel: searchResult ? 3 : null,
+      excludeSemantics: searchResult,
+      label: searchResult ? [title, ?subtitle, countLabel].join(', ') : null,
+      onExpand: expanded ? null : toggle,
+      onCollapse: expanded ? toggle : null,
+      child: ListTile(
+        onTap: toggle,
+        dense: true,
+        tileColor: expanded
+            ? _studioSelected
+            : theme.colorScheme.surfaceContainerLow,
+        shape: const Border(bottom: BorderSide(color: _studioBorder)),
+        title: Text(title, style: theme.textTheme.labelLarge),
+        subtitle: subtitle == null ? null : Text(subtitle),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Semantics(
+              label: countLabel,
+              excludeSemantics: true,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: _studioBorder),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  child: Text(
+                    MaterialLocalizations.of(context).formatDecimal(count),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(expanded ? Icons.expand_less : Icons.expand_more),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _picker(_Pick pick) {
     final query = _search.text.trim().toLowerCase();
+    final searching = query.isNotEmpty;
     final list = <Widget>[];
     if (_variables) {
-      final groups = <(String?, String), List<StudioField>>{};
-      for (final field in _catalog!.fields.values) {
+      final scopeId = _scope!.id;
+      final open = _openVariableGroups[scopeId];
+      final groups = <_VariableGroup, List<StudioField>>{};
+      for (final field in _catalog!.insertableFields) {
         if (!_fieldAllowed(field, pick)) continue;
         final group = (field.collection, field.group);
-        if (!'${_field(field.id)} ${field.id} ${_group(field.group)}'
-            .toLowerCase()
-            .contains(query)) {
-          continue;
+        if (searching) {
+          final metadata = [
+            _field(field.id),
+            field.description(_persianFields),
+            field.id,
+            field.groupLabel(_persianFields) ?? _legacyGroupLabel(field.group),
+          ].whereType<String>();
+          if (!metadata.any((value) => value.toLowerCase().contains(query))) {
+            continue;
+          }
         }
         groups.putIfAbsent(group, () => []).add(field);
       }
@@ -2090,16 +2304,31 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
         final scope = collection == null
             ? _t.docStudioDocumentFields
             : _t.docStudioRowFields;
+        final expanded = searching || (open?.contains(entry.key) ?? false);
         list.add(
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
-            child: Text(
-              group.isEmpty ? scope : '$scope · ${_group(group)}',
-              style: Theme.of(context).textTheme.labelLarge,
-            ),
+          _variableGroupHeader(
+            group: entry.key,
+            title: group.isEmpty
+                ? scope
+                : entry.value.first.groupLabel(_persianFields) ??
+                      _legacyGroupLabel(group),
+            subtitle: collection != null && group.isNotEmpty ? scope : null,
+            count: entry.value.length,
+            expanded: expanded,
+            toggle: searching
+                ? null
+                : () => setState(() {
+                    final groups = _openVariableGroups.putIfAbsent(
+                      scopeId,
+                      () => {},
+                    );
+                    if (!groups.remove(entry.key)) groups.add(entry.key);
+                  }),
           ),
         );
+        if (!expanded) continue;
         for (final field in entry.value) {
+          final description = field.description(_persianFields);
           list.add(
             Semantics(
               identifier: 'studio-field-${field.id}',
@@ -2110,7 +2339,19 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
                   field.isImage ? Icons.image_outlined : Icons.data_object,
                 ),
                 title: Text(_field(field.id)),
-                subtitle: _field(field.id) == field.id ? null : Text(field.id),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (description != null) Text(description),
+                    Text(
+                      field.id,
+                      textDirection: TextDirection.ltr,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
                 onTap: () => _applyField(field),
               ),
             ),
@@ -2282,67 +2523,7 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
                 )
               : _tabs.index == 1
               ? _htmlEditor()
-              : Row(
-                  children: [
-                    if (_showTree)
-                      SizedBox(
-                        width: 174,
-                        child: ExcludeFocus(
-                          excluding: pick != null,
-                          child: IgnorePointer(
-                            ignoring: pick != null,
-                            child: _draft.useHtml
-                                ? _htmlStructure()
-                                : _sidebar(_t.docStudioStructure, [
-                                    if (_design.root.children.isEmpty)
-                                      Padding(
-                                        padding: const EdgeInsets.all(12),
-                                        child: Text(_t.docStudioEmptyStructure),
-                                      ),
-                                    ..._tree(StudioDocument.rootId, 0),
-                                  ], structure: true),
-                          ),
-                        ),
-                      ),
-                    if (_showTree)
-                      const VerticalDivider(width: 1, color: _studioBorder),
-                    Expanded(
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          ExcludeFocus(
-                            excluding: pick != null,
-                            child: ExcludeSemantics(
-                              excluding: pick != null,
-                              child: IgnorePointer(
-                                ignoring: pick != null,
-                                child: _draft.useHtml
-                                    ? _htmlCanvas()
-                                    : _canvas(),
-                              ),
-                            ),
-                          ),
-                          if (pick != null) _picker(pick),
-                        ],
-                      ),
-                    ),
-                    if (_showProperties)
-                      const VerticalDivider(width: 1, color: _studioBorder),
-                    if (_showProperties)
-                      SizedBox(
-                        width: 232,
-                        child: ExcludeFocus(
-                          excluding: pick != null,
-                          child: IgnorePointer(
-                            ignoring: pick != null,
-                            child: _draft.useHtml
-                                ? _htmlProperties()
-                                : _properties(),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
+              : _workspace(pick),
         ),
       ],
     );
@@ -2409,7 +2590,7 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
                 foregroundColor: Colors.white,
               ),
               body: LayoutBuilder(
-                builder: (context, size) => size.maxWidth < 850
+                builder: (context, size) => size.maxWidth < 520
                     ? Center(child: Text(_t.docStudioDesktopOnly))
                     : ExcludeFocus(
                         excluding: _persistenceBusy,
