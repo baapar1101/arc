@@ -40,6 +40,8 @@ String? logicalBusinessBackParent(String pathTail) {
   final explicit = _explicitParentByTail[tail];
   if (explicit != null) return explicit;
 
+  if (tail.startsWith('report-templates/')) return 'report-templates';
+
   final slash = tail.lastIndexOf('/');
   if (slash > 0) return tail.substring(0, slash);
 
@@ -412,7 +414,6 @@ const Set<String> _level1RelativePaths = {
   'distribution',
   'zohal/inquiries',
   'settings',
-  'report-templates',
   'price-lists',
 };
 
@@ -422,6 +423,7 @@ const Map<String, String> _explicitParentByTail = {
   'projects': 'settings',
   'document-monetization': 'settings',
   'notification-templates': 'settings',
+  'report-templates': 'settings',
   'repair-shop-settings': 'repair-shop',
   'repair-shop-technicians': 'repair-shop',
   'installments-report': 'reports',

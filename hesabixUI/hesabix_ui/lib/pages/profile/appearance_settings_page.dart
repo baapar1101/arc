@@ -100,7 +100,6 @@ class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
   ];
 
   static const List<String> _defaultOrderOther = [
-    'report-templates',
     'plugin-marketplace',
     'settings',
   ];

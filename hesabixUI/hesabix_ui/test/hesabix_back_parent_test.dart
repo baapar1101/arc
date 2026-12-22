@@ -38,6 +38,8 @@ void main() {
       expect(logicalBusinessBackParent('document-monetization'), 'settings');
       expect(logicalBusinessBackParent('notification-templates'), 'settings');
       expect(logicalBusinessBackParent('notification-templates/new'), 'notification-templates');
+      expect(logicalBusinessBackParent('report-templates'), 'settings');
+      expect(logicalBusinessBackParent('report-templates/studio/new'), 'report-templates');
       expect(logicalBusinessBackParent('installments-report'), 'reports');
     });
 

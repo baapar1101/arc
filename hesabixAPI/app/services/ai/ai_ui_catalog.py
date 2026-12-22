@@ -202,7 +202,6 @@ UI_LOCATIONS: Tuple[UiLocation, ...] = (
     _m("fixed-assets", "دارایی ثابت", "fixed-assets"),
     _m("telephony", "تلفن", "telephony"),
     _m("distribution", "پخش مویرگی", "distribution"),
-    _m("report-templates", "قالب گزارش", "report-templates"),
     _m("plugin-marketplace", "افزونه‌ها", "plugin-marketplace"),
     _m("settings", "تنظیمات", "settings", aliases=("پیکربندی", "settings")),
     UiLocation(
@@ -274,6 +273,15 @@ UI_LOCATIONS: Tuple[UiLocation, ...] = (
         path="settings/business",
         parent_id="menu.settings",
         aliases=("مشخصات کسب‌وکار", "تنظیمات کسب‌وکار"),
+        open_menu_id="menu.settings",
+    ),
+    UiLocation(
+        id="settings.report_templates",
+        kind="settings",
+        title_fa="قالب‌ها",
+        path="report-templates",
+        parent_id="menu.settings",
+        aliases=("قالب گزارش", "قالب چاپ", "قالب‌های چاپ"),
         open_menu_id="menu.settings",
     ),
     UiLocation(

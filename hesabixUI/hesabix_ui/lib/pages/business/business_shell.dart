@@ -228,6 +228,8 @@ class _BusinessShellState extends State<BusinessShell> {
         return t.installmentsReportTitle;
       case 'document-monetization':
         return t.documentMonetizationTitle;
+      case 'report-templates':
+        return t.templates;
       case 'repair-shop-technicians':
         return t.businessPanelTabRouteRepairTechnicians;
       case 'repair-shop-settings':
@@ -299,6 +301,9 @@ class _BusinessShellState extends State<BusinessShell> {
     }
     if (pathTailBase.startsWith('hscript')) {
       return t.reportsHscriptTitle;
+    }
+    if (pathTailBase.startsWith('report-templates')) {
+      return t.templates;
     }
     if (RegExp(r'^price-lists/\d+/items$').hasMatch(pathTailBase)) {
       return t.businessPanelTabRoutePriceListItems;
@@ -2406,14 +2411,6 @@ class _BusinessShellState extends State<BusinessShell> {
         type: _MenuItemType.separator,
       ),
       _MenuItem(
-        key: 'report-templates',
-        label: t.templates,
-        icon: Icons.picture_as_pdf,
-        selectedIcon: Icons.picture_as_pdf,
-        path: _bu('report-templates'),
-        type: _MenuItemType.simple,
-      ),
-      _MenuItem(
         key: 'plugin-marketplace',
         label: t.pluginMarketplace,
         icon: Icons.store,
@@ -2437,6 +2434,7 @@ class _BusinessShellState extends State<BusinessShell> {
     final menuItems = _applyMenuPreferences(_getFilteredMenuItems(allMenuItems));
 
     int selectedIndex = 0;
+    var selectedMatched = false;
     for (int i = 0; i < menuItems.length; i++) {
       final item = menuItems[i];
       if (item.type == _MenuItemType.separator) continue; // نادیده گرفتن آیتم جداکننده
@@ -2444,6 +2442,7 @@ class _BusinessShellState extends State<BusinessShell> {
       if (item.type == _MenuItemType.simple && item.path != null &&
           _businessMenuPathMatchesLocation(location, item.path!, widget.businessId)) {
         selectedIndex = i;
+        selectedMatched = true;
         break;
       } else if (item.type == _MenuItemType.expandable && item.children != null) {
         for (int j = 0; j < item.children!.length; j++) {
@@ -2451,10 +2450,22 @@ class _BusinessShellState extends State<BusinessShell> {
           if (child.path != null &&
               _businessMenuPathMatchesLocation(location, child.path!, widget.businessId)) {
             selectedIndex = i;
+            selectedMatched = true;
             _setExpandableMenuOpen(item, true);
             break;
           }
         }
+        if (selectedMatched) break;
+      }
+    }
+    if (!selectedMatched) {
+      final locTail = BusinessRoutePaths.stripBusinessPrefixAndTab(
+        location.split('?').first,
+        widget.businessId,
+      ).split('?').first;
+      if (locTail == 'report-templates' || locTail.startsWith('report-templates/')) {
+        final settingsIndex = menuItems.indexWhere((item) => item.key == 'settings');
+        if (settingsIndex >= 0) selectedIndex = settingsIndex;
       }
     }
 

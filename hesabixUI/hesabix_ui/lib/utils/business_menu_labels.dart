@@ -175,8 +175,6 @@ String businessMenuItemLabel(AppLocalizations t, String key) {
       return t.inquiries;
     case 'sep_others':
       return t.others;
-    case 'report-templates':
-      return t.templates;
     case 'plugin-marketplace':
       return t.pluginMarketplace;
     case 'settings':
