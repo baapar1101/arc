@@ -18766,7 +18766,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get basalamSettingsCurrencyIrrTitle =>
-      'Basalam sync requires IRR-only business currency';
+      'Basalam sync requires IRR as the default business currency';
 
   @override
   String get basalamSettingsCurrencyInvalidSecondaries =>
@@ -18774,7 +18774,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get basalamSettingsCurrencyFixHint =>
-      'Set business default to IRR and remove non-IRR secondary currencies; then pick Basalam rial vs toman to match their panel.';
+      'Set the business default currency to IRR. Secondary currencies such as AED are allowed. Then pick Basalam rial vs toman to match their panel.';
 
   @override
   String get basalamSettingsApiKey => 'Basalam API key';

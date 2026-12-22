@@ -18658,7 +18658,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get basalamSettingsCurrencyIrrTitle =>
-      'سینک باسلام فقط با ارز IRR در حساب‌یکس';
+      'سینک باسلام نیاز به ارز پیش‌فرض IRR دارد';
 
   @override
   String get basalamSettingsCurrencyInvalidSecondaries =>
@@ -18666,7 +18666,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get basalamSettingsCurrencyFixHint =>
-      'در تنظیمات کسب‌وکار ارز پیش‌فرض را IRR کنید و ارزهای جانبی غیر IRR را حذف کنید؛ سپس واحد ریال/تومان باسلام را مطابق پنل باسلام انتخاب کنید.';
+      'در تنظیمات کسب‌وکار ارز پیش‌فرض را IRR کنید؛ ارزهای جانبی مثل درهم مجازند. سپس واحد ریال/تومان باسلام را مطابق پنل باسلام انتخاب کنید.';
 
   @override
   String get basalamSettingsApiKey => 'API Key باسلام';
@@ -75267,14 +75267,14 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get basalamSettingsCurrencyIrrTitle =>
-      'سینک باسلام فقط با اسعار IRR در حساب‌یکس';
+      'سینک باسلام نیاز به اسعار پیش‌فرض IRR دارد';
 
   @override
   String get basalamSettingsCurrencyInvalidSecondaries => 'اسعار جانبی نامعتبر';
 
   @override
   String get basalamSettingsCurrencyFixHint =>
-      'در تنظیمات تجارت اسعار پیش‌فرض را IRR کنید و اسعار جانبی غیر IRR را حذف کنید؛ سپس واحد افغانی/افغانی باسلام را مطابق پنل باسلام انتخاب کنید.';
+      'در تنظیمات تجارت اسعار پیش‌فرض را IRR کنید؛ اسعار جانبی مثل درهم مجاز است. سپس واحد ریال/تومان باسلام را مطابق پنل باسلام انتخاب کنید.';
 
   @override
   String get basalamSettingsApiKey => 'API Key باسلام';

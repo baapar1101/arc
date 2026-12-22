@@ -25,7 +25,7 @@ from adapters.db.models.file_storage import FileStorage
 from adapters.db.models.document import Document
 from adapters.db.models.document_line import DocumentLine
 from adapters.db.models.crm_chat import CrmChatConversation, CrmChatMessage, CrmChatWidget
-from adapters.db.models.currency import BusinessCurrency, Currency
+from adapters.db.models.currency import Currency
 from adapters.db.models.person import Person
 from adapters.db.models.product import Product
 from adapters.db.models.marketplace import BusinessPlugin, MarketplacePlugin
@@ -423,10 +423,11 @@ def _internal_rial_amount_to_basalam_wire(value: Any, settings: Dict[str, Any]) 
 
 
 def _basalam_currency_validation(db: Session, business_id: int) -> Dict[str, Any]:
-    """اعتبارسنجی IRR-only؛ بدون پرتاب — برای UI و برای ساخت خطای اول در سینک."""
+    """اعتبارسنجی ارز پیش‌فرض IRR؛ ارزهای جانبی سینک باسلام را مسدود نمی‌کنند."""
     bid = int(business_id)
     issues: List[Dict[str, Any]] = []
     default_code: Optional[str] = None
+    # برای سازگاری پاسخ API نگه داشته می‌شود؛ ارز جانبی دیگر نامعتبر حساب نمی‌شود.
     invalid_secondary: List[str] = []
 
     biz = db.query(Business).filter(Business.id == bid).first()
@@ -470,25 +471,6 @@ def _basalam_currency_validation(db: Session, business_id: int) -> Dict[str, Any
             }
         )
 
-    secondary_codes = (
-        db.query(Currency.code)
-        .join(BusinessCurrency, BusinessCurrency.currency_id == Currency.id)
-        .filter(BusinessCurrency.business_id == bid)
-        .all()
-    )
-    invalid_secondary = sorted(
-        {str(c[0]).strip().upper() for c in secondary_codes if str(c[0]).strip().upper() != "IRR"}
-    )
-    if invalid_secondary:
-        issues.append(
-            {
-                "code": "BASALAM_REQUIRES_IRR_ONLY_CURRENCIES",
-                "message": "برای سینک با باسلام فقط ارز IRR باید در ارزهای فعال کسب‌وکار باشد؛ ارزهای جانبی غیرریالی را حذف کنید.",
-                "http_status": 409,
-                "details": {"invalid_currency_codes": invalid_secondary},
-            }
-        )
-
     return {
         "issues": issues,
         "default_currency_code": default_code,
@@ -522,7 +504,8 @@ def get_basalam_currency_readiness(db: Session, business_id: int) -> Dict[str, A
 
 def _ensure_business_irr_only_for_basalam(db: Session, business_id: int) -> None:
     """
-    سینک باسلام فقط با ارز ریال ایران در حساب‌یکس: پیش‌فرض IRR و عدم وجود ارز جانبی غیر IRR.
+    سینک باسلام با ارز ریال ایران: ارز پیش‌فرض کسب‌وکار باید IRR باشد.
+    ارزهای جانبی مثل AED مجازند؛ فاکتور و رسید باسلام همچنان با ارز پیش‌فرض IRR ثبت می‌شوند.
     """
     v = _basalam_currency_validation(db, business_id)
     issues = list(v.get("issues") or [])

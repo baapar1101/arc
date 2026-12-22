@@ -18692,7 +18692,7 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get basalamSettingsCurrencyIrrTitle =>
-      'سینک باسلام فقط سره ارز IRR په حساب‌یکس';
+      'د باسلام سینک تلواله ارز IRR ته اړتیا لري';
 
   @override
   String get basalamSettingsCurrencyInvalidSecondaries =>
@@ -18700,7 +18700,7 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get basalamSettingsCurrencyFixHint =>
-      'در تنظیمات سوداګرۍ ارز تلواله IRR کړئ او ارزونه جانبی غیر IRR ړنګول کړئ؛ بیا واحد ریال/تومان باسلام مطابق پنل باسلام ټاکل کړئ.';
+      'په تنظیماتو کې د سوداګرۍ تلواله ارز IRR کړئ؛ جانبي ارزونه لکه درهم اجازه لري. بیا د باسلام ریال/تومان واحد د باسلام له پینل سره سم وټاکئ.';
 
   @override
   String get basalamSettingsApiKey => 'د Basalam API کیلي';

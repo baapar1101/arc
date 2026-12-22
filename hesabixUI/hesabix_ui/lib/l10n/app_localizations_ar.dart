@@ -18605,7 +18605,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get basalamSettingsCurrencyIrrTitle =>
-      'مزامنة Basalam تتطلب عملة النشاط IRR فقط';
+      'مزامنة Basalam تتطلب أن تكون العملة الافتراضية IRR';
 
   @override
   String get basalamSettingsCurrencyInvalidSecondaries =>
@@ -18613,7 +18613,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get basalamSettingsCurrencyFixHint =>
-      'اجعل افتراضي النشاط IRR وأزل العملات الثانوية غير IRR؛ ثم اختر ريال أو تومان Basalam ليطابق لوحته.';
+      'اجعل العملة الافتراضية للنشاط IRR. العملات الثانوية مثل الدرهم مسموحة. ثم اختر ريال أو تومان Basalam ليطابق لوحته.';
 
   @override
   String get basalamSettingsApiKey => 'مفتاح API لـ Basalam';

@@ -34625,7 +34625,7 @@ abstract class AppLocalizations {
   /// No description provided for @basalamSettingsCurrencyIrrTitle.
   ///
   /// In en, this message translates to:
-  /// **'Basalam sync requires IRR-only business currency'**
+  /// **'Basalam sync requires IRR as the default business currency'**
   String get basalamSettingsCurrencyIrrTitle;
 
   /// No description provided for @basalamSettingsCurrencyInvalidSecondaries.
@@ -34637,7 +34637,7 @@ abstract class AppLocalizations {
   /// No description provided for @basalamSettingsCurrencyFixHint.
   ///
   /// In en, this message translates to:
-  /// **'Set business default to IRR and remove non-IRR secondary currencies; then pick Basalam rial vs toman to match their panel.'**
+  /// **'Set the business default currency to IRR. Secondary currencies such as AED are allowed. Then pick Basalam rial vs toman to match their panel.'**
   String get basalamSettingsCurrencyFixHint;
 
   /// No description provided for @basalamSettingsApiKey.
