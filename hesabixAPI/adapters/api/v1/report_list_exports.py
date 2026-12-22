@@ -74,6 +74,7 @@ def _parse_common_filters(body: Dict[str, Any], request: Request) -> Dict[str, A
         "limit": limit,
         "product_id": product_id,
         "warehouse_id": warehouse_id,
+        "calendar_type": resolve_calendar_type_for_request(request),
     }
 
 
@@ -147,6 +148,7 @@ def _fetch_monthly_sales(db, business_id, f):
         db, business_id,
         fiscal_year_id=f["fiscal_year_id"], currency_id=f["currency_id"],
         date_from=f["date_from"], date_to=f["date_to"], skip=0, take=10000,
+        calendar_type=f.get("calendar_type") or "gregorian",
     )
 
 
@@ -208,6 +210,18 @@ def export_list_report_handler(
     filters = _parse_common_filters(body, request)
     result = fetch_fn(db, business_id, filters)
     items = [format_datetime_fields(item, request) for item in (result.get("items") or [])]
+    if filename_prefix == "monthly_sales":
+        from app.core.date_input import format_calendar_month_key
+
+        locale_for_month = negotiate_locale(request.headers.get("Accept-Language"))
+        calendar_type = filters.get("calendar_type") or "gregorian"
+        for item in items:
+            if isinstance(item, dict) and item.get("month_key"):
+                item["month_key"] = format_calendar_month_key(
+                    item.get("month_key"),
+                    calendar_type,
+                    locale=locale_for_month,
+                )
     summary_raw = result.get("summary") or {}
     summary = {str(k): v for k, v in summary_raw.items() if isinstance(v, (int, float, str))}
 

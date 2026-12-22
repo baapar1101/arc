@@ -1323,6 +1323,7 @@ async def monthly_sales_report_endpoint(
         date_to=date_to,
         skip=skip,
         take=take,
+        calendar_type=resolve_calendar_type_for_request(request),
     )
     
     items = result.get('items', [])

@@ -660,7 +660,11 @@ def _sales_trend(args, context):
     for row in rows:
         d = date.fromisoformat(str(row.period))
         if period == "month":
-            key = d.strftime("%Y-%m")
+            from app.core.date_input import calendar_month_key
+
+            user = context.get("user_context")
+            calendar_type = user.get_calendar_type() if user is not None and hasattr(user, "get_calendar_type") else "jalali"
+            key = calendar_month_key(d, calendar_type)
         elif period == "week":
             iso = d.isocalendar()
             key = f"{iso.year}-W{iso.week:02d}"

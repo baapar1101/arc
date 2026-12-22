@@ -1756,16 +1756,11 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       // key may be iso day, week key (yyyy-ww), or month key (yyyy-mm)
       try {
         if (_salesChartGroup == 'month') {
-          final parts = key.split('-');
-          final year = int.parse(parts[0]);
-          final month = int.parse(parts[1]);
-          if (widget.calendarController?.isJalali == true) {
-            // convert first day of that month to jalali month label
-            final d = DateTime(year, month, 1);
-            final j = Jalali.fromDateTime(d);
-            return _jalaliMonthName(context, j.month);
-          }
-          return _gregorianMonthName(context, month);
+          return HesabixDateUtils.formatCalendarMonthKey(
+            key,
+            widget.calendarController?.isJalali == true,
+            includeYear: false,
+          );
         } else if (_salesChartGroup == 'week') {
           // key format: yyyy-ww; show 'Wxx'
           final ww = key.split('-').last;

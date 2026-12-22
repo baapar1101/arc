@@ -12154,6 +12154,7 @@ def get_monthly_sales_report(
     date_to: Optional[str] = None,
     skip: int = 0,
     take: int = 50,
+    calendar_type: Optional[str] = "gregorian",
 ) -> Dict[str, Any]:
     """
     گزارش فروش ماهانه
@@ -12242,7 +12243,9 @@ def get_monthly_sales_report(
     base_currency_by_business: Dict[int, Optional[int]] = {}
     amounts_in_base = currency_id is None
     
-    # گروه‌بندی بر اساس ماه
+    from app.core.date_input import calendar_month_parts
+
+    # گروه‌بندی بر اساس ماه تقویم نمایش
     monthly_stats: Dict[str, Dict[str, Any]] = defaultdict(lambda: {
         'year': None,
         'month': None,
@@ -12252,21 +12255,24 @@ def get_monthly_sales_report(
         'total_discount': Decimal(0),
         'total_tax': Decimal(0),
         'total_net': Decimal(0),
+        'date': None,
     })
     
     for doc in sales_documents:
         doc_date = doc.document_date
         if not doc_date:
             continue
-        
-        # کلید ماه: YYYY-MM
-        month_key = f"{doc_date.year:04d}-{doc_date.month:02d}"
+        if isinstance(doc_date, datetime):
+            doc_date = doc_date.date()
+
+        year, month, month_key, first_day_of_month = calendar_month_parts(doc_date, calendar_type)
         extra_info = doc.extra_info or {}
         totals = extra_info.get('totals') or {}
         
-        monthly_stats[month_key]['year'] = doc_date.year
-        monthly_stats[month_key]['month'] = doc_date.month
+        monthly_stats[month_key]['year'] = year
+        monthly_stats[month_key]['month'] = month
         monthly_stats[month_key]['month_key'] = month_key
+        monthly_stats[month_key]['date'] = first_day_of_month
         monthly_stats[month_key]['invoice_count'] += 1
         monthly_stats[month_key]['total_gross'] += _invoice_amount_for_aggregate(
             db, doc, totals.get('gross', 0), currency_id=currency_id,
@@ -12289,12 +12295,7 @@ def get_monthly_sales_report(
     items = []
     for month_key in sorted(monthly_stats.keys(), reverse=True):
         stats = monthly_stats[month_key]
-        # ساخت تاریخ اول ماه برای نمایش
-        try:
-            from datetime import date as date_class
-            first_day_of_month = date_class(stats['year'], stats['month'], 1)
-        except Exception:
-            first_day_of_month = None
+        first_day_of_month = stats.get('date')
         
         items.append({
             'year': stats['year'],
@@ -12341,6 +12342,7 @@ def get_monthly_sales_report(
         'meta': {
             'currency_id': currency_id,
             'amounts_in_base': amounts_in_base,
+            'calendar_type': calendar_type or "gregorian",
         },
     }
 

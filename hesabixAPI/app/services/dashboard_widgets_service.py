@@ -1215,8 +1215,9 @@ def _resolve_sales_bar_chart(db: Session, business_id: int, filters: Dict[str, A
         end_date = today
         start_date = today - timedelta(days=6)
     elif rng == "month":
-        end_date = today
-        start_date = today.replace(day=1)
+        calendar_type = str(filters.get("calendar_type", "gregorian")).lower()
+        start_date, month_end = _get_month_range_by_calendar(calendar_type)
+        end_date = today if today <= month_end else month_end
     elif rng == "fiscal":
         fs, fe = _fiscal_year_dates_or_none(db, business_id, fy_id)
         if fs is not None and fe is not None:
@@ -1274,7 +1275,9 @@ def _resolve_sales_bar_chart(db: Session, business_id: int, filters: Dict[str, A
         )
         net = float(net_base)
         if group == "month":
-            key = f"{doc_date.year:04d}-{doc_date.month:02d}"
+            from app.core.date_input import calendar_month_key
+
+            key = calendar_month_key(doc_date, filters.get("calendar_type", "gregorian"))
         elif group == "week":
             # ISO week number
             key = f"{doc_date.isocalendar()[0]:04d}-{doc_date.isocalendar()[1]:02d}"

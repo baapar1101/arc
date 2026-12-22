@@ -271,7 +271,12 @@ def execute_ai_report(
     if rt == "monthly_sales":
         from app.services.invoice_service import get_monthly_sales_report
 
-        return get_monthly_sales_report(db, business_id, **kw)
+        calendar_type = args.get("calendar_type")
+        if not calendar_type and user_context is not None:
+            calendar_type = user_context.get_calendar_type()
+        return get_monthly_sales_report(
+            db, business_id, calendar_type=calendar_type or "gregorian", **kw
+        )
 
     if rt == "top_customers":
         from app.services.invoice_service import get_top_customers_report

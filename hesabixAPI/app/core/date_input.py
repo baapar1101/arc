@@ -126,3 +126,94 @@ def gregorian_month_range(year: int, month: int) -> Tuple[date, date]:
     else:
         end = date(year, month + 1, 1) - timedelta(days=1)
     return start, end
+
+
+def normalize_calendar_type(calendar_type: Optional[str]) -> CalendarType:
+    value = str(calendar_type or "").strip().lower()
+    if value in {"jalali", "persian", "shamsi"}:
+        return "jalali"
+    return "gregorian"
+
+
+def calendar_month_key(value: date, calendar_type: Optional[str] = "gregorian") -> str:
+    """کلید ماه YYYY-MM بر اساس تقویم نمایش."""
+    if normalize_calendar_type(calendar_type) == "jalali":
+        jalali = jdatetime.date.fromgregorian(date=value)
+        return f"{jalali.year:04d}-{jalali.month:02d}"
+    return f"{value.year:04d}-{value.month:02d}"
+
+
+def calendar_month_parts(
+    value: date,
+    calendar_type: Optional[str] = "gregorian",
+) -> Tuple[int, int, str, date]:
+    """سال، ماه، کلید ماه، و تاریخ میلادی اولین روز همان ماه تقویمی."""
+    key = calendar_month_key(value, calendar_type)
+    year_s, month_s = key.split("-")
+    year, month = int(year_s), int(month_s)
+    if normalize_calendar_type(calendar_type) == "jalali":
+        start, _end = jalali_month_range(year, month)
+    else:
+        start, _end = gregorian_month_range(year, month)
+    return year, month, key, start
+
+
+_JALALI_MONTH_NAMES_FA = (
+    "فروردین",
+    "اردیبهشت",
+    "خرداد",
+    "تیر",
+    "مرداد",
+    "شهریور",
+    "مهر",
+    "آبان",
+    "آذر",
+    "دی",
+    "بهمن",
+    "اسفند",
+)
+_GREGORIAN_MONTH_NAMES_EN = (
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+)
+
+
+def format_calendar_month_key(
+    month_key: Optional[str],
+    calendar_type: Optional[str] = "gregorian",
+    *,
+    locale: str = "fa",
+) -> str:
+    """نمایش کلید ماه برای خروجی گزارش."""
+    raw = str(month_key or "").strip()
+    parts = raw.split("-")
+    if len(parts) < 2:
+        return raw
+    try:
+        year = int(parts[0])
+        month = int(parts[1])
+    except (TypeError, ValueError):
+        return raw
+    if month < 1 or month > 12:
+        return raw
+    cal = normalize_calendar_type(calendar_type)
+    if cal == "jalali" and year >= 1700:
+        start = date(year, month, 1)
+        year, month, _key, _start = calendar_month_parts(start, "jalali")
+        cal = "jalali"
+    if cal == "jalali":
+        name = _JALALI_MONTH_NAMES_FA[month - 1] if locale == "fa" else raw
+        return f"{name} {year}" if locale == "fa" else f"{year:04d}-{month:02d}"
+    if locale == "fa":
+        return f"{year:04d}-{month:02d}"
+    return f"{_GREGORIAN_MONTH_NAMES_EN[month - 1]} {year}"

@@ -590,10 +590,17 @@ async def get_sales_trend_report(
         rows = q.all()
         raw_data = [{"period": str(r.period), "count": r.count, "amount": float(r.amount or 0)} for r in rows]
         if period == "month":
+            from datetime import date as date_cls
+            from app.core.date_input import calendar_month_key
+
+            calendar_type = ctx.get_calendar_type()
             by_month: Dict[str, Any] = {}
             for r in raw_data:
                 p = r["period"]
-                month_key = p[:7] if len(p) >= 7 else p
+                try:
+                    month_key = calendar_month_key(date_cls.fromisoformat(str(p)[:10]), calendar_type)
+                except Exception:
+                    month_key = p[:7] if len(p) >= 7 else p
                 if month_key not in by_month:
                     by_month[month_key] = {"period": month_key, "count": 0, "amount": 0}
                 by_month[month_key]["count"] += r["count"]

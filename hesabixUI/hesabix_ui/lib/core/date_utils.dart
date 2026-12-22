@@ -288,6 +288,55 @@ class HesabixDateUtils {
     return true;
   }
 
+  /// Format a YYYY-MM month key for the active calendar.
+  ///
+  /// Jalali keys use years below 1700. Older Gregorian keys are converted from
+  /// the first day of that Gregorian month so labels stay on the Shamsi calendar.
+  static String formatCalendarMonthKey(
+    String? monthKey,
+    bool isJalali, {
+    bool includeYear = true,
+    AppLocalizations? l10n,
+  }) {
+    final raw = (monthKey ?? '').trim();
+    if (raw.isEmpty) return '';
+    final parts = raw.split('-');
+    if (parts.length < 2) return raw;
+    final year = int.tryParse(parts[0]);
+    final month = int.tryParse(parts[1]);
+    if (year == null || month == null || month < 1 || month > 12) return raw;
+
+    final t = l10n ?? lookupAppLocalizations(PlatformDispatcher.instance.locale);
+    if (isJalali) {
+      var displayYear = year;
+      var displayMonth = month;
+      if (year >= 1700) {
+        final jalali = Jalali.fromDateTime(DateTime(year, month, 1));
+        displayYear = jalali.year;
+        displayMonth = jalali.month;
+      }
+      final name = _jalaliMonthName(t, displayMonth);
+      return includeYear ? '$name $displayYear' : name;
+    }
+
+    const gregorianMonthNames = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+    final name = gregorianMonthNames[month - 1];
+    return includeYear ? '$name $year' : name;
+  }
+
   static String _jalaliMonthName(AppLocalizations t, int month) {
     final monthNames = [
       t.dashLeftFarvardin,

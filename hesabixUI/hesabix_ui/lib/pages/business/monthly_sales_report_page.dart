@@ -109,65 +109,10 @@ class _MonthlySalesReportPageState extends State<MonthlySalesReportPage> {
 
   String _formatMonth(dynamic value) {
     if (value == null) return '';
-    final monthKey = value.toString();
-    if (monthKey.length == 7 && monthKey.contains('-')) {
-      // Format: YYYY-MM
-      final parts = monthKey.split('-');
-      if (parts.length == 2) {
-        final year = parts[0];
-        final month = parts[1];
-        // Display month name based on calendar
-        if (widget.calendarController.isJalali) {
-          // Persian month names
-          final monthNames = [
-            '',
-            appL10n().dashLeftFarvardin,
-            appL10n().dashLeftOrdibehesht,
-            appL10n().dashLeftKhordad,
-            appL10n().dashLeftTir,
-            appL10n().dashLeftMordad,
-            appL10n().dashLeftShahrivar,
-            appL10n().dashLeftMehr,
-            appL10n().dashLeftAban,
-            appL10n().dashLeftAzar,
-            appL10n().dashLeftDey,
-            appL10n().dashLeftBahman,
-            appL10n().dashLeftEsfand,
-          ];
-          try {
-            final monthNum = int.parse(month);
-            if (monthNum >= 1 && monthNum <= 12) {
-              return '${monthNames[monthNum]} $year';
-            }
-          } catch (_) {}
-        } else {
-          // Gregorian month names
-          final monthNames = [
-            '',
-            'January',
-            'February',
-            'March',
-            'April',
-            'May',
-            'June',
-            'July',
-            'August',
-            'September',
-            'October',
-            'November',
-            'December',
-          ];
-          try {
-            final monthNum = int.parse(month);
-            if (monthNum >= 1 && monthNum <= 12) {
-              return '${monthNames[monthNum]} $year';
-            }
-          } catch (_) {}
-        }
-        return '$year/$month';
-      }
-    }
-    return monthKey;
+    return HesabixDateUtils.formatCalendarMonthKey(
+      value.toString(),
+      widget.calendarController.isJalali,
+    );
   }
 
   DataTableConfig<Map<String, dynamic>> _buildTableConfig(AppLocalizations t) {
