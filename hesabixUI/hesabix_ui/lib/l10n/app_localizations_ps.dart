@@ -49306,6 +49306,10 @@ class AppLocalizationsPs extends AppLocalizations {
       'هیچ توکییی لپاره دا فاکتور ثبت نشوی دی';
 
   @override
+  String get whDocsInvoiceHasNoTrackableInventory =>
+      'د دې فاکتور توکي د موجودۍ کنټرول نه لري. د ګودام حوالې لپاره د توکي په تعریف کې د موجودۍ کنټرول فعال کړئ او بیا حواله ثبت کړئ.';
+
+  @override
   String get whDocsAllItemsOnThisInvoiceHave =>
       'ټول اقلام دا فاکتور قبلاً حواله شوي دي';
 
@@ -54827,6 +54831,10 @@ class AppLocalizationsPs extends AppLocalizations {
   @override
   String get bizShellNoInvoiceItems =>
       'د دې فاکتور لپاره هیڅ توکی ثبت شوی نه دی';
+
+  @override
+  String get bizShellInvoiceHasNoTrackableInventory =>
+      'د دې فاکتور توکي د موجودۍ کنټرول نه لري. د ګودام حوالې لپاره د توکي په تعریف کې د موجودۍ کنټرول فعال کړئ او بیا حواله ثبت کړئ.';
 
   @override
   String get bizShellInvoiceAlreadyTransferred =>

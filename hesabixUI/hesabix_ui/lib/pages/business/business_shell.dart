@@ -3724,20 +3724,28 @@ class _BusinessShellState extends State<BusinessShell> {
       
       final invoiceItem = Map<String, dynamic>.from(invoiceData['item'] ?? const {});
       final quantities = InvoiceLineQuantitiesIndex.fromApiResponse(quantitiesData);
-      final initialLines = extractWarehouseLinesFromInvoice(
+      final extractedLines = extractWarehouseLinesFromInvoice(
         invoiceItem,
         wizardResult.docType ?? 'issue',
         quantities: quantities,
       );
       
-      if (initialLines.isEmpty) {
+      if (extractedLines.isEmpty) {
         SnackBarHelper.showInfo(
           context,
           message: appL10n().bizShellNoInvoiceItems,
         );
         return;
       }
-      if (!quantities.hasAnyRemaining) {
+      final initialLines = trackableWarehouseInvoiceLines(extractedLines);
+      if (initialLines.isEmpty) {
+        SnackBarHelper.showInfo(
+          context,
+          message: appL10n().bizShellInvoiceHasNoTrackableInventory,
+        );
+        return;
+      }
+      if (!warehouseInvoiceLinesHaveRemaining(initialLines)) {
         SnackBarHelper.showInfo(
           context,
           message: appL10n().bizShellInvoiceAlreadyTransferred,

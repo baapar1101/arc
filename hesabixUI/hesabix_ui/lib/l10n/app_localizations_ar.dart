@@ -49086,6 +49086,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get whDocsThisInvoiceHasNoProducts => 'لا توجد منتجات في هذه الفاتورة';
 
   @override
+  String get whDocsInvoiceHasNoTrackableInventory =>
+      'منتجات هذه الفاتورة لا تتتبع المخزون. فعّل تتبع المخزون في تعريف المنتج ثم أصدر إذن المستودع مرة أخرى.';
+
+  @override
   String get whDocsAllItemsOnThisInvoiceHave =>
       'أُصدرت أذون المستودع لجميع أصناف هذه الفاتورة مسبقًا';
 
@@ -54578,6 +54582,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bizShellNoInvoiceItems => 'لا توجد منتجات مسجّلة في هذه الفاتورة';
+
+  @override
+  String get bizShellInvoiceHasNoTrackableInventory =>
+      'منتجات هذه الفاتورة لا تتتبع المخزون. فعّل تتبع المخزون في تعريف المنتج ثم أصدر إذن المستودع مرة أخرى.';
 
   @override
   String get bizShellInvoiceAlreadyTransferred =>

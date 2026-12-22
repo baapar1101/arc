@@ -4356,6 +4356,9 @@ msgstr "No Plan Available"
 msgid "NO_POSITIVE_LINES"
 msgstr "No Positive Lines"
 
+msgid "NO_TRACKABLE_INVENTORY_LINES"
+msgstr "Products on this invoice do not track inventory. Enable inventory tracking on the product before issuing a warehouse note."
+
 msgid "NO_SMS_RECIPIENT"
 msgstr "No Sms Recipient"
 

@@ -49538,6 +49538,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get whDocsThisInvoiceHasNoProducts => 'This invoice has no products';
 
   @override
+  String get whDocsInvoiceHasNoTrackableInventory =>
+      'Products on this invoice do not track inventory. Enable inventory tracking on the product, then issue the warehouse note again.';
+
+  @override
   String get whDocsAllItemsOnThisInvoiceHave =>
       'All items on this invoice have already been issued';
 
@@ -55095,6 +55099,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get bizShellNoInvoiceItems =>
       'No products are recorded on this invoice';
+
+  @override
+  String get bizShellInvoiceHasNoTrackableInventory =>
+      'Products on this invoice do not track inventory. Enable inventory tracking on the product, then issue the warehouse note again.';
 
   @override
   String get bizShellInvoiceAlreadyTransferred =>

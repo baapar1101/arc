@@ -13,7 +13,7 @@ from adapters.db.models.invoice_item_line import InvoiceItemLine
 from adapters.db.models.marketplace import BusinessPlugin, MarketplacePlugin
 from app.core import cache
 from app.core.responses import ApiError
-from app.services.invoice_service import create_invoice, update_invoice
+from app.services.invoice_service import create_invoice, invoice_document_to_dict, update_invoice
 from app.services.warehouse_service import create_from_invoice, post_warehouse_document
 
 DAY = date(2026, 11, 26)
@@ -109,6 +109,7 @@ def sessions(monkeypatch):
                         id=1, business_id=1, title="FY", start_date=DAY, end_date=DAY, is_last=True
                     ),
                     models.Product(id=1, business_id=1, code="P", name="P", track_inventory=True),
+                    models.Product(id=2, business_id=1, code="U", name="Untracked", track_inventory=False),
                     models.Person(
                         id=1, business_id=1, alias_name="Counterparty", person_types="[]"
                     ),
@@ -286,3 +287,122 @@ def test_post_rejects_legacy_draft_and_keeps_it_draft(sessions, header):
     with sessions() as db:
         assert db.get(models.WarehouseDocument, 1).status == "draft"
         assert db.scalars(select(models.DocumentLine.id)).all() == []
+
+
+def _untracked_payload():
+    return {
+        "invoice_type": "invoice_purchase",
+        "currency_id": 1,
+        "document_date": DAY.isoformat(),
+        "extra_info": {"person_id": 1, "post_inventory": False, "warehouse_id": 1},
+        "lines": [
+            {
+                "product_id": 2,
+                "quantity": 5,
+                "extra_info": {"warehouse_id": 1, "unit_price": 211},
+            }
+        ],
+    }
+
+
+def test_invoice_payload_exposes_product_track_inventory(sessions):
+    with sessions.begin() as db:
+        invoice_id = create_invoice(db, 1, 1, _untracked_payload(), commit=False)["data"]["id"]
+        invoice = db.get(models.Document, invoice_id)
+        payload = invoice_document_to_dict(db, invoice)
+        assert payload["product_lines"][0]["track_inventory"] is False
+        assert payload["product_lines"][0]["quantity"] == 5
+
+
+def test_create_from_invoice_rejects_untracked_products_with_clear_error(sessions):
+    with sessions.begin() as db:
+        invoice_id = create_invoice(db, 1, 1, _untracked_payload(), commit=False)["data"]["id"]
+
+    with sessions() as db:
+        item_id = db.scalars(select(InvoiceItemLine.id)).one()
+        invoice = db.get(models.Document, invoice_id)
+        with pytest.raises(ApiError) as error:
+            create_from_invoice(
+                db,
+                1,
+                invoice,
+                [
+                    {
+                        "invoice_item_line_id": item_id,
+                        "product_id": 2,
+                        "quantity": 5,
+                        "warehouse_id": 1,
+                    }
+                ],
+                "receipt",
+                1,
+            )
+        assert (error.value.code, error.value.status_code) == (
+            "NO_TRACKABLE_INVENTORY_LINES",
+            400,
+        )
+        db.rollback()
+
+    with sessions() as db:
+        assert db.scalars(select(models.WarehouseDocument.id)).all() == []
+        assert db.scalars(select(models.WarehouseDocumentLine.id)).all() == []
+
+
+def test_create_from_invoice_keeps_tracked_lines_when_invoice_also_has_untracked_products(
+    sessions,
+):
+    payload = {
+        "invoice_type": "invoice_purchase",
+        "currency_id": 1,
+        "document_date": DAY.isoformat(),
+        "extra_info": {"person_id": 1, "post_inventory": False, "warehouse_id": 1},
+        "lines": [
+            {
+                "product_id": 1,
+                "quantity": 1,
+                "extra_info": {"warehouse_id": 1, "unit_price": 211},
+            },
+            {
+                "product_id": 2,
+                "quantity": 5,
+                "extra_info": {"warehouse_id": 1, "unit_price": 211},
+            },
+        ],
+    }
+    with sessions.begin() as db:
+        invoice_id = create_invoice(db, 1, 1, payload, commit=False)["data"]["id"]
+
+    with sessions.begin() as db:
+        invoice = db.get(models.Document, invoice_id)
+        items = {
+            int(row.product_id): int(row.id)
+            for row in db.scalars(select(InvoiceItemLine)).all()
+        }
+        draft = create_from_invoice(
+            db,
+            1,
+            invoice,
+            [
+                {
+                    "invoice_item_line_id": items[1],
+                    "product_id": 1,
+                    "quantity": 1,
+                    "warehouse_id": 1,
+                },
+                {
+                    "invoice_item_line_id": items[2],
+                    "product_id": 2,
+                    "quantity": 5,
+                    "warehouse_id": 1,
+                },
+            ],
+            "receipt",
+            1,
+        )
+        draft_id = draft.id
+
+    with sessions() as db:
+        lines = db.scalars(select(models.WarehouseDocumentLine)).all()
+        assert [(line.warehouse_document_id, line.product_id, line.quantity) for line in lines] == [
+            (draft_id, 1, Decimal(1))
+        ]

@@ -10765,6 +10765,7 @@ def invoice_document_to_dict(
             "product_secondary_unit": getattr(product, "secondary_unit", None) if product else None,
             "product_tax_code": getattr(product, "tax_code", None) if product else None,
             "product_tax_unit_id": getattr(product, "tax_unit_id", None) if product else None,
+            "track_inventory": bool(getattr(product, "track_inventory", False)) if product else False,
             "quantity": float(it.quantity) if it.quantity else None,
             "description": it.description,
             "extra_info": line_extra,

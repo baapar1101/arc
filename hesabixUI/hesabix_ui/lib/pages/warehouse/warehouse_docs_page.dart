@@ -160,18 +160,25 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
       if (!mounted) return;
       final invoiceItem = Map<String, dynamic>.from(invoiceData['item'] ?? const {});
       final quantities = InvoiceLineQuantitiesIndex.fromApiResponse(quantitiesData);
-      final initialLines = extractWarehouseLinesFromInvoice(
+      final extractedLines = extractWarehouseLinesFromInvoice(
         invoiceItem,
         wizardResult.docType ?? 'issue',
         quantities: quantities,
       );
-      if (initialLines.isEmpty) {
+      if (extractedLines.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(appL10n().whDocsThisInvoiceHasNoProducts)),
         );
         return;
       }
-      if (!quantities.hasAnyRemaining) {
+      final initialLines = trackableWarehouseInvoiceLines(extractedLines);
+      if (initialLines.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(appL10n().whDocsInvoiceHasNoTrackableInventory)),
+        );
+        return;
+      }
+      if (!warehouseInvoiceLinesHaveRemaining(initialLines)) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(appL10n().whDocsAllItemsOnThisInvoiceHave)),
         );

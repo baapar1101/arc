@@ -87979,6 +87979,12 @@ abstract class AppLocalizations {
   /// **'This invoice has no products'**
   String get whDocsThisInvoiceHasNoProducts;
 
+  /// No description provided for @whDocsInvoiceHasNoTrackableInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Products on this invoice do not track inventory. Enable inventory tracking on the product, then issue the warehouse note again.'**
+  String get whDocsInvoiceHasNoTrackableInventory;
+
   /// No description provided for @whDocsAllItemsOnThisInvoiceHave.
   ///
   /// In en, this message translates to:
@@ -97241,6 +97247,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No products are recorded on this invoice'**
   String get bizShellNoInvoiceItems;
+
+  /// No description provided for @bizShellInvoiceHasNoTrackableInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Products on this invoice do not track inventory. Enable inventory tracking on the product, then issue the warehouse note again.'**
+  String get bizShellInvoiceHasNoTrackableInventory;
 
   /// No description provided for @bizShellInvoiceAlreadyTransferred.
   ///
