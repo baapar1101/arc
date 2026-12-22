@@ -452,8 +452,25 @@ def create_expense_income(
                     petty_cash_id_val = None
             account = _get_fixed_account_by_code(db, "10201")
         elif transaction_type in ("check", "check_expense"):
-            # برای چک‌ها از کدهای اسناد دریافتنی/پرداختنی استفاده شود
-            account = _get_fixed_account_by_code(db, "10403" if is_income else "20202")
+            check_obj_for_account = None
+            if check_id_val:
+                check_obj_for_account = db.query(Check).filter(
+                    and_(Check.id == int(check_id_val), Check.business_id == business_id)
+                ).first()
+            if is_income and check_obj_for_account:
+                raise ApiError("CHECK_INCOME_NOT_ALLOWED", "CHECK_INCOME_NOT_ALLOWED", http_status=400)
+            if check_obj_for_account and check_obj_for_account.status not in (
+                CheckStatus.RECEIVED_ON_HAND,
+                CheckStatus.TRANSFERRED_ISSUED,
+            ):
+                raise ApiError("CHECK_STATUS_INVALID", "CHECK_STATUS_INVALID", http_status=409)
+            if check_obj_for_account and not is_income and check_obj_for_account.type == CheckType.TRANSFERRED and check_obj_for_account.person_id:
+                account = _get_person_account(db, business_id, int(check_obj_for_account.person_id), False)
+                person_id_val = int(check_obj_for_account.person_id)
+            elif check_obj_for_account and check_obj_for_account.type == CheckType.RECEIVED:
+                account = _get_fixed_account_by_code(db, "10403")
+            else:
+                account = _get_fixed_account_by_code(db, "10403" if is_income else "20202")
         elif transaction_type == "person":
             # حساب شخص بر اساس نوع (دریافتنی در درآمد / پرداختنی در هزینه)
             if person_id_val:
@@ -515,7 +532,7 @@ def create_expense_income(
 
         # برای چک: منطق حسابداری متفاوت است
         # در اسناد هزینه با چک دریافتی: چک از 10403 خارج می‌شود → باید بستانکار شود
-        # در اسناد هزینه با چک پرداختی: چک از 20202 خارج می‌شود → باید بدهکار شود
+        # در اسناد هزینه با چک پرداختنی: پرداختنی شخص بستانکار می‌شود
         # در اسناد درآمد: اگر چک قبلاً ثبت شده، نباید دوباره حساب 10403 را بدهکار کرد
         if transaction_type in ("check", "check_expense") and check_id_val:
             try:
@@ -545,9 +562,11 @@ def create_expense_income(
                             debit_amount = amount
                             credit_amount = Decimal(0)
                         else:
-                            # در اسناد هزینه: چک از 20202 خارج می‌شود → بدهکار می‌شود
-                            debit_amount = amount
-                            credit_amount = Decimal(0)
+                            # چک پرداختنی قبلاً ثبت شده؛ هزینه پرداختنی شخص را بستانکار می‌کند
+                            debit_amount = Decimal(0)
+                            credit_amount = amount
+                            if check_obj_for_debit_credit.person_id:
+                                person_id_for_line = int(check_obj_for_debit_credit.person_id)
                 else:
                     # اگر چک پیدا نشد، از منطق قبلی استفاده می‌کنیم
                     debit_amount = amount if is_income else Decimal(0)
@@ -589,48 +608,10 @@ def create_expense_income(
 
     db.flush()
     
-    # تغییر وضعیت چک‌های استفاده شده
-    logger.info("=== تغییر وضعیت چک‌های استفاده شده ===")
-    for line in counterparty_lines:
-        check_id = line.get("check_id")
-        if not check_id:
-            continue
-        
-        try:
-            check_obj = db.query(Check).filter(Check.id == int(check_id)).first()
-            if not check_obj:
-                logger.warning(f"چک با شناسه {check_id} یافت نشد")
-                continue
-            
-            transaction_type_line = line.get("transaction_type")
-            if transaction_type_line == "check" or transaction_type_line == "check_expense":
-                logger.info(f"تغییر وضعیت چک {check_obj.check_number} (id={check_obj.id})")
-                logger.info(f"وضعیت قبلی: {check_obj.status}, نوع چک: {check_obj.type}, نوع سند: {document_type}")
-                
-                if check_obj.type == CheckType.RECEIVED:
-                    # چک دریافتی
-                    if is_income:
-                        # در اسناد درآمد: چک دریافتی استفاده نمی‌شود (قبلاً ثبت شده)
-                        # وضعیت را تغییر نمی‌دهیم
-                        pass
-                    else:
-                        # در اسناد هزینه: چک خرج می‌شود
-                        check_obj.status = CheckStatus.CLEARED
-                        logger.info(f"وضعیت جدید: {check_obj.status}")
-                
-                elif check_obj.type == CheckType.TRANSFERRED:
-                    # چک پرداختی
-                    if not is_income:
-                        # در اسناد هزینه: چک پرداخته می‌شود
-                        check_obj.status = CheckStatus.CLEARED
-                        logger.info(f"وضعیت جدید: {check_obj.status}")
-                
-                check_obj.status_at = datetime.utcnow()
-                check_obj.last_action_document_id = document.id
-                logger.info(f"وضعیت چک {check_obj.check_number} به {check_obj.status} تغییر یافت")
-        
-        except Exception as e:
-            logger.error(f"خطا در تغییر وضعیت چک {check_id}: {e}", exc_info=True)
+    from app.services.check_allocation_service import assert_document_balanced, link_allocated_checks
+
+    link_allocated_checks(db, document, counterparty_lines)
+    assert_document_balanced(db, document)
     
     if commit:
         db.commit()
@@ -973,6 +954,14 @@ def update_expense_income(
     if sum_items != sum_counterparties:
         raise ApiError("LINES_NOT_BALANCED", "Sum of items and counterparties must be equal", http_status=400)
     
+    from app.services.check_allocation_service import (
+        linked_checks_block_document_mutation,
+        release_document_check_allocations,
+    )
+    if linked_checks_block_document_mutation(db, int(document_id)):
+        raise ApiError("DOCUMENT_REFERENCED", "DOCUMENT_REFERENCED", http_status=409)
+    release_document_check_allocations(db, int(document_id))
+
     # حذف خطوط قبلی
     db.query(DocumentLine).filter(DocumentLine.document_id == document_id).delete()
     
@@ -1105,9 +1094,15 @@ def update_expense_income(
             
             # بر اساس نوع چک، حساب مناسب را انتخاب می‌کنیم
             if check_obj:
+                if is_income:
+                    raise ApiError("CHECK_INCOME_NOT_ALLOWED", "CHECK_INCOME_NOT_ALLOWED", http_status=400)
+                if check_obj.status not in (CheckStatus.RECEIVED_ON_HAND, CheckStatus.TRANSFERRED_ISSUED):
+                    raise ApiError("CHECK_STATUS_INVALID", "CHECK_STATUS_INVALID", http_status=409)
                 if check_obj.type == CheckType.RECEIVED:
                     # چک دریافتی: حساب 10403 (اسناد دریافتنی)
                     account = _get_fixed_account_by_code(db, "10403")
+                elif not is_income and check_obj.person_id:
+                    account = _get_person_account(db, document.business_id, int(check_obj.person_id), False)
                 else:
                     # چک پرداختی: حساب 20202 (اسناد پرداختنی)
                     account = _get_fixed_account_by_code(db, "20202")
@@ -1174,7 +1169,7 @@ def update_expense_income(
 
         # برای چک: منطق حسابداری متفاوت است
         # در اسناد هزینه با چک دریافتی: چک از 10403 خارج می‌شود → باید بستانکار شود
-        # در اسناد هزینه با چک پرداختی: چک از 20202 خارج می‌شود → باید بدهکار شود
+        # در اسناد هزینه با چک پرداختنی: پرداختنی شخص بستانکار می‌شود
         if transaction_type in ("check", "check_expense") and check_id_val:
             try:
                 check_obj_for_debit_credit = db.query(Check).filter(
@@ -1202,9 +1197,11 @@ def update_expense_income(
                             debit_amount = amount
                             credit_amount = Decimal(0)
                         else:
-                            # در اسناد هزینه: چک از 20202 خارج می‌شود → بدهکار می‌شود
-                            debit_amount = amount
-                            credit_amount = Decimal(0)
+                            # چک پرداختنی قبلاً ثبت شده؛ هزینه پرداختنی شخص را بستانکار می‌کند
+                            debit_amount = Decimal(0)
+                            credit_amount = amount
+                            if check_obj_for_debit_credit.person_id:
+                                person_id_for_line = int(check_obj_for_debit_credit.person_id)
                 else:
                     # اگر چک پیدا نشد، از منطق قبلی استفاده می‌کنیم
                     debit_amount = amount if is_income else Decimal(0)
@@ -1246,47 +1243,10 @@ def update_expense_income(
     
     db.flush()
     
-    # تغییر وضعیت چک‌های استفاده شده (در update)
-    logger.info("[UPDATE_EXPENSE_INCOME] === تغییر وضعیت چک‌های استفاده شده ===")
-    for line in counterparty_lines:
-        check_id = line.get("check_id")
-        if not check_id:
-            continue
-        
-        try:
-            check_obj = db.query(Check).filter(Check.id == int(check_id)).first()
-            if not check_obj:
-                logger.warning(f"[UPDATE_EXPENSE_INCOME] چک با شناسه {check_id} یافت نشد")
-                continue
-            
-            transaction_type_line = line.get("transaction_type")
-            if transaction_type_line == "check" or transaction_type_line == "check_expense":
-                logger.info(f"[UPDATE_EXPENSE_INCOME] تغییر وضعیت چک {check_obj.check_number} (id={check_obj.id})")
-                logger.info(f"[UPDATE_EXPENSE_INCOME] وضعیت قبلی: {check_obj.status}, نوع چک: {check_obj.type}, نوع سند: {document.document_type}")
-                
-                if check_obj.type == CheckType.RECEIVED:
-                    # چک دریافتی
-                    if is_income:
-                        # در اسناد درآمد: چک دریافتی استفاده نمی‌شود (قبلاً ثبت شده)
-                        pass
-                    else:
-                        # در اسناد هزینه: چک خرج می‌شود
-                        check_obj.status = CheckStatus.CLEARED
-                        logger.info(f"[UPDATE_EXPENSE_INCOME] وضعیت جدید: {check_obj.status}")
-                
-                elif check_obj.type == CheckType.TRANSFERRED:
-                    # چک پرداختی
-                    if not is_income:
-                        # در اسناد هزینه: چک پرداخته می‌شود
-                        check_obj.status = CheckStatus.CLEARED
-                        logger.info(f"[UPDATE_EXPENSE_INCOME] وضعیت جدید: {check_obj.status}")
-                
-                check_obj.status_at = datetime.utcnow()
-                check_obj.last_action_document_id = document.id
-                logger.info(f"[UPDATE_EXPENSE_INCOME] وضعیت چک {check_obj.check_number} به {check_obj.status} تغییر یافت")
-        
-        except Exception as e:
-            logger.error(f"[UPDATE_EXPENSE_INCOME] خطا در تغییر وضعیت چک {check_id}: {e}", exc_info=True)
+    from app.services.check_allocation_service import assert_document_balanced, link_allocated_checks
+
+    link_allocated_checks(db, document, counterparty_lines)
+    assert_document_balanced(db, document)
     
     db.commit()
     db.refresh(document)
@@ -1338,6 +1298,14 @@ def delete_expense_income(db: Session, document_id: int, *, commit: bool = True)
         except Exception:
             # اگر به هر دلیل نتوانستیم بررسی کنیم، حذف را متوقف نکن (برای backward compatibility)
             pass
+
+        from app.services.check_allocation_service import (
+            linked_checks_block_document_mutation,
+            release_document_check_allocations,
+        )
+        if linked_checks_block_document_mutation(db, int(document_id)):
+            raise ApiError("DOCUMENT_REFERENCED", "DOCUMENT_REFERENCED", http_status=409)
+        release_document_check_allocations(db, int(document_id))
         
         # دریافت اطلاعات قبل از حذف برای invalidation
         business_id = document.business_id

@@ -366,18 +366,9 @@ def _validate_check_transaction_line(
             http_status=400,
         )
 
-    existing_q = (
-        db.query(DocumentLine)
-        .join(Document, DocumentLine.document_id == Document.id)
-        .filter(
-            DocumentLine.check_id == check_id,
-            Document.document_type.in_([DOCUMENT_TYPE_RECEIPT, DOCUMENT_TYPE_PAYMENT]),
-        )
-    )
-    if exclude_document_id:
-        existing_q = existing_q.filter(Document.id != exclude_document_id)
+    from app.services.check_allocation_service import check_linked_to_other_document
 
-    if existing_q.first():
+    if check_linked_to_other_document(db, check_id, exclude_document_id=exclude_document_id):
         raise ApiError("CHECK_ALREADY_LINKED", "CHECK_ALREADY_LINKED",
             http_status=409,
         )
@@ -986,112 +977,7 @@ def create_receipt_payment(
         logger.info(f"خط سند حساب ایجاد شد: {line}")
         db.add(line)
         
-        # برای چک: ایجاد خط اضافی برای بانک/صندوق (اگر چک به بانک/صندوق سپرده شد)
-        if normalized_transaction_type == "check" and is_receipt:
-            # چک دریافتی در سند دریافت: چک از 10403 خارج می‌شود و وجه به بانک/صندوق سپرده می‌شود
-            # ایجاد خط اضافی برای بانک/صندوق (بدهکار)
-            # بررسی اینکه چک به چه حسابی سپرده شد
-            target_account_type = account_line.get("target_account_type")  # bank, cash_register, petty_cash
-            target_bank_id = account_line.get("bank_id")
-            target_cash_register_id = account_line.get("cash_register_id")
-            target_petty_cash_id = account_line.get("petty_cash_id")
-            
-            # تعیین حساب مقصد
-            target_account = None
-            target_account_code = None
-            target_bank_account_id = None
-            
-            if target_account_type == "bank" or target_bank_id:
-                target_account_code = "10203"  # بانک
-                target_account = _get_fixed_account_by_code(db, target_account_code)
-                if target_bank_id:
-                    target_bank_account_id = int(target_bank_id)
-            elif target_account_type == "cash_register" or target_cash_register_id:
-                target_account_code = "10202"  # صندوق
-                target_account = _get_fixed_account_by_code(db, target_account_code)
-            elif target_account_type == "petty_cash" or target_petty_cash_id:
-                target_account_code = "10201"  # تنخواه گردان
-                target_account = _get_fixed_account_by_code(db, target_account_code)
-            else:
-                # پیش‌فرض: بانک (اگر مشخص نشده باشد)
-                target_account_code = "10203"  # بانک
-                target_account = _get_fixed_account_by_code(db, target_account_code)
-            
-            if target_account:
-                # ایجاد خط برای بانک/صندوق (بدهکار)
-                target_line_extra_info = {
-                    "transaction_type": "bank" if target_account_code == "10203" else ("cash_register" if target_account_code == "10202" else "petty_cash"),
-                    "check_id": resolved_check_id,
-                    "is_check_target_account": True,
-                }
-                if target_bank_id:
-                    target_line_extra_info["bank_id"] = target_bank_id
-                
-                target_line = DocumentLine(
-                    document_id=document.id,
-                    account_id=target_account.id,
-                    bank_account_id=target_bank_account_id,
-                    check_id=resolved_check_id,
-                    debit=amount,  # بانک/صندوق بدهکار می‌شود (وجه دریافت شد)
-                    credit=Decimal(0),
-                    description=description or f"سپرده چک به {target_account.name}",
-                    extra_info=target_line_extra_info,
-                )
-                logger.info(f"خط اضافی برای حساب مقصد چک ایجاد شد: {target_line}")
-                db.add(target_line)
-        
-        elif normalized_transaction_type == "check" and not is_receipt:
-            # چک پرداختی در سند پرداخت: چک از 20202 خارج می‌شود و وجه از بانک/صندوق پرداخت می‌شود
-            # ایجاد خط اضافی برای بانک/صندوق (بستانکار)
-            # بررسی اینکه چک از چه حسابی پرداخت شد
-            source_account_type = account_line.get("source_account_type")  # bank, cash_register, petty_cash
-            source_bank_id = account_line.get("bank_id")
-            source_cash_register_id = account_line.get("cash_register_id")
-            source_petty_cash_id = account_line.get("petty_cash_id")
-            
-            # تعیین حساب مبدا
-            source_account = None
-            source_account_code = None
-            source_bank_account_id = None
-            
-            if source_account_type == "bank" or source_bank_id:
-                source_account_code = "10203"  # بانک
-                source_account = _get_fixed_account_by_code(db, source_account_code)
-                if source_bank_id:
-                    source_bank_account_id = int(source_bank_id)
-            elif source_account_type == "cash_register" or source_cash_register_id:
-                source_account_code = "10202"  # صندوق
-                source_account = _get_fixed_account_by_code(db, source_account_code)
-            elif source_account_type == "petty_cash" or source_petty_cash_id:
-                source_account_code = "10201"  # تنخواه گردان
-                source_account = _get_fixed_account_by_code(db, source_account_code)
-            else:
-                # پیش‌فرض: بانک (اگر مشخص نشده باشد)
-                source_account_code = "10203"  # بانک
-                source_account = _get_fixed_account_by_code(db, source_account_code)
-            
-            if source_account:
-                # ایجاد خط برای بانک/صندوق (بستانکار)
-                source_line_extra_info = {
-                    "transaction_type": "bank" if source_account_code == "10203" else ("cash_register" if source_account_code == "10202" else "petty_cash"),
-                    "check_id": resolved_check_id,
-                    "is_check_source_account": True,
-                }
-                if source_bank_id:
-                    source_line_extra_info["bank_id"] = source_bank_id
-                
-                source_line = DocumentLine(
-                    document_id=document.id,
-                    account_id=source_account.id,
-                    bank_account_id=source_bank_account_id,
-                    check_id=resolved_check_id,
-                    debit=Decimal(0),
-                    credit=amount,  # بانک/صندوق بستانکار می‌شود (وجه پرداخت شد)
-                    description=description or f"پرداخت چک از {source_account.name}",
-                    extra_info=source_line_extra_info,
-                )
-                logger.info(f"خط اضافی برای حساب مبدا چک ایجاد شد: {source_line}")
-                db.add(source_line)
+        # چک از قبل ثبت شده؛ حرکت بانک فقط با وصول یا پرداخت خود چک انجام می‌شود.
 
     # خطوط تعدیل تسعیر ارز (پرداخت بین‌ارزی)
     for fx_line in fx_adjustment_lines:
@@ -1330,6 +1216,26 @@ def create_receipt_payment(
         extra_info_all if isinstance(extra_info_all, dict) else None,
     )
 
+    from app.services.check_allocation_service import (
+        add_receipt_payment_check_allocation_adjustments,
+        assert_document_balanced,
+        link_allocated_checks,
+        mark_check_allocation_lines,
+    )
+
+    add_receipt_payment_check_allocation_adjustments(
+        db,
+        document,
+        is_receipt=is_receipt,
+        person_lines=person_lines,
+        account_lines=account_lines,
+        get_fixed_account=_get_fixed_account_by_code,
+        get_person_account=_get_person_account,
+        is_person_receivable=is_person_receivable,
+    )
+    mark_check_allocation_lines(db, int(document.id))
+    link_allocated_checks(db, document, account_lines)
+
     # ذخیره تغییرات
     logger.info(f"=== ذخیره تغییرات ===")
     # flush کردن تغییرات قبل از commit برای اطمینان از ذخیره شدن
@@ -1342,57 +1248,8 @@ def create_receipt_payment(
         db.flush()
     except Exception as fx_stamp_ex:
         logger.warning("receipt_payment fx base stamp failed doc_id=%s err=%s", document.id, fx_stamp_ex)
-    
-    # تغییر وضعیت چک‌های استفاده شده
-    logger.info(f"=== تغییر وضعیت چک‌های استفاده شده ===")
-    for account_line in account_lines:
-        check_id = account_line.get("check_id")
-        if not check_id:
-            continue
-        
-        try:
-            check_obj = db.query(Check).filter(Check.id == int(check_id)).first()
-            if not check_obj:
-                logger.warning(f"چک با شناسه {check_id} یافت نشد")
-                continue
-            
-            normalized_transaction_type = account_line.get("transaction_type")
-            if normalized_transaction_type == "check_expense":
-                normalized_transaction_type = "check"
-            
-            if normalized_transaction_type == "check":
-                logger.info(f"تغییر وضعیت چک {check_obj.check_number} (id={check_obj.id})")
-                logger.info(f"وضعیت قبلی: {check_obj.status}, نوع چک: {check_obj.type}, نوع سند: {document_type}")
-                
-                if check_obj.type == CheckType.RECEIVED:
-                    # چک دریافتی
-                    if is_receipt:
-                        # در سند دریافت، چک استفاده می‌شود (مثلاً به بانک سپرده می‌شود)
-                        # بسته به نوع تراکنش حساب (بانک/صندوق/چک) وضعیت را تعیین می‌کنیم
-                        if account_line.get("transaction_type") in ("bank", "cash_register"):
-                            # اگر به بانک/صندوق سپرده شد، وضعیت را DEPOSITED می‌کنیم
-                            check_obj.status = CheckStatus.DEPOSITED
-                        else:
-                            # اگر در جای دیگری استفاده شد، وضعیت را CLEARED می‌کنیم
-                            check_obj.status = CheckStatus.CLEARED
-                        logger.info(f"وضعیت جدید: {check_obj.status}")
-                    # در سند پرداخت، چک دریافتی نمی‌تواند استفاده شود (validation قبلاً این را چک می‌کند)
-                
-                elif check_obj.type == CheckType.TRANSFERRED:
-                    # چک پرداختی
-                    if not is_receipt:
-                        # در سند پرداخت، چک پرداخته می‌شود
-                        check_obj.status = CheckStatus.CLEARED
-                        logger.info(f"وضعیت جدید: {check_obj.status}")
-                    # در سند دریافت، چک پرداختی نمی‌تواند استفاده شود (validation قبلاً این را چک می‌کند)
-                
-                check_obj.status_at = datetime.utcnow()
-                check_obj.last_action_document_id = document.id
-                logger.info(f"وضعیت چک {check_obj.check_number} به {check_obj.status} تغییر یافت")
-        
-        except Exception as e:
-            logger.error(f"خطا در تغییر وضعیت چک {check_id}: {e}", exc_info=True)
-            # خطا را لاگ می‌کنیم اما به فرآیند ادامه می‌دهیم
+
+    assert_document_balanced(db, document)
     
     if commit:
         db.commit()
@@ -1687,22 +1544,16 @@ def delete_receipt_payment(db: Session, document_id: int, *, commit: bool = True
     except Exception:
         pass
 
-    # 3) جلوگیری از حذف اگر خطوط سند به چک مرتبط باشند
-    try:
-        has_related_checks = db.query(DocumentLine).filter(
-            and_(
-                DocumentLine.document_id == document.id,
-                DocumentLine.check_id.isnot(None),
-            )
-        ).first() is not None
-        if has_related_checks:
-            raise ApiError("DOCUMENT_REFERENCED", "DOCUMENT_REFERENCED",
-                http_status=409,
-            )
-    except ApiError:
-        raise
-    except Exception:
-        pass
+    # حذف سند تخصیص چک تا وقتی چک پاس یا سپرده نشده مجاز است
+    from app.services.check_allocation_service import (
+        linked_checks_block_document_mutation,
+        release_document_check_allocations,
+    )
+    if linked_checks_block_document_mutation(db, int(document.id)):
+        raise ApiError("DOCUMENT_REFERENCED", "DOCUMENT_REFERENCED",
+            http_status=409,
+        )
+    release_document_check_allocations(db, int(document.id))
     
     # 4) جلوگیری از حذف اگر سند به تراکنش‌های کیف پول مرتبط باشد.
     # خطا را قورت نمی‌دهیم: در غیر این صورت حذف سند، document_id تراکنش موفق را NULL می‌کند.
@@ -1817,21 +1668,15 @@ def update_receipt_payment(
     except Exception:
         pass
 
-    try:
-        has_related_checks = db.query(DocumentLine).filter(
-            and_(
-                DocumentLine.document_id == document.id,
-                DocumentLine.check_id.isnot(None),
-            )
-        ).first() is not None
-        if has_related_checks:
-            raise ApiError("DOCUMENT_REFERENCED", "DOCUMENT_REFERENCED",
-                http_status=409,
-            )
-    except ApiError:
-        raise
-    except Exception:
-        pass
+    from app.services.check_allocation_service import (
+        linked_checks_block_document_mutation,
+        release_document_check_allocations,
+    )
+    if linked_checks_block_document_mutation(db, int(document.id)):
+        raise ApiError("DOCUMENT_REFERENCED", "DOCUMENT_REFERENCED",
+            http_status=409,
+        )
+    release_document_check_allocations(db, int(document.id))
 
     # 2) اعتبارسنجی ورودی‌ها (مشابه create)
     parsed_doc_date = _parse_iso_date(data.get("document_date", document.document_date))
@@ -2529,51 +2374,27 @@ def update_receipt_payment(
     # flush کردن تغییرات قبل از commit برای اطمینان از ذخیره شدن
     db.flush()
     
-    # تغییر وضعیت چک‌های استفاده شده (در update)
-    logger.info(f"[UPDATE_RECEIPT_PAYMENT] === تغییر وضعیت چک‌های استفاده شده ===")
-    for account_line in account_lines:
-        check_id = account_line.get("check_id")
-        if not check_id:
-            continue
-        
-        try:
-            check_obj = db.query(Check).filter(Check.id == int(check_id)).first()
-            if not check_obj:
-                logger.warning(f"[UPDATE_RECEIPT_PAYMENT] چک با شناسه {check_id} یافت نشد")
-                continue
-            
-            normalized_transaction_type = account_line.get("transaction_type")
-            if normalized_transaction_type == "check_expense":
-                normalized_transaction_type = "check"
-            
-            if normalized_transaction_type == "check":
-                logger.info(f"[UPDATE_RECEIPT_PAYMENT] تغییر وضعیت چک {check_obj.check_number} (id={check_obj.id})")
-                logger.info(f"[UPDATE_RECEIPT_PAYMENT] وضعیت قبلی: {check_obj.status}, نوع چک: {check_obj.type}, نوع سند: {document.document_type}")
-                
-                if check_obj.type == CheckType.RECEIVED:
-                    # چک دریافتی
-                    if is_receipt:
-                        # در سند دریافت، چک استفاده می‌شود
-                        if account_line.get("transaction_type") in ("bank", "cash_register"):
-                            check_obj.status = CheckStatus.DEPOSITED
-                        else:
-                            check_obj.status = CheckStatus.CLEARED
-                        logger.info(f"[UPDATE_RECEIPT_PAYMENT] وضعیت جدید: {check_obj.status}")
-                
-                elif check_obj.type == CheckType.TRANSFERRED:
-                    # چک پرداختی
-                    if not is_receipt:
-                        # در سند پرداخت، چک پرداخته می‌شود
-                        check_obj.status = CheckStatus.CLEARED
-                        logger.info(f"[UPDATE_RECEIPT_PAYMENT] وضعیت جدید: {check_obj.status}")
-                
-                check_obj.status_at = datetime.utcnow()
-                check_obj.last_action_document_id = document.id
-                logger.info(f"[UPDATE_RECEIPT_PAYMENT] وضعیت چک {check_obj.check_number} به {check_obj.status} تغییر یافت")
-        
-        except Exception as e:
-            logger.error(f"[UPDATE_RECEIPT_PAYMENT] خطا در تغییر وضعیت چک {check_id}: {e}", exc_info=True)
-    
+    from app.services.check_allocation_service import (
+        add_receipt_payment_check_allocation_adjustments,
+        assert_document_balanced,
+        link_allocated_checks,
+        mark_check_allocation_lines,
+    )
+
+    add_receipt_payment_check_allocation_adjustments(
+        db,
+        document,
+        is_receipt=is_receipt,
+        person_lines=person_lines,
+        account_lines=account_lines,
+        get_fixed_account=_get_fixed_account_by_code,
+        get_person_account=_get_person_account,
+        is_person_receivable=is_person_receivable,
+    )
+    mark_check_allocation_lines(db, int(document.id))
+    link_allocated_checks(db, document, account_lines)
+    assert_document_balanced(db, document)
+
     _link_receipt_payment_to_invoices(
         db,
         int(document.id),

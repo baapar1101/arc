@@ -58471,6 +58471,24 @@ abstract class AppLocalizations {
   /// **'Selecting a cheque is required'**
   String get invTxSelectingAChequeIsRequired;
 
+  /// No description provided for @chkLeftReverseClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo clearance'**
+  String get chkLeftReverseClear;
+
+  /// No description provided for @chkLeftReverseClearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo check clearance'**
+  String get chkLeftReverseClearTitle;
+
+  /// No description provided for @chkLeftCheckAllocationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving this check only allocates it to the document. The bank balance changes when you collect or pay the check itself.'**
+  String get chkLeftCheckAllocationHint;
+
   /// No description provided for @invTxSelectingAnAccountIsRequired.
   ///
   /// In en, this message translates to:

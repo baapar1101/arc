@@ -32041,6 +32041,16 @@ class AppLocalizationsPs extends AppLocalizations {
   String get invTxSelectingAChequeIsRequired => 'چک ټاکل اړین دی';
 
   @override
+  String get chkLeftReverseClear => 'Undo clearance';
+
+  @override
+  String get chkLeftReverseClearTitle => 'Undo check clearance';
+
+  @override
+  String get chkLeftCheckAllocationHint =>
+      'Saving this check only allocates it to the document. The bank balance changes when you collect or pay the check itself.';
+
+  @override
   String get invTxSelectingAnAccountIsRequired => 'حساب ټاکل اړین دی';
 
   @override

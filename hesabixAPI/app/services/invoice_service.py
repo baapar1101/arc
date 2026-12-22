@@ -4468,6 +4468,9 @@ def _sum_receipt_payment_amounts_for_invoice(
         )
         if not rp_doc:
             continue
+        from app.services.check_allocation_service import receipt_payment_voided_by_check
+        if receipt_payment_voided_by_check(db, rp_doc):
+            continue
         via_person = _sum_receipt_doc_payments_for_invoice(rp_doc, int(invoice_id), via_person_line=True)
         if via_person > 0:
             total += via_person
@@ -13462,6 +13465,8 @@ def _is_account_payment_line(line: DocumentLine) -> bool:
         return False
     if line_extra.get("is_check_target_account") or line_extra.get("is_check_source_account"):
         return False
+    if line_extra.get("is_check_allocation_offset") or line_extra.get("is_check_person_reversal"):
+        return False
     tt = str(line_extra.get("transaction_type") or "").strip().lower()
     # تسویه از نوع شخص روی حساب دریافتنی/پرداختنی همان شخص ثبت می‌شود و person_id دارد.
     if tt == "person" and line.person_id is not None:
@@ -13504,6 +13509,8 @@ def _sum_receipt_doc_payments_for_invoice(doc: Document, invoice_id: int, *, via
             extra = line.extra_info or {}
             # خط تسویه از نوع شخص طرف مقابل فاکتور نیست و نباید با تخصیص شخص جمع شود.
             if str(extra.get("transaction_type") or "").strip().lower() == "person":
+                continue
+            if extra.get("is_check_person_reversal"):
                 continue
             raw_inv = extra.get("invoice_id")
             line_matches = False
@@ -13948,6 +13955,9 @@ def batch_calculate_invoices_remaining(
             if not rp_doc:
                 continue
             processed_doc_ids.add(doc_id_int)
+            from app.services.check_allocation_service import receipt_payment_voided_by_check
+            if receipt_payment_voided_by_check(db, rp_doc):
+                continue
             total_paid += _receipt_amount_for_invoice_balance(rp_doc, doc, via_person_line=False)
 
         for doc_id_int in invoice_to_person_rp.get(inv_id, set()):
@@ -13960,6 +13970,9 @@ def batch_calculate_invoices_remaining(
             if (rp_doc.extra_info or {}).get("source") == "quick_sale_change":
                 total_paid -= _quick_sale_change_document_amount(rp_doc)
             else:
+                from app.services.check_allocation_service import receipt_payment_voided_by_check
+                if receipt_payment_voided_by_check(db, rp_doc):
+                    continue
                 total_paid += _receipt_amount_for_invoice_balance(
                     rp_doc, doc, via_person_line=True
                 )
@@ -14068,6 +14081,9 @@ def calculate_invoice_remaining(
                     continue
                 
                 processed_doc_ids.add(doc_id_int)
+                from app.services.check_allocation_service import receipt_payment_voided_by_check
+                if receipt_payment_voided_by_check(db, doc):
+                    continue
                 total_paid += _receipt_amount_for_invoice_balance(doc, invoice, via_person_line=False)
             except (ValueError, TypeError) as e:
                 logger.warning("receipt_payment_id parse error %s: %s", doc_id, e)
@@ -14108,6 +14124,9 @@ def calculate_invoice_remaining(
                 if (doc.extra_info or {}).get("source") == "quick_sale_change":
                     total_paid -= _quick_sale_change_document_amount(doc)
                 else:
+                    from app.services.check_allocation_service import receipt_payment_voided_by_check
+                    if receipt_payment_voided_by_check(db, doc):
+                        continue
                     total_paid += _receipt_amount_for_invoice_balance(
                         doc, invoice, via_person_line=True
                     )

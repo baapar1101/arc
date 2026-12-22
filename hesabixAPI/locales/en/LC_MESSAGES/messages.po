@@ -2499,6 +2499,21 @@ msgstr "Check Not Found"
 msgid "CHECK_NOT_IN_CURRENT_FISCAL_YEAR"
 msgstr "Check Not In Current Fiscal Year"
 
+msgid "CHECK_EDIT_LOCKED"
+msgstr "A cleared or used check cannot be edited"
+
+msgid "CHECK_CLEAR_REVERSED"
+msgstr "Check clearance was reversed"
+
+msgid "CHECK_DATE_OUTSIDE_FISCAL_YEAR"
+msgstr "Check document date must be inside the current fiscal year"
+
+msgid "CHECK_CREATE_DOCUMENT_MISSING"
+msgstr "The check registration document was not found, so the edit was stopped"
+
+msgid "CHECK_INCOME_NOT_ALLOWED"
+msgstr "A registered check cannot be used again on an income document"
+
 msgid "CHECK_STATUS_INVALID"
 msgstr "Check Status Invalid"
 

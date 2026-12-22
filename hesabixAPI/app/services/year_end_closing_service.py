@@ -269,6 +269,21 @@ async def _create_backup_before_closing(
         }
 
 
+def _business_or_global_account(db: Session, business_id: int, account_code: str) -> Optional[Account]:
+    account = (
+        db.query(Account)
+        .filter(Account.business_id == int(business_id), Account.code == str(account_code))
+        .first()
+    )
+    if account:
+        return account
+    return (
+        db.query(Account)
+        .filter(Account.business_id == None, Account.code == str(account_code))  # noqa: E711
+        .first()
+    )
+
+
 def _get_fixed_account_by_code(db: Session, account_code: str) -> Account:
     """دریافت حساب عمومی بر اساس کد"""
     account = db.query(Account).filter(
@@ -1283,9 +1298,9 @@ def _create_person_balance_document(
         
         # حساب کنترل اشخاص (مدل Person فیلد account_id ندارد؛ از حساب‌های ثابت نمودار استفاده می‌شود)
         if person_balance > 0:
-            person_account = _get_fixed_account_by_code(db, "13101")
+            person_account = _business_or_global_account(db, business_id, "10401") or _get_fixed_account_by_code(db, "13101")
         else:
-            person_account = _get_fixed_account_by_code(db, "21101")
+            person_account = _business_or_global_account(db, business_id, "20201") or _get_fixed_account_by_code(db, "21101")
         person_account_id = person_account.id
 
         # اضافه کردن به خطوط سند
@@ -1542,6 +1557,8 @@ def _create_opening_balance_for_new_fiscal_year(
 
     ar_account = _get_fixed_account_by_code(db, "13101")
     ap_account = _get_fixed_account_by_code(db, "21101")
+    person_ar_account = _business_or_global_account(db, business_id, "10401") or ar_account
+    person_ap_account = _business_or_global_account(db, business_id, "20201") or ap_account
     inventory_account_fixed = _get_fixed_account_by_code(db, "12101")
     bank_gl_account = _get_fixed_account_by_code(db, "10203")
     cash_gl_account = _get_fixed_account_by_code(db, "10202")
@@ -1657,7 +1674,7 @@ def _create_opening_balance_for_new_fiscal_year(
             continue
 
         acc_id = account.id
-        if acc_id == ar_account.id or acc_id == ap_account.id:
+        if acc_id in {ar_account.id, ap_account.id, person_ar_account.id, person_ap_account.id}:
             continue
         if acc_id in bank_cash_gl_account_ids:
             continue
@@ -1765,7 +1782,7 @@ def _create_opening_balance_for_new_fiscal_year(
             continue
         
         # حساب کنترل اشخاص (مدل Person فیلد account_id ندارد؛ از حساب‌های ثابت نمودار استفاده می‌شود)
-        person_account_id = ar_account.id if person_balance > 0 else ap_account.id
+        person_account_id = person_ar_account.id if person_balance > 0 else person_ap_account.id
 
         # اضافه کردن به خطوط سند
         if person_balance > 0:

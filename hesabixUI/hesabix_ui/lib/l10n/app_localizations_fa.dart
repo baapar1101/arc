@@ -32003,6 +32003,16 @@ class AppLocalizationsFa extends AppLocalizations {
   String get invTxSelectingAChequeIsRequired => 'انتخاب چک الزامی است';
 
   @override
+  String get chkLeftReverseClear => 'برگشت از پاس';
+
+  @override
+  String get chkLeftReverseClearTitle => 'برگشت از پاس چک';
+
+  @override
+  String get chkLeftCheckAllocationHint =>
+      'ذخیرهٔ این چک فقط آن را به سند وصل می‌کند. پول تا وصول یا پرداخت خود چک از بانک جابه‌جا نمی‌شود.';
+
+  @override
   String get invTxSelectingAnAccountIsRequired => 'انتخاب حساب الزامی است';
 
   @override
@@ -88493,6 +88503,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get invTxSelectingAChequeIsRequired => 'انتخاب چک ضروری است';
+
+  @override
+  String get chkLeftReverseClear => 'برگشت از پاس';
+
+  @override
+  String get chkLeftReverseClearTitle => 'برگشت از پاس چک';
+
+  @override
+  String get chkLeftCheckAllocationHint =>
+      'ذخیرهٔ این چک فقط آن را به سند وصل می‌کند. پول تا وصول یا پرداخت خود چک از بانک جابه‌جا نمی‌شود.';
 
   @override
   String get invTxSelectingAnAccountIsRequired => 'انتخاب حساب ضروری است';

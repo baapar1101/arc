@@ -89,6 +89,11 @@ class CheckService {
     return (res.data?['data'] as Map<String, dynamic>? ?? <String, dynamic>{});
   }
 
+  Future<Map<String, dynamic>> reverseClear({required int checkId, required Map<String, dynamic> body}) async {
+    final res = await _client.post<Map<String, dynamic>>('/api/v1/checks/checks/$checkId/actions/reverse-clear', data: body);
+    return (res.data?['data'] as Map<String, dynamic>? ?? <String, dynamic>{});
+  }
+
   Future<Map<String, dynamic>> returnCheck({required int checkId, required Map<String, dynamic> body}) async {
     final res = await _client.post<Map<String, dynamic>>('/api/v1/checks/checks/$checkId/actions/return', data: body);
     return (res.data?['data'] as Map<String, dynamic>? ?? <String, dynamic>{});

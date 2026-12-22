@@ -2525,6 +2525,21 @@ msgstr "تاریخ صدور چک در سال مالی جاری نیست؛ حذف
 msgid "CHECK_STATUS_INVALID"
 msgstr "وضعیت فعلی چک اجازه استفاده در این سند را نمی‌دهد"
 
+msgid "CHECK_EDIT_LOCKED"
+msgstr "چک پاس‌شده یا استفاده‌شده قابل ویرایش نیست"
+
+msgid "CHECK_CLEAR_REVERSED"
+msgstr "پاس چک برگردانده شد"
+
+msgid "CHECK_DATE_OUTSIDE_FISCAL_YEAR"
+msgstr "تاریخ سند چک باید داخل سال مالی جاری باشد"
+
+msgid "CHECK_CREATE_DOCUMENT_MISSING"
+msgstr "سند ثبت چک پیدا نشد و ویرایش انجام نشد"
+
+msgid "CHECK_INCOME_NOT_ALLOWED"
+msgstr "چک ثبت‌شده را نمی‌توان دوباره در سند درآمد استفاده کرد"
+
 msgid "CHECK_TYPE_MISMATCH"
 msgstr "نوع چک با نوع سند هم‌خوانی ندارد"
 

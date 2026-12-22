@@ -2435,17 +2435,29 @@ class _TransactionDialogState extends State<TransactionDialog> {
   }) {
     label ??= appL10n().invTxCheque;
     hintText ??= appL10n().invTxSearchAndSelectACheck;
-    return CheckComboboxWidget(
-      businessId: widget.businessId,
-      selectedCheckId: _selectedCheckId,
-      selectedCheckNumber: _selectedCheckNumber,
-      filterCurrencyId: _isMultiCurrency ? null : widget.selectedCurrencyId,
-      mode: pickerMode ?? widget.checkPickerMode,
-      onChanged: _onCheckSelected,
-      label: label,
-      hintText: hintText,
-      authStore: widget.authStore,
-      calendarController: widget.calendarController,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        CheckComboboxWidget(
+          businessId: widget.businessId,
+          selectedCheckId: _selectedCheckId,
+          selectedCheckNumber: _selectedCheckNumber,
+          filterCurrencyId: _isMultiCurrency ? null : widget.selectedCurrencyId,
+          mode: pickerMode ?? widget.checkPickerMode,
+          onChanged: _onCheckSelected,
+          label: label,
+          hintText: hintText,
+          authStore: widget.authStore,
+          calendarController: widget.calendarController,
+        ),
+        if (_selectedCheckId != null && _selectedCheckId!.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(
+            appL10n().chkLeftCheckAllocationHint,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
+      ],
     );
   }
 

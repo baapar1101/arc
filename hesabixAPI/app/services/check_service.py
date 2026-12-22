@@ -42,6 +42,129 @@ def _get_fixed_account_by_code(db: Session, business_id: int, account_code: str)
     return resolve_account_by_code(db, int(business_id), account_code)
 
 
+def _assert_document_date_in_current_fiscal_year(db: Session, business_id: int, document_date: date) -> FiscalYear:
+    fiscal_year = _get_business_fiscal_year(db, business_id)
+    if document_date < fiscal_year.start_date or document_date > fiscal_year.end_date:
+        raise ApiError("CHECK_DATE_OUTSIDE_FISCAL_YEAR", "CHECK_DATE_OUTSIDE_FISCAL_YEAR", http_status=400)
+    return fiscal_year
+
+
+def _resolve_check_action_date(db: Session, business_id: int, preferred: date, explicit: bool) -> date:
+    """تاریخ عملیات باید داخل سال مالی جاری باشد. تاریخ پیش‌فرضِ خارج از سال به امروز منتقل می‌شود."""
+    fiscal_year = _get_business_fiscal_year(db, business_id)
+    if fiscal_year.start_date <= preferred <= fiscal_year.end_date:
+        return preferred
+    if explicit:
+        raise ApiError("CHECK_DATE_OUTSIDE_FISCAL_YEAR", "CHECK_DATE_OUTSIDE_FISCAL_YEAR", http_status=400)
+    today = date.today()
+    if fiscal_year.start_date <= today <= fiscal_year.end_date:
+        return today
+    if today > fiscal_year.end_date:
+        return fiscal_year.end_date
+    return fiscal_year.start_date
+
+
+def _action_document_date(db: Session, business_id: int, raw_date: Any, fallback: date) -> date:
+    explicit = raw_date not in (None, "")
+    preferred = _parse_iso_date_only(raw_date) if explicit else fallback
+    return _resolve_check_action_date(db, business_id, preferred, explicit)
+
+
+def _find_check_create_document(db: Session, check_obj: Check) -> Optional[Document]:
+    docs = (
+        db.query(Document)
+        .join(DocumentLine, DocumentLine.document_id == Document.id)
+        .filter(
+            Document.business_id == check_obj.business_id,
+            Document.document_type == "check",
+            DocumentLine.check_id == check_obj.id,
+        )
+        .all()
+    )
+    for doc in docs:
+        extra = doc.extra_info or {}
+        if extra.get("source") == "check_create" and int(extra.get("check_id") or 0) == int(check_obj.id):
+            return doc
+    return None
+
+
+def _check_has_action_documents(db: Session, check_obj: Check) -> bool:
+    docs = (
+        db.query(Document)
+        .join(DocumentLine, DocumentLine.document_id == Document.id)
+        .filter(
+            Document.business_id == check_obj.business_id,
+            Document.document_type == "check",
+            DocumentLine.check_id == check_obj.id,
+        )
+        .all()
+    )
+    for doc in docs:
+        extra = doc.extra_info or {}
+        if extra.get("source") == "check_action":
+            return True
+    return False
+
+
+def _rewrite_check_create_document(db: Session, check_obj: Check) -> None:
+    document = _find_check_create_document(db, check_obj)
+    if document is None:
+        raise ApiError("CHECK_CREATE_DOCUMENT_MISSING", "CHECK_CREATE_DOCUMENT_MISSING", http_status=409)
+    current_year = _get_business_fiscal_year(db, check_obj.business_id)
+    if int(document.fiscal_year_id) != int(current_year.id):
+        raise ApiError("FISCAL_YEAR_CLOSED", "FISCAL_YEAR_CLOSED", http_status=400)
+
+    issue_date = check_obj.issue_date.date() if isinstance(check_obj.issue_date, datetime) else check_obj.issue_date
+    _assert_document_date_in_current_fiscal_year(db, check_obj.business_id, issue_date)
+    if not check_obj.person_id:
+        raise ApiError("PERSON_REQUIRED", "PERSON_REQUIRED", http_status=400)
+
+    amount_dec = Decimal(str(check_obj.amount))
+    db.query(DocumentLine).filter(DocumentLine.document_id == document.id).delete(synchronize_session=False)
+    if check_obj.type == CheckType.RECEIVED:
+        lines = [
+            {
+                "account_id": _ensure_account(db, check_obj.business_id, "10403"),
+                "debit": amount_dec,
+                "credit": Decimal(0),
+                "description": "ثبت چک دریافتی",
+                "check_id": check_obj.id,
+            },
+            {
+                "account_id": _ensure_account(db, check_obj.business_id, "10401"),
+                "person_id": int(check_obj.person_id),
+                "debit": Decimal(0),
+                "credit": amount_dec,
+                "description": "ثبت چک دریافتی",
+                "check_id": check_obj.id,
+            },
+        ]
+    else:
+        lines = [
+            {
+                "account_id": _ensure_account(db, check_obj.business_id, "20201"),
+                "person_id": int(check_obj.person_id),
+                "debit": amount_dec,
+                "credit": Decimal(0),
+                "description": "ثبت چک واگذار شده",
+                "check_id": check_obj.id,
+            },
+            {
+                "account_id": _ensure_account(db, check_obj.business_id, "20202"),
+                "debit": Decimal(0),
+                "credit": amount_dec,
+                "description": "ثبت چک واگذار شده",
+                "check_id": check_obj.id,
+            },
+        ]
+    for line in lines:
+        db.add(DocumentLine(document_id=document.id, **line))
+    document.document_date = issue_date
+    document.currency_id = int(check_obj.currency_id)
+    document.fiscal_year_id = int(current_year.id)
+    db.flush()
+
+
 def _get_business_fiscal_year(db: Session, business_id: int) -> FiscalYear:
     from sqlalchemy import and_  # local import to avoid unused import if not used elsewhere
     fy = (
@@ -133,6 +256,7 @@ def create_check(db: Session, business_id: int, user_id: int, data: Dict[str, An
 
         # ایجاد سند حسابداری (الزامی)
         document_date: date = _parse_iso_date_only(data.get("document_date") or issue_date)
+        _assert_document_date_in_current_fiscal_year(db, business_id, document_date)
 
         # تعیین حساب‌ها و سطرها
         amount_dec = Decimal(str(amount_val))
@@ -257,6 +381,7 @@ def _create_document_for_check_action(
     extra_info: Dict[str, Any],
 ) -> int:
     amount = _calculate_document_amount_from_lines(lines)
+    fiscal_year = _assert_document_date_in_current_fiscal_year(db, business_id, document_date)
     ensure_document_policy_allows_creation(
         db,
         business_id=business_id,
@@ -267,7 +392,7 @@ def _create_document_for_check_action(
     document = Document(
         code=f"CHK-{document_date.strftime('%Y%m%d')}-{int(datetime.utcnow().timestamp())%100000}",
         business_id=business_id,
-        fiscal_year_id=_get_business_fiscal_year(db, business_id).id,
+        fiscal_year_id=fiscal_year.id,
         currency_id=int(currency_id),
         created_by_user_id=int(user_id),
         document_date=document_date,
@@ -382,7 +507,7 @@ def _unwrap_check_from_deposit(
         business_id=obj.business_id,
         user_id=user_id,
         currency_id=obj.currency_id,
-        document_date=obj.due_date.date(),
+        document_date=_action_document_date(db, obj.business_id, None, obj.due_date.date()),
         description=label,
         lines=deposit_return_lines,
         extra_info={"source": "check_action", "action": action_key, "check_id": obj.id},
@@ -407,6 +532,8 @@ def endorse_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any]
     if obj.type != CheckType.RECEIVED:
         raise ApiError("INVALID_ACTION", "Only received checks can be endorsed", http_status=400)
     
+    from app.services.check_allocation_service import assert_check_action_allowed_with_allocation
+    assert_check_action_allowed_with_allocation(db, obj, "endorse")
     _unwrap_check_from_deposit(db, obj, user_id, purpose="endorse")
 
     # اجازه واگذاری از وضعیت‌های RECEIVED_ON_HAND, RETURNED, BOUNCED یا وضعیت خالی (None)
@@ -414,7 +541,7 @@ def endorse_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any]
         raise ApiError("INVALID_STATE", f"Cannot endorse from status {obj.status}", http_status=400)
 
     target_person_id = int(data.get("target_person_id"))
-    document_date = _parse_optional_date(data.get("document_date"), obj.issue_date.date())
+    document_date = _action_document_date(db, obj.business_id, data.get("document_date"), obj.issue_date.date())
     description = (data.get("description") or None)
 
     lines: List[Dict[str, Any]] = []
@@ -472,7 +599,7 @@ def endorse_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any]
 
 def clear_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any]) -> Dict[str, Any]:
     obj = _load_check_or_404(db, check_id)
-    document_date = _parse_optional_date(data.get("document_date"), obj.due_date.date())
+    document_date = _action_document_date(db, obj.business_id, data.get("document_date"), obj.due_date.date())
     description = (data.get("description") or None)
     amount_dec = Decimal(str(obj.amount))
     lines: List[Dict[str, Any]] = []
@@ -553,6 +680,127 @@ def pay_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any]) ->
     return clear_check(db, check_id, user_id, data)
 
 
+def _received_clear_was_from_deposit(db: Session, obj: Check) -> bool:
+    last_doc_id = obj.last_action_document_id
+    if not last_doc_id:
+        return False
+    last_doc = db.query(Document).filter(Document.id == int(last_doc_id)).first()
+    if last_doc is None:
+        return False
+    extra = last_doc.extra_info or {}
+    if extra.get("source") != "check_action" or extra.get("action") != "clear":
+        return False
+    rows = (
+        db.query(Account.code)
+        .join(DocumentLine, DocumentLine.account_id == Account.id)
+        .filter(
+            DocumentLine.document_id == int(last_doc_id),
+            DocumentLine.credit > 0,
+        )
+        .all()
+    )
+    return any(str(code) == "10404" for (code,) in rows)
+
+
+def reverse_clear_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any]) -> Dict[str, Any]:
+    """برگرداندن چک پاس‌شده به وضعیت قبل از پاس، همراه سند اصلاحی بانک."""
+    obj = _load_check_or_404(db, check_id)
+    if obj.status != CheckStatus.CLEARED:
+        raise ApiError("INVALID_STATE", "INVALID_STATE", http_status=400)
+
+    document_date = _action_document_date(db, obj.business_id, data.get("document_date"), obj.due_date.date())
+    description = (data.get("description") or None)
+    amount_dec = Decimal(str(obj.amount))
+    bank_account_id = data.get("bank_account_id") or obj.current_holder_id
+    if not bank_account_id:
+        last_doc_id = obj.last_action_document_id
+        if last_doc_id:
+            bank_line = (
+                db.query(DocumentLine)
+                .filter(
+                    DocumentLine.document_id == int(last_doc_id),
+                    DocumentLine.bank_account_id.isnot(None),
+                )
+                .first()
+            )
+            if bank_line is not None:
+                bank_account_id = bank_line.bank_account_id
+    if not bank_account_id:
+        raise ApiError("BANK_ACCOUNT_REQUIRED", "BANK_ACCOUNT_REQUIRED", http_status=400)
+
+    lines: List[Dict[str, Any]] = []
+    if obj.type == CheckType.RECEIVED:
+        notes_code = "10404" if _received_clear_was_from_deposit(db, obj) else "10403"
+        lines.append({
+            "account_id": _ensure_account(db, obj.business_id, notes_code),
+            "debit": amount_dec,
+            "credit": Decimal(0),
+            "description": description or "برگشت از وصول چک",
+            "check_id": obj.id,
+        })
+        lines.append({
+            "account_id": _ensure_account(db, obj.business_id, "10203"),
+            "bank_account_id": int(bank_account_id),
+            "debit": Decimal(0),
+            "credit": amount_dec,
+            "description": description or "برگشت از وصول چک",
+            "check_id": obj.id,
+        })
+        if notes_code == "10404":
+            next_status = CheckStatus.DEPOSITED
+            next_holder_type = HolderType.BANK
+            next_holder_id = int(bank_account_id)
+        else:
+            next_status = CheckStatus.RECEIVED_ON_HAND
+            next_holder_type = HolderType.BUSINESS
+            next_holder_id = None
+    else:
+        lines.append({
+            "account_id": _ensure_account(db, obj.business_id, "10203"),
+            "bank_account_id": int(bank_account_id),
+            "debit": amount_dec,
+            "credit": Decimal(0),
+            "description": description or "برگشت از پرداخت چک",
+            "check_id": obj.id,
+        })
+        lines.append({
+            "account_id": _ensure_account(db, obj.business_id, "20202"),
+            "debit": Decimal(0),
+            "credit": amount_dec,
+            "description": description or "برگشت از پرداخت چک",
+            "check_id": obj.id,
+        })
+        next_status = CheckStatus.TRANSFERRED_ISSUED
+        next_holder_type = HolderType.PERSON if obj.person_id else HolderType.BUSINESS
+        next_holder_id = int(obj.person_id) if obj.person_id else None
+
+    document_id = _create_document_for_check_action(
+        db,
+        business_id=obj.business_id,
+        user_id=user_id,
+        currency_id=obj.currency_id,
+        document_date=document_date,
+        description=description,
+        lines=lines,
+        extra_info={"source": "check_action", "action": "reverse_clear", "check_id": obj.id},
+    )
+
+    obj.status = next_status
+    obj.status_at = datetime.utcnow()
+    obj.current_holder_type = next_holder_type
+    obj.current_holder_id = next_holder_id
+    obj.last_action_document_id = document_id
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    db.refresh(obj)
+    res = check_to_dict(db, obj)
+    res["document_id"] = document_id
+    return res
+
+
 def return_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any]) -> Dict[str, Any]:
     obj = _load_check_or_404(db, check_id)
     if obj.status == CheckStatus.CLEARED:
@@ -560,7 +808,9 @@ def return_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any])
     if obj.status == CheckStatus.CANCELLED:
         raise ApiError("INVALID_STATE", "INVALID_STATE", http_status=400)
 
-    document_date = _parse_optional_date(data.get("document_date"), obj.issue_date.date())
+    from app.services.check_allocation_service import assert_check_action_allowed_with_allocation
+    assert_check_action_allowed_with_allocation(db, obj, "return")
+    document_date = _action_document_date(db, obj.business_id, data.get("document_date"), obj.issue_date.date())
     description = (data.get("description") or None)
     amount_dec = Decimal(str(obj.amount))
     lines: List[Dict[str, Any]] = []
@@ -749,7 +999,9 @@ def return_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any])
 
 def bounce_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any]) -> Dict[str, Any]:
     obj = _load_check_or_404(db, check_id)
-    document_date = _parse_optional_date(data.get("document_date"), obj.due_date.date())
+    from app.services.check_allocation_service import assert_check_action_allowed_with_allocation
+    assert_check_action_allowed_with_allocation(db, obj, "bounce")
+    document_date = _action_document_date(db, obj.business_id, data.get("document_date"), obj.due_date.date())
     description = (data.get("description") or None)
     amount_dec = Decimal(str(obj.amount))
     lines: List[Dict[str, Any]] = []
@@ -795,9 +1047,9 @@ def bounce_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any])
                 "check_id": obj.id,
             })
     else:
-        if obj.status != CheckStatus.CLEARED:
+        if obj.status != CheckStatus.TRANSFERRED_ISSUED:
             raise ApiError("INVALID_STATE", f"Cannot bounce transferred check from status {obj.status}", http_status=400)
-        # transferred: Dr 20202, Cr 20201(person) (increase AP again)
+        # transferred issued: Dr 20202, Cr 20201(person) (increase AP again)
         if not obj.person_id:
             raise ApiError("PERSON_REQUIRED", "PERSON_REQUIRED", http_status=400)
         lines.append({
@@ -821,6 +1073,8 @@ def bounce_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any])
     expense_account_id = data.get("expense_account_id")
     bank_account_id = data.get("bank_account_id")
     if expense_amount and expense_account_id and float(expense_amount) > 0:
+        if not bank_account_id:
+            raise ApiError("BANK_ACCOUNT_REQUIRED", "BANK_ACCOUNT_REQUIRED", http_status=400)
         lines.append({
             "account_id": int(expense_account_id),
             "debit": Decimal(str(expense_amount)),
@@ -874,7 +1128,7 @@ def deposit_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any]
         raise ApiError("INVALID_STATE", f"Cannot deposit from status {obj.status}", http_status=400)
     # bank_account_id در schema اجباری است اما در منطق استفاده نمی‌شود
     # برای سازگاری با schema، آن را می‌پذیریم اما استفاده نمی‌کنیم
-    document_date = _parse_optional_date(data.get("document_date"), obj.due_date.date())
+    document_date = _action_document_date(db, obj.business_id, data.get("document_date"), obj.due_date.date())
     description = (data.get("description") or None)
     amount_dec = Decimal(str(obj.amount))
     # Requires account 10404 to exist
@@ -910,6 +1164,8 @@ def deposit_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any]
     obj.status = CheckStatus.DEPOSITED
     obj.status_at = datetime.utcnow()
     obj.current_holder_type = HolderType.BANK
+    if data.get("bank_account_id"):
+        obj.current_holder_id = int(data.get("bank_account_id"))
     obj.last_action_document_id = document_id
     try:
         db.commit()
@@ -926,6 +1182,29 @@ def update_check(db: Session, check_id: int, data: Dict[str, Any]) -> Optional[D
     obj = db.query(Check).filter(Check.id == check_id).first()
     if obj is None:
         return None
+
+    if obj.status not in (CheckStatus.RECEIVED_ON_HAND, CheckStatus.TRANSFERRED_ISSUED):
+        raise ApiError("CHECK_EDIT_LOCKED", "CHECK_EDIT_LOCKED", http_status=400)
+
+    linked_non_check = (
+        db.query(DocumentLine)
+        .join(Document, DocumentLine.document_id == Document.id)
+        .filter(
+            DocumentLine.check_id == check_id,
+            Document.is_proforma == False,  # noqa: E712
+            Document.document_type != "check",
+        )
+        .first()
+    )
+    if linked_non_check is not None:
+        raise ApiError("CHECK_HAS_ACCOUNTING_DOCUMENTS", "CHECK_HAS_ACCOUNTING_DOCUMENTS", http_status=400)
+    if _check_has_action_documents(db, obj):
+        raise ApiError("CHECK_EDIT_LOCKED", "CHECK_EDIT_LOCKED", http_status=400)
+    create_document = _find_check_create_document(db, obj)
+    if create_document is not None:
+        current_year = _get_business_fiscal_year(db, obj.business_id)
+        if int(create_document.fiscal_year_id) != int(current_year.id):
+            raise ApiError("FISCAL_YEAR_CLOSED", "FISCAL_YEAR_CLOSED", http_status=400)
 
     if 'type' in data and data['type'] is not None:
         ctype = str(data['type']).lower()
@@ -979,6 +1258,8 @@ def update_check(db: Session, check_id: int, data: Dict[str, Any]) -> Optional[D
 
     if 'currency_id' in data and data['currency_id'] is not None:
         obj.currency_id = int(data['currency_id'])
+
+    _rewrite_check_create_document(db, obj)
 
     try:
         db.commit()

@@ -313,6 +313,18 @@ class _ChecksPageState extends State<ChecksPage> {
               },
             ),
             DataTableAction(
+              icon: Icons.undo,
+              label: appL10n().chkLeftReverseClear,
+              onTap: (row) {
+                final status = (row['status'] ?? '').toString();
+                if (status == 'CLEARED') {
+                  _openReverseClearDialog(context, row as Map<String, dynamic>);
+                } else {
+                  SnackBarHelper.show(context, message: appL10n().chkLeftThisActionIsNotAllowedIn);
+                }
+              },
+            ),
+            DataTableAction(
               icon: Icons.reply,
               label: appL10n().oaReturn,
               onTap: (row) => _confirmReturn(context, row as Map<String, dynamic>),
@@ -325,7 +337,7 @@ class _ChecksPageState extends State<ChecksPage> {
                 final status = (row['status'] ?? '').toString();
                 final canBounceReceived =
                     type == 'received' && (status == 'DEPOSITED' || status == 'CLEARED');
-                final canBounceTransferred = type == 'transferred' && status != 'CLEARED';
+                final canBounceTransferred = type == 'transferred' && status == 'TRANSFERRED_ISSUED';
                 if (canBounceReceived || canBounceTransferred) {
                   _confirmBounce(context, row as Map<String, dynamic>);
                 } else if (type == 'received') {
@@ -558,6 +570,52 @@ class _ChecksPageState extends State<ChecksPage> {
     );
   }
 
+  Future<void> _openReverseClearDialog(BuildContext context, Map<String, dynamic> row) async {
+    BankAccountOption? selected;
+    final currencyId = row['currency_id'] as int?;
+    await showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(appL10n().chkLeftReverseClearTitle),
+        content: SizedBox(
+          width: 420,
+          child: BankAccountComboboxWidget(
+            businessId: widget.businessId,
+            selectedAccountId: null,
+            filterCurrencyId: currencyId,
+            onChanged: (opt) => selected = opt,
+            label: appL10n().loanFacilityBankAccount,
+            hintText: appL10n().walletSelectBankAccountHint,
+            isRequired: true,
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(appL10n().cancel)),
+          FilledButton(
+            onPressed: () async {
+              if (selected == null || (selected!.id).isEmpty) return;
+              if (!context.mounted) return;
+              try {
+                await _checkService.reverseClear(
+                  checkId: row['id'] as int,
+                  body: {'bank_account_id': int.tryParse(selected!.id) ?? 0},
+                );
+                if (!context.mounted) return;
+                Navigator.pop(ctx);
+                _refresh();
+              } catch (e) {
+                if (!context.mounted) return;
+                Navigator.pop(ctx);
+                SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
+              }
+            },
+            child: Text(appL10n().submit),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _confirmReturn(BuildContext context, Map<String, dynamic> row) async {
     final type = (row['type'] ?? '').toString();
     final status = (row['status'] ?? '').toString();
@@ -734,18 +792,6 @@ class _ChecksPageState extends State<ChecksPage> {
 
   Future<void> _confirmDelete(BuildContext context, Map<String, dynamic> row) async {
     final checkNumber = row['check_number']?.toString() ?? appL10n().taxVatUnknown;
-    final status = (row['status'] ?? '').toString();
-
-    // بررسی وضعیت چک
-    if (status == 'CLEARED') {
-      SnackBarHelper.show(context, message: appL10n().chkLeftAClearedCheckCannotBeDeleted);
-      return;
-    }
-
-    if (status == 'DEPOSITED') {
-      SnackBarHelper.show(context, message: appL10n().chkLeftADepositedCheckCannotBeDeleted);
-      return;
-    }
 
     final ok = await showDialog<bool>(
       context: context,

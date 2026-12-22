@@ -32,6 +32,7 @@ from app.services.check_service import (
     return_check,
     bounce_check,
     pay_check,
+    reverse_clear_check,
     deposit_check,
     get_check_history_and_documents,
 )
@@ -235,6 +236,34 @@ async def pay_check_endpoint(
         raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     result = pay_check(db, check_id, ctx.get_user_id(), payload)
     return success_response(data=format_datetime_fields(result, request), request=request, message="CHECK_PAID")
+
+
+@router.post(
+    "/checks/{check_id}/actions/reverse-clear",
+    summary="برگشت از پاس چک",
+    description="برگرداندن چک پاس‌شده به وضعیت قبل از پاس.",
+)
+async def reverse_clear_check_endpoint(
+    request: Request,
+    check_id: int,
+    body: CheckPayRequest = Body(...),
+    db: Session = Depends(get_db),
+    ctx: AuthContext = Depends(get_current_user),
+):
+    payload: Dict[str, Any] = body.model_dump(exclude_unset=True)
+    before = get_check_by_id(db, check_id)
+    if not before:
+        raise ApiError("CHECK_NOT_FOUND", "CHECK_NOT_FOUND", http_status=404)
+    try:
+        biz_id = int(before.get("business_id"))
+    except Exception:
+        biz_id = None
+    if biz_id is not None and not ctx.can_access_business(biz_id):
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
+    if not ctx.has_any_permission("accounting", "write"):
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
+    result = reverse_clear_check(db, check_id, ctx.get_user_id(), payload)
+    return success_response(data=format_datetime_fields(result, request), request=request, message="CHECK_CLEAR_REVERSED")
 
 
 @router.post(
