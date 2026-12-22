@@ -115,7 +115,7 @@ def _net_unit_ex_tax_doc_currency(line: InvoiceItemLine) -> Optional[Decimal]:
 	return q
 
 
-def _bucket_key(bucket: str, d: date) -> Tuple[str, str]:
+def _bucket_key(bucket: str, d: date, calendar_type: str = "gregorian") -> Tuple[str, str]:
 	if bucket == "day":
 		k = d.isoformat()
 		return k, k
@@ -124,7 +124,9 @@ def _bucket_key(bucket: str, d: date) -> Tuple[str, str]:
 		k = f"{iso.year}-W{iso.week:02d}"
 		return k, k
 	if bucket == "month":
-		k = d.strftime("%Y-%m")
+		from app.core.date_input import calendar_month_key
+
+		k = calendar_month_key(d, calendar_type)
 		return k, k
 	raise ValueError(bucket)
 
@@ -188,6 +190,7 @@ def get_product_commercial_insights(
 	date_from: Optional[date],
 	date_to: Optional[date],
 	bucket: str,
+	calendar_type: str = "gregorian",
 ) -> Dict[str, Any]:
 	bucket = str(bucket or "month").strip().lower()
 	if bucket not in ALLOWED_BUCKETS:
@@ -333,7 +336,7 @@ def get_product_commercial_insights(
 
 	agg: Dict[str, Dict[str, Any]] = {}
 	for e in events:
-		bk, bl = _bucket_key(bucket, e.document_date)
+		bk, bl = _bucket_key(bucket, e.document_date, calendar_type)
 		if bk not in agg:
 			agg[bk] = {
 				"bucket": bk,

@@ -2,6 +2,8 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
+import '../../core/api_client.dart';
+import '../../core/date_utils.dart';
 import '../../services/product_service.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/date_formatters.dart';
@@ -242,7 +244,14 @@ class _ProductCommercialInsightsTabState extends State<ProductCommercialInsights
       );
     }
 
-    final labels = pts.map((e) => e['bucket_label']?.toString() ?? e['bucket']?.toString() ?? '').toList();
+    final isJalali = ApiClient.getCalendarController()?.isJalali ?? true;
+    final labels = pts.map((e) {
+      final raw = e['bucket_label']?.toString() ?? e['bucket']?.toString() ?? '';
+      if (_bucket == 'month') {
+        return HesabixDateUtils.formatCalendarMonthKey(raw, isJalali);
+      }
+      return raw;
+    }).toList();
     var maxY = 1.0;
     for (final row in pts) {
       final a = _parseNum(row['avg_purchase_base']);

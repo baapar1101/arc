@@ -52,6 +52,8 @@ def get_product_commercial_insights_handler(args, context):
 
     df = date.fromisoformat(str(args["date_from"])) if args.get("date_from") else None
     dt = date.fromisoformat(str(args["date_to"])) if args.get("date_to") else None
+    user = context.get("user_context")
+    calendar_type = user.get_calendar_type() if user is not None and hasattr(user, "get_calendar_type") else "jalali"
     return mcp_jsonable(
         mcp_run(
             get_product_commercial_insights,
@@ -61,6 +63,7 @@ def get_product_commercial_insights_handler(args, context):
             df,
             dt,
             str(args.get("bucket") or "month"),
+            calendar_type,
         )
     )
 

@@ -66,6 +66,15 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
     unawaited(_bootstrap());
   }
 
+  String _formatSalesTrendPeriod(dynamic value) {
+    final raw = value?.toString() ?? '';
+    if (raw.length == 7 && raw.contains('-')) {
+      final isJalali = ApiClient.getCalendarController()?.isJalali ?? true;
+      return HesabixDateUtils.formatCalendarMonthKey(raw, isJalali);
+    }
+    return raw;
+  }
+
   /// شناسه‌های عددی JSON ممکن است `int` یا `double` باشند.
   int? _crmInt(dynamic v) {
     if (v == null) return null;
@@ -921,7 +930,7 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
                         getTitlesWidget: (v, meta) {
                           final i = v.toInt();
                           if (i >= 0 && i < _salesTrendData.length) {
-                            return Padding(padding: const EdgeInsets.only(top: 8), child: Text(_salesTrendData[i]['period']?.toString() ?? '', style: const TextStyle(fontSize: 10)));
+                            return Padding(padding: const EdgeInsets.only(top: 8), child: Text(_formatSalesTrendPeriod(_salesTrendData[i]['period']), style: const TextStyle(fontSize: 10)));
                           }
                           return const SizedBox();
                         },
@@ -961,7 +970,7 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
                         DataColumn(label: Text(appL10n().loanFacilityAmount)),
                       ],
                       rows: _salesTrendData.map<DataRow>((e) => DataRow(cells: [
-                            DataCell(Text(e['period']?.toString() ?? '')),
+                            DataCell(Text(_formatSalesTrendPeriod(e['period']))),
                             DataCell(Text('${e['count'] ?? 0}')),
                             DataCell(Text(NumberFormat('#,##0').format((e['amount'] as num?) ?? 0))),
                           ])).toList(),

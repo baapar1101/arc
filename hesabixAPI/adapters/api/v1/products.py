@@ -1034,6 +1034,7 @@ def get_product_commercial_insights_endpoint(
         date_from=date_from,
         date_to=date_to,
         bucket=str(bucket or "month"),
+        calendar_type=ctx.get_calendar_type(),
     )
     return success_response(data=format_datetime_fields(data, request), request=request)
 
