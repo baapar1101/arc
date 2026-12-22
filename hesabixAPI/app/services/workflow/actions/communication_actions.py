@@ -154,9 +154,17 @@ class SendEmailAction(ActionHandler):
         to_email = WorkflowEngine._resolve_value_static(config.get("to"), context, node_results)
         cc = config.get("cc", [])
         bcc = config.get("bcc", [])
-        subject = WorkflowEngine._resolve_value_static(config.get("subject"), context, node_results)
-        body = WorkflowEngine._resolve_value_static(config.get("body"), context, node_results)
+        subject = WorkflowEngine.require_resolved_delivery_text(
+            WorkflowEngine._resolve_value_static(config.get("subject"), context, node_results),
+            field_name="subject",
+        )
+        body = WorkflowEngine.require_resolved_delivery_text(
+            WorkflowEngine._resolve_value_static(config.get("body"), context, node_results),
+            field_name="body",
+        )
         html_body = WorkflowEngine._resolve_value_static(config.get("html_body", ""), context, node_results) or None
+        if html_body:
+            html_body = WorkflowEngine.require_resolved_delivery_text(html_body, field_name="html_body")
         
         # حل کردن CC و BCC اگر از nodeهای قبلی باشند
         if isinstance(cc, list):
@@ -346,7 +354,9 @@ class SendTelegramAction(ActionHandler):
         if not telegram.is_configured():
             raise ValueError("ربات تلگرام پیکربندی نشده است")
         
-        message = WorkflowEngine._resolve_value_static(config.get("message"), context, node_results)
+        message = WorkflowEngine.require_resolved_delivery_text(
+            WorkflowEngine._resolve_value_static(config.get("message"), context, node_results)
+        )
         if not message:
             raise ValueError("متن پیام مشخص نشده است")
         
@@ -530,6 +540,8 @@ class SendBaleAction(ActionHandler):
         if message is None:
             message = ""
         message = str(message).strip() if isinstance(message, str) else str(message)
+        if message:
+            message = WorkflowEngine.require_resolved_delivery_text(message)
 
         parse_mode = config.get("parse_mode", "None")
         if parse_mode == "None":
@@ -714,8 +726,13 @@ class CreateNotificationAction(ActionHandler):
         # حل کردن مقادیر
         user_id = config.get("user_id") or context.get("user_id")
         event_key = WorkflowEngine._resolve_value_static(config.get("event_key"), context, node_results)
-        title = WorkflowEngine._resolve_value_static(config.get("title"), context, node_results)
-        message = WorkflowEngine._resolve_value_static(config.get("message"), context, node_results)
+        title = WorkflowEngine.require_resolved_delivery_text(
+            WorkflowEngine._resolve_value_static(config.get("title"), context, node_results),
+            field_name="title",
+        )
+        message = WorkflowEngine.require_resolved_delivery_text(
+            WorkflowEngine._resolve_value_static(config.get("message"), context, node_results)
+        )
         channels = config.get("channels", ["inapp"])
         priority = config.get("priority", "normal")
         category = config.get("category")

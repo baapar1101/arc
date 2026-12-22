@@ -862,6 +862,41 @@ class WorkflowEngine:
                 return v
         return None
 
+    _NODE_FIELD_ALIASES = {
+        "output": ("content", "text", "message", "result"),
+        "text": ("content", "output", "message"),
+        "result": ("parsed", "content", "output"),
+    }
+
+    @staticmethod
+    def _alias_node_field(result: Dict[str, Any], field: str) -> Any:
+        """اگر فیلد درخواستی نبود، نام رایج خروجی نود را امتحان کن."""
+        for alias in WorkflowEngine._NODE_FIELD_ALIASES.get(field, ()):
+            if alias in result and result[alias] not in (None, ""):
+                return result[alias]
+        return None
+
+    @staticmethod
+    def unresolved_node_field_refs(value: Any) -> List[str]:
+        if not isinstance(value, str) or "$" not in value:
+            return []
+        found: List[str] = []
+        for match in WorkflowEngine._WORKFLOW_REF_TOKEN_RE.finditer(value):
+            token = match.group(0)
+            if "." in token and token not in found:
+                found.append(token)
+        return found
+
+    @staticmethod
+    def require_resolved_delivery_text(value: Any, *, field_name: str = "message") -> str:
+        text = "" if value is None else str(value)
+        leftover = WorkflowEngine.unresolved_node_field_refs(text)
+        if leftover:
+            raise ValueError(
+                f"{field_name} هنوز به خروجی نود وصل نشده است: {', '.join(leftover)}"
+            )
+        return text
+
     @staticmethod
     def _resolve_ref_token(
         ref: str,
@@ -880,6 +915,10 @@ class WorkflowEngine:
             result = WorkflowEngine._lookup_node_result(node_results, node_id)
             if isinstance(result, dict) and field in result:
                 return result[field]
+            if isinstance(result, dict):
+                aliased = WorkflowEngine._alias_node_field(result, field)
+                if aliased is not None:
+                    return aliased
             # تریگر گاهی {} برمی‌گرداند (مثلاً cooldown) اما trigger_data در context کامل است
             if isinstance(result, dict) and not result:
                 td = context.get("trigger_data")

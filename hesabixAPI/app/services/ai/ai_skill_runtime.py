@@ -9,7 +9,7 @@ from typing import AbstractSet, Dict, Iterable, List, Optional, Set
 
 from sqlalchemy.orm import Session
 
-from adapters.db.models.ai_skill import AISkillInstall
+from adapters.db.models.ai_skill import AISkillInstall, AISkillPackage, AISkillVisibility
 from app.services.ai.ai_skill_service import list_installed
 
 MAX_METADATA_SKILLS = 32
@@ -156,25 +156,52 @@ def _overlap_count(query_tokens: Iterable[str], skill_tokens: AbstractSet[str]) 
     return sum(1 for token in query_tokens if _token_hit(token, skill_tokens))
 
 
+def _metadata_from_package(pkg: AISkillPackage, install_id: int) -> SkillMetadata:
+    return SkillMetadata(
+        install_id=install_id,
+        package_id=pkg.id,
+        skill_slug=pkg.skill_slug,
+        description=pkg.description or "",
+        allowed_tool_names=list(pkg.allowed_tool_names or []),
+        source_type=pkg.source_type or "portable",
+        anthropic_skill_id=pkg.anthropic_skill_id,
+        title=pkg.title or "",
+    )
+
+
 def list_enabled_metadata(db: Session, business_id: int) -> List[SkillMetadata]:
-    installs = list_installed(db, business_id, enabled_only=True)
+    installs = list_installed(db, business_id, enabled_only=False)
     out: List[SkillMetadata] = []
-    for inst in installs[:MAX_METADATA_SKILLS]:
+    seen: Set[int] = set()
+    disabled: Set[int] = set()
+    for inst in installs:
         pkg = inst.package
         if not pkg:
             continue
-        out.append(
-            SkillMetadata(
-                install_id=inst.id,
-                package_id=pkg.id,
-                skill_slug=pkg.skill_slug,
-                description=pkg.description or "",
-                allowed_tool_names=list(pkg.allowed_tool_names or []),
-                source_type=pkg.source_type or "portable",
-                anthropic_skill_id=pkg.anthropic_skill_id,
-                title=pkg.title or "",
-            )
+        if not inst.is_enabled:
+            disabled.add(pkg.id)
+            continue
+        if len(out) >= MAX_METADATA_SKILLS:
+            break
+        seen.add(pkg.id)
+        out.append(_metadata_from_package(pkg, inst.id))
+
+    official = (
+        db.query(AISkillPackage)
+        .filter(
+            AISkillPackage.is_official == True,  # noqa: E712
+            AISkillPackage.visibility == AISkillVisibility.PUBLISHED.value,
         )
+        .order_by(AISkillPackage.id.asc())
+        .all()
+    )
+    for pkg in official:
+        if pkg.id in seen or pkg.id in disabled:
+            continue
+        if len(out) >= MAX_METADATA_SKILLS:
+            break
+        seen.add(pkg.id)
+        out.append(_metadata_from_package(pkg, 0))
     return out
 
 

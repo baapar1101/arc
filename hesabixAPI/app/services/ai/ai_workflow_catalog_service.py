@@ -141,7 +141,7 @@ def get_workflow_design_rules() -> Dict[str, Any]:
             "تست پیش‌نمایش: test_workflow با workflow_data (sandbox، بدون ذخیره روی اتوماسیون کاربر)",
             "تست با dry_run=true قبل از فعال‌سازی",
             "کار تکراری یا زمان‌بندی‌شده را با تریگر مناسب + نود ai_agent + اکشن تحویل بساز؛ پرامپت را از درخواست کاربر بگیر",
-            "خروجی ai_agent در $nodeId.content است؛ برای تصمیم بعدی output_mode=json و $nodeId.parsed",
+            "خروجی ai_agent در $nodeId.content و $nodeId.output است؛ برای تصمیم بعدی output_mode=json و $nodeId.parsed",
             "برای ai_agent مقدار cache_enabled=false بگذار تا نتیجهٔ کهنه ارسال نشود",
             "اجرای خودکار پیش‌فرض فقط‌خواندنی است مگر کاربر تغییر داده را صریحاً خواسته باشد",
             "تحویل می‌تواند تلگرام، بله، ایمیل، اعلان داخلی یا ترکیبی باشد؛ کانال را از گفتهٔ کاربر انتخاب کن",

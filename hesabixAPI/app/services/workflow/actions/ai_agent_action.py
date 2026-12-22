@@ -59,7 +59,7 @@ def _resolve_template(template: str, context: Dict[str, Any], node_results: Dict
             return json.dumps(val, ensure_ascii=False)
         return str(val)
 
-    result = re.sub(r'\$([a-zA-Z0-9_.]+)', replace_ref, result)
+    result = re.sub(r'\$([a-zA-Z0-9_.-]+)', replace_ref, result)
 
     # حل {{ variable }} برای trigger_data و context
     def replace_brace(match):
@@ -180,7 +180,11 @@ class AIAgentAction(ActionHandler):
                 },
                 "output_mode": {
                     "type": "string",
-                    "description": "نوع خروجی",
+                    "description": (
+                        "نوع خروجی. متن در content و output است؛ "
+                        "برای JSON مقدار parsed هم پر می‌شود. "
+                        "در پیام بعدی از $nodeId.content یا $nodeId.output استفاده کن."
+                    ),
                     "enum": ["text", "json"],
                     "default": "text",
                     "required": False,
@@ -452,6 +456,7 @@ class AIAgentAction(ActionHandler):
         result = {
             "success": True,
             "content": content,
+            "output": content,
             "usage": usage,
         }
         if response.get("_function_calls"):

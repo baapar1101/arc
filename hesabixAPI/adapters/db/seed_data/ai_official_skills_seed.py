@@ -3,7 +3,7 @@
 """
 from __future__ import annotations
 
-OFFICIAL_SKILLS_VERSION = "1.2.4"
+OFFICIAL_SKILLS_VERSION = "1.3.0"
 
 OFFICIAL_ERP_SKILLS = [
     {
@@ -390,5 +390,73 @@ OFFICIAL_ERP_SKILLS = [
             "resolve_currency_rate",
         ],
         "tags": ["pdf", "خروجی", "چاپی", "دانلود", "نمودار"],
+    },
+    {
+        "skill_slug": "workflow-automation",
+        "title": "ساخت اتوماسیون و کار زمان‌بندی‌شده",
+        "description": (
+            "روش ساخت اتوماسیون حسابیکس، گردش کار، ورک فلو، کار زمان بندی شده، "
+            "گزارش روزانه ساعت مشخص، ارسال خودکار تلگرام بله ایمیل یا اعلان. "
+            "برای هر روز ساعت ۹ گزارش بده، کار تکراری بدون مراجعه، تریگر رویداد و ai_agent استفاده کن."
+        ),
+        "skill_body": """# ساخت اتوماسیون حسابیکس
+
+اتوماسیون یک گراف است: تریگر شروع می کند، نودها کار را انجام می دهند، اکشن نتیجه را تحویل می دهد. کار تکراری یا بدون حضور کاربر را با تسک جدا نساز؛ همان درخواست را به ورک فلو تبدیل کن.
+
+## قواعد
+- تریگر و اکشن را حدس نزن. اول `list_workflow_trigger_catalog`، `list_workflow_action_catalog` و `list_workflow_builtin_nodes` را بخوان.
+- برای هر جزء انتخاب شده `get_workflow_component_schema` را صدا بزن. کلید باید دقیقاً از کاتالوگ باشد.
+- قوانین گراف را از `get_workflow_design_rules` بگیر.
+- پرامپت کاربر منبع حقیقت است. موضوع را به یک گزارش ثابت محدود نکن.
+- خروجی نود `ai_agent` در `content` و `output` است. پیام، ایمیل یا اعلان را به `$شناسه_نود.content` یا `$شناسه_نود.output` وصل کن. `$شناسه_نود` به تنهایی کل آبجکت است و برای متن کافی نیست.
+- اگر تصمیم بعدی لازم است `output_mode=json` بگذار و از `$شناسه_نود.parsed.field` در condition استفاده کن.
+- برای `ai_agent` مقدار `cache_enabled=false` بگذار. `allow_writes` فقط وقتی کاربر صریحاً تغییر داده خواسته روشن شود. اجرای زمان بندی شده پیش فرض فقط خواندنی است.
+- زمان بندی را با تریگر `scheduled` و timezone کاربر یا کسب و کار بساز. ساعت و تکرار را از گفته کاربر بگیر.
+- گیرنده را از کاربر جاری یا کسی که گفته انتخاب کن. اگر کانال پیام رسان است اتصال ربات را در نظر بگیر.
+- ذخیره با status پیش نویس. فعال سازی فقط با تأیید صریح کاربر.
+- قبل از ذخیره `validate_workflow_draft`. تست پیش نمایش با `test_workflow` و `workflow_data`. اجرای واقعی `execute_workflow` فقط با تأیید.
+
+## شکل گراف
+`workflow_data` شامل `nodes` و `connections` است. هر نود `id` یکتا، `type` برابر trigger یا action یا condition یا loop، و `label` دارد. نود action باید `config.action_type` داشته باشد. نود trigger باید `config.trigger_type` داشته باشد. connection از `source` به `target` می رود. برای شرط، `branch=true` یا `branch=false` بگذار.
+
+الگوی کار دوره ای: تریگر scheduled → در صورت نیاز نود داده یا شرط → `ai_agent` → یک یا چند اکشن تحویل مثل `send_telegram`، `send_bale`، `send_email` یا `create_notification`.
+
+الگوی رویداد: تریگر همان رویداد کاتالوگ → تحلیل یا شرط → اقدام یا تحویل.
+
+الگوی چند مورد: تریگر → فهرست → loop → اقدام روی هر مورد.
+
+## مراحل ساخت
+1. درخواست کاربر را به تریگر، کار میانی، و کانال تحویل جدا کن. اگر چند کار جدا گفت، چند ورک فلو یا یک گراف با شرط بساز.
+2. کاتالوگ را بخوان و schema همان تریگر و اکشن ها را بگیر.
+3. نود `ai_agent` را با `system_prompt` و `user_prompt` همان درخواست پر کن. ابزار را در صورت نیاز با `tools_mode` محدود کن.
+4. متن تحویل را به خروجی همان نود وصل کن، نه به نام فیلد حدسی دیگر.
+5. `validate_workflow_draft` سپس `create_workflow` با پیش نویس. مسیر `editor_path` را به کاربر بده.
+6. با `test_workflow` پیش نمایش بگیر. اگر پیام هنوز شبیه `$node.field` بود، اتصال خروجی را اصلاح کن.
+7. فقط بعد از تأیید کاربر status را فعال کن.
+
+## اگر پیام فقط نام متغیر بود
+یعنی متن تحویل به فیلد خروجی وصل نشده است. نود AI را با `get_workflow_execution_debug` ببین. اگر `content` پر است، `message` را به `$شناسه_نود.content` تغییر بده و دوباره تست کن.
+
+## خروجی
+هدف کاربر | تریگر و ساعت یا رویداد | نودهای اصلی | نحوه اتصال خروجی | کانال تحویل | وضعیت پیش نویس یا فعال | نتیجه تست
+""",
+        "allowed_tool_names": [
+            "list_workflow_trigger_catalog",
+            "list_workflow_action_catalog",
+            "list_workflow_builtin_nodes",
+            "get_workflow_component_schema",
+            "get_workflow_design_rules",
+            "validate_workflow_draft",
+            "create_workflow",
+            "update_workflow",
+            "get_workflow",
+            "list_workflows",
+            "test_workflow",
+            "execute_workflow",
+            "list_workflow_executions",
+            "get_workflow_execution_debug",
+            "poll_workflow_execution",
+        ],
+        "tags": ["اتوماسیون", "ورک فلو", "زمان بندی", "تلگرام", "گزارش"],
     },
 ]

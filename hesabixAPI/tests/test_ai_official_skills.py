@@ -39,7 +39,7 @@ def _official_metadata() -> list[SkillMetadata]:
 
 def test_official_skills_parse_and_fit_limits():
     assert OFFICIAL_SKILLS_VERSION
-    assert len(OFFICIAL_ERP_SKILLS) == 8
+    assert len(OFFICIAL_ERP_SKILLS) == 9
     slugs = [row["skill_slug"] for row in OFFICIAL_ERP_SKILLS]
     assert len(slugs) == len(set(slugs))
     for row in OFFICIAL_ERP_SKILLS:
@@ -85,6 +85,8 @@ def test_official_skills_match_common_persian_queries():
         "سود این ماه چقدر است": "profit-loss-interpretation",
         "سند حسابداری بزن": "accounting-document-guide",
         "خروجی PDF طراحی شده با نمودار": "designed-pdf-report",
+        "روش ساخت اتوماسیون را بگو": "workflow-automation",
+        "هر روز ساعت ۹ گزارش فروش را در تلگرام بفرست": "workflow-automation",
     }
     for query, slug in cases.items():
         picked = select_skills_for_query(query, metas)
@@ -107,6 +109,17 @@ def test_designed_pdf_report_skill_teaches_design_without_a_fixed_template():
     assert "list_currencies" in skill["allowed_tool_names"]
     assert "<article class='hx-page hx-cover'>" not in body
     assert "تهیه‌شده از داده‌های حسابیکس" not in body
+
+
+def test_workflow_automation_skill_teaches_graph_and_output_wiring():
+    skill = next(row for row in OFFICIAL_ERP_SKILLS if row["skill_slug"] == "workflow-automation")
+    body = skill["skill_body"]
+    assert "list_workflow_trigger_catalog" in body
+    assert "$شناسه_نود.content" in body
+    assert "$شناسه_نود.output" in body
+    assert "validate_workflow_draft" in body
+    assert "create_workflow" in skill["allowed_tool_names"]
+    assert "test_workflow" in skill["allowed_tool_names"]
 
 
 def test_persian_comma_does_not_block_opening_balance_match():

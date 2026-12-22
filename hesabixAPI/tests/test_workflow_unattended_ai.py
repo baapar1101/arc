@@ -100,6 +100,7 @@ def test_design_rules_and_prompt_cover_general_unattended_scenarios():
     assert "رویداد" in AI_WORKFLOW_PROMPT_BLOCK
     assert "پرامپت کاربر را عیناً" in AI_WORKFLOW_PROMPT_BLOCK
     assert "$شناسه_نود.content" in AI_WORKFLOW_PROMPT_BLOCK
+    assert "$شناسه_نود.output" in AI_WORKFLOW_PROMPT_BLOCK
 
 
 def test_ai_output_can_be_wired_into_delivery_message():
@@ -109,3 +110,40 @@ def test_ai_output_can_be_wired_into_delivery_message():
         {"ai": {"content": "فروش دیروز پایدار بود"}},
     )
     assert resolved == "گزارش:\nفروش دیروز پایدار بود"
+
+
+def test_ai_output_alias_resolves_legacy_output_placeholder():
+    node_results = {
+        "action-sales-report": {
+            "success": True,
+            "content": "فروش دیروز صفر بود",
+        }
+    }
+    resolved = WorkflowEngine._resolve_value_static(
+        "$action-sales-report.output",
+        {},
+        node_results,
+    )
+    assert resolved == "فروش دیروز صفر بود"
+    assert (
+        WorkflowEngine._resolve_value_static(
+            "گزارش: $action-sales-report.output",
+            {},
+            node_results,
+        )
+        == "گزارش: فروش دیروز صفر بود"
+    )
+
+
+def test_unresolved_delivery_placeholder_is_rejected():
+    leftover = WorkflowEngine._resolve_value_static(
+        "$missing-node.output",
+        {},
+        {},
+    )
+    assert leftover == "$missing-node.output"
+    try:
+        WorkflowEngine.require_resolved_delivery_text(leftover)
+        raise AssertionError("placeholder must not be delivered")
+    except ValueError as exc:
+        assert "$missing-node.output" in str(exc)
