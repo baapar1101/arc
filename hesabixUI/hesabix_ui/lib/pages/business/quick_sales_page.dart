@@ -2886,7 +2886,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     }
   }
 
-  /// اسکن با `mobile_scanner` فقط اندروید/iOS؛ روی وب از [WebBarcodeScanScreen] استفاده می‌شود.
+  /// اسکن با `mobile_scanner` فقط اندروید/iOS؛ روی وب از overlay دوربین استفاده می‌شود.
   bool get _supportsMobileNativeCameraScan =>
       !kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.android ||
@@ -2927,12 +2927,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
   Future<void> _scanBarcodeWithCamera() async {
     final String? code;
     if (kIsWeb) {
-      code = await Navigator.of(context).push<String>(
-        MaterialPageRoute<String>(
-          builder: (context) => const WebBarcodeScanScreen(),
-          fullscreenDialog: true,
-        ),
-      );
+      // Open the camera overlay in the tap handler so iOS Safari can prompt.
+      code = await openWebBarcodeScan(context);
     } else {
       if (!_supportsMobileNativeCameraScan) return;
       code = await Navigator.of(context).push<String>(

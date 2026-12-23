@@ -6,12 +6,7 @@ import 'package:hesabix_ui/widgets/barcode/web_barcode_scan_screen.dart';
 
 Future<String?> scanDistributionBarcode(BuildContext context) async {
   if (kIsWeb) {
-    return Navigator.of(context).push<String>(
-      MaterialPageRoute<String>(
-        builder: (_) => const WebBarcodeScanScreen(),
-        fullscreenDialog: true,
-      ),
-    );
+    return openWebBarcodeScan(context);
   }
   return Navigator.of(context).push<String>(
     MaterialPageRoute<String>(
