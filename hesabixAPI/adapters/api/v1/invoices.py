@@ -1469,35 +1469,11 @@ def recalculate_invoice_profits_endpoint(
         message="PROFIT_RECALCULATED"
     )
 
-@router.get(
-    "/business/{business_id}/{invoice_id}/pdf",
-    summary="PDF یک فاکتور",
-    description=(
-        "باینری PDF است؛ در MCP نیست. JSON: `get_invoice_details`."
-    ),
-)
-@require_business_access("business_id")
-async def export_single_invoice_pdf(
-    business_id: int,
-    invoice_id: int,
-    request: Request,
-    ctx: AuthContext = Depends(get_current_user),
-    db: Session = Depends(get_db),
-    template_id: int | None = Query(
-        default=None,
-        description="شناسه قالب گزارش منتشرشده برای جزئیات فاکتور؛ در صورت خالی بودن از پیش‌فرض کسب‌وکار استفاده می‌شود.",
-    ),
-    _: None = Depends(require_business_permission_by_entity_dep("invoices", "view", Document, "invoice_id")),
+async def prepare_invoice_print(
+    db: Session, request: Request, ctx: AuthContext, business_id: int, invoice_id: int,
+    *, preview: bool = False,
 ):
-    """
-    خروجی PDF تک‌سند فاکتور با پشتیبانی از قالب سفارشی:
-    - اگر template_id داده شود و منتشرشده و هم‌خوان با scope باشد، همان استفاده می‌شود.
-    - سایزهای فیش (60mm/80mm/100mm) از قالب invoices/receipt و HTML فیش استفاده می‌کنند.
-    - در غیر این صورت اگر قالب پیش‌فرض منتشرشده برای همان scope موجود باشد، استفاده می‌شود.
-    - در نبود قالب، خروجی HTML پیش‌فرض (جزئیات یا فیش) تولید می‌شود.
-    """
-    from weasyprint import HTML
-    from weasyprint.text.fonts import FontConfiguration
+    """Build the authoritative data used by both invoice print paths."""
     from app.core.i18n import ARABIC_SCRIPT_LOCALES, apply_format, get_translator, negotiate_locale
     from html import escape
     import datetime
@@ -1509,7 +1485,7 @@ async def export_single_invoice_pdf(
         raise ApiError("DOCUMENT_NOT_FOUND", "Invoice document not found", http_status=404)
 
     # جزئیات کامل فاکتور (به‌صورت دیکشنری قابل ارسال به قالب)
-    item = invoice_document_to_dict(db, doc)
+    item = invoice_document_to_dict(db, doc, persist_link_cleanup=not preview)
     try:
         invoice_currency = db.get(Currency, int(doc.currency_id))
         if invoice_currency is not None:
@@ -1562,7 +1538,6 @@ async def export_single_invoice_pdf(
         except Exception:
             return None
 
-    show_stamp_override = None
 
     from app.services.business_print_settings_resolver import (
         default_print_settings_dict,
@@ -1794,7 +1769,9 @@ async def export_single_invoice_pdf(
     person_obj = None
     try:
         if person_id is not None:
-            person_obj = db.query(Person).filter(Person.id == int(person_id)).first()
+            person_obj = db.query(Person).filter(
+                Person.id == int(person_id), Person.business_id == business_id
+            ).first()
     except Exception:
         person_obj = None
 
@@ -2133,7 +2110,7 @@ async def export_single_invoice_pdf(
             )
             for rid in receipt_payment_ids:
                 try:
-                    rp = get_receipt_payment(db, int(rid))
+                    rp = get_receipt_payment(db, int(rid), business_id=business_id)
                 except Exception:
                     rp = None
                 if not rp:
@@ -2571,7 +2548,7 @@ async def export_single_invoice_pdf(
         fa_font_url_bold = None
 
     invoice_verify_qr_data_uri: Optional[str] = None
-    show_invoice_verify_qr = bool(print_settings.get("show_share_qr", False))
+    show_invoice_verify_qr = not preview and bool(print_settings.get("show_share_qr", False))
     if show_invoice_verify_qr:
         try:
             _link = get_or_create_link_for_print(
@@ -2666,6 +2643,75 @@ async def export_single_invoice_pdf(
         fx_t = item.get("fx_totals") if isinstance(item.get("fx_totals"), dict) else {}
         template_context["is_multi_currency"] = bool(fx_t.get("show_dual"))
 
+    # متن فوتر با زمان چاپ (timezone کسب‌وکار + تقویم کاربر) و نام تهیه‌کنندهٔ سند
+    try:
+        from app.core.datetime_utils import (
+            business_wall_clock_now,
+            export_filename_timestamp,
+            format_generated_at_for_pdf,
+        )
+
+        generated_at_now = business_wall_clock_now(business_id)
+        template_context["generated_at"] = generated_at_now
+
+        footer_text = ""
+        show_ft = bool(print_settings.get("show_footer_print_time", True))
+        show_prep = bool(print_settings.get("show_footer_preparer", True))
+        parts: List[str] = []
+        if show_ft:
+            printed_at_str = format_generated_at_for_pdf(business_id, calendar_type)
+            if printed_at_str:
+                footer_label = tr.t("UI_PRINTED_AT", default="Printed at")
+                parts.append(f"{footer_label}: {printed_at_str}")
+        if show_prep and issuer_name:
+            preparer_label = tr.t("UI_PREPARED_BY", default="Prepared by")
+            parts.append(f"{preparer_label}: {issuer_name}")
+        footer_text = " | ".join(parts)
+        pdf_filename_ts = export_filename_timestamp(business_id)
+    except Exception:
+        footer_text = ""
+        pdf_filename_ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+        if template_context.get("generated_at") is None:
+            template_context["generated_at"] = datetime.datetime.now()
+
+    return template_context, footer_text, pdf_filename_ts
+
+
+@router.get(
+    "/business/{business_id}/{invoice_id}/pdf",
+    summary="PDF یک فاکتور",
+    description=(
+        "باینری PDF است؛ در MCP نیست. JSON: `get_invoice_details`."
+    ),
+)
+@require_business_access("business_id")
+async def export_single_invoice_pdf(
+    business_id: int,
+    invoice_id: int,
+    request: Request,
+    ctx: AuthContext = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    template_id: int | None = Query(
+        default=None,
+        description="شناسه قالب گزارش منتشرشده برای جزئیات فاکتور؛ در صورت خالی بودن از پیش‌فرض کسب‌وکار استفاده می‌شود.",
+    ),
+    _: None = Depends(require_business_permission_by_entity_dep("invoices", "view", Document, "invoice_id")),
+):
+    """
+    خروجی PDF تک‌سند فاکتور با پشتیبانی از قالب سفارشی:
+    - اگر template_id داده شود و منتشرشده و هم‌خوان با scope باشد، همان استفاده می‌شود.
+    - سایزهای فیش (60mm/80mm/100mm) از قالب invoices/receipt و HTML فیش استفاده می‌کنند.
+    - در غیر این صورت اگر قالب پیش‌فرض منتشرشده برای همان scope موجود باشد، استفاده می‌شود.
+    - در نبود قالب، خروجی HTML پیش‌فرض (جزئیات یا فیش) تولید می‌شود.
+    """
+    from weasyprint import HTML
+    from weasyprint.text.fonts import FontConfiguration
+
+    template_context, footer_text, pdf_filename_ts = await prepare_invoice_print(
+        db, request, ctx, business_id, invoice_id
+    )
+    item, tr = template_context["invoice"], template_context["tr"]
+
     # پارامترهای صفحه از کوئری (اختیاری) — قبل از رزولوشن قالب، چون فیش scope جدا دارد
     show_stamp_override = None
     try:
@@ -2715,37 +2761,6 @@ async def export_single_invoice_pdf(
         orientation = "landscape"
 
     invoice_template_subtype = RECEIPT_SUBTYPE if receipt_mode else "detail"
-
-    # متن فوتر با زمان چاپ (timezone کسب‌وکار + تقویم کاربر) و نام تهیه‌کنندهٔ سند
-    try:
-        from app.core.datetime_utils import (
-            business_wall_clock_now,
-            export_filename_timestamp,
-            format_generated_at_for_pdf,
-        )
-
-        generated_at_now = business_wall_clock_now(business_id)
-        template_context["generated_at"] = generated_at_now
-
-        footer_text = ""
-        show_ft = bool(print_settings.get("show_footer_print_time", True))
-        show_prep = bool(print_settings.get("show_footer_preparer", True))
-        parts: List[str] = []
-        if show_ft:
-            printed_at_str = format_generated_at_for_pdf(business_id, calendar_type)
-            if printed_at_str:
-                footer_label = tr.t("UI_PRINTED_AT", default="Printed at")
-                parts.append(f"{footer_label}: {printed_at_str}")
-        if show_prep and issuer_name:
-            preparer_label = tr.t("UI_PREPARED_BY", default="Prepared by")
-            parts.append(f"{preparer_label}: {issuer_name}")
-        footer_text = " | ".join(parts)
-        pdf_filename_ts = export_filename_timestamp(business_id)
-    except Exception:
-        footer_text = ""
-        pdf_filename_ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-        if template_context.get("generated_at") is None:
-            template_context["generated_at"] = datetime.datetime.now()
 
     # تلاش برای رندر با قالب سفارشی (بعد از پر شدن generated_at)
     resolved_html = None

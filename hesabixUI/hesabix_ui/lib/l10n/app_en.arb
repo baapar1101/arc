@@ -19748,5 +19748,28 @@
         "type": "int"
       }
     }
+  },
+  "studioRealPreview": "Preview real invoice",
+  "studioRealExamples": "Editable invoice examples",
+  "studioRealExampleSheet": "A4 portrait invoice",
+  "studioRealExampleRoll": "80 mm receipt",
+  "studioRealSampleHint": "The canvas uses sample data. Open the real invoice preview to use a saved design with a business invoice.",
+  "studioRealSaveFirst": "Save the current block design before previewing a real invoice.",
+  "studioRealFiscalYear": "Select the invoice fiscal year and try again.",
+  "studioRealPick": "Select an invoice from the active fiscal year",
+  "studioRealSearch": "Search by invoice number or description, then press Enter",
+  "studioRealPrevious": "Previous page",
+  "studioRealNext": "Next page",
+  "studioRealRenderInvalid": "The saved design could not be rendered. Open a supported block design and try again.",
+  "studioRealResult": "Real invoice {invoiceCode} · Design revision {revision}",
+  "@studioRealResult": {
+    "placeholders": {
+      "invoiceCode": {
+        "type": "String"
+      },
+      "revision": {
+        "type": "int"
+      }
+    }
   }
 }

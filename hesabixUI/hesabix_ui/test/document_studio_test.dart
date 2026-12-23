@@ -129,6 +129,8 @@ class _Api implements ApiClient {
 }
 
 class _DraftApi extends _Api {
+  _DraftApi({super.invoiceSchema});
+
   Map<String, dynamic>? stored;
   final requestIds = <String>[];
   bool failFirst = true;
@@ -988,6 +990,73 @@ void main() {
     },
   );
 
+  testWidgets(
+    'saves editable invoice examples with independent paper profiles',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1500, 960));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final t = lookupAppLocalizations(const Locale('fa'));
+      final api = _DraftApi(invoiceSchema: _explicitCatalogSchema)
+        ..failFirst = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('fa'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: DocumentStudioPage(businessId: 7, api: api),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(t.studioRealPreview, 'پیش‌نمایش فاکتور واقعی');
+      expect(
+        lookupAppLocalizations(const Locale('en')).studioRealPreview,
+        'Preview real invoice',
+      );
+
+      Future<void> tap(Finder finder) async {
+        await tester.tap(finder);
+        await tester.pumpAndSettle();
+      }
+
+      Future<StudioSnapshot> saveExample(String example) async {
+        await tap(find.text(t.docStudioSample));
+        await tap(find.text(t.studioRealExamples));
+        await tap(find.text(example));
+        final save = find.text(t.docStudioSaveDesign);
+        await tap(save);
+        await tester.enterText(
+          find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.byType(TextFormField),
+          ),
+          example,
+        );
+        await tester.pump();
+        await tap(save.last);
+        return decodeStudioSnapshot(api.stored!['design']);
+      }
+
+      final sheet = await saveExample(t.studioRealExampleSheet);
+      final receipt = await saveExample(t.studioRealExampleRoll);
+      expect(sheet.paper.preset, 'A4');
+      expect(receipt.paper.preset, '80mm');
+      expect(sheet.paper.margins, studioSheetMargins);
+      expect(receipt.paper.margins, studioRollMargins);
+      expect(
+        sheet.nodes[1]!.style(StudioViewport.mobile).layout,
+        StudioKind.column,
+      );
+      for (final design in [sheet, receipt]) {
+        expect(design.nodes[5]!.text, contains('{{buyer.address}}'));
+        expect(
+          design.nodes[6]!.table.footerField,
+          'invoice.final_payable_total',
+        );
+        expect(design.nodes[8]!.columns, contains('payments[].total_amount'));
+      }
+    },
+  );
+
   testWidgets('keeps the canvas and undo history scoped to the report', (
     tester,
   ) async {
@@ -1002,7 +1071,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byTooltip(t.docStudioPersistenceLimitations), findsOneWidget);
+    expect(find.byTooltip(t.studioRealSampleHint), findsOneWidget);
     await tester.tap(find.byTooltip(t.docStudioSuggested));
     await tester.pumpAndSettle();
     expect(find.bySemanticsIdentifier('studio-tree-1'), findsOneWidget);

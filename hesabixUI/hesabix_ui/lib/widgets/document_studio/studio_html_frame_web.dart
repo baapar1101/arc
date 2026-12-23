@@ -15,12 +15,14 @@ class StudioHtmlFrame extends StatefulWidget {
     required this.revision,
     required this.selected,
     required this.onEdit,
+    this.readOnlyScroll = false,
   });
 
   final String html, title;
   final Size viewport;
   final double scale;
   final bool interactive;
+  final bool readOnlyScroll;
   final String revision;
   final int? selected;
   final ValueChanged<Map<String, dynamic>> onEdit;
@@ -115,7 +117,9 @@ class _StudioHtmlFrameState extends State<StudioHtmlFrame> {
       ..width = '${widget.viewport.width}px'
       ..height = '${widget.viewport.height}px'
       ..transform = 'scale(${widget.scale})'
-      ..pointerEvents = widget.interactive ? 'auto' : 'none';
+      ..pointerEvents = widget.interactive || widget.readOnlyScroll
+          ? 'auto'
+          : 'none';
   }
 
   void _anchorPlatformView(web.HTMLDivElement viewport) {
@@ -149,7 +153,7 @@ class _StudioHtmlFrameState extends State<StudioHtmlFrame> {
         ..height = '100%'
         ..overflow = 'hidden';
       final frame = web.HTMLIFrameElement()
-        ..setAttribute('sandbox', 'allow-scripts')
+        ..setAttribute('sandbox', widget.readOnlyScroll ? '' : 'allow-scripts')
         ..setAttribute('referrerpolicy', 'no-referrer')
         ..title = widget.title
         ..style.display = 'block'

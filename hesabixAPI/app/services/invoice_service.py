@@ -10769,8 +10769,12 @@ def invoice_document_to_dict(
     # اقلام فاکتور از جدول مجزا خوانده می‌شوند
     item_rows = (
         db.query(InvoiceItemLine, Product)
-        .outerjoin(Product, Product.id == InvoiceItemLine.product_id)
+        .outerjoin(
+            Product,
+            (Product.id == InvoiceItemLine.product_id) & (Product.business_id == document.business_id),
+        )
         .filter(InvoiceItemLine.document_id == document.id)
+        .order_by(InvoiceItemLine.id)
         .all()
     )
     product_lines: List[Dict[str, Any]] = []

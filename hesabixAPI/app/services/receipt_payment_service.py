@@ -1311,9 +1311,14 @@ def create_receipt_payment(
     return result
 
 
-def get_receipt_payment(db: Session, document_id: int) -> Optional[Dict[str, Any]]:
+def get_receipt_payment(
+    db: Session, document_id: int, *, business_id: int | None = None
+) -> Optional[Dict[str, Any]]:
     """دریافت جزئیات یک سند دریافت/پرداخت"""
-    document = db.query(Document).filter(Document.id == document_id).first()
+    query = db.query(Document).filter(Document.id == document_id)
+    if business_id is not None:
+        query = query.filter(Document.business_id == business_id)
+    document = query.first()
     if not document:
         return None
     
