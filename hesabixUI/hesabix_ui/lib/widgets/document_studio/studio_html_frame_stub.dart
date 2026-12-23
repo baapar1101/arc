@@ -13,12 +13,14 @@ class StudioHtmlFrame extends StatelessWidget {
     required this.revision,
     required this.selected,
     required this.onEdit,
+    this.readOnlyScroll = false,
   });
 
   final String html, title;
   final Size viewport;
   final double scale;
   final bool interactive;
+  final bool readOnlyScroll;
   final String revision;
   final int? selected;
   final ValueChanged<Map<String, dynamic>> onEdit;

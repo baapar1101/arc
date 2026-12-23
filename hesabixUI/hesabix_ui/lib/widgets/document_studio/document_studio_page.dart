@@ -5,7 +5,7 @@ import 'dart:math' as math;
 import 'package:csslib/parser.dart' as css_parser;
 import 'package:csslib/visitor.dart' show Declaration, RuleSet;
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart' show kIsWeb, mapEquals;
+import 'package:flutter/foundation.dart' show Uint8List, kIsWeb, mapEquals;
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -18,6 +18,7 @@ import 'package:uuid/uuid.dart';
 import '../../core/api_client.dart';
 import '../../constants/report_template_constants.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/invoice_service.dart';
 import '../../services/pdf_output_service.dart';
 import '../../theme/tokens/typography.dart';
 import '../../utils/error_extractor.dart';
@@ -36,6 +37,7 @@ import 'studio_snapshot_codec.dart';
 import 'studio_style_labels.dart';
 import 'studio_style_css.dart';
 
+part 'studio_real_invoice.dart';
 part 'studio_inspector.dart';
 part 'studio_flex_canvas.dart';
 part 'studio_canvas_appearance.dart';
@@ -883,7 +885,8 @@ class _DocumentStudioPageState extends State<DocumentStudioPage>
                     : null,
               ),
             ),
-            if (!custom)
+            if (!custom && _invoiceScope) _invoiceOutputMenu(ready: ready),
+            if (!custom && !_invoiceScope)
               Tooltip(
                 message: _t.docStudioPersistenceLimitations,
                 child: DecoratedBox(
