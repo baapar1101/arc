@@ -12,11 +12,13 @@ import json
 import logging
 from typing import Any, Awaitable, Callable
 
-from app.services.voice.conversation_mode import REALTIME_SAMPLE_RATE_HZ
+from app.services.voice.conversation_mode import REALTIME_SAMPLE_RATE_HZ, UPSTREAM_CURSOR
+from app.services.voice.cursor_voice_mint import REQUEST_CHAR_LIMIT
 from app.services.voice.realtime_connect import (
 	RealtimeConnectError,
 	RealtimeSocket,
 	connect_choice,
+	grok_session_update_payload,
 	session_update_payload,
 	voice_instructions,
 )
@@ -87,14 +89,29 @@ class RealtimeLane:
 		self._ready_call: tuple[str, dict[str, Any]] | None = None
 		self._tool_tasks: set[asyncio.Task] = set()
 
-	async def configure(self, model: str, language: str = "fa") -> None:
-		await self._send_upstream(
-			session_update_payload(
+	async def configure(
+		self,
+		model: str,
+		language: str = "fa",
+		*,
+		provider: str | None = None,
+		voice_id: str | None = None,
+		session_plan: dict | None = None,
+	) -> None:
+		if provider == UPSTREAM_CURSOR:
+			payload = grok_session_update_payload(
+				instructions=voice_instructions(language),
+				voice_id=voice_id,
+				language=language,
+				session_plan=session_plan,
+			)
+		else:
+			payload = session_update_payload(
 				instructions=voice_instructions(language),
 				model=model,
 				language=language,
 			)
-		)
+		await self._send_upstream(payload)
 
 	def start_reader(self) -> None:
 		self._reader = asyncio.create_task(self._read_loop())
@@ -227,8 +244,13 @@ class RealtimeLane:
 				request_text = str(parsed.get("request") or "").strip()
 		except json.JSONDecodeError:
 			request_text = ""
-		if name != "ask_hesabix":
+		if name not in {"ask_hesabix", "send_task"}:
 			output = {"speak": "این کار از مسیر صوت انجام نمی‌شود.", "ok": False}
+		elif len(request_text) > REQUEST_CHAR_LIMIT:
+			output = {
+				"ok": False,
+				"speak": "درخواست خیلی طولانی است. لطفاً کوتاه‌تر بگویید.",
+			}
 		else:
 			try:
 				output = await self._on_tool(request_text)
@@ -352,6 +374,7 @@ async def open_realtime_lane(
 		api_key=plan.api_key,
 		api_base=plan.api_base,
 		proxy=plan.proxy,
+		cursor_mint=plan.cursor_mint,
 	)
 	lane = RealtimeLane(
 		socket,
@@ -360,6 +383,13 @@ async def open_realtime_lane(
 		send_event=send_event,
 		send_pcm=send_pcm,
 	)
-	await lane.configure(plan.choice.model, language=language)
+	mint = plan.cursor_mint
+	await lane.configure(
+		plan.choice.model,
+		language=language,
+		provider=plan.choice.provider,
+		voice_id=getattr(mint, "voice_id", None) if mint is not None else None,
+		session_plan=getattr(mint, "session_plan", None) if mint is not None else None,
+	)
 	lane.start_reader()
 	return lane

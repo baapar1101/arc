@@ -41,6 +41,33 @@ def test_realtime_prefers_chatgpt_then_gpt_api():
 	assert api.uses_realtime is True
 
 
+def test_realtime_auto_prefers_cursor_when_oauth_ready():
+	from app.services.voice.conversation_mode import GROK_VOICE_MODEL
+
+	choice = choose_conversation(
+		mode="realtime",
+		upstream="auto",
+		allow_cloud=True,
+		chatgpt_ready=True,
+		api_ready=True,
+		cursor_ready=True,
+	)
+	assert choice.provider == "cursor"
+	assert choice.model == GROK_VOICE_MODEL
+	assert choice.uses_realtime is True
+
+	forced = choose_conversation(
+		mode="realtime",
+		upstream="cursor",
+		allow_cloud=True,
+		chatgpt_ready=True,
+		api_ready=True,
+		cursor_ready=False,
+	)
+	assert forced.engine == "pipeline"
+	assert forced.reason == "realtime_unavailable"
+
+
 def test_realtime_falls_back_when_cloud_or_credentials_missing():
 	cloud = choose_conversation(
 		mode="realtime",
@@ -142,3 +169,44 @@ def test_direct_openai_without_proxy_is_refused():
 	assert payload["session"]["audio"]["input"]["transcription"]["language"] == "fa"
 	english = session_update_payload(instructions="speak", model="gpt-realtime-2.1", language="en")
 	assert english["session"]["audio"]["input"]["transcription"]["language"] == "en"
+
+
+def test_cursor_mint_payload_and_grok_session_update():
+	from app.services.voice.cursor_voice_mint import grok_voice_ws_url, parse_mint_payload
+	from app.services.voice.realtime_connect import grok_session_update_payload
+
+	mint = parse_mint_payload(
+		{
+			"clientSecret": "secret-1",
+			"model": "grok-voice-latest",
+			"websocketUrl": "wss://api.x.ai/v1/realtime",
+			"voiceId": "eve",
+			"useServerVoiceTools": False,
+			"sessionPlan": {"instructions": "plan"},
+		}
+	)
+	assert mint.client_secret == "secret-1"
+	assert grok_voice_ws_url(mint.websocket_url, mint.model).startswith("wss://api.x.ai/v1/realtime?")
+	assert "model=grok-voice-latest" in grok_voice_ws_url(mint.websocket_url, mint.model)
+	payload = grok_session_update_payload(
+		instructions="speak persian",
+		voice_id="eve",
+		language="fa",
+		session_plan=mint.session_plan,
+	)
+	assert payload["session"]["voice"] == "eve"
+	assert payload["session"]["tools"][0]["name"] == "ask_hesabix"
+	assert payload["session"]["audio"]["input"]["transcription"]["model"] == "grok-transcribe"
+	assert "plan" in payload["session"]["instructions"]
+
+
+def test_cursor_mint_rejects_foreign_websocket_host():
+	from app.services.voice.cursor_voice_mint import grok_voice_ws_url
+	from app.services.voice.realtime_connect import RealtimeConnectError
+
+	try:
+		grok_voice_ws_url("wss://evil.example/v1/realtime", "grok-voice-latest")
+	except RealtimeConnectError as exc:
+		assert str(exc) == "CURSOR_VOICE_HOST_DENIED"
+	else:
+		raise AssertionError("foreign host should fail")

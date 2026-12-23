@@ -427,10 +427,10 @@ class _AIVoiceModelsAdminPageState extends State<AIVoiceModelsAdminPage> {
                     ),
                     const SizedBox(height: 8),
                     SwitchListTile(
-                      title: const Text('گفت‌وگوی زنده با ChatGPT / GPT'),
+                      title: const Text('گفت‌وگوی زنده'),
                       subtitle: Text(
                         _conversationMode == 'realtime'
-                            ? 'Realtime روشن است. اگر نشست یا کلید API نباشد، همان خط لولهٔ فعلی اجرا می‌شود.'
+                            ? 'Realtime روشن است. اگر نشست Cursor، ChatGPT یا کلید API نباشد، همان خط لولهٔ فعلی اجرا می‌شود.'
                             : 'خط لولهٔ فعلی (STT و TTS) روشن است.',
                       ),
                       value: _conversationMode == 'realtime',
@@ -442,10 +442,11 @@ class _AIVoiceModelsAdminPageState extends State<AIVoiceModelsAdminPage> {
                         value: _realtimeUpstream,
                         decoration: const InputDecoration(
                           labelText: 'مسیر Realtime',
-                          helperText: 'خودکار: اول نشست ChatGPT، بعد کلید API مدل GPT',
+                          helperText: 'خودکار: اول نشست Cursor / Grok Voice، بعد ChatGPT، بعد کلید API',
                         ),
                         items: const [
-                          DropdownMenuItem(value: 'auto', child: Text('خودکار (ChatGPT سپس GPT API)')),
+                          DropdownMenuItem(value: 'auto', child: Text('خودکار (Cursor سپس ChatGPT سپس GPT API)')),
+                          DropdownMenuItem(value: 'cursor', child: Text('Grok Voice حساب Cursor')),
                           DropdownMenuItem(value: 'chatgpt', child: Text('فقط نشست ChatGPT')),
                           DropdownMenuItem(value: 'api', child: Text('فقط کلید API')),
                         ],

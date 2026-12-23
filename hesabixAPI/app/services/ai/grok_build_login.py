@@ -170,6 +170,25 @@ def session_state(db: Any) -> str:
     return "missing"
 
 
+def grok_oauth_ready(db: Any) -> bool:
+    """True when a refreshable Grok Build login is stored and not ended."""
+    stored = _load_session(db)
+    return bool(stored and stored.get("refresh_token") and not stored.get("ended"))
+
+
+def ensure_grok_access_token(db: Any) -> str:
+    """Return a live OAuth access token. Voice mint cannot use the SDK API key."""
+    stored = _load_session(db)
+    if not stored or stored.get("ended") or not stored.get("refresh_token"):
+        raise RuntimeError("Grok Build session is missing. Sign in once from system settings.")
+    if _session_needs_refresh(stored, int(time.time() * 1000)) or not stored.get("access_token"):
+        stored = _refresh_session(db, stored)
+    token = stored.get("access_token")
+    if not isinstance(token, str) or not token.strip():
+        raise RuntimeError("Grok Build session is missing. Sign in once from system settings.")
+    return token.strip()
+
+
 def ensure_grok_api_key(db: Any) -> str:
     """Return the stored Grok Build key, refreshing the session first when it is due."""
     stored = _load_session(db)

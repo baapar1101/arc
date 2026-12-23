@@ -908,8 +908,39 @@ async def ai_voice_ws(websocket: WebSocket):
 						from app.services.voice.realtime_plan import plan_realtime
 
 						plan = plan_realtime(db2, int(business_id))
+						if plan.choice.provider == "cursor":
+							from dataclasses import replace
+
+							from app.services.ai.grok_agent_bind import ensure_session_grok_agent
+							from app.services.voice.conversation_mode import (
+								CONVERSATION_PIPELINE,
+								ConversationChoice,
+							)
+							from app.services.voice.cursor_voice_mint import mint_for_db
+
+							try:
+								agent_id = ensure_session_grok_agent(db2, int(requested_session_id))
+								mint = mint_for_db(db2, agent_id=agent_id, language=locale)
+								plan = replace(
+									plan,
+									cursor_mint=mint,
+									grok_agent_id=agent_id or "",
+									choice=replace(plan.choice, model=mint.model or plan.choice.model),
+								)
+							except Exception as mint_exc:
+								logger.warning("cursor_voice_mint_fallback err=%s", mint_exc)
+								plan = replace(
+									plan,
+									choice=ConversationChoice(
+										engine=CONVERSATION_PIPELINE,
+										provider=None,
+										model=plan.choice.model,
+										reason="cursor_mint_failed",
+									),
+									cursor_mint=None,
+								)
 						stack = None
-						# گفت‌وگوی زنده از نشست ChatGPT است و به کلید STT/TTS ابری نیاز ندارد.
+						# گفت‌وگوی زنده به کلید STT/TTS ابری نیاز ندارد.
 						if not plan.choice.uses_realtime:
 							try:
 								stack = resolve_voice_stack(

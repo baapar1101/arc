@@ -12,10 +12,12 @@ from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 import httpx
 
 from app.services.voice.conversation_mode import (
+	GROK_REALTIME_VOICE,
 	REALTIME_SAMPLE_RATE_HZ,
 	REALTIME_VOICE,
 	UPSTREAM_API,
 	UPSTREAM_CHATGPT,
+	UPSTREAM_CURSOR,
 	ConversationChoice,
 )
 
@@ -157,6 +159,45 @@ def session_update_payload(*, instructions: str, model: str, language: str | Non
 	}
 
 
+def grok_session_update_payload(
+	*,
+	instructions: str,
+	voice_id: str | None = None,
+	language: str | None = None,
+	session_plan: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+	plan = session_plan if isinstance(session_plan, dict) else {}
+	plan_instructions = str(plan.get("instructions") or "").strip()
+	merged = instructions.strip()
+	if plan_instructions:
+		merged = f"{plan_instructions}\n\n{merged}"
+	lang = _speech_language(language)
+	tools = session_update_payload(instructions=instructions, model="grok-voice-latest", language=language)[
+		"session"
+	]["tools"]
+	return {
+		"type": "session.update",
+		"session": {
+			"voice": (voice_id or GROK_REALTIME_VOICE).strip() or GROK_REALTIME_VOICE,
+			"instructions": merged,
+			"turn_detection": {"type": "server_vad"},
+			"audio": {
+				"input": {
+					"format": {"type": "audio/pcm", "rate": REALTIME_SAMPLE_RATE_HZ},
+					"transcription": {
+						"model": "grok-transcribe",
+						"language_hint": lang,
+					},
+				},
+				"output": {
+					"format": {"type": "audio/pcm", "rate": REALTIME_SAMPLE_RATE_HZ},
+				},
+			},
+			"tools": tools,
+		},
+	}
+
+
 def voice_instructions(language: str | None = None) -> str:
 	if _speech_language(language) == "en":
 		return (
@@ -191,7 +232,14 @@ def _proxy_cfg(proxy):
 	return load_voice_proxy(None)
 
 
-async def connect_realtime_socket(*, url: str, bearer: str, safety_id: str, proxy=None) -> RealtimeSocket:
+async def connect_realtime_socket(
+	*,
+	url: str,
+	bearer: str,
+	safety_id: str,
+	proxy=None,
+	subprotocols: list[str] | None = None,
+) -> RealtimeSocket:
 	import websockets
 
 	from app.services.voice.voice_proxy import assert_proxy_ready, upstream_headers
@@ -199,10 +247,11 @@ async def connect_realtime_socket(*, url: str, bearer: str, safety_id: str, prox
 	cfg = _proxy_cfg(proxy)
 	checked = assert_proxy_ready(cfg, url)
 	headers = {
-		"Authorization": f"Bearer {bearer}",
 		"OpenAI-Safety-Identifier": (safety_id or "hesabix")[:64],
 		**upstream_headers(cfg),
 	}
+	if bearer:
+		headers["Authorization"] = f"Bearer {bearer}"
 	kwargs: dict[str, Any] = {
 		"max_size": 8 * 1024 * 1024,
 		"ping_interval": 20,
@@ -212,6 +261,8 @@ async def connect_realtime_socket(*, url: str, bearer: str, safety_id: str, prox
 	}
 	if checked:
 		kwargs["proxy"] = checked
+	if subprotocols:
+		kwargs["subprotocols"] = subprotocols
 	try:
 		socket = await websockets.connect(url, additional_headers=headers, **kwargs)
 	except TypeError:
@@ -345,6 +396,24 @@ def bearer_web_session(token: str, account_id: str | None = None) -> dict[str, A
 	}
 
 
+async def connect_cursor_voice(mint, *, proxy=None) -> RealtimeSocket:
+	from app.services.ai.grok_build_login import grok_proxy_url
+	from app.services.voice.cursor_voice_mint import grok_voice_ws_url
+
+	from app.services.voice.voice_proxy import VoiceProxyConfig
+
+	url = grok_voice_ws_url(mint.websocket_url, mint.model)
+	cfg = _proxy_cfg(proxy)
+	proxy_url = (getattr(cfg, "proxy_url", None) or grok_proxy_url() or "").strip()
+	return await connect_realtime_socket(
+		url=url,
+		bearer="",
+		safety_id="hesabix",
+		proxy=VoiceProxyConfig(proxy_url=proxy_url),
+		subprotocols=[f"xai-client-secret.{mint.client_secret}"],
+	)
+
+
 async def connect_choice(
 	choice: ConversationChoice,
 	*,
@@ -354,9 +423,14 @@ async def connect_choice(
 	api_key: str = "",
 	api_base: str | None = None,
 	proxy=None,
+	cursor_mint=None,
 ) -> RealtimeSocket:
 	if not choice.uses_realtime or not choice.provider:
 		raise RealtimeConnectError("REALTIME_NOT_SELECTED")
+	if choice.provider == UPSTREAM_CURSOR:
+		if cursor_mint is None:
+			raise RealtimeConnectError("CURSOR_VOICE_MINT_MISSING")
+		return await connect_cursor_voice(cursor_mint, proxy=proxy)
 	cfg = _proxy_cfg(proxy)
 	url = realtime_ws_url(api_base, choice.model, rewrite_host=cfg.rewrite_host)
 	if choice.provider == UPSTREAM_CHATGPT:

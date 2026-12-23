@@ -563,6 +563,15 @@ def load_stored_grok_agent_id(
     if not session_id or getattr(service, "db", None) is None:
         return None
     try:
+        from adapters.db.models.ai_chat_session import AIChatSession
+
+        session_row = service.db.get(AIChatSession, int(session_id))
+        stored = getattr(session_row, "grok_agent_id", None) if session_row is not None else None
+        if isinstance(stored, str) and stored.strip():
+            return stored.strip()
+    except Exception:
+        logger.debug("Could not read session Grok agent id", exc_info=True)
+    try:
         from adapters.db.models.ai_chat_message import AIChatMessage, MessageRole
         from app.services.ai.chat_message_builder import parse_json_field
 
@@ -951,6 +960,15 @@ async def stream_grok_build_chat(
     function_results = attach_grok_agent_id(
         tool_session.function_results, driver_result.agent_id or resume_id
     )
+    if session_id and getattr(service, "db", None) is not None:
+        try:
+            from app.services.ai.grok_agent_bind import save_session_grok_agent_id
+
+            save_session_grok_agent_id(
+                service.db, int(session_id), driver_result.agent_id or resume_id
+            )
+        except Exception:
+            logger.debug("Could not persist Grok agent id on the chat session", exc_info=True)
     if session_id and getattr(service, "db", None) is not None:
         try:
             from app.services.ai.ai_chat_workspace_files import harvest_output_files

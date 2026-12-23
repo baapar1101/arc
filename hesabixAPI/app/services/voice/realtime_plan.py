@@ -8,12 +8,14 @@ from sqlalchemy.orm import Session
 
 from app.core.responses import ApiError
 from app.services.ai.ai_provider_service import resolve_provider_connection
+from app.services.ai.grok_build_login import grok_oauth_ready
 from app.services.voice.chatgpt_voice_store import (
 	chatgpt_cookie_configured,
 	load_chatgpt_access_token,
 	load_chatgpt_cookie,
 )
 from app.services.voice.conversation_mode import ConversationChoice, choose_conversation
+from app.services.voice.cursor_voice_mint import CursorVoiceMint
 from app.services.voice.voice_catalog import cloud_audio_allowed
 from adapters.db.repositories.ai_voice_model_repository import AIVoicePolicyRepository
 
@@ -26,6 +28,8 @@ class RealtimePlan:
 	api_key: str
 	api_base: str | None
 	proxy: object | None = None
+	cursor_mint: CursorVoiceMint | None = None
+	grok_agent_id: str = ""
 
 
 def _policy_fields(db: Session) -> tuple[str, str, str | None]:
@@ -58,6 +62,7 @@ def plan_realtime(db: Session, business_id: int) -> RealtimePlan:
 		chatgpt_ready=bool(cookie or access_token),
 		api_ready=api_ready,
 		model=model,
+		cursor_ready=grok_oauth_ready(db),
 	)
 	from app.services.voice.voice_proxy import load_voice_proxy
 
@@ -81,4 +86,5 @@ def admin_voice_runtime_status(db: Session) -> dict:
 		"realtime_model_code": model,
 		"openai_api_ready": api_ready,
 		"chatgpt_configured": chatgpt_cookie_configured(db),
+		"cursor_oauth_ready": grok_oauth_ready(db),
 	}
