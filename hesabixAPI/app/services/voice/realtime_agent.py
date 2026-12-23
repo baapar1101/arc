@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 
 SendEvent = Callable[[dict[str, Any]], Awaitable[None]]
 _INCOMPLETE = {"wall_clock", "max_iterations", "diminishing_returns", "token_budget"}
-_VOICE_HISTORY = 4
+_VOICE_HISTORY = 12
 
 
 async def speak_with_agent(
@@ -45,6 +45,7 @@ async def speak_with_agent(
 	send_event: SendEvent,
 	tr,
 	web_search_enabled: bool = True,
+	work=None,
 ) -> dict[str, Any]:
 	from adapters.api.v1.ai.voice_ws import _availability_error_message, _forward_agent_chunk
 
@@ -153,8 +154,10 @@ async def speak_with_agent(
 					approve_writes=False,
 					channel="voice",
 					exploration_mode="off",
-					iteration_cap=2,
+					iteration_cap=8,
 				):
+					if work is not None:
+						work.note_chunk(chunk)
 					title = getattr(ai_service, "_background_goal_title", None)
 					if title and not goal_event.is_set():
 						goal_box["title"] = str(title)

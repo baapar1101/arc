@@ -119,14 +119,37 @@ async def _function_call_keeps_audio():
 	)
 	if lane._tool_tasks:
 		await asyncio.gather(*list(lane._tool_tasks))
+	if lane._job_task is not None:
+		await lane._job_task
+	await lane._on_upstream({"type": "response.created"})
+	await lane._on_upstream({"type": "response.done"})
 	assert heard
 	assert lane._mode != "drop"
 	kinds = [item.get("type") for item in socket.sent]
 	assert "conversation.item.create" in kinds
 	assert "response.create" in kinds
-	created = next(item for item in socket.sent if item.get("type") == "conversation.item.create")
-	assert "۱۰۰۰" not in created["item"]["output"]
-	assert "دو بدهی" in created["item"]["output"]
+	outputs = [
+		item["item"]["output"]
+		for item in socket.sent
+		if item.get("type") == "conversation.item.create" and item.get("item", {}).get("type") == "function_call_output"
+	]
+	assert outputs
+	assert "under way" in outputs[0]
+	assert "۱۰۰۰" not in outputs[0]
+	landed = [
+		item["item"]
+		for item in socket.sent
+		if item.get("type") == "conversation.item.create" and item.get("item", {}).get("name") == "work_landed"
+	]
+	assert landed
+	landed_out = next(
+		item["item"]["output"]
+		for item in socket.sent
+		if item.get("type") == "conversation.item.create"
+		and item.get("item", {}).get("type") == "function_call_output"
+		and "landed" in str(item.get("item", {}).get("output") or "")
+	)
+	assert "دو بدهی" in landed_out
 
 
 def test_tool_output_waits_until_the_current_response_ends():
@@ -163,7 +186,10 @@ async def _tool_output_waits():
 	)
 	if lane._tool_tasks:
 		await asyncio.gather(*list(lane._tool_tasks))
+	if lane._job_task is not None:
+		await lane._job_task
 	assert socket.sent == []
 	await lane._on_upstream({"type": "response.done"})
 	kinds = [item.get("type") for item in socket.sent]
-	assert kinds == ["conversation.item.create", "response.create"]
+	assert kinds[:2] == ["conversation.item.create", "response.create"]
+	assert "under way" in socket.sent[0]["item"]["output"]

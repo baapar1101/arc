@@ -2300,8 +2300,8 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         # تماس زنده نباید چند دقیقه در حلقهٔ اکتشاف بماند. سقف را پایین می‌آوریم
         # و کار طولانی را به صف پس‌زمینه می‌سپاریم.
         if (channel or "") == "voice":
-            budget.wall_clock_sec = min(float(budget.wall_clock_sec or 45.0), 45.0)
-            budget.max_iterations = min(int(budget.max_iterations or 2), 2)
+            budget.wall_clock_sec = min(float(budget.wall_clock_sec or 180.0), 180.0)
+            budget.max_iterations = min(int(budget.max_iterations or 8), 8)
             budget.base_max_iterations = budget.max_iterations
             budget.max_extensions = 0
             budget.absolute_max_iterations = budget.max_iterations

@@ -164,7 +164,8 @@ def test_direct_openai_without_proxy_is_refused():
 	assert rewritten == ""
 	payload = session_update_payload(instructions="speak", model="gpt-realtime-2.1")
 	tools = payload["session"]["tools"]
-	assert tools[0]["name"] == "ask_hesabix"
+	assert tools[0]["name"] == "send_task"
+	assert {tool["name"] for tool in tools} >= {"send_task", "peek_agents", "stay_silent"}
 	assert payload["session"]["model"] == "gpt-realtime-2.1"
 	assert payload["session"]["audio"]["input"]["transcription"]["language"] == "fa"
 	english = session_update_payload(instructions="speak", model="gpt-realtime-2.1", language="en")
@@ -195,8 +196,13 @@ def test_cursor_mint_payload_and_grok_session_update():
 		session_plan=mint.session_plan,
 	)
 	assert payload["session"]["voice"] == "eve"
-	assert payload["session"]["tools"][0]["name"] == "ask_hesabix"
-	assert payload["session"]["tools"][1]["name"] == "set_voice_output"
+	assert payload["session"]["tools"][0]["name"] == "send_task"
+	assert {tool["name"] for tool in payload["session"]["tools"]} >= {
+		"send_task",
+		"peek_agents",
+		"stay_silent",
+		"set_voice_output",
+	}
 	assert payload["session"]["turn_detection"] == {"type": "server_vad"}
 	assert payload["session"]["audio"]["input"]["transcription"]["model"] == "grok-transcribe"
 	assert payload["session"]["audio"]["input"]["transcription"]["language_hint"] == "fa"
@@ -346,3 +352,237 @@ def test_cursor_mint_rejects_foreign_websocket_host():
 		assert str(exc) == "CURSOR_VOICE_HOST_DENIED"
 	else:
 		raise AssertionError("foreign host should fail")
+
+
+def test_status_ask_detects_persian_progress_questions():
+	from app.services.voice.voice_work import looks_like_status_ask
+
+	assert looks_like_status_ask("وضعیت لیست کارها چیه؟ هنوز تموم نشده؟")
+	assert looks_like_status_ask("لیست بدهکاران را بده") is False
+	assert looks_like_status_ask("خروجی از وضعیت بدهکاران بهم بده") is False
+
+
+def test_send_task_receipt_returns_before_the_job_finishes():
+	import asyncio
+
+	from app.services.voice.realtime_lane import RealtimeLane
+	from app.services.voice.voice_work import VoiceWorkBoard
+
+	class FakeSocket:
+		def __init__(self) -> None:
+			self.sent: list[dict] = []
+
+		async def send_json(self, payload: dict) -> None:
+			self.sent.append(payload)
+
+		async def close(self) -> None:
+			return None
+
+	async def run() -> None:
+		started = asyncio.Event()
+		release = asyncio.Event()
+		work = VoiceWorkBoard()
+
+		async def on_tool(text: str) -> dict:
+			started.set()
+			await release.wait()
+			work.note_chunk({"event": "tool_start", "label": "خواندن گزارش بدهکاران"})
+			return {"ok": True, "speak": "ده نفر بدهکارند.", "display": "ده نفر بدهکارند."}
+
+		async def send_event(_event: dict) -> None:
+			return None
+
+		async def send_pcm(_chunk: bytes) -> None:
+			return None
+
+		socket = FakeSocket()
+		lane = RealtimeLane(
+			socket,
+			client_rate=24000,
+			on_tool=on_tool,
+			send_event=send_event,
+			send_pcm=send_pcm,
+			work=work,
+		)
+		await lane._on_upstream({"type": "response.created"})
+		await lane._on_upstream(
+			{
+				"type": "response.function_call_arguments.done",
+				"call_id": "call-job",
+				"name": "send_task",
+				"arguments": '{"request":"لیست بدهکاران را بده"}',
+			}
+		)
+		if lane._tool_tasks:
+			await asyncio.gather(*list(lane._tool_tasks))
+		await started.wait()
+		await lane._on_upstream({"type": "response.done"})
+		assert work.status == "working"
+		assert any(
+			item.get("type") == "conversation.item.create"
+			and "under way" in str(item.get("item", {}).get("output") or "")
+			for item in socket.sent
+		)
+		assert not any(
+			(item.get("item") or {}).get("name") == "work_landed"
+			for item in socket.sent
+		)
+
+		await lane._on_upstream({"type": "response.created"})
+		await lane._on_upstream(
+			{
+				"type": "response.function_call_arguments.done",
+				"call_id": "call-peek",
+				"name": "peek_agents",
+				"arguments": "{}",
+			}
+		)
+		if lane._tool_tasks:
+			await asyncio.gather(*list(lane._tool_tasks))
+		await lane._on_upstream({"type": "response.done"})
+		peek_outputs = [
+			item["item"]["output"]
+			for item in socket.sent
+			if item.get("item", {}).get("call_id") == "call-peek"
+		]
+		assert peek_outputs
+		assert "working" in peek_outputs[0]
+		assert "لیست بدهکاران" in peek_outputs[0]
+
+		await lane._on_upstream({"type": "response.created"})
+		await lane._on_upstream(
+			{
+				"type": "response.function_call_arguments.done",
+				"call_id": "call-status",
+				"name": "send_task",
+				"arguments": '{"request":"وضعیت لیست بدهکاران چیه؟ هنوز تموم نشده؟"}',
+			}
+		)
+		if lane._tool_tasks:
+			await asyncio.gather(*list(lane._tool_tasks))
+		await lane._on_upstream({"type": "response.done"})
+		status_outputs = [
+			item["item"]["output"]
+			for item in socket.sent
+			if item.get("item", {}).get("call_id") == "call-status"
+		]
+		assert status_outputs
+		assert "working" in status_outputs[0]
+		assert work.task == "لیست بدهکاران را بده"
+
+		release.set()
+		if lane._job_task is not None:
+			await lane._job_task
+		await lane._on_upstream({"type": "response.created"})
+		await lane._on_upstream({"type": "response.done"})
+		assert work.status == "finished"
+		assert any((item.get("item") or {}).get("name") == "work_landed" for item in socket.sent)
+		assert any(
+			"ده نفر بدهکارند" in str((item.get("item") or {}).get("output") or "")
+			for item in socket.sent
+		)
+		# receipt turn must open before the landed result is spoken
+		created = [item.get("type") for item in socket.sent]
+		assert created.count("response.create") >= 2
+
+	asyncio.run(run())
+
+
+def test_progress_note_is_seeded_as_work_overheard():
+	import asyncio
+
+	from app.services.voice.voice_work import VoiceWorkBoard
+
+	async def run() -> None:
+		from app.services.voice.realtime_lane import RealtimeLane
+
+		class FakeSocket:
+			def __init__(self) -> None:
+				self.sent: list[dict] = []
+
+			async def send_json(self, payload: dict) -> None:
+				self.sent.append(payload)
+
+			async def close(self) -> None:
+				return None
+
+		async def on_tool(_text: str) -> dict:
+			return {"ok": True}
+
+		async def send_event(_event: dict) -> None:
+			return None
+
+		async def send_pcm(_chunk: bytes) -> None:
+			return None
+
+		socket = FakeSocket()
+		work = VoiceWorkBoard()
+		RealtimeLane(
+			socket,
+			client_rate=24000,
+			on_tool=on_tool,
+			send_event=send_event,
+			send_pcm=send_pcm,
+			work=work,
+		)
+		work.start("لیست بدهکاران")
+		work.note_chunk({"event": "tool_start", "label": "خواندن گزارش بدهکاران"})
+		await asyncio.sleep(0)
+		assert any((item.get("item") or {}).get("name") == "work_overheard" for item in socket.sent)
+		assert any(
+			"خواندن گزارش بدهکاران" in str((item.get("item") or {}).get("output") or "")
+			for item in socket.sent
+		)
+
+	asyncio.run(run())
+
+
+def test_stay_silent_does_not_force_another_spoken_turn():
+	import asyncio
+
+	from app.services.voice.realtime_lane import RealtimeLane
+
+	class FakeSocket:
+		def __init__(self) -> None:
+			self.sent: list[dict] = []
+
+		async def send_json(self, payload: dict) -> None:
+			self.sent.append(payload)
+
+		async def close(self) -> None:
+			return None
+
+	async def run() -> None:
+		async def on_tool(_text: str) -> dict:
+			return {"ok": True}
+
+		async def send_event(_event: dict) -> None:
+			return None
+
+		async def send_pcm(_chunk: bytes) -> None:
+			return None
+
+		socket = FakeSocket()
+		lane = RealtimeLane(
+			socket,
+			client_rate=24000,
+			on_tool=on_tool,
+			send_event=send_event,
+			send_pcm=send_pcm,
+		)
+		await lane._on_upstream({"type": "response.created"})
+		await lane._on_upstream(
+			{
+				"type": "response.function_call_arguments.done",
+				"call_id": "call-silent",
+				"name": "stay_silent",
+				"arguments": "{}",
+			}
+		)
+		if lane._tool_tasks:
+			await asyncio.gather(*list(lane._tool_tasks))
+		await lane._on_upstream({"type": "response.done"})
+		assert any(item.get("type") == "conversation.item.create" for item in socket.sent)
+		assert not any(item.get("type") == "response.create" for item in socket.sent)
+
+	asyncio.run(run())

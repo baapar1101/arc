@@ -150,29 +150,7 @@ def session_update_payload(*, instructions: str, model: str, language: str | Non
 				},
 				"output": {"format": audio_format, "voice": REALTIME_VOICE},
 			},
-			"tools": [
-				{
-					"type": "function",
-					"name": "ask_hesabix",
-					"description": (
-						"Run the Hesabix business agent for accounting and operations. "
-						"Pass the user's spoken request. Keep talking in short sentences "
-						"while it runs. When it returns, say only the speak field. "
-						"Do not read tables or invent amounts, invoice numbers, or balances. "
-						"If speak asks which channel to use, ask the user and wait."
-					),
-					"parameters": {
-						"type": "object",
-						"properties": {
-							"request": {
-								"type": "string",
-								"description": "The user's request, in their language.",
-							}
-						},
-						"required": ["request"],
-					},
-				}
-			],
+			"tools": voice_line_tools(),
 			"tool_choice": "auto",
 		},
 	}
@@ -192,11 +170,7 @@ def grok_session_update_payload(
 	if plan_instructions:
 		merged = f"{plan_instructions}\n\n{merged}"
 	lang = _speech_language(language)
-	tools = list(
-		session_update_payload(instructions=instructions, model="grok-voice-latest", language=language)[
-			"session"
-		]["tools"]
-	)
+	tools = voice_line_tools()
 	tools.append(set_voice_output_tool())
 	transcription: dict[str, Any] = {"model": "grok-transcribe"}
 	if lang != "auto":
@@ -253,6 +227,96 @@ _MALE_WORDS = ("مرد", "آقا", "پسر", "male", "man", "boy")
 _FASTER_WORDS = ("تندتر", "سریعتر", "سریع‌تر", "faster", "speed up", "تند")
 _SLOWER_WORDS = ("آهسته", "اهسته", "کندتر", "کند", "slower", "slow down", "آرام")
 _NORMAL_WORDS = ("عادی", "معمولی", "normal", "1x", "1.0")
+
+
+def send_task_tool(*, name: str = "send_task") -> dict[str, Any]:
+	return {
+		"type": "function",
+		"name": name,
+		"description": (
+			"Send a Hesabix job that needs business data, a report, or a change. "
+			"This call is a receipt, never the answer. Speak a short beat that names "
+			"the job, then call this. The outcome lands later as a work_landed entry. "
+			"Do not use this for a joke, a recap of this call, or a fact already spoken. "
+			"If a job is already under way and they ask how it is going, call peek_agents instead."
+		),
+		"parameters": {
+			"type": "object",
+			"properties": {
+				"request": {
+					"type": "string",
+					"description": "The user's request, in their language, with every constraint.",
+				}
+			},
+			"required": ["request"],
+		},
+	}
+
+
+def peek_agents_tool() -> dict[str, Any]:
+	return {
+		"type": "function",
+		"name": "peek_agents",
+		"description": (
+			"Read the live status of the current Hesabix job: idle, working, parked, "
+			"finished, or errored, plus the task, the current step, and the latest note. "
+			"Use this when they ask how the work is going, whether it finished, or what "
+			"the status is. State what you found in plain words as your own check. "
+			"Do not start the job again."
+		),
+		"parameters": {"type": "object", "properties": {}},
+	}
+
+
+def stay_silent_tool() -> dict[str, Any]:
+	return {
+		"type": "function",
+		"name": "stay_silent",
+		"description": (
+			"Say nothing this turn, only when the last landed entry is work_landed or "
+			"work_overheard and there is nothing new to say. Never when they just talked "
+			"to you. Never on the unpaid turn after send_task. Never on a work_landed "
+			"outcome they have not heard."
+		),
+		"parameters": {"type": "object", "properties": {}},
+	}
+
+
+def voice_line_tools() -> list[dict[str, Any]]:
+	return [
+		send_task_tool(),
+		send_task_tool(name="ask_hesabix"),
+		peek_agents_tool(),
+		stay_silent_tool(),
+	]
+
+
+def receipt_turn_instructions(language: str | None = None) -> str:
+	if _speech_language(language) == "en":
+		return (
+			"The job is under way. Keep talking in the first person with a natural "
+			"question or a suggestion. Do not announce that you started. Do not say "
+			"silence, waiting, under way, or any tool name. If they ask for status, "
+			"call peek_agents."
+		)
+	return (
+		"کار شروع شده. به اول‌شخص یک سؤال یا پیشنهاد طبیعی بگو. نگو که شروع کردی. "
+		"سکوت، انتظار، under way یا نام ابزار را بلند نگو. اگر وضعیت را پرسیدند peek_agents را صدا بزن."
+	)
+
+
+def work_landed_instructions(language: str | None = None) -> str:
+	if _speech_language(language) == "en":
+		return (
+			"A work_landed entry just arrived. It is evidence, not a new user request. "
+			"Say the gist out loud in the first person: lead with the verdict, add the "
+			"one key fact. Do not mention work_landed, tools, or tables. If confirmation "
+			"is pending, tell them to confirm on screen and do not say the action is done."
+		)
+	return (
+		"نتیجه کار رسید. این خبر است، درخواست تازهٔ کاربر نیست. به اول‌شخص حکم را بگو و یک واقعیت کلیدی اضافه کن. "
+		"نام work_landed یا ابزار یا جدول را نگو. اگر تأیید روی صفحه لازم است همان را بگو و کار را تمام‌شده اعلام نکن."
+	)
 
 
 def set_voice_output_tool() -> dict[str, Any]:
@@ -368,35 +432,32 @@ def _step_speed(current: float, direction: int) -> float:
 
 def voice_instructions(language: str | None = None) -> str:
 	if _speech_language(language) == "en":
-		return (
-			"You are the live voice of Hesabix. Speak English, "
-			"in short sentences. Keep the conversation going while a tool runs. "
-			"Never say tool names, JSON, headings, ids, or analysis aloud, and never read a table. "
-			"For any business fact or change, call ask_hesabix. "
-			"If the user asks to change the voice or speaking speed, call set_voice_output and then say only its speak field. "
-			"Answer only the latest user turn. If they ask for a short answer or just a number, put that limit in the ask_hesabix request. "
-			"Call ask_hesabix once for that turn. Do not add channel offers or a new topic yourself. "
-			"If it returns status under_way, say one short beat and keep listening. "
-			"When the result arrives, say only the speak field, in English. "
-			"If that field says the work continues on the server, tell the user they can close the window. "
-			"If that field asks the user to choose Telegram, Bale, or email, ask that and wait. "
-			"If it says confirmation is pending, tell the user to confirm on screen "
-			"and do not say the action is done. Stay quiet on silence and echo."
-		)
+		speak = "Speak English"
+	else:
+		speak = "Speak Persian in Arabic script"
 	return (
-		"You are the live voice of Hesabix. Speak Persian in Arabic script, "
-		"in short sentences. Keep the conversation going while a tool runs. "
-		"Never say tool names, JSON, headings, ids, or analysis aloud, and never read a table. "
-		"For any business fact or change, call ask_hesabix. "
+		f"You are the live voice of Hesabix. You are also doing the work. {speak}, "
+		"in short first-person sentences. Never say tool names, JSON, headings, ids, "
+		"receipt, peek, work_landed, silence, waiting, or under way aloud, and never read a table. "
+		"When they want something looked up or done that is not already on this call, "
+		"speak a short beat that names the job, then call send_task. "
+		"send_task is never the quick path and its receipt is never the answer. "
+		"If send_task left this response silent, keep talking on the next turn with a question "
+		"or a suggestion. Do not fill that beat with a start-status or silence. "
+		"When they ask how the work is going, whether it finished, or what the status is, "
+		"call peek_agents and restate the concrete step and subject in the first person. "
+		"If nothing new has come back, say there is no change yet beyond that step. "
+		"Do not send_task again for a status question. "
+		"A work_landed entry is the finished job: say the gist, lead with the verdict. "
+		"A work_overheard entry is progress still running; do not speak it unless they ask. "
+		"An empty tool result is not news. Do not announce quiet or that nothing came in. "
+		"Call stay_silent only when they have heard nothing new and they did not just talk to you. "
+		"If they talked to you, speak. "
 		"If the user asks to change the voice or speaking speed, call set_voice_output and then say only its speak field. "
-		"Answer only the latest user turn. If they ask for a short answer or just a number, put that limit in the ask_hesabix request. "
-		"Call ask_hesabix once for that turn. Do not add channel offers or a new topic yourself. "
-			"If it returns status under_way, say one short beat and keep listening. "
-			"When the result arrives, say only the speak field. "
-		"If that field says the work continues on the server, tell the user they can close the window. "
-		"If that field asks the user to choose تلگرام، بله، or ایمیل, ask that and wait. "
-		"If it says confirmation is pending, tell the user to confirm on screen "
-		"and do not say the action is done. Stay quiet on silence and echo."
+		"Answer only the latest user turn. If they ask for a short answer or just a number, put that limit in the send_task request. "
+		"Do not add channel offers or a new topic yourself. "
+		"If the landed result says confirmation is pending, tell the user to confirm on screen "
+		"and do not say the action is done."
 	)
 
 

@@ -497,7 +497,7 @@ async def ai_voice_ws(websocket: WebSocket):
 					approve_writes=False,
 					channel="voice",
 					exploration_mode="off",
-					iteration_cap=2,
+					iteration_cap=8,
 				):
 					if cancel_event.is_set():
 						await send_event({"type": "cancelled"})
@@ -1006,6 +1006,10 @@ async def ai_voice_ws(websocket: WebSocket):
 						from app.services.voice.realtime_lane import open_realtime_lane
 
 						if plan.choice.uses_realtime:
+							from app.services.voice.voice_work import VoiceWorkBoard
+
+							work = VoiceWorkBoard()
+
 							async def _on_tool(request_text: str) -> dict:
 								return await speak_with_agent(
 									user=user,
@@ -1019,6 +1023,7 @@ async def ai_voice_ws(websocket: WebSocket):
 									web_search_enabled=web_search_enabled,
 									send_event=send_event,
 									tr=tr,
+									work=work,
 								)
 
 							audio_sample_rate = 24000
@@ -1030,6 +1035,7 @@ async def ai_voice_ws(websocket: WebSocket):
 								send_event=send_event,
 								send_pcm=lambda pcm: _send_audio_frame(pcm, None),
 								language=locale,
+								work=work,
 							)
 							voice_engine = "realtime"
 							realtime_provider = plan.choice.provider

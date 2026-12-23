@@ -19,11 +19,14 @@ from app.services.voice.realtime_connect import (
 	RealtimeSocket,
 	connect_choice,
 	grok_session_update_payload,
+	receipt_turn_instructions,
 	resolve_voice_output,
 	session_update_payload,
 	voice_instructions,
+	work_landed_instructions,
 )
 from app.services.voice.realtime_plan import RealtimePlan
+from app.services.voice.voice_work import VoiceWorkBoard, looks_like_status_ask
 
 logger = logging.getLogger(__name__)
 
@@ -99,11 +102,13 @@ class RealtimeLane:
 		on_tool: ToolHandler,
 		send_event: EventSender,
 		send_pcm: Callable[[bytes], Awaitable[None]],
+		work: VoiceWorkBoard | None = None,
 	) -> None:
 		self._socket = socket
 		self._on_tool = on_tool
 		self._send_event = send_event
 		self._send_pcm = send_pcm
+		self._work = work if work is not None else VoiceWorkBoard()
 		self._up = PcmResampler(client_rate, REALTIME_SAMPLE_RATE_HZ)
 		self._down = PcmResampler(REALTIME_SAMPLE_RATE_HZ, client_rate)
 		self._reader: asyncio.Task | None = None
@@ -121,8 +126,15 @@ class RealtimeLane:
 		self._response_had_tool = False
 		self._response_is_followup = False
 		self._followup_pending = False
-		self._ready_call: tuple[str, dict[str, Any]] | None = None
+		self._ready_calls: list[tuple[str, dict[str, Any], bool, str | None]] = []
 		self._tool_tasks: set[asyncio.Task] = set()
+		self._job_task: asyncio.Task | None = None
+		self._held_landed: str | None = None
+		self._queued_requests: list[str] = []
+		self._caller_speaking = False
+		self._response_owed = False
+		self._nudge_seq = 0
+		self._work.set_note_listener(self._on_work_note)
 		self._language = "fa"
 		self._provider: str | None = None
 		self._voice_id: str | None = None
@@ -212,6 +224,13 @@ class RealtimeLane:
 
 	async def close(self) -> None:
 		self._closed = True
+		if self._job_task is not None and not self._job_task.done():
+			self._job_task.cancel()
+			try:
+				await self._job_task
+			except (asyncio.CancelledError, Exception):
+				pass
+			self._job_task = None
 		if self._reader is not None:
 			self._reader.cancel()
 			try:
@@ -240,6 +259,7 @@ class RealtimeLane:
 		if kind == "response.created":
 			async with self._io_lock:
 				self._response_open = True
+				self._response_owed = False
 				self._response_had_tool = False
 				self._response_is_followup = self._followup_pending
 				self._followup_pending = False
@@ -249,7 +269,7 @@ class RealtimeLane:
 			await self._begin_response(play=play)
 			return
 		if "function_call" in kind:
-			await self._drop_tool_speech()
+			self._response_had_tool = True
 			if kind == "response.function_call_arguments.done":
 				self._spawn_tool(event)
 			return
@@ -259,6 +279,7 @@ class RealtimeLane:
 			await self._finish_response()
 			async with self._io_lock:
 				await self._submit_ready()
+			await self._release_landed()
 			return
 		if kind in {"response.output_audio.delta", "response.audio.delta"}:
 			if self._mode != "drop":
@@ -277,12 +298,15 @@ class RealtimeLane:
 			await self._send_event(transcript_event)
 			return
 		if kind == "input_audio_buffer.speech_started":
+			self._caller_speaking = True
 			if self._response_open and self._assistant_audible:
 				await self.barge_in()
 			await self._send_event({"type": "speech_start"})
 			return
 		if kind == "input_audio_buffer.speech_stopped":
+			self._caller_speaking = False
 			await self._send_event({"type": "speech_end"})
+			await self._release_landed()
 			return
 		if kind == "error":
 			if benign_realtime_error(event):
@@ -334,9 +358,41 @@ class RealtimeLane:
 		if name == "set_voice_output":
 			await self._apply_voice_output(call_id, parsed if isinstance(parsed, dict) else {})
 			return
+		if name == "stay_silent":
+			await self._queue_tool_output(call_id, {"ok": True}, display="", speak=False)
+			return
+		if name == "peek_agents":
+			await self._queue_tool_output(
+				call_id,
+				self._work.peek_payload(),
+				display="",
+				speak=True,
+			)
+			return
 		if name not in {"ask_hesabix", "send_task"}:
 			output = {"speak": "این کار از مسیر صوت انجام نمی‌شود.", "ok": False}
 			await self._queue_tool_output(call_id, output)
+			return
+		if looks_like_status_ask(request_text) and self._work.has_recent_job:
+			await self._queue_tool_output(call_id, self._work.peek_payload(), display="", speak=True)
+			return
+		if not request_text:
+			await self._queue_tool_output(
+				call_id,
+				{"error": "missing request"},
+				display="",
+				speak=True,
+			)
+			return
+		if self._work.busy:
+			self._queued_requests.append(request_text)
+			await self._queue_tool_output(
+				call_id,
+				{"receipt": "queued behind the current work", "behind": self._work.task},
+				display="",
+				speak=True,
+				response_instructions=receipt_turn_instructions(self._language),
+			)
 			return
 		if len(request_text) > REQUEST_CHAR_LIMIT:
 			output = {
@@ -345,28 +401,16 @@ class RealtimeLane:
 			}
 			await self._queue_tool_output(call_id, output)
 			return
-		receipt = {
-			"ok": True,
-			"status": "under_way",
-			"speak": "دارم بررسی می‌کنم.",
-		}
-		await self._queue_tool_output(call_id, receipt, display="")
+		self._work.start(request_text)
+		await self._queue_tool_output(
+			call_id,
+			{"receipt": "under way"},
+			display="",
+			speak=True,
+			response_instructions=receipt_turn_instructions(self._language),
+		)
 		await self._send_event({"type": "voice_status", "phase": "thinking"})
-		try:
-			output = await self._on_tool(request_text)
-		except Exception:
-			logger.exception("realtime_tool_failed")
-			output = {"ok": False, "speak": "الان نتوانستم کار را انجام بدهم."}
-		if not isinstance(output, dict):
-			output = {"ok": False, "speak": "الان نتوانستم کار را انجام بدهم."}
-		display = str(output.get("display") or output.get("speak") or "").strip()
-		speak = str(output.get("speak") or display).strip()
-		cites = output.get("citations")
-		citations = [item for item in cites if isinstance(item, dict)] if isinstance(cites, list) else []
-		if display:
-			await self._commit_turn(display, citations)
-		if speak:
-			await self._speak_followup(speak)
+		self._job_task = asyncio.create_task(self._run_job(request_text))
 
 	async def _apply_voice_output(self, call_id: str, args: dict[str, Any]) -> None:
 		resolved = resolve_voice_output(
@@ -397,44 +441,118 @@ class RealtimeLane:
 			{"ok": bool(resolved.get("ok")), "speak": str(resolved.get("speak") or "")},
 		)
 
-	async def _queue_tool_output(self, call_id: str, output: dict[str, Any], display: str | None = None) -> None:
+	async def _run_job(self, request_text: str) -> None:
+		try:
+			output = await self._on_tool(request_text)
+		except asyncio.CancelledError:
+			self._work.finish({"ok": False, "speak": "متوقف شد."}, error=True)
+			raise
+		except Exception:
+			logger.exception("realtime_tool_failed")
+			output = {"ok": False, "speak": "الان نتوانستم کار را انجام بدهم."}
+		if not isinstance(output, dict):
+			output = {"ok": False, "speak": "الان نتوانستم کار را انجام بدهم."}
+		self._work.finish(output, error=output.get("ok") is False)
+		display = str(output.get("display") or output.get("speak") or "").strip()
+		speak = str(output.get("speak") or display).strip()
+		cites = output.get("citations")
+		citations = [item for item in cites if isinstance(item, dict)] if isinstance(cites, list) else []
+		if display:
+			await self._commit_turn(display, citations)
+		landed = speak or display
+		if landed:
+			await self._land_work(landed)
+		if self._queued_requests and not self._closed:
+			queued = self._queued_requests.pop(0).strip()
+			if queued:
+				self._work.start(queued)
+				await self._send_event({"type": "voice_status", "phase": "thinking"})
+				self._job_task = asyncio.create_task(self._run_job(queued))
+
+	async def _queue_tool_output(
+		self,
+		call_id: str,
+		output: dict[str, Any],
+		display: str | None = None,
+		*,
+		speak: bool = True,
+		response_instructions: str | None = None,
+	) -> None:
 		async with self._io_lock:
 			if display is None:
 				display = str(output.get("display") or output.get("speak") or "").strip()
 			self._pending_display = display
 			self._pending_citations = []
-			self._ready_call = (call_id, output)
+			self._ready_calls.append((call_id, output, speak, response_instructions))
 			if not self._response_open:
 				await self._submit_ready()
 
-	async def _speak_followup(self, speak: str) -> None:
+	async def _on_work_note(self, note: str) -> None:
+		if self._closed or not note.strip():
+			return
+		try:
+			await self._seed_nudge("work_overheard", {"status": "in progress", "steps": [note.strip()]})
+		except Exception:
+			logger.debug("voice_overheard_not_sent", exc_info=True)
+
+	async def _land_work(self, speak: str) -> None:
 		body = speak.strip()
 		if not body or self._closed:
 			return
+		self._held_landed = body
+		await self._release_landed()
+
+	async def _release_landed(self) -> None:
+		body = (self._held_landed or "").strip()
+		if not body or self._closed:
+			return
+		async with self._io_lock:
+			if self._response_open or self._ready_calls or self._caller_speaking or self._response_owed:
+				return
+			self._held_landed = None
 		self._followup_pending = True
 		try:
-			await self._socket.send_json(
-				{
-					"type": "conversation.item.create",
-					"item": {
-						"type": "message",
-						"role": "user",
-						"content": [
-							{
-								"type": "input_text",
-								"text": (
-									"نتیجه کار آماده است. فقط همین جمله را با صدای خودت بگو و چیز دیگری اضافه نکن: "
-									+ body
-								),
-							}
-						],
-					},
-				}
-			)
-			await self._socket.send_json({"type": "response.create"})
+			await self._seed_nudge("work_landed", {"status": "landed", "updates": [body]})
+			await self._create_response(work_landed_instructions(self._language))
 		except Exception:
 			self._followup_pending = False
 			logger.info("voice_followup_not_sent")
+
+	async def _seed_nudge(self, name: str, payload: dict[str, Any]) -> None:
+		from datetime import datetime, timezone
+
+		self._nudge_seq += 1
+		call_id = f"seeded-nudge-{name}-{self._nudge_seq}"
+		stamped = dict(payload)
+		stamped["at"] = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+		await self._socket.send_json(
+			{
+				"type": "conversation.item.create",
+				"item": {
+					"type": "function_call",
+					"name": name,
+					"call_id": call_id,
+					"arguments": "{}",
+				},
+			}
+		)
+		await self._socket.send_json(
+			{
+				"type": "conversation.item.create",
+				"item": {
+					"type": "function_call_output",
+					"call_id": call_id,
+					"output": json.dumps(stamped, ensure_ascii=False),
+				},
+			}
+		)
+
+	async def _create_response(self, instructions: str | None = None) -> None:
+		payload: dict[str, Any] = {"type": "response.create"}
+		if instructions:
+			payload["response"] = {"instructions": instructions}
+		self._response_owed = True
+		await self._socket.send_json(payload)
 
 	async def _begin_response(self, *, play: bool) -> None:
 		# پخش زنده می‌ماند؛ پاسخ ابزار جدا قطع می‌شود تا جواب دو بار گفته نشود.
@@ -450,28 +568,30 @@ class RealtimeLane:
 
 	async def _submit_ready(self) -> None:
 		"""خروجی ابزار را فقط وقتی پاسخ فعلی تمام شده بفرست. قفل باید گرفته باشد."""
-		if self._closed or not self._ready_call:
+		if self._closed or not self._ready_calls:
 			return
-		call_id, output = self._ready_call
-		self._ready_call = None
+		pending = list(self._ready_calls)
+		self._ready_calls.clear()
 		self._play_next = bool(self._pending_display)
-		spoken = {
-			"ok": bool(output.get("ok", True)),
-			"speak": str(output.get("speak") or ""),
-			"awaiting_approval": bool(output.get("awaiting_approval")),
-		}
+		speak = False
+		response_instructions = None
 		try:
-			await self._socket.send_json(
-				{
-					"type": "conversation.item.create",
-					"item": {
-						"type": "function_call_output",
-						"call_id": call_id,
-						"output": json.dumps(spoken, ensure_ascii=False),
-					},
-				}
-			)
-			await self._socket.send_json({"type": "response.create"})
+			for call_id, output, wants_speak, instructions in pending:
+				await self._socket.send_json(
+					{
+						"type": "conversation.item.create",
+						"item": {
+							"type": "function_call_output",
+							"call_id": call_id,
+							"output": json.dumps(output, ensure_ascii=False),
+						},
+					}
+				)
+				if wants_speak:
+					speak = True
+					response_instructions = instructions or response_instructions
+			if speak:
+				await self._create_response(response_instructions)
 		except Exception:
 			logger.info("voice_tool_output_not_sent")
 
@@ -494,7 +614,7 @@ class RealtimeLane:
 
 	async def _finish_response(self) -> None:
 		heard = "".join(self._transcript).strip()
-		spoken_turn = not self._response_had_tool and not self._response_is_followup
+		spoken_turn = not self._response_is_followup
 		if self._mode == "hold":
 			if self._audio_hold:
 				await self._flush_held_audio()
@@ -537,6 +657,7 @@ async def open_realtime_lane(
 	send_event: EventSender,
 	send_pcm: Callable[[bytes], Awaitable[None]],
 	language: str = "fa",
+	work: VoiceWorkBoard | None = None,
 ) -> RealtimeLane:
 	if not plan.choice.uses_realtime:
 		raise RealtimeConnectError(plan.choice.reason)
@@ -556,6 +677,7 @@ async def open_realtime_lane(
 		on_tool=on_tool,
 		send_event=send_event,
 		send_pcm=send_pcm,
+		work=work,
 	)
 	mint = plan.cursor_mint
 	await lane.configure(
