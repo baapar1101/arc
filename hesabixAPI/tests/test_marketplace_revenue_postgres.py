@@ -6,11 +6,14 @@ import os
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
+from pathlib import Path
 from threading import Barrier, Event
 from time import monotonic, sleep
 from uuid import uuid4
 
 import pytest
+from alembic.config import Config
+from alembic.script import ScriptDirectory
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import select, text
@@ -40,7 +43,7 @@ from adapters.db.session import SessionLocal, engine
 from app.core.i18n import get_translator
 from app.core.responses import ApiError
 from app.core.security import hash_api_key
-from app.core.settings import get_settings
+from app.core.settings import Settings, get_settings
 from app.services import fiscal_year_rollback_service, marketplace_service, year_end_closing_service
 from app.services import marketplace_revenue_posting_service as posting
 from app.services.business_service import get_business_delete_info
@@ -55,7 +58,7 @@ pytestmark = pytest.mark.skipif(
     reason="requires the isolated marketplace PostgreSQL fixture",
 )
 ADMIN = "/admin/marketplace"
-REVISION = "20261209_000003_merge_revenue_posting"
+API_ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.fixture(scope="module")
@@ -64,15 +67,18 @@ def market():
     assert (settings.db_host, settings.db_port, settings.db_name) == (
         "127.0.0.1", 55487, "marketplace_revenue_validation",
     )
+    alembic_config = Config(str(API_ROOT / "alembic.ini"))
+    alembic_config.set_main_option("script_location", str(API_ROOT / "migrations"))
+    heads = set(ScriptDirectory.from_config(alembic_config).get_heads())
     with engine.connect() as conn:
         target = conn.execute(text("""
             SELECT current_database(), host(inet_server_addr()), inet_server_port(),
-                   current_setting('server_version'), version_num FROM alembic_version
+                   current_setting('server_version')
         """)).one()
-        assert (target[0], target[1], target[2], target[4]) == (
-            settings.db_name, settings.db_host, settings.db_port, REVISION,
-        )
-        print(f"PostgreSQL fixture {target}")
+        assert target[:3] == (settings.db_name, settings.db_host, settings.db_port)
+        revisions = set(conn.scalars(text("SELECT version_num FROM alembic_version")))
+        assert revisions == heads
+        print(f"PostgreSQL fixture {target}, revisions={sorted(revisions)}")
     app = FastAPI()
     app.include_router(router)
     app.include_router(admin_router)
@@ -198,8 +204,12 @@ def verify_paid(result, recipient, amount):
 
 @pytest.fixture
 def capture_postings(monkeypatch, market):
+    monkeypatch.delenv("MARKETPLACE_REVENUE_ACCOUNTING_ENABLED", raising=False)
+    monkeypatch.delenv("MARKETPLACE_REVENUE_ACCOUNTING_RECIPIENT_IDS", raising=False)
+    defaults = Settings(_env_file=None)
     settings = get_settings()
-    monkeypatch.setattr(settings, "marketplace_revenue_accounting_enabled", True)
+    monkeypatch.setattr(settings, "marketplace_revenue_accounting_enabled", defaults.marketplace_revenue_accounting_enabled)
+    monkeypatch.setattr(settings, "marketplace_revenue_accounting_recipient_ids", defaults.marketplace_revenue_accounting_recipient_ids)
     with SessionLocal.begin() as db:
         for code, account_type in (
             ("10205", "asset"), ("50001", "revenue"),
@@ -209,6 +219,11 @@ def capture_postings(monkeypatch, market):
             assert len(ids) <= 1
             if not ids:
                 db.add(Account(name=f"Test account {code}", code=code, account_type=account_type))
+
+
+@pytest.fixture
+def wallet_transfers_only(monkeypatch):
+    monkeypatch.setattr(get_settings(), "marketplace_revenue_accounting_enabled", False)
 
 
 def add_fiscal_year(recipient, start, end, *, current=True):
@@ -265,7 +280,8 @@ def test_revenue_posting_is_durable_and_uses_purchase_snapshot(market, capture_p
     result = data(purchase(buyer, payer, plugin, plan))
     _, credit_id = verify_paid(result, recipient, 2_000_000)
     with SessionLocal() as db:
-        assert db.get(MarketplaceRevenuePosting, credit_id).status == "pending"
+        job = db.get(MarketplaceRevenuePosting, credit_id)
+        assert job is not None and job.status == "pending"
         assert db.get(WalletTransaction, credit_id).document_id is None
         name = db.get(MarketplacePlugin, plugin).name
         assert get_business_delete_info(db, recipient, owner)["restrictions"]["can_delete"]
@@ -636,7 +652,7 @@ def test_revenue_fx_missing_rate_preserves_checkout_then_stamps_real_base_amount
     assert_posted_document(recipient, credit_id, fiscal_id, 2_000_000, "Revenue test plugin", base_amount=40)
 
 
-def test_quick_sales_baseline_credit_renewal_clear_and_replay(market):
+def test_quick_sales_baseline_credit_renewal_clear_and_replay(market, wallet_transfers_only):
     admin, buyer, _, plugin, plan, _, _ = market
     payer, _ = business(market, 8_000_000)
     baseline_buyer, _ = business(market, 8_000_000)
@@ -727,7 +743,7 @@ def test_no_credit_for_insufficient_free_trial_and_currency_mismatch(market, cap
     assert balances(payer, recipient) == (499, 100)
 
 
-def test_rollback_after_debit_and_credit(market, monkeypatch):
+def test_rollback_after_debit_and_credit(market, wallet_transfers_only, monkeypatch):
     _, buyer, _, _, _, _, _ = market
     payer, _ = business(market, 2000)
     recipient, _ = business(market, 100)
@@ -759,7 +775,7 @@ def test_rollback_after_debit_and_credit(market, monkeypatch):
         assert db.scalar(select(MarketplaceRevenuePosting).filter_by(business_id=recipient)) is None
 
 
-def test_concurrent_buyers_opposite_transfers_and_same_business(market, monkeypatch):
+def test_concurrent_buyers_opposite_transfers_and_same_business(market, wallet_transfers_only, monkeypatch):
     _, buyer, _, _, _, _, _ = market
     first, _ = business(market, 2000)
     second, _ = business(market, 2000)
