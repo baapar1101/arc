@@ -29,6 +29,13 @@ def test_voice_drops_leading_progress_when_there_is_no_heading():
 	assert uttered.offer_delivery is False
 
 
+def test_voice_speaks_only_the_first_two_sentences():
+	raw = "بیست کار باز است. همه معوق هستند. جدول کامل روی صفحه است. فایل هم ساخته شد."
+	uttered = voice_utterance(raw)
+	assert uttered.speak == "بیست کار باز است. همه معوق هستند."
+	assert "فایل هم ساخته شد" in uttered.display
+
+
 def test_voice_keeps_a_table_on_screen_and_speaks_the_summary():
 	raw = (
 		"## خلاصه\n"

@@ -198,6 +198,9 @@ class _IonSidebarState extends State<IonSidebar> {
                 ? l10n.newChat
                 : conversation.title,
             selected: workspace.conversation?.id == conversation.id,
+            live: conversation.live ||
+                (workspace.conversation?.id == conversation.id &&
+                    (workspace.sending || workspace.voice == VoiceMode.live)),
             onTap: () => workspace.selectConversation(conversation),
             onArchive: () => workspace.archiveConversation(conversation),
             onDelete: () => _confirmDelete(conversation),
@@ -416,11 +419,13 @@ class _ConversationTile extends StatelessWidget {
     required this.onArchive,
     required this.onDelete,
     this.archived = false,
+    this.live = false,
   });
 
   final String title;
   final bool selected;
   final bool archived;
+  final bool live;
   final VoidCallback onTap;
   final VoidCallback onArchive;
   final VoidCallback onDelete;
@@ -441,6 +446,18 @@ class _ConversationTile extends StatelessWidget {
             padding: const EdgeInsetsDirectional.fromSTEB(10, 8, 0, 8),
             child: Row(
               children: [
+                if (live)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: scheme.primary,
+                      ),
+                    ),
+                  ),
                 Expanded(
                   child: Text(
                     title,

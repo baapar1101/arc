@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hesabix_ui/models/ai_models.dart';
 import 'package:hesabix_ui/services/voice/voice_phase.dart';
 import 'package:hesabix_ui/widgets/ai/ai_chat_voice_session.dart';
 
@@ -25,6 +26,41 @@ void main() {
       expect(effect.completeReady, isTrue);
       expect(effect.showDummyTtsWarning, isTrue);
       expect(effect.phase, VoicePhase.listening);
+    });
+
+    test('growing voice snapshots replace the same user bubble', () {
+      final first = AIChatMessage(
+        sessionId: 1,
+        role: MessageRole.user,
+        content: 'نه لازم',
+      );
+      expect(
+        shouldReplaceOpenVoiceUserMessage(
+          last: first,
+          turnOpen: true,
+          openItemId: 'item_1',
+          incomingItemId: 'item_1',
+        ),
+        isTrue,
+      );
+      expect(
+        shouldReplaceOpenVoiceUserMessage(
+          last: first,
+          turnOpen: true,
+          openItemId: 'item_1',
+          incomingItemId: 'item_2',
+        ),
+        isFalse,
+      );
+      expect(
+        shouldReplaceOpenVoiceUserMessage(
+          last: first,
+          turnOpen: false,
+          openItemId: 'item_1',
+          incomingItemId: 'item_1',
+        ),
+        isFalse,
+      );
     });
 
     test('transcript_final ignores empty and keeps text', () {

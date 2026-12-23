@@ -90,3 +90,43 @@ def test_ensure_grok_api_key_raises_when_refresh_and_key_missing(monkeypatch):
         assert False, "expected RuntimeError"
     except RuntimeError as exc:
         assert "Sign in" in str(exc)
+
+
+def test_login_poll_waits_through_pending_404(monkeypatch):
+    from app.services.ai import grok_build_login as login
+
+    calls = {"n": 0}
+
+    class _PollResp:
+        def __init__(self, status_code, payload):
+            self.status_code = status_code
+            self._payload = payload
+
+        def json(self):
+            return self._payload
+
+    class _PollClient:
+        def __init__(self, **kwargs):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def post(self, *args, **kwargs):
+            calls["n"] += 1
+            if calls["n"] < 3:
+                return _PollResp(404, {"error": "not_found"})
+            return _PollResp(200, {"accessToken": "at", "refreshToken": "rt"})
+
+        def get(self, *args, **kwargs):
+            raise AssertionError("login poll should stay on POST")
+
+    monkeypatch.setattr(login.httpx, "Client", _PollClient)
+    monkeypatch.setattr(login.time, "sleep", lambda *_args, **_kwargs: None)
+    tokens = login._poll_for_tokens("uuid", "verifier")
+    assert tokens["access_token"] == "at"
+    assert tokens["refresh_token"] == "rt"
+    assert calls["n"] == 3

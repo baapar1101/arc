@@ -352,6 +352,18 @@ class _SessionTileState extends State<_SessionTile> {
                         color: scheme.primary.withValues(alpha: 0.7),
                       ),
                     ),
+                  if (widget.session.live)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 8),
+                      child: SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: scheme.primary,
+                        ),
+                      ),
+                    ),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

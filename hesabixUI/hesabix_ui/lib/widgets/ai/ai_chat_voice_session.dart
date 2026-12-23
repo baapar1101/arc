@@ -1,3 +1,4 @@
+import 'package:hesabix_ui/models/ai_models.dart';
 import 'package:hesabix_ui/services/voice/voice_chat_controller.dart';
 import 'package:hesabix_ui/services/voice/voice_phase.dart';
 import 'package:hesabix_ui/widgets/ai/ai_chat_turn.dart';
@@ -35,6 +36,8 @@ class AIChatVoiceEventEffect {
   final bool completeReady;
   final Object? completeReadyError;
   final String? userTranscript;
+  final String? userTranscriptPartial;
+  final String? userTranscriptItemId;
   final String? assistantDelta;
   final AIChatVoiceAssistantCommit? assistantCommit;
   final bool clearStream;
@@ -53,6 +56,8 @@ class AIChatVoiceEventEffect {
     this.completeReady = false,
     this.completeReadyError,
     this.userTranscript,
+    this.userTranscriptPartial,
+    this.userTranscriptItemId,
     this.assistantDelta,
     this.assistantCommit,
     this.clearStream = false,
@@ -64,6 +69,26 @@ class AIChatVoiceEventEffect {
     this.backgroundRunId,
     this.backgroundRunTitle,
   });
+}
+
+String? _voiceTranscriptItemId(Map<String, dynamic> event) {
+  final itemId = (event['item_id'] as String?)?.trim() ?? '';
+  return itemId.isEmpty ? null : itemId;
+}
+
+/// یک نوبت گفتار باید همان حباب کاربر را به‌روز کند، نه پیام تازه بسازد.
+bool shouldReplaceOpenVoiceUserMessage({
+  required AIChatMessage? last,
+  required bool turnOpen,
+  required String? openItemId,
+  required String? incomingItemId,
+}) {
+  if (!turnOpen || last == null) return false;
+  if (last.role != MessageRole.user || last.id != null) return false;
+  final open = openItemId?.trim() ?? '';
+  final incoming = incomingItemId?.trim() ?? '';
+  if (open.isNotEmpty && incoming.isNotEmpty && open != incoming) return false;
+  return true;
 }
 
 int voiceUsageTotalTokens(Map<String, dynamic>? usage) {
@@ -145,12 +170,23 @@ AIChatVoiceEventEffect interpretVoiceServerEvent(
     );
   }
 
+  if (type == 'transcript_partial') {
+    final text = (event['text'] as String?)?.trim() ?? '';
+    return AIChatVoiceEventEffect(
+      phase: mapped,
+      statusEventForPhase: statusEventForPhase,
+      userTranscriptPartial: text.isEmpty ? null : text,
+      userTranscriptItemId: _voiceTranscriptItemId(event),
+    );
+  }
+
   if (type == 'transcript_final') {
     final text = (event['text'] as String?)?.trim() ?? '';
     return AIChatVoiceEventEffect(
       phase: mapped,
       statusEventForPhase: statusEventForPhase,
       userTranscript: text.isEmpty ? null : text,
+      userTranscriptItemId: _voiceTranscriptItemId(event),
     );
   }
 
@@ -268,10 +304,10 @@ class AIChatVoiceSessionController {
 
   void attachEngine(VoiceChatController controller) {
     engine = controller;
-    starting = false;
   }
 
   void markListening() {
+    starting = false;
     phase = VoicePhase.listening;
   }
 

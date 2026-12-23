@@ -90,8 +90,27 @@ def realtime_ws_url(api_base: str | None, model: str, *, rewrite_host: str = "")
 def _speech_language(language: str | None) -> str:
 	from app.core.i18n import canonical_locale
 
+	raw = (language or "").strip().lower()
+	if raw in {"auto", "detect", "auto-detect"}:
+		return "auto"
 	code = canonical_locale(language) or "fa"
 	return "en" if code == "en" else "fa"
+
+
+def resolve_voice_locale(payload_language: str | None, accept_language: str | None = None) -> str:
+	"""Voice follows the app language. Browser Accept-Language is ignored unless the client sends nothing and the header is Persian."""
+	from app.core.i18n import canonical_locale, negotiate_locale
+
+	requested = (payload_language or "").strip()
+	if requested:
+		if requested.lower() in {"auto", "detect", "auto-detect"}:
+			return "auto"
+		code = canonical_locale(requested) or negotiate_locale(requested)
+		return "en" if code == "en" else "fa"
+	header = (accept_language or "").lower()
+	if "fa" in header:
+		return "fa"
+	return "fa"
 
 
 def _transcription(language: str | None) -> dict[str, str]:
@@ -165,6 +184,7 @@ def grok_session_update_payload(
 	voice_id: str | None = None,
 	language: str | None = None,
 	session_plan: dict[str, Any] | None = None,
+	speed: float | None = None,
 ) -> dict[str, Any]:
 	plan = session_plan if isinstance(session_plan, dict) else {}
 	plan_instructions = str(plan.get("instructions") or "").strip()
@@ -172,9 +192,24 @@ def grok_session_update_payload(
 	if plan_instructions:
 		merged = f"{plan_instructions}\n\n{merged}"
 	lang = _speech_language(language)
-	tools = session_update_payload(instructions=instructions, model="grok-voice-latest", language=language)[
-		"session"
-	]["tools"]
+	tools = list(
+		session_update_payload(instructions=instructions, model="grok-voice-latest", language=language)[
+			"session"
+		]["tools"]
+	)
+	tools.append(set_voice_output_tool())
+	transcription: dict[str, Any] = {"model": "grok-transcribe"}
+	if lang != "auto":
+		transcription["language_hint"] = lang
+	output: dict[str, Any] = {
+		"format": {"type": "audio/pcm", "rate": REALTIME_SAMPLE_RATE_HZ},
+	}
+	if speed is not None:
+		try:
+			rate = float(speed)
+		except (TypeError, ValueError):
+			rate = 1.0
+		output["speed"] = min(1.5, max(0.8, rate))
 	return {
 		"type": "session.update",
 		"session": {
@@ -184,18 +219,151 @@ def grok_session_update_payload(
 			"audio": {
 				"input": {
 					"format": {"type": "audio/pcm", "rate": REALTIME_SAMPLE_RATE_HZ},
-					"transcription": {
-						"model": "grok-transcribe",
-						"language_hint": lang,
-					},
+					"transcription": transcription,
 				},
-				"output": {
-					"format": {"type": "audio/pcm", "rate": REALTIME_SAMPLE_RATE_HZ},
-				},
+				"output": output,
 			},
 			"tools": tools,
 		},
 	}
+
+
+GROK_VOICE_CHOICES = ("helios", "ara", "eve", "leo", "rex", "sal")
+GROK_VOICE_SPEEDS = (0.8, 1.0, 1.2, 1.5)
+_FEMALE_VOICES = ("ara", "eve")
+_MALE_VOICES = ("leo", "rex", "helios", "sal")
+_VOICE_ALIASES = {
+	"ara": "ara",
+	"آرا": "ara",
+	"eve": "eve",
+	"ایو": "eve",
+	"leo": "leo",
+	"لئو": "leo",
+	"ليو": "leo",
+	"rex": "rex",
+	"رکس": "rex",
+	"sal": "sal",
+	"سال": "sal",
+	"helios": "helios",
+	"هلیوس": "helios",
+	"هليوس": "helios",
+}
+_FEMALE_WORDS = ("زن", "خانم", "دختر", "female", "woman", "girl")
+_MALE_WORDS = ("مرد", "آقا", "پسر", "male", "man", "boy")
+_FASTER_WORDS = ("تندتر", "سریعتر", "سریع‌تر", "faster", "speed up", "تند")
+_SLOWER_WORDS = ("آهسته", "اهسته", "کندتر", "کند", "slower", "slow down", "آرام")
+_NORMAL_WORDS = ("عادی", "معمولی", "normal", "1x", "1.0")
+
+
+def set_voice_output_tool() -> dict[str, Any]:
+	return {
+		"type": "function",
+		"name": "set_voice_output",
+		"description": (
+			"Change the spoken voice or speaking speed for the rest of this call. "
+			"Use it when the user asks for a woman's voice, a man's voice, a named voice, "
+			"or to speak faster, slower, or at normal speed. "
+			"voice may be ara, eve, leo, rex, sal, helios, female, or male. "
+			"speed may be 0.8, 1.0, 1.2, 1.5, faster, slower, or normal."
+		),
+		"parameters": {
+			"type": "object",
+			"properties": {
+				"voice": {
+					"type": "string",
+					"description": "Voice id or female/male.",
+				},
+				"speed": {
+					"description": "Speed number or faster/slower/normal.",
+				},
+			},
+		},
+	}
+
+
+def resolve_voice_output(
+	*,
+	voice: Any = None,
+	speed: Any = None,
+	current_voice: str | None = None,
+	current_speed: float | None = None,
+) -> dict[str, Any]:
+	"""Resolve a spoken voice/speed request to a session change."""
+	current = (current_voice or GROK_REALTIME_VOICE).strip().lower() or GROK_REALTIME_VOICE
+	try:
+		rate = float(current_speed) if current_speed is not None else 1.0
+	except (TypeError, ValueError):
+		rate = 1.0
+	next_voice = _resolve_voice(voice, current)
+	next_speed = _resolve_speed(speed, rate)
+	if next_voice is None and next_speed is None:
+		return {"ok": False, "speak": "نگفتید صدا یا سرعت را چطور تغییر بدهم."}
+	changed_voice = next_voice or current
+	changed_speed = next_speed if next_speed is not None else rate
+	parts: list[str] = []
+	if next_voice and next_voice != current:
+		parts.append(f"صدا را روی {next_voice} گذاشتم")
+	elif next_voice:
+		parts.append(f"صدا همین {next_voice} می‌ماند")
+	if next_speed is not None and abs(next_speed - rate) > 0.01:
+		parts.append(f"سرعت را روی {next_speed:g} گذاشتم")
+	elif next_speed is not None:
+		parts.append(f"سرعت همین {next_speed:g} می‌ماند")
+	speak = "باشه، " + " و ".join(parts) + "."
+	return {
+		"ok": True,
+		"voice_id": changed_voice,
+		"speed": changed_speed,
+		"speak": speak,
+	}
+
+
+def _resolve_voice(raw: Any, current: str) -> str | None:
+	text = str(raw or "").strip().lower()
+	if not text:
+		return None
+	if text in _VOICE_ALIASES:
+		return _VOICE_ALIASES[text]
+	if any(word in text for word in _FEMALE_WORDS):
+		if current in _FEMALE_VOICES:
+			return "eve" if current == "ara" else "ara"
+		return "ara"
+	if any(word in text for word in _MALE_WORDS):
+		if current in _MALE_VOICES:
+			return "rex" if current == "leo" else "leo"
+		return "leo"
+	return None
+
+
+def _resolve_speed(raw: Any, current: float) -> float | None:
+	if raw is None or raw == "":
+		return None
+	if isinstance(raw, (int, float)) and not isinstance(raw, bool):
+		return _snap_speed(float(raw))
+	text = str(raw).strip().lower().replace("×", "x")
+	if text.endswith("x"):
+		text = text[:-1]
+	try:
+		return _snap_speed(float(text))
+	except ValueError:
+		pass
+	if any(word in text for word in _NORMAL_WORDS):
+		return 1.0
+	if any(word in text for word in _FASTER_WORDS):
+		return _step_speed(current, 1)
+	if any(word in text for word in _SLOWER_WORDS):
+		return _step_speed(current, -1)
+	return None
+
+
+def _snap_speed(value: float) -> float:
+	return min(GROK_VOICE_SPEEDS, key=lambda item: abs(item - value))
+
+
+def _step_speed(current: float, direction: int) -> float:
+	index = min(range(len(GROK_VOICE_SPEEDS)), key=lambda i: abs(GROK_VOICE_SPEEDS[i] - current))
+	index = max(0, min(len(GROK_VOICE_SPEEDS) - 1, index + direction))
+	return GROK_VOICE_SPEEDS[index]
 
 
 def voice_instructions(language: str | None = None) -> str:
@@ -205,7 +373,11 @@ def voice_instructions(language: str | None = None) -> str:
 			"in short sentences. Keep the conversation going while a tool runs. "
 			"Never say tool names, JSON, headings, ids, or analysis aloud, and never read a table. "
 			"For any business fact or change, call ask_hesabix. "
-			"When it returns, say only the speak field, in English. "
+			"If the user asks to change the voice or speaking speed, call set_voice_output and then say only its speak field. "
+			"Answer only the latest user turn. If they ask for a short answer or just a number, put that limit in the ask_hesabix request. "
+			"Call ask_hesabix once for that turn. Do not add channel offers or a new topic yourself. "
+			"If it returns status under_way, say one short beat and keep listening. "
+			"When the result arrives, say only the speak field, in English. "
 			"If that field says the work continues on the server, tell the user they can close the window. "
 			"If that field asks the user to choose Telegram, Bale, or email, ask that and wait. "
 			"If it says confirmation is pending, tell the user to confirm on screen "
@@ -216,7 +388,11 @@ def voice_instructions(language: str | None = None) -> str:
 		"in short sentences. Keep the conversation going while a tool runs. "
 		"Never say tool names, JSON, headings, ids, or analysis aloud, and never read a table. "
 		"For any business fact or change, call ask_hesabix. "
-		"When it returns, say only the speak field. "
+		"If the user asks to change the voice or speaking speed, call set_voice_output and then say only its speak field. "
+		"Answer only the latest user turn. If they ask for a short answer or just a number, put that limit in the ask_hesabix request. "
+		"Call ask_hesabix once for that turn. Do not add channel offers or a new topic yourself. "
+			"If it returns status under_way, say one short beat and keep listening. "
+			"When the result arrives, say only the speak field. "
 		"If that field says the work continues on the server, tell the user they can close the window. "
 		"If that field asks the user to choose تلگرام، بله، or ایمیل, ask that and wait. "
 		"If it says confirmation is pending, tell the user to confirm on screen "

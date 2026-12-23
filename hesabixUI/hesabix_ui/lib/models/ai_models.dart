@@ -298,6 +298,7 @@ class AIChatSession {
   final String executionMode;
   final DateTime? createdAt;
   final DateTime? updatedAt;
+  final bool live;
 
   AIChatSession({
     this.id,
@@ -307,6 +308,7 @@ class AIChatSession {
     this.executionMode = 'analyzer',
     this.createdAt,
     this.updatedAt,
+    this.live = false,
   });
 
   factory AIChatSession.fromJson(Map<String, dynamic> json) {
@@ -322,6 +324,7 @@ class AIChatSession {
       updatedAt: json['updated_at'] != null
           ? DateTime.parse(json['updated_at'] as String)
           : null,
+      live: json['live'] == true,
     );
   }
 
@@ -343,6 +346,7 @@ class AIChatSession {
     String? executionMode,
     DateTime? createdAt,
     DateTime? updatedAt,
+    bool? live,
   }) {
     return AIChatSession(
       id: id ?? this.id,
@@ -352,6 +356,7 @@ class AIChatSession {
       executionMode: executionMode ?? this.executionMode,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      live: live ?? this.live,
     );
   }
 }

@@ -31,6 +31,7 @@ class VoiceChatController {
     this.webSearchEnabled,
     this.sttCode,
     this.ttsCode,
+    this.language,
   });
 
   final int sessionId;
@@ -42,6 +43,7 @@ class VoiceChatController {
   final bool? webSearchEnabled;
   final String? sttCode;
   final String? ttsCode;
+  final String? language;
 
   final VoiceWsClient _ws = createVoiceWsClient();
   final FlutterSoundRecorder _recorder = FlutterSoundRecorder();
@@ -52,7 +54,7 @@ class VoiceChatController {
   bool _recording = false;
   bool _playing = false;
 
-  static const int _sampleRate = 16000;
+  int _sampleRate = 16000;
   static const int _numChannels = 1;
   static const int _bufferSize = 8192;
 
@@ -92,6 +94,7 @@ class VoiceChatController {
       'type': 'start',
       'session_id': sessionId,
       'collect_data': collectDataOptIn,
+      'language': (language != null && language!.isNotEmpty) ? language : 'fa',
       if (modelCode != null && modelCode!.isNotEmpty) 'model_code': modelCode,
       if (executionMode != null && executionMode!.isNotEmpty)
         'execution_mode': executionMode,
@@ -103,7 +106,12 @@ class VoiceChatController {
 
     await _ws.connect(
       apiKey: apiKey,
-      onEvent: (event) => onEvent(event),
+      onEvent: (event) {
+        if (event['type'] == 'playback_clear') {
+          unawaited(_restartPlayer());
+        }
+        onEvent(event);
+      },
       onAudioFrame: (pcm) {
         try {
           if (!_playing) return;
@@ -119,6 +127,41 @@ class VoiceChatController {
     _ws.sendJson(startPayload);
 
     _started = true;
+  }
+
+  Future<void> applyStarted(Map<String, dynamic> event) async {
+    final input = event['input_audio'];
+    final output = event['output_audio'];
+    final nextIn = input is Map && input['sample_rate'] is num
+        ? (input['sample_rate'] as num).toInt()
+        : _sampleRate;
+    final nextOut = output is Map && output['sample_rate'] is num
+        ? (output['sample_rate'] as num).toInt()
+        : nextIn;
+    if (nextOut != _sampleRate && _playing) {
+      await _stopPlayer();
+      _sampleRate = nextOut;
+      await _player.startPlayerFromStream(
+        codec: Codec.pcm16,
+        interleaved: true,
+        numChannels: _numChannels,
+        sampleRate: _sampleRate,
+        bufferSize: _bufferSize,
+      );
+      _playing = true;
+    } else {
+      _sampleRate = nextIn;
+    }
+  }
+
+  void sendSettings({String? voiceId, double? speed, String? language}) {
+    if (!_started) return;
+    _ws.sendJson({
+      'type': 'voice_settings',
+      if (voiceId != null && voiceId.isNotEmpty) 'voice_id': voiceId,
+      if (speed != null) 'speed': speed,
+      if (language != null && language.isNotEmpty) 'language': language,
+    });
   }
 
   Future<void> startRecording() async {
@@ -142,6 +185,8 @@ class VoiceChatController {
       numChannels: _numChannels,
       sampleRate: _sampleRate,
       bufferSize: _bufferSize,
+      enableEchoCancellation: true,
+      enableNoiseSuppression: true,
     );
     _recording = true;
   }
@@ -181,6 +226,21 @@ class VoiceChatController {
       await _player.stopPlayer();
     } catch (_) {}
     _playing = false;
+  }
+
+  Future<void> _restartPlayer() async {
+    if (!_started) return;
+    await _stopPlayer();
+    try {
+      await _player.startPlayerFromStream(
+        codec: Codec.pcm16,
+        interleaved: true,
+        numChannels: _numChannels,
+        sampleRate: _sampleRate,
+        bufferSize: _bufferSize,
+      );
+      _playing = true;
+    } catch (_) {}
   }
 
   Future<void> dispose() async {

@@ -163,8 +163,10 @@ async def ai_voice_ws(websocket: WebSocket):
 	- خروجی: JSON event + PCM16 output به صورت binary frame
 	"""
 	await websocket.accept()
-	locale = negotiate_locale(websocket.headers.get("accept-language"))
-	tr = get_translator(locale)
+	from app.services.voice.realtime_connect import resolve_voice_locale
+
+	locale = resolve_voice_locale(None, websocket.headers.get("accept-language"))
+	tr = get_translator("fa" if locale == "auto" else locale)
 	try:
 		api_key = await read_api_key_from_first_text_message(websocket)
 	except WsAuthClientDisconnected:
@@ -301,7 +303,13 @@ async def ai_voice_ws(websocket: WebSocket):
 			return
 		if deps_missing:
 			return
-		_process_audio_frame(frame)
+		pcm = frame
+		pipeline_rate = int(settings.voice_sample_rate_hz)
+		if audio_sample_rate != pipeline_rate and pcm:
+			from app.services.voice.realtime_lane import PcmResampler
+
+			pcm = PcmResampler(audio_sample_rate, pipeline_rate).push(pcm)
+		_process_audio_frame(pcm)
 
 	async def _send_audio_frame(pcm_frame: bytes, capture: bytearray | None) -> None:
 		if capture is not None:
@@ -902,9 +910,11 @@ async def ai_voice_ws(websocket: WebSocket):
 							stored = getattr(ai_session, "web_search_enabled", None)
 							web_search_enabled = True if stored is None else bool(stored)
 						requested_language = str(payload.get("language") or "").strip()
-						if requested_language:
-							locale = negotiate_locale(requested_language)
-							tr = get_translator(locale)
+						locale = resolve_voice_locale(
+							requested_language or None,
+							websocket.headers.get("accept-language"),
+						)
+						tr = get_translator("fa" if locale == "auto" else locale)
 						from app.services.voice.realtime_plan import plan_realtime
 
 						plan = plan_realtime(db2, int(business_id))
@@ -1011,6 +1021,7 @@ async def ai_voice_ws(websocket: WebSocket):
 									tr=tr,
 								)
 
+							audio_sample_rate = 24000
 							realtime_lane = await open_realtime_lane(
 								plan,
 								safety_id=f"user-{user.id}",
@@ -1023,6 +1034,9 @@ async def ai_voice_ws(websocket: WebSocket):
 							voice_engine = "realtime"
 							realtime_provider = plan.choice.provider
 							realtime_model = plan.choice.model
+							tts_engine = "grok_voice" if plan.choice.provider == "cursor" else "realtime"
+							resolved_stt_code = "grok-transcribe" if plan.choice.provider == "cursor" else (plan.choice.model or "")
+							resolved_tts_code = (plan.cursor_mint.voice_id if plan.cursor_mint else "") or "helios"
 					except Exception as exc:
 						logger.warning("voice_realtime_fallback err=%s", exc)
 						realtime_fallback = str(exc)
@@ -1102,8 +1116,37 @@ async def ai_voice_ws(websocket: WebSocket):
 							"execution_mode": execution_mode,
 							"input_codec": input_codec,
 							"webm_opus_supported": webm_opus_available(),
+							"language": locale,
+							"input_audio": {
+								"format": "pcm_s16le",
+								"sample_rate": 24000 if voice_engine == "realtime" else audio_sample_rate,
+								"channels": 1,
+							},
+							"output_audio": {
+								"format": "pcm_s16le",
+								"sample_rate": 24000 if voice_engine == "realtime" else int(settings.voice_tts_output_sample_rate_hz),
+								"channels": 1,
+							},
+							"live_voice": voice_engine == "realtime",
+							"voices": ["helios", "ara", "eve", "leo", "rex", "sal"] if realtime_provider == "cursor" else [],
+							"voice_id": resolved_tts_code if voice_engine == "realtime" else "",
+							"speeds": [0.8, 1.0, 1.2, 1.5] if voice_engine == "realtime" else [],
 						}
 					)
+					continue
+
+				if action == "voice_settings":
+					if realtime_lane is None:
+						continue
+					try:
+						await realtime_lane.update_settings(
+							voice_id=str(payload.get("voice_id") or "").strip() or None,
+							speed=payload.get("speed"),
+							language=str(payload.get("language") or "").strip() or None,
+						)
+						await send_event({"type": "voice_settings_ack"})
+					except Exception as exc:
+						logger.warning("voice_settings_failed err=%s", exc)
 					continue
 
 				if action == "barge_in":

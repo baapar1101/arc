@@ -119,6 +119,12 @@ class AIChatComposer extends StatefulWidget {
   final String? selectedTtsCode;
   final ValueChanged<String>? onSttChanged;
   final ValueChanged<String>? onTtsChanged;
+  final bool liveVoice;
+  final String liveVoiceId;
+  final double liveVoiceSpeed;
+  final String liveVoiceLanguage;
+  final String voicePartial;
+  final void Function({String? voiceId, double? speed, String? language})? onLiveVoiceChanged;
 
   const AIChatComposer({
     super.key,
@@ -158,11 +164,19 @@ class AIChatComposer extends StatefulWidget {
     this.selectedTtsCode,
     this.onSttChanged,
     this.onTtsChanged,
+    this.liveVoice = false,
+    this.liveVoiceId = 'helios',
+    this.liveVoiceSpeed = 1.0,
+    this.liveVoiceLanguage = 'fa',
+    this.voicePartial = '',
+    this.onLiveVoiceChanged,
   });
 
   @override
   State<AIChatComposer> createState() => _AIChatComposerState();
 }
+
+enum _LiveVoiceMenuPage { root, voice, speed, language }
 
 class _AIChatComposerState extends State<AIChatComposer> {
   bool _focused = false;
@@ -170,6 +184,8 @@ class _AIChatComposerState extends State<AIChatComposer> {
   List<SlashCommand> _slashSuggestions = [];
   final LayerLink _layerLink = LayerLink();
   OverlayEntry? _slashOverlay;
+  bool _voiceMenuOpen = false;
+  _LiveVoiceMenuPage _voiceMenuPage = _LiveVoiceMenuPage.root;
 
   @override
   void initState() {
@@ -177,6 +193,7 @@ class _AIChatComposerState extends State<AIChatComposer> {
     widget.focusNode.addListener(_onFocus);
     widget.controller.addListener(_onTextChanged);
     _hasText = widget.controller.text.trim().isNotEmpty;
+    _voiceMenuOpen = widget.voiceActive && widget.liveVoice;
   }
 
   @override
@@ -190,6 +207,13 @@ class _AIChatComposerState extends State<AIChatComposer> {
       oldWidget.controller.removeListener(_onTextChanged);
       widget.controller.addListener(_onTextChanged);
       _hasText = widget.controller.text.trim().isNotEmpty;
+    }
+    if (!oldWidget.voiceActive && widget.voiceActive && widget.liveVoice) {
+      _voiceMenuOpen = true;
+      _voiceMenuPage = _LiveVoiceMenuPage.root;
+    } else if (oldWidget.voiceActive && !widget.voiceActive) {
+      _voiceMenuOpen = false;
+      _voiceMenuPage = _LiveVoiceMenuPage.root;
     }
   }
 
@@ -318,7 +342,36 @@ class _AIChatComposerState extends State<AIChatComposer> {
           constraints: const BoxConstraints(
             maxWidth: AIChatDesign.contentMaxWidth,
           ),
-          child: CompositedTransformTarget(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (widget.voiceActive && widget.liveVoice && _voiceMenuOpen) ...[
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: _LiveVoiceSettingsMenu(
+                    page: _voiceMenuPage,
+                    voiceId: widget.liveVoiceId,
+                    speed: widget.liveVoiceSpeed,
+                    language: widget.liveVoiceLanguage,
+                    onOpenPage: (page) => setState(() => _voiceMenuPage = page),
+                    onVoiceSelected: (value) {
+                      widget.onLiveVoiceChanged?.call(voiceId: value);
+                      setState(() => _voiceMenuPage = _LiveVoiceMenuPage.root);
+                    },
+                    onSpeedSelected: (value) {
+                      widget.onLiveVoiceChanged?.call(speed: value);
+                      setState(() => _voiceMenuPage = _LiveVoiceMenuPage.root);
+                    },
+                    onLanguageSelected: (value) {
+                      widget.onLiveVoiceChanged?.call(language: value);
+                      setState(() => _voiceMenuPage = _LiveVoiceMenuPage.root);
+                    },
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+              CompositedTransformTarget(
             link: _layerLink,
             child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
@@ -329,7 +382,21 @@ class _AIChatComposerState extends State<AIChatComposer> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (widget.voiceActive && voiceLabel != null)
+                if (widget.voiceActive && widget.voicePartial.trim().isNotEmpty)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      compact ? 14 : 18,
+                      8,
+                      compact ? 14 : 18,
+                      0,
+                    ),
+                    child: Text(
+                      widget.voicePartial,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ),
+                if ((widget.voiceStarting || widget.voiceActive) &&
+                    (widget.voiceStarting || voiceLabel != null))
                   Padding(
                     padding: EdgeInsets.fromLTRB(
                       compact ? 14 : 18,
@@ -349,7 +416,9 @@ class _AIChatComposerState extends State<AIChatComposer> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            voiceLabel,
+                            widget.voiceStarting
+                                ? l10n.aiStatusConnecting
+                                : (voiceLabel ?? l10n.aiStatusConnecting),
                             style: theme.textTheme.labelLarge?.copyWith(
                               color: scheme.primary,
                             ),
@@ -533,6 +602,26 @@ class _AIChatComposerState extends State<AIChatComposer> {
                                   color: scheme.onSurfaceVariant,
                                 ),
                         ),
+                      if (widget.voiceActive && widget.liveVoice)
+                        IconButton(
+                          tooltip: 'تنظیمات گفتگوی صوتی',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () => setState(() {
+                            _voiceMenuOpen = !_voiceMenuOpen;
+                            _voiceMenuPage = _LiveVoiceMenuPage.root;
+                          }),
+                          icon: Icon(
+                            Icons.settings_outlined,
+                            color: _voiceMenuOpen
+                                ? scheme.primary
+                                : scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      if (widget.voiceActive)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          child: _VoiceWave(active: widget.voiceActive),
+                        ),
                       if (widget.voiceActive && widget.onStopVoice != null)
                         IconButton(
                           tooltip: l10n.aiVoiceEndCall,
@@ -640,6 +729,8 @@ class _AIChatComposerState extends State<AIChatComposer> {
             ),
           ),
           ),   // CompositedTransformTarget
+            ],
+          ),
         ),
       ),
     );
@@ -812,6 +903,309 @@ class _SendButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+String _voiceLabel(String id) {
+  if (id.isEmpty) return 'Helios';
+  return id[0].toUpperCase() + id.substring(1);
+}
+
+String _languageLabel(String code) {
+  switch (code) {
+    case 'en':
+      return 'English';
+    case 'auto':
+      return 'تشخیص خودکار';
+    default:
+      return 'فارسی';
+  }
+}
+
+String _speedLabel(double speed) {
+  if ((speed - 0.8).abs() < 0.01) return '0.8x';
+  if ((speed - 1.2).abs() < 0.01) return '1.2x';
+  if ((speed - 1.5).abs() < 0.01) return '1.5x';
+  return '1.0x';
+}
+
+class _LiveVoiceSettingsMenu extends StatelessWidget {
+  const _LiveVoiceSettingsMenu({
+    required this.page,
+    required this.voiceId,
+    required this.speed,
+    required this.language,
+    required this.onOpenPage,
+    required this.onVoiceSelected,
+    required this.onSpeedSelected,
+    required this.onLanguageSelected,
+  });
+
+  final _LiveVoiceMenuPage page;
+  final String voiceId;
+  final double speed;
+  final String language;
+  final ValueChanged<_LiveVoiceMenuPage> onOpenPage;
+  final ValueChanged<String> onVoiceSelected;
+  final ValueChanged<double> onSpeedSelected;
+  final ValueChanged<String> onLanguageSelected;
+
+  static const _voices = [
+    ('helios', 'Helios'),
+    ('ara', 'Ara'),
+    ('eve', 'Eve'),
+    ('leo', 'Leo'),
+    ('rex', 'Rex'),
+    ('sal', 'Sal'),
+  ];
+  static const _speeds = [
+    (0.8, '0.8x'),
+    (1.0, '1.0x'),
+    (1.2, '1.2x'),
+    (1.5, '1.5x'),
+  ];
+  static const _languages = [
+    ('fa', 'فارسی'),
+    ('auto', 'تشخیص خودکار'),
+    ('en', 'English'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    return Material(
+      color: isDark ? scheme.surfaceContainerHigh : Colors.white,
+      elevation: 8,
+      shadowColor: scheme.shadow.withValues(alpha: 0.18),
+      borderRadius: BorderRadius.circular(14),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 220, maxWidth: 260),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: switch (page) {
+              _LiveVoiceMenuPage.root => [
+                _LiveVoiceMenuRow(
+                  label: 'Voice',
+                  value: _voiceLabel(voiceId),
+                  onTap: () => onOpenPage(_LiveVoiceMenuPage.voice),
+                ),
+                _LiveVoiceMenuRow(
+                  label: 'Speed',
+                  value: _speedLabel(speed),
+                  onTap: () => onOpenPage(_LiveVoiceMenuPage.speed),
+                ),
+                _LiveVoiceMenuRow(
+                  label: 'Language',
+                  value: language == 'auto'
+                      ? 'Auto-detect'
+                      : _languageLabel(language),
+                  onTap: () => onOpenPage(_LiveVoiceMenuPage.language),
+                ),
+              ],
+              _LiveVoiceMenuPage.voice => [
+                _LiveVoiceMenuRow(
+                  label: 'Voice',
+                  value: '',
+                  back: true,
+                  onTap: () => onOpenPage(_LiveVoiceMenuPage.root),
+                ),
+                for (final item in _voices)
+                  _LiveVoiceChoiceRow(
+                    label: item.$2,
+                    selected: item.$1 == voiceId,
+                    onTap: () => onVoiceSelected(item.$1),
+                  ),
+              ],
+              _LiveVoiceMenuPage.speed => [
+                _LiveVoiceMenuRow(
+                  label: 'Speed',
+                  value: '',
+                  back: true,
+                  onTap: () => onOpenPage(_LiveVoiceMenuPage.root),
+                ),
+                for (final item in _speeds)
+                  _LiveVoiceChoiceRow(
+                    label: item.$2,
+                    selected: (item.$1 - speed).abs() < 0.01,
+                    onTap: () => onSpeedSelected(item.$1),
+                  ),
+              ],
+              _LiveVoiceMenuPage.language => [
+                _LiveVoiceMenuRow(
+                  label: 'Language',
+                  value: '',
+                  back: true,
+                  onTap: () => onOpenPage(_LiveVoiceMenuPage.root),
+                ),
+                for (final item in _languages)
+                  _LiveVoiceChoiceRow(
+                    label: item.$1 == 'auto' ? 'Auto-detect' : item.$2,
+                    selected: item.$1 == language,
+                    onTap: () => onLanguageSelected(item.$1),
+                  ),
+              ],
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LiveVoiceMenuRow extends StatelessWidget {
+  const _LiveVoiceMenuRow({
+    required this.label,
+    required this.value,
+    required this.onTap,
+    this.back = false,
+  });
+
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+  final bool back;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Row(
+          children: [
+            if (back) ...[
+              Icon(
+                rtl ? Icons.chevron_right_rounded : Icons.chevron_left_rounded,
+                size: 18,
+                color: scheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: 4),
+            ],
+            Expanded(
+              child: Text(
+                label,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            if (value.isNotEmpty)
+              Text(
+                value,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            if (!back) ...[
+              const SizedBox(width: 2),
+              Icon(
+                rtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+                size: 18,
+                color: scheme.onSurfaceVariant,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LiveVoiceChoiceRow extends StatelessWidget {
+  const _LiveVoiceChoiceRow({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(label, style: theme.textTheme.bodyMedium),
+            ),
+            if (selected)
+              Icon(Icons.check_rounded, size: 16, color: scheme.primary),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _VoiceWave extends StatefulWidget {
+  const _VoiceWave({required this.active});
+
+  final bool active;
+
+  @override
+  State<_VoiceWave> createState() => _VoiceWaveState();
+}
+
+class _VoiceWaveState extends State<_VoiceWave>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < 5; i++)
+              Container(
+                width: 3,
+                height: 8 +
+                    (10 *
+                        (0.5 +
+                            0.5 *
+                                (((_controller.value + i * 0.18) % 1.0)))),
+                margin: const EdgeInsets.symmetric(horizontal: 1),
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }

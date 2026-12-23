@@ -40,7 +40,7 @@ def voice_utterance(raw: str) -> VoiceUtterance:
 	display = body.strip() or text
 	had_table = _has_table(display)
 	spoken_source = _without_tables(display) if had_table else display
-	speak = _plain(spoken_source)
+	speak = _short_spoken(_plain(spoken_source))
 	if had_table and not speak:
 		speak = _TABLE_NOTE
 	offer = had_table or len(speak) > _OFFER_CHARS
@@ -96,6 +96,13 @@ def _without_tables(text: str) -> str:
 	cleaned = re.sub(r"```.*?```", _fence, text, flags=re.DOTALL)
 	kept = [line for line in cleaned.splitlines() if not _TABLE_LINE.match(line)]
 	return "\n".join(kept).strip()
+
+
+def _short_spoken(text: str) -> str:
+	parts = [part.strip() for part in re.split(r"(?<=[.۔!?؟])\s+", text) if part.strip()]
+	if len(parts) <= 2:
+		return text
+	return " ".join(parts[:2])
 
 
 def _plain(text: str) -> str:

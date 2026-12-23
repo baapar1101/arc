@@ -190,6 +190,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
   final Map<int, int> _messageFeedbackRatings = {};
   String _sessionSearch = '';
   Timer? _sessionSearchDebounce;
+  Timer? _sessionLivePoll;
   List<Map<String, dynamic>> _attachments = [];
   bool _attachmentUploading = false;
   double _attachmentUploadProgress = 0;
@@ -218,6 +219,14 @@ class _AIChatDialogState extends State<AIChatDialog> {
   AIVoiceCatalog? _voiceCatalog;
   String? _selectedSttCode;
   String? _selectedTtsCode;
+  bool _liveVoice = false;
+  String _liveVoiceId = 'helios';
+  double _liveVoiceSpeed = 1.0;
+  String _liveVoiceLanguage = 'fa';
+  String _voicePartial = '';
+  bool _voiceUserTurnOpen = false;
+  String? _voiceOpenUserItemId;
+  Map<String, dynamic>? _pendingVoiceStarted;
   bool _businessAllowCloudAudio = false;
   bool _policyAllowCloudAudio = false;
   bool _savingVoiceSettings = false;
@@ -324,6 +333,13 @@ class _AIChatDialogState extends State<AIChatDialog> {
     _stream.addListener(_onStreamStateChanged);
     _scrollController.addListener(_onScrollChanged);
     _loadSuggestions();
+    _sessionLivePoll = Timer.periodic(const Duration(seconds: 4), (_) {
+      if (!mounted || _sessions.isEmpty) return;
+      final watching = _sending ||
+          _voice != null ||
+          _sessions.any((session) => session.live);
+      if (watching) unawaited(_loadSessions(silent: true));
+    });
     unawaited(_loadExecutionModePreference());
     unawaited(_loadWebSearchPreference());
     unawaited(_loadBusySendMode());
@@ -878,6 +894,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
     _thread.dispose();
     _streamCancelToken?.cancel('disposed');
     _sessionSearchDebounce?.cancel();
+    _sessionLivePoll?.cancel();
     _scrollController.removeListener(_onScrollChanged);
     _messageCtrl.dispose();
     _focusNode.dispose();
@@ -1022,7 +1039,12 @@ class _AIChatDialogState extends State<AIChatDialog> {
       await _voice!.dispose();
     } catch (_) {}
     if (!mounted) return;
-    setState(_voiceSession.finishStopped);
+    setState(() {
+      _voiceSession.finishStopped();
+      _voiceUserTurnOpen = false;
+      _voiceOpenUserItemId = null;
+      _voicePartial = '';
+    });
   }
 
   Future<void> _promptVoiceFeedback(int interactionId) async {
@@ -1141,12 +1163,24 @@ class _AIChatDialogState extends State<AIChatDialog> {
     _sessionSearch = query;
     _sessionSearchDebounce?.cancel();
     _sessionSearchDebounce = Timer(const Duration(milliseconds: 320), () {
-      if (mounted) unawaited(_loadSessions());
+      if (mounted) unawaited(_loadSessions(silent: true));
     });
   }
 
-  Future<void> _loadSessions() async {
-    setState(_thread.markSessionsLoading);
+  List<AIChatSession> _sessionsForSidebar() {
+    final currentId = _currentSession?.id;
+    final currentLive = _sending || _isGenerating || _voice != null || _voiceStarting;
+    if (!currentLive || currentId == null) return _sessions;
+    return [
+      for (final session in _sessions)
+        session.id == currentId ? session.copyWith(live: true) : session,
+    ];
+  }
+
+  Future<void> _loadSessions({bool silent = false}) async {
+    if (!silent || _sessions.isEmpty) {
+      setState(_thread.markSessionsLoading);
+    }
     try {
       final list = await _aiService.listChatSessions(
         businessId: widget.businessId,
@@ -1313,7 +1347,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
         _clearWriteApprovalState();
       });
       _rememberOpenSession(session.id);
-      unawaited(_loadSessions());
+      unawaited(_loadSessions(silent: true));
       return true;
     } catch (e) {
       if (!mounted) return false;
@@ -1741,7 +1775,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
     for (final delay in const [2, 8]) {
       Future<void>.delayed(Duration(seconds: delay), () async {
         if (!mounted || _currentSession?.id != sessionId) return;
-        await _loadSessions();
+        await _loadSessions(silent: true);
         if (!mounted || _currentSession?.id != sessionId) return;
         final updated = _thread.sessionById(sessionId);
         if (updated != null) {
@@ -1797,7 +1831,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
         _syncContinueRunFromMessages();
         _syncPendingWriteApprovalFromMessages();
       });
-      await _loadSessions();
+      await _loadSessions(silent: true);
       await _loadAttachments();
       if (!mounted) return;
       final updated = _thread.sessionById(sessionId);
@@ -1856,7 +1890,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
       if (!mounted) return;
       _showSnackbar(appL10n().aiChatConversationDeleted);
       final wasCurrent = _currentSession?.id == session.id;
-      await _loadSessions();
+      await _loadSessions(silent: true);
       if (!mounted) return;
       if (wasCurrent) {
         await _goToHome();
@@ -1964,7 +1998,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
       final sessionJson = data['session'] as Map<String, dynamic>?;
       final newId = sessionJson?['id'] as int?;
       if (newId == null) return;
-      await _loadSessions();
+      await _loadSessions(silent: true);
       if (!mounted) return;
       final matches = _sessions.where((s) => s.id == newId);
       if (matches.isNotEmpty) {
@@ -2642,6 +2676,56 @@ class _AIChatDialogState extends State<AIChatDialog> {
     }
   }
 
+  void _replaceOpenVoiceUserMessage(String text, String? itemId) {
+    if (_messages.isEmpty) return;
+    final last = _messages.last;
+    if (!shouldReplaceOpenVoiceUserMessage(
+      last: last,
+      turnOpen: _voiceUserTurnOpen,
+      openItemId: _voiceOpenUserItemId,
+      incomingItemId: itemId,
+    )) {
+      return;
+    }
+    _messages = List<AIChatMessage>.from(_messages);
+    _messages[_messages.length - 1] = AIChatMessage(
+      id: last.id,
+      sessionId: last.sessionId,
+      role: last.role,
+      content: text,
+      functionCalls: last.functionCalls,
+      functionResults: last.functionResults,
+      tokensUsed: last.tokensUsed,
+      createdAt: last.createdAt,
+    );
+    if (itemId != null && itemId.isNotEmpty) _voiceOpenUserItemId = itemId;
+  }
+
+  void _commitVoiceUserTranscript(int sessionId, String text, String? itemId) {
+    final last = _messages.isEmpty ? null : _messages.last;
+    if (shouldReplaceOpenVoiceUserMessage(
+      last: last,
+      turnOpen: _voiceUserTurnOpen,
+      openItemId: _voiceOpenUserItemId,
+      incomingItemId: itemId,
+    )) {
+      _replaceOpenVoiceUserMessage(text, itemId);
+    } else {
+      _messages = List<AIChatMessage>.from(_messages)
+        ..add(
+          AIChatMessage(
+            sessionId: sessionId,
+            role: MessageRole.user,
+            content: text,
+            createdAt: DateTime.now(),
+          ),
+        );
+      _syncMessageKeys();
+    }
+    _voiceUserTurnOpen = true;
+    if (itemId != null && itemId.isNotEmpty) _voiceOpenUserItemId = itemId;
+  }
+
   void _applyVoiceEventEffect(AIChatVoiceEventEffect effect) {
     if (!mounted) return;
     if (effect.backgroundRunId != null) {
@@ -2662,24 +2746,30 @@ class _AIChatDialogState extends State<AIChatDialog> {
       _stream.ingestVoiceTraceStep(effect.traceStep!);
     }
     final sessionId = _currentSession?.id;
+    if (effect.userTranscriptPartial != null) {
+      setState(() {
+        _voicePartial = effect.userTranscriptPartial!;
+        _replaceOpenVoiceUserMessage(
+          effect.userTranscriptPartial!,
+          effect.userTranscriptItemId,
+        );
+      });
+    }
     if (effect.userTranscript != null && sessionId != null) {
       setState(() {
-        _messages = List<AIChatMessage>.from(_messages)
-          ..add(
-            AIChatMessage(
-              sessionId: sessionId,
-              role: MessageRole.user,
-              content: effect.userTranscript!,
-              createdAt: DateTime.now(),
-            ),
-          );
-        _syncMessageKeys();
+        _voicePartial = '';
+        _commitVoiceUserTranscript(
+          sessionId,
+          effect.userTranscript!,
+          effect.userTranscriptItemId,
+        );
       });
       _scrollToBottom();
       _refreshOpenSessionTitleSoon();
     }
     if (effect.assistantDelta != null) {
       setState(() {
+        _voiceUserTurnOpen = false;
         _stream.content = (_stream.content ?? '') + effect.assistantDelta!;
         _stream.timestamp ??= DateTime.now();
       });
@@ -2690,6 +2780,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
       final approvalOps =
           List<Map<String, dynamic>>.from(_stream.pendingApprovalOps);
       setState(() {
+        _voiceUserTurnOpen = false;
         if (commit != null &&
             sessionId != null &&
             (commit.text.trim().isNotEmpty || approvalOps.isNotEmpty)) {
@@ -2700,25 +2791,31 @@ class _AIChatDialogState extends State<AIChatDialog> {
               'error': 'APPROVAL_REQUIRED',
             };
           }
-          _messages = List<AIChatMessage>.from(_messages)
-            ..add(
-              AIChatMessage(
-                sessionId: sessionId,
-                role: MessageRole.assistant,
-                content: commit.text.trim().isEmpty
-                    ? appL10n().aiChatWaitingForYourConfirmation
-                    : commit.text,
-                tokensUsed: commit.tokensUsed,
-                functionResults: results.isEmpty
-                    ? commit.functionResults
-                    : results,
-                createdAt: _stream.timestamp ?? DateTime.now(),
-              ),
-            );
-          _syncMessageKeys();
-          if (approvalOps.isNotEmpty) {
-            _pendingWriteApproval = true;
-            _pendingApprovalSessionId = sessionId;
+          final assistantText = commit.text.trim().isEmpty
+              ? appL10n().aiChatWaitingForYourConfirmation
+              : commit.text;
+          final duplicate = _messages.isNotEmpty &&
+              _messages.last.role == MessageRole.assistant &&
+              _messages.last.content.trim() == assistantText.trim();
+          if (!duplicate) {
+            _messages = List<AIChatMessage>.from(_messages)
+              ..add(
+                AIChatMessage(
+                  sessionId: sessionId,
+                  role: MessageRole.assistant,
+                  content: assistantText,
+                  tokensUsed: commit.tokensUsed,
+                  functionResults: results.isEmpty
+                      ? commit.functionResults
+                      : results,
+                  createdAt: _stream.timestamp ?? DateTime.now(),
+                ),
+              );
+            _syncMessageKeys();
+            if (approvalOps.isNotEmpty) {
+              _pendingWriteApproval = true;
+              _pendingApprovalSessionId = sessionId;
+            }
           }
         }
         if (effect.clearStream) {
@@ -2750,6 +2847,24 @@ class _AIChatDialogState extends State<AIChatDialog> {
     }
   }
 
+  String _voiceUiLanguage() {
+    final code = ApiClient.currentLocale?.languageCode ?? 'fa';
+    return code == 'en' ? 'en' : 'fa';
+  }
+
+  void _onLiveVoiceChanged({String? voiceId, double? speed, String? language}) {
+    setState(() {
+      if (voiceId != null && voiceId.isNotEmpty) _liveVoiceId = voiceId;
+      if (speed != null) _liveVoiceSpeed = speed;
+      if (language != null && language.isNotEmpty) _liveVoiceLanguage = language;
+    });
+    _voice?.sendSettings(
+      voiceId: _liveVoiceId,
+      speed: _liveVoiceSpeed,
+      language: _liveVoiceLanguage,
+    );
+  }
+
   Future<void> _toggleVoice() async {
     if (!await _ensureSession()) return;
     if (_voiceStarting || _voice != null) return;
@@ -2768,10 +2883,31 @@ class _AIChatDialogState extends State<AIChatDialog> {
       webSearchEnabled: _webSearchEnabled,
       sttCode: _selectedSttCode,
       ttsCode: _selectedTtsCode,
+      language: _voiceUiLanguage(),
       onEvent: (event) {
+        if (event['type'] == 'voice_output') {
+          final voiceId = event['voice_id']?.toString().trim() ?? '';
+          final speed = event['speed'];
+          setState(() {
+            if (voiceId.isNotEmpty) _liveVoiceId = voiceId;
+            if (speed is num) _liveVoiceSpeed = speed.toDouble();
+          });
+        }
+        if (event['type'] == 'started') {
+          _liveVoice = event['live_voice'] == true || event['engine'] == 'realtime';
+          _voiceUserTurnOpen = false;
+          _voiceOpenUserItemId = null;
+          _voicePartial = '';
+          final voiceId = event['voice_id']?.toString();
+          if (voiceId != null && voiceId.isNotEmpty) _liveVoiceId = voiceId;
+          _pendingVoiceStarted = event;
+        }
         final effect = interpretVoiceServerEvent(event, gotReady: gotReady);
         _applyVoiceEventEffect(effect);
-        if (effect.completeReady && !gotReady) {
+        if (event['type'] == 'started' && !gotReady) {
+          gotReady = true;
+          if (!ready.isCompleted) ready.complete();
+        } else if (effect.completeReady && !gotReady && event['type'] != 'ready') {
           gotReady = true;
           if (!ready.isCompleted) ready.complete();
         }
@@ -2792,11 +2928,18 @@ class _AIChatDialogState extends State<AIChatDialog> {
       if (!mounted) return;
       setState(() => _voiceSession.attachEngine(controller));
       try {
-        await ready.future.timeout(const Duration(seconds: 2));
+        await ready.future.timeout(const Duration(seconds: 12));
       } on TimeoutException {
         await Future<void>.delayed(const Duration(milliseconds: 250));
       } catch (_) {}
       if (!mounted) return;
+      await _voice!.applyStarted(
+        _pendingVoiceStarted ??
+            {
+              'input_audio': {'sample_rate': _liveVoice ? 24000 : 16000},
+              'output_audio': {'sample_rate': _liveVoice ? 24000 : 16000},
+            },
+      );
       await _voice!.startRecording();
       if (!mounted) return;
       setState(_voiceSession.markListening);
@@ -3044,9 +3187,9 @@ class _AIChatDialogState extends State<AIChatDialog> {
       endDrawer: persistentSidebar
           ? null
           : AIChatHistoryDrawer(
-              sessions: _sessions,
+              sessions: _sessionsForSidebar(),
               currentSession: _currentSession,
-              loading: _sessionsLoading,
+              loading: _sessionsLoading && _sessions.isEmpty,
               isJalali: _isJalali,
               businessId: widget.businessId,
               onNewChat: _startNewConversation,
@@ -3062,9 +3205,9 @@ class _AIChatDialogState extends State<AIChatDialog> {
             children: [
               if (persistentSidebar)
                 AIChatSidebar(
-                  sessions: _sessions,
+                  sessions: _sessionsForSidebar(),
                   currentSession: _currentSession,
-                  loading: _sessionsLoading,
+                  loading: _sessionsLoading && _sessions.isEmpty,
                   isJalali: _isJalali,
                   businessId: widget.businessId,
                   onNewChat: _startNewConversation,
@@ -3096,7 +3239,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
                                 messageController: _messageCtrl,
                                 focusNode: _focusNode,
                                 sending: _sending,
-                                disabled: _sessionsLoading,
+                                disabled: _sessionsLoading && _sessions.isEmpty,
                                 voiceStarting: _voiceStarting,
                                 voiceActive: _voice != null,
                                 voicePhase: _voicePhase,
@@ -3137,14 +3280,24 @@ class _AIChatDialogState extends State<AIChatDialog> {
                                 webSearchEnabled: _webSearchEnabled,
                                 onWebSearchEnabledChanged:
                                     _sending ? null : _onWebSearchEnabledChanged,
-                                sttModels: _voiceCatalog?.stt ?? const [],
-                                ttsModels: _voiceCatalog?.tts ?? const [],
+                                sttModels: (_voiceCatalog?.usesLiveVoice ?? false)
+                                    ? const []
+                                    : (_voiceCatalog?.stt ?? const []),
+                                ttsModels: (_voiceCatalog?.usesLiveVoice ?? false)
+                                    ? const []
+                                    : (_voiceCatalog?.tts ?? const []),
                                 selectedSttCode: _selectedSttCode,
                                 selectedTtsCode: _selectedTtsCode,
                                 onSttChanged:
                                     _sending ? null : _onSttChanged,
                                 onTtsChanged:
                                     _sending ? null : _onTtsChanged,
+                                liveVoice: _voiceCatalog?.usesLiveVoice ?? false,
+                                liveVoiceId: _liveVoiceId,
+                                liveVoiceSpeed: _liveVoiceSpeed,
+                                liveVoiceLanguage: _liveVoiceLanguage,
+                                voicePartial: _voicePartial,
+                                onLiveVoiceChanged: _onLiveVoiceChanged,
                                 onAttach: _pickAndUploadAttachment,
                                 onCapture: chatCameraSupported
                                     ? _captureAndUploadPhotos
@@ -3304,14 +3457,24 @@ class _AIChatDialogState extends State<AIChatDialog> {
                                     ? _speakMessage
                                     : null,
                                 speakingMessageKey: _speakingMessageKey,
-                                sttModels: _voiceCatalog?.stt ?? const [],
-                                ttsModels: _voiceCatalog?.tts ?? const [],
+                                sttModels: (_voiceCatalog?.usesLiveVoice ?? false)
+                                    ? const []
+                                    : (_voiceCatalog?.stt ?? const []),
+                                ttsModels: (_voiceCatalog?.usesLiveVoice ?? false)
+                                    ? const []
+                                    : (_voiceCatalog?.tts ?? const []),
                                 selectedSttCode: _selectedSttCode,
                                 selectedTtsCode: _selectedTtsCode,
                                 onSttChanged:
                                     _sending ? null : _onSttChanged,
                                 onTtsChanged:
                                     _sending ? null : _onTtsChanged,
+                                liveVoice: _voiceCatalog?.usesLiveVoice ?? false,
+                                liveVoiceId: _liveVoiceId,
+                                liveVoiceSpeed: _liveVoiceSpeed,
+                                liveVoiceLanguage: _liveVoiceLanguage,
+                                voicePartial: _voicePartial,
+                                onLiveVoiceChanged: _onLiveVoiceChanged,
                               ),
                       ),
                     ),

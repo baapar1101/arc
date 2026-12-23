@@ -349,8 +349,10 @@ def _poll_for_tokens(login_uuid: str, verifier: str) -> Dict[str, Any]:
                 time.sleep(delay)
                 delay = min(delay * 1.2, 10.0)
                 continue
-            if response.status_code == 404 and not use_get:
-                use_get = True
+            # Cursor answers 404 until the browser login is confirmed.
+            if response.status_code == 404:
+                time.sleep(delay)
+                delay = min(delay * 1.2, 10.0)
                 continue
             if response.status_code != 200:
                 failures += 1

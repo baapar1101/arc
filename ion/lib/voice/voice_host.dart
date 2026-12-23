@@ -26,6 +26,8 @@ abstract class VoiceHost {
 
   Future<void> stopLive();
 
+  void sendLiveSettings({String? voiceId, double? speed, String? language});
+
   Future<void> startCapture();
 
   Future<List<int>> stopCapture();
@@ -37,7 +39,7 @@ abstract class VoiceHost {
 }
 
 class DeviceVoiceHost implements VoiceHost {
-  static const int _sampleRate = 16000;
+  static int _sampleRate = 16000;
   static const int _channels = 1;
   static const int _bufferSize = 8192;
 
@@ -94,7 +96,16 @@ class DeviceVoiceHost implements VoiceHost {
           if (decoded is! Map) return;
           final event = Map<String, dynamic>.from(decoded);
           final type = event['type']?.toString();
-          if ((type == 'started' || type == 'ready') && !ready.isCompleted) {
+          if (type == 'started' || type == 'ready') {
+            final input = event['input_audio'];
+            if (input is Map && input['sample_rate'] is num) {
+              _sampleRate = (input['sample_rate'] as num).toInt();
+            }
+          }
+          if (type == 'playback_clear') {
+            unawaited(_restartPlayback());
+          }
+          if (type == 'started' && !ready.isCompleted) {
             ready.complete();
           }
           if (type == 'error') {
@@ -129,7 +140,7 @@ class DeviceVoiceHost implements VoiceHost {
       }),
     );
     try {
-      await ready.future.timeout(const Duration(seconds: 2));
+      await ready.future.timeout(const Duration(seconds: 12));
     } catch (_) {}
     if (_closing || !identical(_socket, socket)) return;
     try {
@@ -148,6 +159,20 @@ class DeviceVoiceHost implements VoiceHost {
   }
 
   @override
+  void sendLiveSettings({String? voiceId, double? speed, String? language}) {
+    final socket = _socket;
+    if (socket == null || _closing) return;
+    socket.add(
+      jsonEncode({
+        'type': 'voice_settings',
+        if (voiceId != null && voiceId.isNotEmpty) 'voice_id': voiceId,
+        if (speed != null) 'speed': speed,
+        if (language != null && language.isNotEmpty) 'language': language,
+      }),
+    );
+  }
+
+  @override
   Future<void> stopLive() async {
     _closing = true;
     final socket = _socket;
@@ -162,6 +187,7 @@ class DeviceVoiceHost implements VoiceHost {
     }
     await _stopRecorder();
     await _stopPlayer();
+    _sampleRate = 16000;
   }
 
   @override
@@ -239,13 +265,13 @@ class DeviceVoiceHost implements VoiceHost {
       await _closeSoundPlayer();
     }
     try {
-      _playback = await Process.start('pw-cat', const [
+      _playback = await Process.start('pw-cat', [
         '--playback',
         '--raw',
         '--format',
         's16',
         '--rate',
-        '16000',
+        '$_sampleRate',
         '--channels',
         '1',
         '--channel-map',
@@ -277,6 +303,8 @@ class DeviceVoiceHost implements VoiceHost {
           numChannels: _channels,
           sampleRate: _sampleRate,
           bufferSize: _bufferSize,
+          enableEchoCancellation: true,
+          enableNoiseSuppression: true,
         );
         _soundRecorder = true;
         return;
@@ -287,21 +315,76 @@ class DeviceVoiceHost implements VoiceHost {
         }
       }
     }
+    await _startEchoCancel();
     final process = await _openCapture();
     _capture = process;
     unawaited(process.stderr.drain<void>());
     _captureSub = process.stdout.listen(onChunk, onError: (Object _) {});
   }
 
+  Process? _echoCancel;
+
+  Future<void> _startEchoCancel() async {
+    if (!Platform.isLinux || _echoCancel != null) return;
+    try {
+      final process = await Process.start('pw-cli', [
+        '-m',
+        'load-module',
+        'libpipewire-module-echo-cancel',
+        '{ node.name = "ion-echo-cancel" aec.method = webrtc }',
+      ]);
+      _echoCancel = process;
+      unawaited(process.stdout.drain<void>());
+      unawaited(process.stderr.drain<void>());
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    } catch (_) {
+      _echoCancel = null;
+    }
+  }
+
+  Future<void> _stopEchoCancel() async {
+    final process = _echoCancel;
+    _echoCancel = null;
+    if (process == null) return;
+    process.kill(ProcessSignal.sigint);
+    try {
+      await process.exitCode.timeout(const Duration(milliseconds: 400));
+    } catch (_) {
+      process.kill();
+    }
+  }
+
   Future<Process> _openCapture() async {
-    const attempts = <List<String>>[
+    final attempts = <List<String>>[
+      if (_echoCancel != null)
+        [
+          'pw-record',
+          '--target',
+          'echo-cancel-source',
+          '--raw',
+          '--format',
+          's16',
+          '--rate',
+          '$_sampleRate',
+          '--channels',
+          '1',
+          '--channel-map',
+          'mono',
+          '--media-category',
+          'Capture',
+          '--media-role',
+          'Communication',
+          '--latency',
+          '40ms',
+          '-',
+        ],
       [
         'pw-record',
         '--raw',
         '--format',
         's16',
         '--rate',
-        '16000',
+        '$_sampleRate',
         '--channels',
         '1',
         '--channel-map',
@@ -319,7 +402,7 @@ class DeviceVoiceHost implements VoiceHost {
         '-f',
         'S16_LE',
         '-r',
-        '16000',
+        '$_sampleRate',
         '-c',
         '1',
         '-t',
@@ -356,6 +439,14 @@ class DeviceVoiceHost implements VoiceHost {
     }
     await Future<void>.delayed(const Duration(milliseconds: 40));
     await sub?.cancel();
+    await _stopEchoCancel();
+  }
+
+  Future<void> _restartPlayback() async {
+    if (_closing) return;
+    await _stopPlayer();
+    if (_closing) return;
+    await _openPlayer();
   }
 
   Future<void> _stopPlayer() async {

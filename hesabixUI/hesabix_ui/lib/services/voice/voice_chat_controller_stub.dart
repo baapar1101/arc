@@ -21,6 +21,7 @@ class VoiceChatController {
     this.webSearchEnabled,
     this.sttCode,
     this.ttsCode,
+    this.language,
   });
 
   final int sessionId;
@@ -32,8 +33,13 @@ class VoiceChatController {
   final bool? webSearchEnabled;
   final String? sttCode;
   final String? ttsCode;
+  final String? language;
 
   bool get isActive => false;
+
+  Future<void> applyStarted(Map<String, dynamic> event) async {}
+
+  void sendSettings({String? voiceId, double? speed, String? language}) {}
   bool get isRecording => false;
 
   Future<void> start() async {

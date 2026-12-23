@@ -1088,36 +1088,32 @@ class _Composer extends StatelessWidget {
                         style: ionText(size: 13, color: scheme.primary),
                       ),
                     ),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          key: const Key('chat-input'),
-                          controller: controller,
-                          focusNode: focusNode,
-                          minLines: 1,
-                          maxLines: 6,
-                          textInputAction: chat.enterToSend
-                              ? TextInputAction.send
-                              : TextInputAction.newline,
-                          style: ionText(size: 16),
-                          enabled: !workspace.quotaBlocked,
-                          onSubmitted:
-                              chat.enterToSend && !workspace.quotaBlocked
-                              ? onSubmit
-                              : null,
-                          decoration: ionBareField(
-                            hint: workspace.pendingQuestion == null
-                                ? l10n.composerHint
-                                : l10n.questionAnswerHint,
-                            hintStyle: ionText(
-                              size: 16,
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ),
+                  TextField(
+                    key: const Key('chat-input'),
+                    controller: controller,
+                    focusNode: focusNode,
+                    minLines: 1,
+                    maxLines: 6,
+                    textInputAction: chat.enterToSend
+                        ? TextInputAction.send
+                        : TextInputAction.newline,
+                    style: ionText(size: 16),
+                    enabled: !workspace.quotaBlocked,
+                    onSubmitted: chat.enterToSend && !workspace.quotaBlocked
+                        ? onSubmit
+                        : null,
+                    decoration: ionBareField(
+                      hint: workspace.pendingQuestion == null
+                          ? l10n.composerHint
+                          : l10n.questionAnswerHint,
+                      hintStyle: ionText(
+                        size: 16,
+                        color: scheme.onSurfaceVariant,
                       ),
+                    ),
+                  ),
+                  Row(
+                    children: [
                       _RoundButton(
                         key: const Key('chat-attach'),
                         tooltip: l10n.attachFile,
@@ -1152,6 +1148,7 @@ class _Composer extends StatelessWidget {
                           icon: Icons.mic_none_rounded,
                           onTap: onDictate,
                         ),
+                      const Spacer(),
                       if (canSend && !sending)
                         _RoundButton(
                           key: const Key('chat-send'),
@@ -1437,22 +1434,57 @@ class _VoiceStage extends StatelessWidget {
               style: ionText(size: 22, weight: FontWeight.w600, height: 1.45),
             ),
             const SizedBox(height: 28),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerHighest,
-                shape: BoxShape.circle,
-              ),
-              child: SizedBox(
-                width: 148,
-                height: 148,
-                child: Icon(
-                  Icons.graphic_eq_rounded,
-                  size: 48,
-                  color: scheme.onSurface,
-                ),
-              ),
+            _IonVoiceWave(
+              active: workspace.voiceStatus == 'listening' ||
+                  workspace.voiceStatus == 'speaking',
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 16),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _VoiceChoiceChip(
+                  label: _ionVoiceLabel(workspace.voiceId),
+                  items: const [
+                    ('helios', 'Helios'),
+                    ('ara', 'Ara'),
+                    ('eve', 'Eve'),
+                    ('leo', 'Leo'),
+                    ('rex', 'Rex'),
+                    ('sal', 'Sal'),
+                  ],
+                  selected: workspace.voiceId,
+                  onSelected: (value) =>
+                      workspace.updateLiveVoice(voiceId: value),
+                ),
+                _VoiceChoiceChip(
+                  label: '${workspace.voiceSpeed}x',
+                  items: const [
+                    ('0.8', '0.8x'),
+                    ('1.0', '1.0x'),
+                    ('1.2', '1.2x'),
+                    ('1.5', '1.5x'),
+                  ],
+                  selected: workspace.voiceSpeed.toString(),
+                  onSelected: (value) => workspace.updateLiveVoice(
+                    speed: double.tryParse(value),
+                  ),
+                ),
+                _VoiceChoiceChip(
+                  label: _ionLanguageLabel(workspace.voiceLanguage),
+                  items: const [
+                    ('fa', 'فارسی'),
+                    ('auto', 'تشخیص خودکار'),
+                    ('en', 'English'),
+                  ],
+                  selected: workspace.voiceLanguage,
+                  onSelected: (value) =>
+                      workspace.updateLiveVoice(language: value),
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
             Text(
               _voiceLine(l10n, workspace, status),
               textAlign: TextAlign.center,
@@ -1489,9 +1521,10 @@ class _VoiceStage extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 18),
-            TextButton(
+            FilledButton.tonalIcon(
               onPressed: workspace.hideVoice,
-              child: Text(l10n.voiceClose),
+              icon: const Icon(Icons.call_end_rounded),
+              label: Text(l10n.voiceClose),
             ),
           ],
         ),
@@ -1521,7 +1554,7 @@ String _voiceLine(
 String _voiceStatus(AppLocalizations l10n, WorkspaceController workspace) {
   switch (workspace.voiceStatus) {
     case 'connecting':
-      return l10n.voiceConnecting;
+      return l10n.voiceDictateConnecting;
     case 'listening':
       return l10n.voiceListening;
     case 'thinking':
@@ -1595,5 +1628,120 @@ IconData _suggestionIcon(String name) {
       return Icons.trending_up_rounded;
     default:
       return Icons.chat_bubble_outline_rounded;
+  }
+}
+
+String _ionVoiceLabel(String id) {
+  if (id.isEmpty) return 'Helios';
+  return id[0].toUpperCase() + id.substring(1);
+}
+
+String _ionLanguageLabel(String code) {
+  switch (code) {
+    case 'en':
+      return 'English';
+    case 'auto':
+      return 'تشخیص خودکار';
+    default:
+      return 'فارسی';
+  }
+}
+
+class _VoiceChoiceChip extends StatelessWidget {
+  const _VoiceChoiceChip({
+    required this.label,
+    required this.items,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final String label;
+  final List<(String, String)> items;
+  final String selected;
+  final ValueChanged<String> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<String>(
+      onSelected: onSelected,
+      itemBuilder: (context) => [
+        for (final item in items)
+          PopupMenuItem(
+            value: item.$1,
+            child: Text(item.$2),
+          ),
+      ],
+      child: Chip(label: Text(label)),
+    );
+  }
+}
+
+class _IonVoiceWave extends StatefulWidget {
+  const _IonVoiceWave({required this.active});
+
+  final bool active;
+
+  @override
+  State<_IonVoiceWave> createState() => _IonVoiceWaveState();
+}
+
+class _IonVoiceWaveState extends State<_IonVoiceWave>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest,
+        shape: BoxShape.circle,
+      ),
+      child: SizedBox(
+        width: 148,
+        height: 148,
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, _) {
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = 0; i < 7; i++)
+                  Container(
+                    width: 5,
+                    height: widget.active
+                        ? 18 +
+                            28 *
+                                (0.5 +
+                                    0.5 *
+                                        (((_controller.value + i * 0.14) % 1.0)))
+                        : 18,
+                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                    decoration: BoxDecoration(
+                      color: scheme.primary,
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
   }
 }

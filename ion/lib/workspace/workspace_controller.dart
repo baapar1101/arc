@@ -182,6 +182,9 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
   String voiceTranscript = '';
   String voiceReply = '';
   String? voiceError;
+  String voiceId = 'helios';
+  double voiceSpeed = 1.0;
+  String voiceLanguage = 'fa';
   String dictatedText = '';
   bool voiceBusy = false;
   bool dictating = false;
@@ -201,6 +204,7 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
   StreamSubscription<IonChatEvent>? _subscription;
   StreamSubscription<void>? _networkSub;
   Timer? _searchTimer;
+  Timer? _liveListTimer;
   Timer? _presenceTimer;
   Timer? _reconnectTimer;
   Timer? _stallTimer;
@@ -585,6 +589,18 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
         _notify();
       }
     }
+  }
+
+  void updateLiveVoice({String? voiceId, double? speed, String? language}) {
+    if (voiceId != null && voiceId.isNotEmpty) this.voiceId = voiceId;
+    if (speed != null) voiceSpeed = speed;
+    if (language != null && language.isNotEmpty) voiceLanguage = language;
+    voiceHost.sendLiveSettings(
+      voiceId: this.voiceId,
+      speed: voiceSpeed,
+      language: voiceLanguage,
+    );
+    _notify();
   }
 
   void hideVoice() {
@@ -1151,6 +1167,7 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
       _observingLifecycle = false;
     }
     _searchTimer?.cancel();
+    _liveListTimer?.cancel();
     _creditsTimer?.cancel();
     _subscription?.cancel();
     super.dispose();
@@ -1159,9 +1176,9 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
   void _onVoiceEvent(int ticket, Map<String, dynamic> event) {
     if (_disposed || ticket != _voiceTicket) return;
     final type = event['type']?.toString();
-    if (type == 'transcript_final') {
+    if (type == 'transcript_partial' || type == 'transcript_final') {
       voiceTranscript = event['text']?.toString().trim() ?? voiceTranscript;
-      voiceStatus = 'thinking';
+      voiceStatus = type == 'transcript_final' ? 'thinking' : 'listening';
     } else if (type == 'assistant_text_delta') {
       voiceReply += event['text']?.toString() ?? '';
       voiceStatus = 'speaking';
@@ -1171,8 +1188,15 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
       voiceStatus = 'listening';
     } else if (type == 'voice_status') {
       voiceStatus = event['phase']?.toString() ?? voiceStatus;
+    } else if (type == 'voice_output') {
+      final nextVoice = event['voice_id']?.toString().trim() ?? '';
+      if (nextVoice.isNotEmpty) voiceId = nextVoice;
+      final nextSpeed = event['speed'];
+      if (nextSpeed is num) voiceSpeed = nextSpeed.toDouble();
     } else if (type == 'started' || type == 'ready') {
       voiceStatus = 'listening';
+      final startedVoice = event['voice_id']?.toString().trim() ?? '';
+      if (startedVoice.isNotEmpty) voiceId = startedVoice;
     }
     _notify();
   }
@@ -1325,6 +1349,14 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
       _loadSuggestions(businessId),
       _loadPackage(businessId),
     ]);
+    _liveListTimer?.cancel();
+    _liveListTimer = Timer.periodic(const Duration(seconds: 4), (_) {
+      if (_disposed || business?.id != businessId) return;
+      final watching = sending ||
+          voice == VoiceMode.live ||
+          conversations.any((item) => item.live);
+      if (watching) unawaited(_loadConversations(businessId));
+    });
   }
 
   String _archiveKey(int businessId) => '$_archivePreferencePrefix$businessId';

@@ -19,6 +19,7 @@ from app.services.voice.realtime_connect import (
 	RealtimeSocket,
 	connect_choice,
 	grok_session_update_payload,
+	resolve_voice_output,
 	session_update_payload,
 	voice_instructions,
 )
@@ -42,6 +43,36 @@ def benign_realtime_error(event: dict[str, Any]) -> bool:
 
 ToolHandler = Callable[[str], Awaitable[dict[str, Any]]]
 EventSender = Callable[[dict[str, Any]], Awaitable[None]]
+
+_TRANSCRIPT_UPDATED = "conversation.item.input_audio_transcription.updated"
+_TRANSCRIPT_DONE = {
+	"conversation.item.input_audio_transcription.completed",
+	"conversation.item.input_audio_transcription.done",
+}
+
+
+def client_transcript_event(kind: str, event: dict[str, Any]) -> dict[str, Any] | None:
+	"""Map one xAI transcription event to the client caption/message event.
+
+	Grok sends the growing sentence on ``updated`` and also repeats
+	``completed`` with ``status=in_progress`` until the utterance is done.
+	Those snapshots are cumulative, so each one must replace the same turn.
+	"""
+	if kind != _TRANSCRIPT_UPDATED and kind not in _TRANSCRIPT_DONE:
+		return None
+	transcript = str(event.get("transcript") or event.get("text") or "").strip()
+	if not transcript:
+		return None
+	status = str(event.get("status") or "").strip().lower()
+	partial = kind == _TRANSCRIPT_UPDATED or status == "in_progress"
+	payload: dict[str, Any] = {
+		"type": "transcript_partial" if partial else "transcript_final",
+		"text": transcript,
+	}
+	item_id = str(event.get("item_id") or "").strip()
+	if item_id:
+		payload["item_id"] = item_id
+	return payload
 
 
 class PcmResampler:
@@ -86,8 +117,17 @@ class RealtimeLane:
 		self._pending_citations: list[dict[str, Any]] = []
 		self._io_lock = asyncio.Lock()
 		self._response_open = False
+		self._assistant_audible = False
+		self._response_had_tool = False
+		self._response_is_followup = False
+		self._followup_pending = False
 		self._ready_call: tuple[str, dict[str, Any]] | None = None
 		self._tool_tasks: set[asyncio.Task] = set()
+		self._language = "fa"
+		self._provider: str | None = None
+		self._voice_id: str | None = None
+		self._session_plan: dict | None = None
+		self._speed: float | None = None
 
 	async def configure(
 		self,
@@ -97,13 +137,20 @@ class RealtimeLane:
 		provider: str | None = None,
 		voice_id: str | None = None,
 		session_plan: dict | None = None,
+		speed: float | None = None,
 	) -> None:
+		self._language = language
+		self._provider = provider
+		self._voice_id = voice_id
+		self._session_plan = session_plan
+		self._speed = speed
 		if provider == UPSTREAM_CURSOR:
 			payload = grok_session_update_payload(
 				instructions=voice_instructions(language),
 				voice_id=voice_id,
 				language=language,
 				session_plan=session_plan,
+				speed=speed,
 			)
 		else:
 			payload = session_update_payload(
@@ -112,6 +159,28 @@ class RealtimeLane:
 				language=language,
 			)
 		await self._send_upstream(payload)
+
+	async def update_settings(
+		self,
+		*,
+		voice_id: str | None = None,
+		speed: float | None = None,
+		language: str | None = None,
+	) -> None:
+		if voice_id:
+			self._voice_id = voice_id
+		if speed is not None:
+			self._speed = speed
+		if language:
+			self._language = language
+		await self.configure(
+			"grok-voice-latest",
+			language=getattr(self, "_language", "fa"),
+			provider=getattr(self, "_provider", None),
+			voice_id=getattr(self, "_voice_id", None),
+			session_plan=getattr(self, "_session_plan", None),
+			speed=getattr(self, "_speed", None),
+		)
 
 	def start_reader(self) -> None:
 		self._reader = asyncio.create_task(self._read_loop())
@@ -130,13 +199,16 @@ class RealtimeLane:
 		)
 
 	async def barge_in(self) -> None:
+		"""قطع پاسخ جاری بدون پاک کردن صدای کاربر که تازه شروع شده."""
 		if self._closed:
 			return
+		self._mode = "drop"
+		self._audio_hold.clear()
 		try:
 			await self._send_upstream({"type": "response.cancel"})
-			await self._send_upstream({"type": "input_audio_buffer.clear"})
 		except Exception:
 			logger.debug("realtime_barge_failed", exc_info=True)
+		await self._send_event({"type": "playback_clear"})
 
 	async def close(self) -> None:
 		self._closed = True
@@ -168,11 +240,16 @@ class RealtimeLane:
 		if kind == "response.created":
 			async with self._io_lock:
 				self._response_open = True
-				play = self._play_next
+				self._response_had_tool = False
+				self._response_is_followup = self._followup_pending
+				self._followup_pending = False
+				play = self._play_next or self._response_is_followup
 				self._play_next = False
+			self._assistant_audible = False
 			await self._begin_response(play=play)
 			return
 		if "function_call" in kind:
+			await self._drop_tool_speech()
 			if kind == "response.function_call_arguments.done":
 				self._spawn_tool(event)
 			return
@@ -184,7 +261,8 @@ class RealtimeLane:
 				await self._submit_ready()
 			return
 		if kind in {"response.output_audio.delta", "response.audio.delta"}:
-			await self._take_audio(event.get("delta"))
+			if self._mode != "drop":
+				await self._take_audio(event.get("delta"))
 			return
 		if kind in {
 			"response.output_audio_transcript.delta",
@@ -194,15 +272,13 @@ class RealtimeLane:
 			if self._mode != "drop" and isinstance(piece, str) and piece:
 				self._transcript.append(piece)
 			return
-		if kind in {
-			"conversation.item.input_audio_transcription.completed",
-			"conversation.item.input_audio_transcription.done",
-		}:
-			transcript = str(event.get("transcript") or "").strip()
-			if transcript:
-				await self._send_event({"type": "transcript_final", "text": transcript})
+		transcript_event = client_transcript_event(kind, event)
+		if transcript_event is not None:
+			await self._send_event(transcript_event)
 			return
 		if kind == "input_audio_buffer.speech_started":
+			if self._response_open and self._assistant_audible:
+				await self.barge_in()
 			await self._send_event({"type": "speech_start"})
 			return
 		if kind == "input_audio_buffer.speech_stopped":
@@ -225,6 +301,16 @@ class RealtimeLane:
 				}
 			)
 
+	async def _drop_tool_speech(self) -> None:
+		"""پاسخی که ابزار صدا می‌زند نباید همان جواب را دوباره با صدا بخواند."""
+		already = self._mode == "drop"
+		self._response_had_tool = True
+		self._mode = "drop"
+		self._audio_hold.clear()
+		self._transcript.clear()
+		if not already:
+			await self._send_event({"type": "playback_clear"})
+
 	def _spawn_tool(self, event: dict[str, Any]) -> None:
 		task = asyncio.create_task(self._finish_tool(event))
 		self._tool_tasks.add(task)
@@ -237,6 +323,7 @@ class RealtimeLane:
 			return
 		self._handled.add(call_id)
 		request_text = ""
+		parsed: Any = {}
 		raw_args = event.get("arguments") or "{}"
 		try:
 			parsed = json.loads(raw_args) if isinstance(raw_args, str) else raw_args
@@ -244,34 +331,114 @@ class RealtimeLane:
 				request_text = str(parsed.get("request") or "").strip()
 		except json.JSONDecodeError:
 			request_text = ""
+		if name == "set_voice_output":
+			await self._apply_voice_output(call_id, parsed if isinstance(parsed, dict) else {})
+			return
 		if name not in {"ask_hesabix", "send_task"}:
 			output = {"speak": "این کار از مسیر صوت انجام نمی‌شود.", "ok": False}
-		elif len(request_text) > REQUEST_CHAR_LIMIT:
+			await self._queue_tool_output(call_id, output)
+			return
+		if len(request_text) > REQUEST_CHAR_LIMIT:
 			output = {
 				"ok": False,
 				"speak": "درخواست خیلی طولانی است. لطفاً کوتاه‌تر بگویید.",
 			}
-		else:
-			try:
-				output = await self._on_tool(request_text)
-			except Exception:
-				logger.exception("realtime_tool_failed")
-				output = {"ok": False, "speak": "الان نتوانستم کار را انجام بدهم."}
+			await self._queue_tool_output(call_id, output)
+			return
+		receipt = {
+			"ok": True,
+			"status": "under_way",
+			"speak": "دارم بررسی می‌کنم.",
+		}
+		await self._queue_tool_output(call_id, receipt, display="")
+		await self._send_event({"type": "voice_status", "phase": "thinking"})
+		try:
+			output = await self._on_tool(request_text)
+		except Exception:
+			logger.exception("realtime_tool_failed")
+			output = {"ok": False, "speak": "الان نتوانستم کار را انجام بدهم."}
 		if not isinstance(output, dict):
 			output = {"ok": False, "speak": "الان نتوانستم کار را انجام بدهم."}
+		display = str(output.get("display") or output.get("speak") or "").strip()
+		speak = str(output.get("speak") or display).strip()
+		cites = output.get("citations")
+		citations = [item for item in cites if isinstance(item, dict)] if isinstance(cites, list) else []
+		if display:
+			await self._commit_turn(display, citations)
+		if speak:
+			await self._speak_followup(speak)
+
+	async def _apply_voice_output(self, call_id: str, args: dict[str, Any]) -> None:
+		resolved = resolve_voice_output(
+			voice=args.get("voice"),
+			speed=args.get("speed"),
+			current_voice=self._voice_id,
+			current_speed=self._speed,
+		)
+		if resolved.get("ok"):
+			try:
+				await self.update_settings(
+					voice_id=str(resolved.get("voice_id") or "") or None,
+					speed=resolved.get("speed"),
+				)
+			except Exception:
+				logger.exception("voice_output_update_failed")
+				resolved = {"ok": False, "speak": "الان نتوانستم صدا را عوض کنم."}
+			else:
+				await self._send_event(
+					{
+						"type": "voice_output",
+						"voice_id": self._voice_id,
+						"speed": self._speed,
+					}
+				)
+		await self._queue_tool_output(
+			call_id,
+			{"ok": bool(resolved.get("ok")), "speak": str(resolved.get("speak") or "")},
+		)
+
+	async def _queue_tool_output(self, call_id: str, output: dict[str, Any], display: str | None = None) -> None:
 		async with self._io_lock:
-			display = str(output.get("display") or output.get("speak") or "").strip()
-			cites = output.get("citations")
+			if display is None:
+				display = str(output.get("display") or output.get("speak") or "").strip()
 			self._pending_display = display
-			self._pending_citations = (
-				[item for item in cites if isinstance(item, dict)] if isinstance(cites, list) else []
-			)
+			self._pending_citations = []
 			self._ready_call = (call_id, output)
 			if not self._response_open:
 				await self._submit_ready()
 
+	async def _speak_followup(self, speak: str) -> None:
+		body = speak.strip()
+		if not body or self._closed:
+			return
+		self._followup_pending = True
+		try:
+			await self._socket.send_json(
+				{
+					"type": "conversation.item.create",
+					"item": {
+						"type": "message",
+						"role": "user",
+						"content": [
+							{
+								"type": "input_text",
+								"text": (
+									"نتیجه کار آماده است. فقط همین جمله را با صدای خودت بگو و چیز دیگری اضافه نکن: "
+									+ body
+								),
+							}
+						],
+					},
+				}
+			)
+			await self._socket.send_json({"type": "response.create"})
+		except Exception:
+			self._followup_pending = False
+			logger.info("voice_followup_not_sent")
+
 	async def _begin_response(self, *, play: bool) -> None:
-		self._mode = "play" if play else "hold"
+		# پخش زنده می‌ماند؛ پاسخ ابزار جدا قطع می‌شود تا جواب دو بار گفته نشود.
+		self._mode = "play"
 		self._audio_hold.clear()
 		self._transcript.clear()
 		if not play or not self._pending_display:
@@ -322,18 +489,25 @@ class RealtimeLane:
 		raw = base64.b64decode(delta)
 		pcm = self._down.push(raw)
 		if pcm:
+			self._assistant_audible = True
 			await self._send_pcm(pcm)
 
 	async def _finish_response(self) -> None:
 		heard = "".join(self._transcript).strip()
+		spoken_turn = not self._response_had_tool and not self._response_is_followup
 		if self._mode == "hold":
 			if self._audio_hold:
 				await self._flush_held_audio()
+			if heard and spoken_turn:
+				await self._commit_turn(heard, [])
+		elif spoken_turn:
 			if heard:
 				await self._commit_turn(heard, [])
-		elif self._mode == "play":
+			await self._send_event({"type": "voice_status", "phase": "listening"})
+		else:
 			await self._send_event({"type": "voice_status", "phase": "listening"})
 		self._mode = "hold"
+		self._assistant_audible = False
 		self._audio_hold.clear()
 		self._transcript.clear()
 

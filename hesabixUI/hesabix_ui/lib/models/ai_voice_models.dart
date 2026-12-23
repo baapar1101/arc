@@ -66,6 +66,8 @@ class AIVoiceCatalog {
   final String? defaultTtsCode;
   final bool allowCloudAudio;
   final bool policyAllowCloudAudio;
+  final String conversationMode;
+  final String? realtimeProvider;
 
   const AIVoiceCatalog({
     this.stt = const [],
@@ -74,7 +76,11 @@ class AIVoiceCatalog {
     this.defaultTtsCode,
     this.allowCloudAudio = false,
     this.policyAllowCloudAudio = false,
+    this.conversationMode = 'pipeline',
+    this.realtimeProvider,
   });
+
+  bool get usesLiveVoice => conversationMode == 'realtime';
 
   factory AIVoiceCatalog.fromJson(Map<String, dynamic> json) {
     List<AIVoiceModelItem> parse(String key) {
@@ -92,6 +98,8 @@ class AIVoiceCatalog {
       defaultTtsCode: json['default_tts_code'] as String?,
       allowCloudAudio: json['allow_cloud_audio'] as bool? ?? false,
       policyAllowCloudAudio: json['policy_allow_cloud_audio'] as bool? ?? false,
+      conversationMode: json['conversation_mode'] as String? ?? 'pipeline',
+      realtimeProvider: json['realtime_provider'] as String?,
     );
   }
 

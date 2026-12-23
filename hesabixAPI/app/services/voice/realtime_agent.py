@@ -313,7 +313,7 @@ async def speak_with_agent(
 	if awaiting:
 		spoken = "این کار منتظر تأیید روی صفحه است. لطفاً همان‌جا تأیید کنید."
 		display = spoken
-	elif uttered.offer_delivery or stop_reason in _INCOMPLETE:
+	elif (uttered.offer_delivery or stop_reason in _INCOMPLETE) and not _wants_short_answer(text):
 		sentence = offer_sentence(_linked_for(user))
 		if sentence:
 			save_handoff(
@@ -332,8 +332,8 @@ async def speak_with_agent(
 					"api_key_id": int(api_key_id or 0),
 				},
 			)
-			spoken = f"{spoken} {sentence}".strip()
-			display = f"{display}\n\n{sentence}".strip()
+			# پیشنهاد کانال را در جواب صوتی نخوان؛ فقط برای ارسال بعدی نگه دار.
+			_ = sentence
 	if not spoken:
 		spoken = "پاسخی برای گفتن نبود."
 		display = spoken
@@ -408,6 +408,11 @@ def _linked_for(user) -> list[str]:
 	except Exception:
 		logger.exception("voice_linked_channels_failed")
 		return linked_channels(user)
+
+
+def _wants_short_answer(text: str) -> bool:
+	raw = (text or "").strip()
+	return any(token in raw for token in ("فقط", "کوتاه", "عدد را بگو", "just the number", "short answer"))
 
 
 def _said(text: str) -> dict[str, Any]:

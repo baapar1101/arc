@@ -56,6 +56,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 50));
     return workspace;
   }
 
@@ -510,6 +511,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(workspace.businessesResult.single.name, 'فروشگاه پوشاک گل‌پوش در تهران');
     expect(find.byKey(const Key('chat-input')), findsOneWidget);
+  });
+
+  testWidgets('composer keeps typing above the attach buttons', (tester) async {
+    await show(tester, const Size(390, 844));
+    final input = tester.getRect(find.byKey(const Key('chat-input')));
+    final attach = tester.getRect(find.byKey(const Key('chat-attach')));
+    expect(input.bottom, lessThanOrEqualTo(attach.top + 1));
+    expect(input.width, greaterThan(280));
+    await tester.pump(const Duration(milliseconds: 50));
   });
 
   testWidgets('sidebar shows the profile photo when one is set', (tester) async {

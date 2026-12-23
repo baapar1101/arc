@@ -29,6 +29,9 @@ class FakeVoiceHost implements VoiceHost {
   Future<void> stopLive() async {}
 
   @override
+  void sendLiveSettings({String? voiceId, double? speed, String? language}) {}
+
+  @override
   Future<void> startCapture() async {
     captures++;
   }

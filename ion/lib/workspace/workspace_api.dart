@@ -43,19 +43,22 @@ class IonConversation {
     required this.title,
     required this.businessId,
     required this.updatedAt,
+    this.live = false,
   });
 
   final int id;
   final String title;
   final int businessId;
   final DateTime? updatedAt;
+  final bool live;
 
-  IonConversation copyWith({String? title, DateTime? updatedAt}) {
+  IonConversation copyWith({String? title, DateTime? updatedAt, bool? live}) {
     return IonConversation(
       id: id,
       title: title ?? this.title,
       businessId: businessId,
       updatedAt: updatedAt ?? this.updatedAt,
+      live: live ?? this.live,
     );
   }
 
@@ -65,6 +68,7 @@ class IonConversation {
       title: plainChatTitle(json['title']?.toString() ?? ''),
       businessId: (json['business_id'] as num?)?.toInt() ?? 0,
       updatedAt: DateTime.tryParse(json['updated_at']?.toString() ?? '')?.toLocal(),
+      live: json['live'] == true,
     );
   }
 }

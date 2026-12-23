@@ -113,6 +113,12 @@ class AIChatThreadView extends StatelessWidget {
   final String? selectedTtsCode;
   final ValueChanged<String>? onSttChanged;
   final ValueChanged<String>? onTtsChanged;
+  final bool liveVoice;
+  final String liveVoiceId;
+  final double liveVoiceSpeed;
+  final String liveVoiceLanguage;
+  final String voicePartial;
+  final void Function({String? voiceId, double? speed, String? language})? onLiveVoiceChanged;
 
   const AIChatThreadView({
     super.key,
@@ -205,6 +211,12 @@ class AIChatThreadView extends StatelessWidget {
     this.selectedTtsCode,
     this.onSttChanged,
     this.onTtsChanged,
+    this.liveVoice = false,
+    this.liveVoiceId = 'helios',
+    this.liveVoiceSpeed = 1.0,
+    this.liveVoiceLanguage = 'fa',
+    this.voicePartial = '',
+    this.onLiveVoiceChanged,
   });
 
   Widget _buildMessageList(BuildContext context) {
@@ -420,6 +432,12 @@ class AIChatThreadView extends StatelessWidget {
           selectedTtsCode: selectedTtsCode,
           onSttChanged: onSttChanged,
           onTtsChanged: onTtsChanged,
+          liveVoice: liveVoice,
+          liveVoiceId: liveVoiceId,
+          liveVoiceSpeed: liveVoiceSpeed,
+          liveVoiceLanguage: liveVoiceLanguage,
+          voicePartial: voicePartial,
+          onLiveVoiceChanged: onLiveVoiceChanged,
         ),
       ],
     );

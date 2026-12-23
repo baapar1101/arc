@@ -50,6 +50,12 @@ class AIChatHomeView extends StatelessWidget {
   final String? selectedTtsCode;
   final ValueChanged<String>? onSttChanged;
   final ValueChanged<String>? onTtsChanged;
+  final bool liveVoice;
+  final String liveVoiceId;
+  final double liveVoiceSpeed;
+  final String liveVoiceLanguage;
+  final String voicePartial;
+  final void Function({String? voiceId, double? speed, String? language})? onLiveVoiceChanged;
   final VoidCallback? onAttach;
   final VoidCallback? onCapture;
   final bool hasAttachments;
@@ -95,6 +101,12 @@ class AIChatHomeView extends StatelessWidget {
     this.selectedTtsCode,
     this.onSttChanged,
     this.onTtsChanged,
+    this.liveVoice = false,
+    this.liveVoiceId = 'helios',
+    this.liveVoiceSpeed = 1.0,
+    this.liveVoiceLanguage = 'fa',
+    this.voicePartial = '',
+    this.onLiveVoiceChanged,
     this.onAttach,
     this.onCapture,
     this.hasAttachments = false,
@@ -181,6 +193,12 @@ class AIChatHomeView extends StatelessWidget {
                               selectedTtsCode: selectedTtsCode,
                               onSttChanged: onSttChanged,
                               onTtsChanged: onTtsChanged,
+                              liveVoice: liveVoice,
+                              liveVoiceId: liveVoiceId,
+                              liveVoiceSpeed: liveVoiceSpeed,
+                              liveVoiceLanguage: liveVoiceLanguage,
+                              voicePartial: voicePartial,
+                              onLiveVoiceChanged: onLiveVoiceChanged,
                             ),
                             if (creditWarningMessage != null) ...[
                               const SizedBox(height: 8),

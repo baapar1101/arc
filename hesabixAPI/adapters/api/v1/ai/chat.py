@@ -450,7 +450,7 @@ def _resolve_exploration_mode(
     return exploration_mode_for_execution(execution_mode)
 
 
-def _session_response_dict(session: AIChatSession) -> Dict[str, Any]:
+def _session_response_dict(session: AIChatSession, *, live: bool = False) -> Dict[str, Any]:
     return {
         "id": session.id,
         "user_id": session.user_id,
@@ -460,6 +460,7 @@ def _session_response_dict(session: AIChatSession) -> Dict[str, Any]:
         "web_search_enabled": _session_web_search_enabled(session),
         "created_at": session.created_at.isoformat() if session.created_at else None,
         "updated_at": session.updated_at.isoformat() if session.updated_at else None,
+        "live": live,
     }
 
 
@@ -1325,8 +1326,10 @@ async def get_chat_sessions(
     )
     
     result = []
+    user_id = ctx.get_user_id()
     for session in sessions:
-        result.append(_session_response_dict(session))
+        live = _session_has_live_run(db, int(session.id), user_id) if session.id else False
+        result.append(_session_response_dict(session, live=live))
     
     return success_response(result, request)
 

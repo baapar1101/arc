@@ -196,8 +196,144 @@ def test_cursor_mint_payload_and_grok_session_update():
 	)
 	assert payload["session"]["voice"] == "eve"
 	assert payload["session"]["tools"][0]["name"] == "ask_hesabix"
+	assert payload["session"]["tools"][1]["name"] == "set_voice_output"
+	assert payload["session"]["turn_detection"] == {"type": "server_vad"}
 	assert payload["session"]["audio"]["input"]["transcription"]["model"] == "grok-transcribe"
+	assert payload["session"]["audio"]["input"]["transcription"]["language_hint"] == "fa"
 	assert "plan" in payload["session"]["instructions"]
+	auto = grok_session_update_payload(instructions="speak", language="auto")
+	assert "language_hint" not in auto["session"]["audio"]["input"]["transcription"]
+
+
+def test_spoken_voice_and_speed_requests_resolve():
+	from app.services.voice.realtime_connect import resolve_voice_output
+
+	woman = resolve_voice_output(voice="با صدای زن", current_voice="helios", current_speed=1.0)
+	assert woman["ok"] is True
+	assert woman["voice_id"] == "ara"
+
+	named = resolve_voice_output(voice="Eve", current_voice="ara", current_speed=1.0)
+	assert named["voice_id"] == "eve"
+
+	faster = resolve_voice_output(speed="تندتر", current_voice="ara", current_speed=1.0)
+	assert faster["speed"] == 1.2
+
+	slower = resolve_voice_output(speed="آهسته‌تر", current_voice="ara", current_speed=1.2)
+	assert slower["speed"] == 1.0
+
+	exact = resolve_voice_output(speed="1.5x", current_voice="leo", current_speed=1.0)
+	assert exact["speed"] == 1.5
+
+
+def test_grok_in_progress_transcription_stays_one_partial_turn():
+	from app.services.voice.realtime_lane import client_transcript_event
+
+	growing = [
+		client_transcript_event(
+			"conversation.item.input_audio_transcription.completed",
+			{"item_id": "item_1", "status": "in_progress", "transcript": "نه لازم"},
+		),
+		client_transcript_event(
+			"conversation.item.input_audio_transcription.updated",
+			{"item_id": "item_1", "transcript": "نه لازم نیست هیچ کاری انجام"},
+		),
+		client_transcript_event(
+			"conversation.item.input_audio_transcription.completed",
+			{
+				"item_id": "item_1",
+				"status": "in_progress",
+				"transcript": "نه لازم نیست هیچ کاری انجام بده",
+			},
+		),
+	]
+	assert [event["type"] for event in growing] == [
+		"transcript_partial",
+		"transcript_partial",
+		"transcript_partial",
+	]
+	assert [event["text"] for event in growing] == [
+		"نه لازم",
+		"نه لازم نیست هیچ کاری انجام",
+		"نه لازم نیست هیچ کاری انجام بده",
+	]
+	assert all(event["item_id"] == "item_1" for event in growing)
+
+	final = client_transcript_event(
+		"conversation.item.input_audio_transcription.completed",
+		{
+			"item_id": "item_1",
+			"status": "completed",
+			"transcript": "نه لازم نیست هیچ کاری انجام بده",
+		},
+	)
+	assert final == {
+		"type": "transcript_final",
+		"text": "نه لازم نیست هیچ کاری انجام بده",
+		"item_id": "item_1",
+	}
+
+
+def test_barge_in_only_after_assistant_audio_started():
+	import asyncio
+	import base64
+
+	from app.services.voice.realtime_lane import RealtimeLane
+
+	class FakeSocket:
+		def __init__(self) -> None:
+			self.sent: list[dict] = []
+
+		async def send_json(self, payload: dict) -> None:
+			self.sent.append(payload)
+
+		async def close(self) -> None:
+			return None
+
+	async def run() -> None:
+		events: list[dict] = []
+		pcm: list[bytes] = []
+
+		async def on_tool(text: str) -> dict:
+			return {"ok": True, "speak": text}
+
+		async def send_event(event: dict) -> None:
+			events.append(event)
+
+		async def send_pcm(chunk: bytes) -> None:
+			pcm.append(chunk)
+
+		lane = RealtimeLane(
+			FakeSocket(),
+			client_rate=24000,
+			on_tool=on_tool,
+			send_event=send_event,
+			send_pcm=send_pcm,
+		)
+		await lane._on_upstream({"type": "input_audio_buffer.speech_started"})
+		assert not any(item.get("type") == "response.cancel" for item in lane._socket.sent)
+		assert not any(item.get("type") == "playback_clear" for item in events)
+
+		await lane._on_upstream({"type": "response.created"})
+		await lane._on_upstream({"type": "input_audio_buffer.speech_started"})
+		assert not any(item.get("type") == "response.cancel" for item in lane._socket.sent)
+
+		silence = base64.b64encode(b"\x00\x00" * 240).decode("ascii")
+		await lane._on_upstream({"type": "response.output_audio.delta", "delta": silence})
+		assert pcm
+		await lane._on_upstream({"type": "input_audio_buffer.speech_started"})
+		assert any(item.get("type") == "response.cancel" for item in lane._socket.sent)
+		assert any(item.get("type") == "playback_clear" for item in events)
+
+	asyncio.run(run())
+
+
+def test_voice_locale_defaults_to_persian_not_browser_english():
+	from app.services.voice.realtime_connect import resolve_voice_locale
+
+	assert resolve_voice_locale(None, "en-US,en;q=0.8") == "fa"
+	assert resolve_voice_locale("fa", "en-US") == "fa"
+	assert resolve_voice_locale("en", "fa-IR") == "en"
+	assert resolve_voice_locale("auto", "en-US") == "auto"
 
 
 def test_cursor_mint_rejects_foreign_websocket_host():

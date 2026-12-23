@@ -28,6 +28,7 @@ class VoiceChatController {
     this.webSearchEnabled,
     this.sttCode,
     this.ttsCode,
+    this.language,
   });
 
   final int sessionId;
@@ -39,6 +40,7 @@ class VoiceChatController {
   final bool? webSearchEnabled;
   final String? sttCode;
   final String? ttsCode;
+  final String? language;
 
   final VoiceWsClient _ws = createVoiceWsClient();
 
@@ -46,11 +48,14 @@ class VoiceChatController {
   bool _recording = false;
   VoiceWebCapture? _capture;
 
-  static const int _targetSampleRate = 16000;
+  int _targetSampleRate = 16000;
+  int _outputSampleRate = 16000;
 
   web.AudioContext? _ctx;
 
   final List<Int16List> _playQueue = <Int16List>[];
+  final List<web.AudioBufferSourceNode> _playingSources =
+      <web.AudioBufferSourceNode>[];
   static const int _maxQueueSize = 50;
   bool _playPumpActive = false;
   double _playHeadTime = 0.0;
@@ -80,6 +85,7 @@ class VoiceChatController {
       'collect_data': collectDataOptIn,
       'audio_transport': 'binary',
       'input_codec': 'pcm',
+      'language': (language != null && language!.isNotEmpty) ? language : 'fa',
       if (modelCode != null && modelCode!.isNotEmpty) 'model_code': modelCode,
       if (executionMode != null && executionMode!.isNotEmpty)
         'execution_mode': executionMode,
@@ -91,7 +97,12 @@ class VoiceChatController {
 
     await _ws.connect(
       apiKey: apiKey,
-      onEvent: (event) => onEvent(event),
+      onEvent: (event) {
+        if (event['type'] == 'playback_clear') {
+          _clearPlayback();
+        }
+        onEvent(event);
+      },
       onAudioFrame: _enqueuePcmForPlayback,
       onError: (e) => onError(e.toString()),
       onDone: () => onError(_svcL10n().voiceWebTheVoiceConnectionWasDropped),
@@ -134,6 +145,27 @@ class VoiceChatController {
     }
   }
 
+  Future<void> applyStarted(Map<String, dynamic> event) async {
+    final input = event['input_audio'];
+    final output = event['output_audio'];
+    if (input is Map && input['sample_rate'] is num) {
+      _targetSampleRate = (input['sample_rate'] as num).toInt();
+    }
+    if (output is Map && output['sample_rate'] is num) {
+      _outputSampleRate = (output['sample_rate'] as num).toInt();
+    }
+  }
+
+  void sendSettings({String? voiceId, double? speed, String? language}) {
+    if (!_started) return;
+    _ws.sendJson({
+      'type': 'voice_settings',
+      if (voiceId != null && voiceId.isNotEmpty) 'voice_id': voiceId,
+      if (speed != null) 'speed': speed,
+      if (language != null && language.isNotEmpty) 'language': language,
+    });
+  }
+
   void bargeIn() {
     if (!_started) return;
     _ws.sendJson({'type': 'barge_in'});
@@ -154,8 +186,7 @@ class VoiceChatController {
     _ws.disableReconnect();
     _ws.disconnect();
     await stopRecording();
-    _playQueue.clear();
-    _playPumpActive = false;
+    _clearPlayback();
     try {
       await _ctx?.close().toDart;
     } catch (_) {}
@@ -198,19 +229,33 @@ class VoiceChatController {
         float32[i] = (chunk[i] / 32768.0).clamp(-1.0, 1.0);
       }
 
-      final audioBuffer = ctx.createBuffer(1, float32.length, _targetSampleRate);
+      final audioBuffer = ctx.createBuffer(1, float32.length, _outputSampleRate);
       audioBuffer.copyToChannel(float32.toJS, 0);
 
       final src = ctx.createBufferSource();
       src.buffer = audioBuffer;
       src.connect(ctx.destination);
+      _playingSources.add(src);
 
       final now = ctx.currentTime;
       if (_playHeadTime < now) _playHeadTime = now;
       src.start(_playHeadTime);
-      _playHeadTime += float32.length / _targetSampleRate;
+      _playHeadTime += float32.length / _outputSampleRate;
     }
 
     _playPumpActive = false;
+  }
+
+  void _clearPlayback() {
+    _playQueue.clear();
+    _playPumpActive = false;
+    for (final src in _playingSources) {
+      try {
+        src.stop();
+      } catch (_) {}
+    }
+    _playingSources.clear();
+    final ctx = _ctx;
+    if (ctx != null) _playHeadTime = ctx.currentTime;
   }
 }
