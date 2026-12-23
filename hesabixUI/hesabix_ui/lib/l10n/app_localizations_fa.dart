@@ -56787,6 +56787,52 @@ class AppLocalizationsFa extends AppLocalizations {
   String docStudioVariableGroupCount(int count) {
     return '$count متغیر';
   }
+
+  @override
+  String get studioRealPreview => 'پیش‌نمایش فاکتور واقعی';
+
+  @override
+  String get studioRealExamples => 'نمونه‌های قابل‌ویرایش فاکتور';
+
+  @override
+  String get studioRealExampleSheet => 'فاکتور A4 عمودی';
+
+  @override
+  String get studioRealExampleRoll => 'فیش ۸۰ میلی‌متری';
+
+  @override
+  String get studioRealSampleHint =>
+      'بوم با دادهٔ نمونه نمایش داده می‌شود. برای دیدن طرح ذخیره‌شده با فاکتور کسب‌وکار، پیش‌نمایش فاکتور واقعی را باز کنید.';
+
+  @override
+  String get studioRealSaveFirst =>
+      'برای پیش‌نمایش فاکتور واقعی، طرح بلوکی فعلی را ذخیره کنید.';
+
+  @override
+  String get studioRealFiscalYear =>
+      'سال مالی فاکتور را انتخاب کنید و دوباره پیش‌نمایش را باز کنید.';
+
+  @override
+  String get studioRealPick => 'انتخاب فاکتور از سال مالی فعال';
+
+  @override
+  String get studioRealSearch =>
+      'شماره یا شرح فاکتور را وارد کنید و Enter بزنید';
+
+  @override
+  String get studioRealPrevious => 'صفحهٔ قبل';
+
+  @override
+  String get studioRealNext => 'صفحهٔ بعد';
+
+  @override
+  String get studioRealRenderInvalid =>
+      'رندر طرح ذخیره‌شده ممکن نبود. یک طرح بلوکی پشتیبانی‌شده را باز کنید و دوباره تلاش کنید.';
+
+  @override
+  String studioRealResult(String invoiceCode, int revision) {
+    return 'فاکتور واقعی $invoiceCode · نسخهٔ $revision طرح';
+  }
 }
 
 /// The translations for Persian, as used in Afghanistan (`fa_AF`).
@@ -113336,5 +113382,51 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   @override
   String docStudioVariableGroupCount(int count) {
     return '$count متغیر';
+  }
+
+  @override
+  String get studioRealPreview => 'پیش‌نمایش فاکتور واقعی';
+
+  @override
+  String get studioRealExamples => 'نمونه‌های قابل‌ویرایش فاکتور';
+
+  @override
+  String get studioRealExampleSheet => 'فاکتور A4 عمودی';
+
+  @override
+  String get studioRealExampleRoll => 'فیش ۸۰ میلی‌متری';
+
+  @override
+  String get studioRealSampleHint =>
+      'بوم با دادهٔ نمونه نمایش داده می‌شود. برای دیدن طرح ذخیره‌شده با فاکتور کسب‌وکار، پیش‌نمایش فاکتور واقعی را باز کنید.';
+
+  @override
+  String get studioRealSaveFirst =>
+      'برای پیش‌نمایش فاکتور واقعی، طرح بلوکی فعلی را ذخیره کنید.';
+
+  @override
+  String get studioRealFiscalYear =>
+      'سال مالی فاکتور را انتخاب کنید و دوباره پیش‌نمایش را باز کنید.';
+
+  @override
+  String get studioRealPick => 'انتخاب فاکتور از سال مالی فعال';
+
+  @override
+  String get studioRealSearch =>
+      'شماره یا شرح فاکتور را وارد کنید و Enter بزنید';
+
+  @override
+  String get studioRealPrevious => 'صفحهٔ قبل';
+
+  @override
+  String get studioRealNext => 'صفحهٔ بعد';
+
+  @override
+  String get studioRealRenderInvalid =>
+      'رندر طرح ذخیره‌شده ممکن نبود. یک طرح بلوکی پشتیبانی‌شده را باز کنید و دوباره تلاش کنید.';
+
+  @override
+  String studioRealResult(String invoiceCode, int revision) {
+    return 'فاکتور واقعی $invoiceCode · نسخهٔ $revision طرح';
   }
 }

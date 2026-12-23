@@ -100985,6 +100985,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{1 variable} other{{count} variables}}'**
   String docStudioVariableGroupCount(int count);
+
+  /// No description provided for @studioRealPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview real invoice'**
+  String get studioRealPreview;
+
+  /// No description provided for @studioRealExamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Editable invoice examples'**
+  String get studioRealExamples;
+
+  /// No description provided for @studioRealExampleSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'A4 portrait invoice'**
+  String get studioRealExampleSheet;
+
+  /// No description provided for @studioRealExampleRoll.
+  ///
+  /// In en, this message translates to:
+  /// **'80 mm receipt'**
+  String get studioRealExampleRoll;
+
+  /// No description provided for @studioRealSampleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The canvas uses sample data. Open the real invoice preview to use a saved design with a business invoice.'**
+  String get studioRealSampleHint;
+
+  /// No description provided for @studioRealSaveFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the current block design before previewing a real invoice.'**
+  String get studioRealSaveFirst;
+
+  /// No description provided for @studioRealFiscalYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the invoice fiscal year and try again.'**
+  String get studioRealFiscalYear;
+
+  /// No description provided for @studioRealPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an invoice from the active fiscal year'**
+  String get studioRealPick;
+
+  /// No description provided for @studioRealSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by invoice number or description, then press Enter'**
+  String get studioRealSearch;
+
+  /// No description provided for @studioRealPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get studioRealPrevious;
+
+  /// No description provided for @studioRealNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get studioRealNext;
+
+  /// No description provided for @studioRealRenderInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The saved design could not be rendered. Open a supported block design and try again.'**
+  String get studioRealRenderInvalid;
+
+  /// No description provided for @studioRealResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Real invoice {invoiceCode} · Design revision {revision}'**
+  String studioRealResult(String invoiceCode, int revision);
 }
 
 class _AppLocalizationsDelegate

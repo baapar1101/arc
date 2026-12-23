@@ -56601,4 +56601,50 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get studioRealPreview => 'Preview real invoice';
+
+  @override
+  String get studioRealExamples => 'Editable invoice examples';
+
+  @override
+  String get studioRealExampleSheet => 'A4 portrait invoice';
+
+  @override
+  String get studioRealExampleRoll => '80 mm receipt';
+
+  @override
+  String get studioRealSampleHint =>
+      'The canvas uses sample data. Open the real invoice preview to use a saved design with a business invoice.';
+
+  @override
+  String get studioRealSaveFirst =>
+      'Save the current block design before previewing a real invoice.';
+
+  @override
+  String get studioRealFiscalYear =>
+      'Select the invoice fiscal year and try again.';
+
+  @override
+  String get studioRealPick => 'Select an invoice from the active fiscal year';
+
+  @override
+  String get studioRealSearch =>
+      'Search by invoice number or description, then press Enter';
+
+  @override
+  String get studioRealPrevious => 'Previous page';
+
+  @override
+  String get studioRealNext => 'Next page';
+
+  @override
+  String get studioRealRenderInvalid =>
+      'The saved design could not be rendered. Open a supported block design and try again.';
+
+  @override
+  String studioRealResult(String invoiceCode, int revision) {
+    return 'Real invoice $invoiceCode · Design revision $revision';
+  }
 }
