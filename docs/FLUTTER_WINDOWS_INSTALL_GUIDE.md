@@ -35,7 +35,7 @@ Git برای مدیریت نسخه‌های Flutter لازم است.
 
 1. **دانلود Flutter SDK:**
    - آدرس: https://docs.flutter.dev/get-started/install/windows
-   - یا لینک مستقیم: https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_3.24.0-stable.zip
+   - یا لینک مستقیم: https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_3.50.4-stable.zip
    - (نسخه ممکن است تغییر کند، به سایت رسمی مراجعه کنید)
 
 2. **استخراج فایل:**

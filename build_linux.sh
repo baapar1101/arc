@@ -142,6 +142,19 @@ check_linux_dependencies() {
   if ! cmd_exists gcc; then
     missing_deps+=("build-essential")
   fi
+
+  # flutter_secure_storage_linux needs libsecret headers
+  if ! pkg-config --exists libsecret-1; then
+    missing_deps+=("libsecret-1-dev")
+  fi
+
+  # Linux flutter_sound backend plays and records through PulseAudio
+  if ! pkg-config --exists libpulse-simple; then
+    if [ ! -e /usr/lib/x86_64-linux-gnu/libpulse-simple.so.0 ] && \
+       [ ! -e /usr/lib/aarch64-linux-gnu/libpulse-simple.so.0 ]; then
+      missing_deps+=("libpulse0")
+    fi
+  fi
   
   if [ ${#missing_deps[@]} -gt 0 ]; then
     echo "Installing required dependencies..."
@@ -249,6 +262,12 @@ fi
 if [ "$CLEAN_BUILD" = true ]; then
   echo "Cleaning build directory..."
   rm -rf "$BUILD_DIR"
+fi
+
+# flutter_sound 9.30 Linux is a stub until this backend is applied
+if [ -x "$APP_DIR/scripts/patch_flutter_sound_linux.sh" ] || [ -f "$APP_DIR/scripts/patch_flutter_sound_linux.sh" ]; then
+  echo "Applying flutter_sound Linux audio backend..."
+  bash "$APP_DIR/scripts/patch_flutter_sound_linux.sh"
 fi
 
 # Configure dart-define arguments

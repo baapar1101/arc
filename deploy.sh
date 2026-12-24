@@ -83,7 +83,7 @@ IFS=$'\n\t'
 REPO_URL="https://source.hesabix.ir/hesabix/arc.git"
 APP_ROOT="/opt/hesabix"
 # Internal Flutter SDK tarball mirror; pub packages use selected FLUTTER_MIRROR
-FLUTTER_SDK_TARBALL_URL_INTERNAL="https://shell.hesabix.ir/flutter_linux_3.41.1-stable.tar.xz"
+FLUTTER_SDK_TARBALL_URL_INTERNAL="https://shell.hesabix.ir/flutter_linux_3.50.4-stable.tar.xz"
 # Large SDK tarball; 0 = no overall download time limit (avoids premature abort)
 : "${FLUTTER_SDK_CONNECT_TIMEOUT:=120}"
 : "${FLUTTER_SDK_DOWNLOAD_MAX_TIME:=0}"
@@ -1436,8 +1436,8 @@ prompt_vars() {
   : "${UI_DOMAIN:=}"
   : "${BRANCH:=main}"
   : "${DB_PASSWORD:=}"
-  # Display in summary; default internal tarball FLUTTER_SDK_TARBALL_URL_INTERNAL ≈ 3.41.x stable
-  : "${FLUTTER_VERSION:=3.41.1}"
+  # Display in summary; default internal tarball FLUTTER_SDK_TARBALL_URL_INTERNAL ≈ 3.50.x stable
+  : "${FLUTTER_VERSION:=3.50.4}"
   : "${UVICORN_WORKERS:=}"
   
   # Calculate optimal worker count based on CPU cores if not provided
