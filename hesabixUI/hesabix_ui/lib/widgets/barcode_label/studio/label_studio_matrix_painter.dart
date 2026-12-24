@@ -1,5 +1,5 @@
 import 'package:barcode/barcode.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// رسم DataMatrix واقعی در بوم استودیو (پکیج barcode — بدون وابستگی پلتفرمی).
 class LabelStudioMatrixPainter extends CustomPainter {

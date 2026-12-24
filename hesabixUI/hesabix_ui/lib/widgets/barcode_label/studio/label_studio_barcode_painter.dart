@@ -1,5 +1,5 @@
 import 'package:barcode/barcode.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// رسم بارکد خطی واقعی در بوم استودیو (هم‌راستا با PDF).
 Barcode linearBarcodeForSymbology(String symbology) {

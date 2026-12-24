@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:js_interop';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 @JS('hesabixOpenBarcodeScan')

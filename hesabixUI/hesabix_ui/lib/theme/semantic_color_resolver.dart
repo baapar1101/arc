@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'tokens/semantic_colors.dart';
 import 'tokens/theme_catalog.dart';

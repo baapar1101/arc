@@ -1,6 +1,6 @@
 import 'dart:collection';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// لنگرهای پایدار ویجت برای هایلایت مربی UI.
 /// چند ویجت می‌توانند یک id داشته باشند؛ آخرین نمونهٔ روی صفحه با اندازهٔ واقعی استفاده می‌شود.

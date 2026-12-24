@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// نمایش محتوا فقط وقتی کسب‌وکار چندارزی است.
 class MultiCurrencyGate extends StatelessWidget {

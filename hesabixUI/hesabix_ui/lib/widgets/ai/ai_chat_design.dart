@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// توکن‌های بصری چت AI — الهام از رابط‌های مدرن (ChatGPT، Claude).
 abstract final class AIChatDesign {

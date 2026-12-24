@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/widgets/ai/desktop/ai_desktop_session.dart';
 import 'package:hesabix_ui/widgets/ai/desktop/ai_ui_registry.dart';

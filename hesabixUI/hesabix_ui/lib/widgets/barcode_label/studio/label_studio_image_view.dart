@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../models/barcode_label/label_design_v1.dart';
 import '../render/label_image_resolver.dart';

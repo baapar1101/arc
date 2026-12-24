@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hesabix_ui/config/brand_config.dart';
 import 'package:hesabix_ui/core/app_init_progress.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 /// [NoTransitionPage] با کلید پایدار از مسیر کامل؛ برای ناوبری تب‌دار در شِل کسب‌وکار
