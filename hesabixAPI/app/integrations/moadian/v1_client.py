@@ -26,6 +26,7 @@ from app.core.responses import ApiError
 from app.core.settings import Settings
 from adapters.db.models.tax_setting import TaxSetting
 from app.integrations.moadian.dto import InvoiceDto, MoadianApiResponse
+from app.integrations.moadian.http import moadian_http_client
 from app.integrations.moadian.utils import extract_moadian_error_message
 from app.services.encryption_service import decrypt_private_key
 
@@ -1245,7 +1246,7 @@ class MoadianV1Client:
 
     def _get_http_client(self) -> httpx.Client:
         if self._http_client is None:
-            self._http_client = httpx.Client(
+            self._http_client = moadian_http_client(
                 base_url=self.config.base_url,
                 timeout=self.config.timeout_seconds,
             )
