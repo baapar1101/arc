@@ -23,6 +23,7 @@ from app.integrations.moadian.certificate import (
     resolve_signing_certificate_pem,
 )
 from app.integrations.moadian.dto import InvoiceDto
+from app.integrations.moadian.http import moadian_http_client
 from app.integrations.moadian.utils import extract_moadian_error_message
 from app.integrations.moadian.v2_crypto import build_v2_packet, encrypt_jwe, sign_jws
 from app.services.encryption_service import decrypt_private_key
@@ -474,7 +475,7 @@ class MoadianV2Client:
 
     def _get_http_client(self) -> httpx.Client:
         if self._http_client is None:
-            self._http_client = httpx.Client(timeout=self.config.timeout_seconds)
+            self._http_client = moadian_http_client(timeout=self.config.timeout_seconds)
         return self._http_client
 
     def _simulate_submission(self, payload: Dict[str, Any]) -> Dict[str, Any]:
