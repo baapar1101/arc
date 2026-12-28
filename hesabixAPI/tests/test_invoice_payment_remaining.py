@@ -1,12 +1,15 @@
 """تست‌های کمکی برای محاسبه پرداخت فاکتور و خطوط سند دریافت/پرداخت."""
 
+import os
 from datetime import date
 from decimal import Decimal
+from uuid import uuid4
 
 import pytest
-from sqlalchemy import create_engine
+from sqlalchemy import ForeignKeyConstraint, MetaData, create_engine
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
-from sqlalchemy.schema import CreateTable
+from sqlalchemy.schema import CreateSchema, DropSchema
 
 from adapters.db import models
 from adapters.db.models.business import BusinessField, BusinessType
@@ -159,7 +162,14 @@ def purchase_db(monkeypatch):
     monkeypatch.setattr(cache, "_redis_config_expires_at", float("inf"))
     monkeypatch.setattr(cache, "_redis_client", None)
     monkeypatch.setattr(cache, "_cache_service", None)
-    engine = create_engine("sqlite://")
+    dsn = os.environ.get("SEPIDAR_TEST_DSN")
+    if not dsn:
+        pytest.skip("SEPIDAR_TEST_DSN is required for PostgreSQL JSONB invoice queries")
+    url = make_url(dsn)
+    assert url.database.endswith("_sepidar_test")
+    schema = "invoice_balance_" + uuid4().hex
+    admin = create_engine(url)
+    engine = create_engine(url, connect_args={"options": f"-c search_path={schema}"})
     tables = models.Base.metadata.tables
     names = (
         "businesses", "currencies", "fiscal_years", "products", "documents", "document_lines",
@@ -167,26 +177,62 @@ def purchase_db(monkeypatch):
         "invoice_item_line_lot_allocations", "users", "accounts", "persons", "fa_assets",
         "business_currencies", "document_invoice_tags", "warehouse_documents",
     )
-    with Session(engine, autoflush=False) as session:
-        for table in [*(tables[name] for name in names), BusinessDocumentNumberingSetting.__table__,
-                      DocumentNumberCounter.__table__, BusinessPlugin.__table__, MarketplacePlugin.__table__]:
-            session.execute(CreateTable(table))
-        session.add_all([
-            models.Business(id=1, name="Test", owner_id=1, default_currency_id=1,
-                            business_type=BusinessType.SHOP, business_field=BusinessField.TRADING),
-            models.FiscalYear(id=1, business_id=1, title="Test", start_date=DAY, end_date=DAY, is_last=True),
-            models.Currency(id=1, name="IRR", title="IRR", symbol="R", code="IRR", decimal_places=0),
-            models.Product(id=1, business_id=1, code="P", name="P", track_inventory=False),
-            models.Person(id=1, business_id=1, alias_name="Digikala", person_types="[]"),
-            models.Person(id=2, business_id=1, alias_name="Digipay", person_types="[]"),
-            DocumentUsagePolicy(business_id=1, policy_type="free", title="Test", is_active=True),
-            *(models.Account(business_id=None, code=code, name=code,
-                             account_type="person" if code in {"10401", "20201"} else "system")
-              for code in PURCHASE_ACCOUNTS),
-        ])
-        session.commit()
-        yield session
-    engine.dispose()
+    metadata = MetaData()
+    for table in (
+        *(tables[name] for name in names),
+        BusinessDocumentNumberingSetting.__table__, DocumentNumberCounter.__table__,
+        BusinessPlugin.__table__, MarketplacePlugin.__table__,
+    ):
+        table.to_metadata(metadata)
+    for table in metadata.tables.values():
+        for constraint in tuple(table.constraints):
+            if isinstance(constraint, ForeignKeyConstraint) and any(
+                key.target_fullname.split(".")[0] not in metadata.tables
+                for key in constraint.elements
+            ):
+                # Optional modules outside this fixture are irrelevant to invoice payment lookup.
+                for key in constraint.elements:
+                    table.foreign_keys.discard(key)
+                    key.parent.foreign_keys.discard(key)
+                table.constraints.remove(constraint)
+        index_names = set()
+        for index in tuple(table.indexes):
+            if index.name in index_names:
+                table.indexes.remove(index)
+            index_names.add(index.name)
+    try:
+        with admin.begin() as conn:
+            conn.execute(CreateSchema(schema))
+        metadata.create_all(engine)
+        with Session(engine, autoflush=False) as session:
+            session.add_all([
+                models.User(id=1, email="invoice@example.test", password_hash="synthetic", referral_code="invoice-test"),
+                models.Currency(id=1, name="IRR", title="IRR", symbol="R", code="IRR", decimal_places=0),
+            ])
+            session.flush()
+            session.add(models.Business(
+                id=1, name="Test", owner_id=1, default_currency_id=1,
+                business_type=BusinessType.SHOP, business_field=BusinessField.TRADING,
+            ))
+            session.flush()
+            session.add_all([
+                models.FiscalYear(id=1, business_id=1, title="Test", start_date=DAY, end_date=DAY, is_last=True),
+                models.Product(id=1, business_id=1, code="P", name="P", track_inventory=False),
+                models.Person(id=1, business_id=1, alias_name="Digikala", person_types="[]"),
+                models.Person(id=2, business_id=1, alias_name="Digipay", person_types="[]"),
+                DocumentUsagePolicy(business_id=1, policy_type="free", title="Test", is_active=True),
+                *(models.Account(business_id=None, code=code, name=code,
+                                 account_type="person" if code in {"10401", "20201"} else "system")
+                  for code in PURCHASE_ACCOUNTS),
+            ])
+            session.commit()
+            yield session
+    finally:
+        engine.dispose()
+        with admin.begin() as conn:
+            conn.execute(DropSchema(schema, cascade=True, if_exists=True))
+        admin.dispose()
+
 
 
 def test_purchase_invoice_person_settlement_clears_remaining(purchase_db, monkeypatch):
