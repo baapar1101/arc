@@ -286,8 +286,9 @@ function hesabix2_wc_enqueue_assets() {
 	$file_js = $dir . '/assets/js/woocommerce-front.js';
 	if ( file_exists( $file_js ) ) {
 		$deps = array( 'jquery' );
-		// در صفحهٔ نخست wc-cart-fragments عمداً deregister می‌شود (front-page-helpers).
-		if ( ! is_front_page() && wp_script_is( 'wc-cart-fragments', 'registered' ) ) {
+		// در صفحهٔ نخست، ماژول‌ها و راهنما wc-cart-fragments عمداً deregister می‌شود.
+		$skip_fragments = function_exists( 'hesabix2_should_dequeue_store_assets' ) && hesabix2_should_dequeue_store_assets();
+		if ( ! $skip_fragments && wp_script_is( 'wc-cart-fragments', 'registered' ) ) {
 			$deps[] = 'wc-cart-fragments';
 		}
 		wp_enqueue_script(

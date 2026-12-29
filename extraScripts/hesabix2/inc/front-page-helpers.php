@@ -799,10 +799,28 @@ function hesabix2_fp_resolve_motion_media(array $try) {
 }
 
 /**
- * غیرفعال‌سازی اسکریپت‌های سنگین در صفحه نخست
+ * صفحات بازاریابی و راهنما به اسکریپت فروشگاه نیاز ندارند.
+ *
+ * @return bool
+ */
+function hesabix2_should_dequeue_store_assets() {
+    if (is_front_page()) {
+        return true;
+    }
+    if (function_exists('hesabix2_is_module_page') && hesabix2_is_module_page()) {
+        return true;
+    }
+    if (function_exists('hhelp_is_help') && hhelp_is_help()) {
+        return true;
+    }
+    return false;
+}
+
+/**
+ * غیرفعال‌سازی اسکریپت‌های سنگین در صفحه نخست، ماژول‌ها و راهنما
  */
 function hesabix2_front_page_dequeue_heavy_assets() {
-    if (!is_front_page()) {
+    if (!hesabix2_should_dequeue_store_assets()) {
         return;
     }
 
