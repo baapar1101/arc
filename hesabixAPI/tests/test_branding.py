@@ -8,9 +8,12 @@ from adapters.api.v1.system_branding import router as system_branding_router
 from app.core.auth_dependency import get_current_user
 from app.core.branding import (
 	branding_display_names,
+	branding_product_name,
 	branding_public_payload,
 	etags_match,
+	rebrand_product_text,
 	resolve_branding_state,
+	resolve_product_logo_path,
 	ui_public_origin,
 )
 
@@ -177,3 +180,42 @@ def test_system_branding_endpoint_custom_with_logo(monkeypatch, tmp_path):
 		headers={"If-None-Match": data["logo_etag"]},
 	)
 	assert quoted.status_code == 304
+
+
+def test_default_product_name_and_logo(monkeypatch, tmp_path):
+	env_file = _write_deploy_env(tmp_path / "deploy.env", "BRANDING_MODE=default\n")
+	monkeypatch.setenv("HESABIX_DEPLOY_ENV", str(env_file))
+	monkeypatch.delenv("BRANDING_MODE", raising=False)
+	assert branding_product_name("fa") == "حسابیکس"
+	assert branding_product_name("en") == "Hesabix"
+	assert rebrand_product_text("ورود به حسابیکس", "fa") == "ورود به حسابیکس"
+	logo = resolve_product_logo_path()
+	assert logo is not None
+	assert logo.name == "logo.png"
+	assert logo.is_file()
+
+
+def test_custom_product_name_rebrand_and_pack_logo(monkeypatch, tmp_path):
+	pack = tmp_path / "branding"
+	pack.mkdir()
+	(pack / "logo.png").write_bytes(_MIN_PNG)
+	env_file = _write_deploy_env(
+		tmp_path / "deploy.env",
+		f"BRANDING_MODE=custom\nBRANDING_DIR={pack}\nAPP_NAME_FA=فروشگاه آرک\nAPP_NAME_EN=Arc Shop\n",
+	)
+	monkeypatch.setenv("HESABIX_DEPLOY_ENV", str(env_file))
+	monkeypatch.delenv("APP_NAME_FA", raising=False)
+	monkeypatch.delenv("APP_NAME_EN", raising=False)
+	monkeypatch.delenv("BRANDING_MODE", raising=False)
+	monkeypatch.delenv("BRANDING_DIR", raising=False)
+	assert branding_product_name("fa") == "فروشگاه آرک"
+	assert branding_product_name("en") == "Arc Shop"
+	assert rebrand_product_text("Sign in to Hesabix", "en") == "Sign in to Arc Shop"
+	assert rebrand_product_text("ورود به حسابیکس", "fa") == "ورود به فروشگاه آرک"
+	assert (
+		rebrand_product_text("ورود به حسابیکس", "fa", escape_html=True)
+		== "ورود به فروشگاه آرک"
+	)
+	logo = resolve_product_logo_path()
+	assert logo is not None
+	assert logo == (pack / "logo.png").resolve()

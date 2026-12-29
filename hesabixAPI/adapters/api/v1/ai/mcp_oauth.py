@@ -25,8 +25,8 @@ from adapters.db.models.business import Business
 from adapters.db.models.business_permission import BusinessPermission
 from adapters.db.models.user import User
 from adapters.db.session import get_db
-from app.core.auth_dependency import AuthContext, get_current_user
-from app.core.i18n import negotiate_locale
+from app.core.auth_dependency import AuthContext, _detect_language, get_current_user
+from app.core.i18n import SUPPORTED_LOCALES, canonical_locale, negotiate_locale
 from app.core.business_membership import membership_is_active
 from app.core.responses import ApiError
 from app.core.security import generate_api_key, hash_api_key
@@ -92,6 +92,31 @@ def mcp_resource_channel(resource: str, request: Request) -> str | None:
 
 def _is_support_operator(ctx: AuthContext) -> bool:
     return bool(ctx.is_superadmin() or ctx.can_access_support_operator())
+
+
+def _locale_from_ui_locales(raw: str | None) -> str | None:
+    if not raw:
+        return None
+    for part in str(raw).replace(",", " ").split():
+        canonical = canonical_locale(part)
+        if canonical in SUPPORTED_LOCALES:
+            return canonical
+    return None
+
+
+def _oauth_locale(request: Request, db: Session | None = None) -> str:
+    """Use the OAuth UI language hint, then the same detection as the rest of Hesabix."""
+    hinted = _locale_from_ui_locales(request.query_params.get("ui_locales"))
+    if hinted:
+        return hinted
+    if request.headers.get("accept-language"):
+        state_locale = getattr(getattr(request, "state", None), "locale", None)
+        if isinstance(state_locale, str) and state_locale.strip():
+            canonical = canonical_locale(state_locale)
+            if canonical in SUPPORTED_LOCALES:
+                return canonical
+        return negotiate_locale(request.headers.get("accept-language"))
+    return _detect_language(request, db)
 
 
 def _oauth_channel_for_user(resource: str, request: Request, ctx: AuthContext) -> str | None:
@@ -403,12 +428,12 @@ async def authorize(
         raw_request_id,
         client.client_name,
         "offline_access" in requested_scopes,
-        locale=negotiate_locale(request.headers.get("accept-language")),
+        locale=_oauth_locale(request, db),
         channel=channel,
     )
     return HTMLResponse(html_body, headers={
         "Cache-Control": "no-store", "Pragma": "no-cache",
-        "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src data:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+        "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
         "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff",
     })
 
@@ -435,6 +460,24 @@ def oauth_font(font_name: str) -> FileResponse:
     )
 
 
+@oauth_router.get("/assets/logo", include_in_schema=False)
+def oauth_logo() -> FileResponse:
+    """Public product logo for the unauthenticated OAuth consent page."""
+    from app.core.branding import logo_content_type, logo_etag, resolve_product_logo_path
+
+    logo_path = resolve_product_logo_path()
+    if logo_path is None or not logo_path.is_file():
+        raise HTTPException(404, "Logo not found")
+    return FileResponse(
+        logo_path,
+        media_type=logo_content_type(logo_path),
+        headers={
+            "ETag": logo_etag(logo_path),
+            "Cache-Control": "public, max-age=3600",
+        },
+    )
+
+
 def _authorization_html(
     request_id: str,
     client_name: str,
@@ -442,6 +485,7 @@ def _authorization_html(
     locale: str | None = None,
     channel: str = "business",
 ) -> str:
+    from app.core.branding import branding_product_name, resolve_product_logo_path
     from app.core.i18n import ARABIC_SCRIPT_LOCALES, get_translator
     from app.services.mcp_oauth_ui_i18n import oauth_ui_strings
 
@@ -464,6 +508,16 @@ def _authorization_html(
     channel_json = json.dumps("support" if channel == "support" else "business")
     heading = e["MCP_OAUTH_H1_SUPPORT"] if channel == "support" else e["MCP_OAUTH_H1"]
     eyebrow = e["MCP_OAUTH_EYEBROW_SUPPORT"] if channel == "support" else e["MCP_OAUTH_EYEBROW"]
+    brand_name = html.escape(branding_product_name(loc))
+    logo_url = html.escape(f"{get_settings().api_v1_prefix}/ai/mcp/oauth/assets/logo")
+    if resolve_product_logo_path() is not None:
+        favicon_tag = f'<link rel="icon" href="{logo_url}">'
+        brand_mark = (
+            f'<div class="brand-mark"><img src="{logo_url}" alt="{brand_name}" width="48" height="48"></div>'
+        )
+    else:
+        favicon_tag = ""
+        brand_mark = ""
     consent_hint = e["MCP_OAUTH_SUPPORT_CONSENT_HINT"] if channel == "support" else e["MCP_OAUTH_CONSENT_HINT"]
     intro = e["MCP_OAUTH_SUPPORT_INTRO"] if channel == "support" else e["MCP_OAUTH_INTRO"]
     offline_option = (
@@ -479,6 +533,7 @@ def _authorization_html(
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
   <title>{e['MCP_OAUTH_TITLE']}</title>
+  {favicon_tag}
   <style>
     @font-face {{ font-family: YekanBakh; src: url("{get_settings().api_v1_prefix}/ai/mcp/oauth/assets/fonts/YekanBakhFaNum-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }}
     @font-face {{ font-family: YekanBakh; src: url("{get_settings().api_v1_prefix}/ai/mcp/oauth/assets/fonts/YekanBakhFaNum-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }}
@@ -493,8 +548,8 @@ def _authorization_html(
     .card {{ overflow:hidden; background:var(--surface); border:1px solid rgba(18,63,94,.08); border-radius:26px; box-shadow:0 28px 80px rgba(21,52,76,.14),0 3px 12px rgba(21,52,76,.04); }}
     .card-head {{ padding:clamp(22px,6vw,34px) clamp(22px,6vw,42px) 20px; }}
     .brand-row {{ display:flex; align-items:center; gap:12px; }}
-    .brand-mark {{ width:48px; height:48px; flex:0 0 48px; display:grid; place-items:center; color:#fff; background:linear-gradient(145deg,#2181ae,#0a426f); border-radius:16px; box-shadow:0 8px 18px rgba(15,76,129,.22); }}
-    .brand-mark svg {{ width:26px; height:26px; }}
+    .brand-mark {{ width:48px; height:48px; flex:0 0 48px; display:grid; place-items:center; overflow:hidden; border-radius:14px; }}
+    .brand-mark img {{ width:100%; height:100%; object-fit:contain; display:block; }}
     .brand-copy {{ min-width:0; }}
     .eyebrow {{ margin:0; color:#526d80; font-size:12px; font-weight:600; }}
     h1 {{ margin:2px 0 0; font-size:clamp(21px,5vw,26px); line-height:1.4; font-weight:700; letter-spacing:-.02em; }}
@@ -581,7 +636,7 @@ def _authorization_html(
   <main class="shell">
     <article class="card" aria-labelledby="page-title">
       <header class="card-head">
-        <div class="brand-row"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.8 20 6v5.4c0 5.2-3.5 8.4-8 10.1-4.5-1.7-8-4.9-8-10.1V6l8-3.2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.7 12.1 2.2 2.2 4.6-4.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-copy"><p class="eyebrow">{eyebrow}</p><h1 id="page-title">{heading}</h1></div></div>
+        <div class="brand-row">{brand_mark}<div class="brand-copy"><p class="eyebrow">{eyebrow}</p><h1 id="page-title">{heading}</h1></div></div>
         <p class="intro">{intro}</p>
         <div class="trust-row"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 19 6v5c0 4.6-3 7.5-7 9-4-1.5-7-4.4-7-9V6l7-3Z" stroke="currentColor" stroke-width="1.8"/><path d="m9 11.5 2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>{e['MCP_OAUTH_TRUST']}</span></div>
         <div class="steps" aria-label="{e['MCP_OAUTH_STEPS_ARIA']}"><span class="step active" id="stepLogin"><span class="step-number">{e['MCP_OAUTH_STEP_1_NUM']}</span><span>{e['MCP_OAUTH_STEP_1']}</span></span><span class="step" id="stepConsent"><span class="step-number">{e['MCP_OAUTH_STEP_2_NUM']}</span><span>{e['MCP_OAUTH_STEP_2']}</span></span></div>
@@ -643,6 +698,8 @@ const api={api_json},rid={request_json},i18n={i18n_json},mcpChannel={channel_jso
 const $=id=>document.getElementById(id);
 function status(id,message,tone=''){{const el=$(id);el.textContent=message;el.dataset.tone=tone}}
 async function request(path,options={{}}){{
+  const headers=Object.assign({{'Accept-Language':document.documentElement.lang||'fa'}}, options.headers||{{}});
+  options=Object.assign({{}}, options, {{headers}});
   let response;try{{response=await fetch(api+path,options)}}catch{{throw Error(i18n.MCP_OAUTH_NET_ERROR)}}
   let payload;try{{payload=await response.json()}}catch{{if(response.status===404)throw Error(i18n.MCP_OAUTH_PATH_404.replace('{{path}}',path));throw Error(i18n.MCP_OAUTH_BAD_RESPONSE.replace('{{status}}',String(response.status)))}}
   const error=payload?.error&&typeof payload.error==='object'?payload.error:payload;
@@ -867,7 +924,7 @@ def consent_catalog(payload: dict, request: Request, db: Session = Depends(get_d
 
         catalog = attach_category_labels(
             _support_consent_tools(db, ctx),
-            locale=negotiate_locale(request.headers.get("accept-language")),
+            locale=_oauth_locale(request, db),
         )
         return {
             "tools": catalog,
@@ -890,7 +947,7 @@ def consent_catalog(payload: dict, request: Request, db: Session = Depends(get_d
         raise HTTPException(403, "Business access is no longer active")
     from app.core.ai_mcp_plugin_dependency import get_ai_mcp_plugin_access, mcp_oauth_catalog_envelope
 
-    locale = negotiate_locale(request.headers.get("accept-language"))
+    locale = _oauth_locale(request, db)
     plugin_access = get_ai_mcp_plugin_access(
         db, business_id, locale=locale
     )
@@ -949,11 +1006,11 @@ def consent(payload: dict, request: Request, db: Session = Depends(get_db)) -> d
         from app.core.ai_mcp_plugin_dependency import get_ai_mcp_plugin_access
 
         plugin_access = get_ai_mcp_plugin_access(
-            db, business_id, locale=negotiate_locale(request.headers.get("accept-language"))
+            db, business_id, locale=_oauth_locale(request, db)
         )
         if not plugin_access["is_active"]:
             raise HTTPException(403, plugin_access["message"])
-        tool_catalog = _consent_tool_catalog(db, ctx, business_id)
+        tool_catalog = _consent_tool_catalog(db, ctx, business_id, locale=_oauth_locale(request, db))
         unavailable_message = "A selected tool is unavailable for this business member"
     raw_tool_permissions = payload.get("tool_permissions")
     if (not isinstance(raw_tool_permissions, list)
