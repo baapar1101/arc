@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:camera/camera.dart';
-import 'package:file_picker/file_picker.dart';
+import 'package:hesabix_ui/core/file_pick.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
 
@@ -96,12 +96,8 @@ class _UserAvatarPageState extends State<UserAvatarPage> {
   }
 
   Future<void> _pickGallery() async {
-    final res = await FilePicker.platform.pickFiles(
-      type: FileType.image,
-      withData: true,
-    );
-    final file = res?.files.isNotEmpty == true ? res!.files.first : null;
-    final bytes = file?.bytes;
+    final picked = await pickSingleLocalFile(type: FileType.image);
+    final bytes = picked?.bytes;
     if (bytes == null || bytes.isEmpty) return;
     await _cropAndUpload(bytes);
   }

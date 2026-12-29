@@ -6,12 +6,12 @@ list(APPEND FLUTTER_PLUGIN_LIST
   camera_windows
   connectivity_plus
   desktop_drop
+  file_saver
   file_selector_windows
   flutter_secure_storage_windows
   flutter_sound
   geolocator_windows
   local_auth_windows
-  file_saver
   permission_handler_windows
   printing
   url_launcher_windows

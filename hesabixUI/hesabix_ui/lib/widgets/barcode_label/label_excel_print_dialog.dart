@@ -1,4 +1,4 @@
-import 'package:file_picker/file_picker.dart';
+import 'package:hesabix_ui/core/file_pick.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
@@ -35,21 +35,19 @@ class _LabelExcelPrintDialogState extends State<LabelExcelPrintDialog> {
 
   Future<void> _pickAndParse() async {
     final t = appL10n();
-    final result = await FilePicker.platform.pickFiles(
+    final picked = await pickSingleLocalFile(
       type: FileType.custom,
       allowedExtensions: const ['xlsx', 'xls', 'csv'],
-      withData: true,
     );
-    if (result == null || result.files.isEmpty) return;
-    final file = result.files.first;
-    final bytes = file.bytes;
+    if (picked == null) return;
+    final bytes = picked.bytes;
     if (bytes == null) {
       SnackBarHelper.showError(context, message: t.barcodeLabelExcelReadFailed);
       return;
     }
     setState(() {
       _busy = true;
-      _fileName = file.name;
+      _fileName = picked.name;
       _errors = const [];
       _rows = const [];
     });

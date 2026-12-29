@@ -1,4 +1,4 @@
-import 'package:file_picker/file_picker.dart';
+import 'package:hesabix_ui/core/file_pick.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
@@ -1277,18 +1277,16 @@ Future<void> showDistributionVisitCompleteSheet({
                           const SizedBox(height: 12),
                           OutlinedButton.icon(
                             onPressed: () async {
-                              final pick = await FilePicker.platform.pickFiles(
+                              final picked = await pickSingleLocalFile(
                                 type: FileType.image,
-                                withData: true,
                               );
-                              if (pick == null || pick.files.isEmpty) return;
-                              final f = pick.files.first;
-                              if (f.bytes == null) return;
+                              final bytes = picked?.bytes;
+                              if (picked == null || bytes == null) return;
                               try {
                                 final uploaded = await BusinessStorageService(ApiClient()).uploadFile(
                                   businessId: businessId,
-                                  fileBytes: f.bytes!,
-                                  filename: f.name,
+                                  fileBytes: bytes,
+                                  filename: picked.name,
                                   moduleContext: 'distribution',
                                   contextId: '$visitId',
                                 );
@@ -1311,18 +1309,16 @@ Future<void> showDistributionVisitCompleteSheet({
                       ],
                       OutlinedButton.icon(
                         onPressed: () async {
-                          final pick = await FilePicker.platform.pickFiles(
+                          final picked = await pickSingleLocalFile(
                             type: FileType.image,
-                            withData: true,
                           );
-                          if (pick == null || pick.files.isEmpty) return;
-                          final f = pick.files.first;
-                          if (f.bytes == null) return;
+                          final bytes = picked?.bytes;
+                          if (picked == null || bytes == null) return;
                           try {
                             final uploaded = await BusinessStorageService(ApiClient()).uploadFile(
                               businessId: businessId,
-                              fileBytes: f.bytes!,
-                              filename: f.name,
+                              fileBytes: bytes,
+                              filename: picked.name,
                               moduleContext: 'distribution',
                               contextId: '$visitId',
                             );

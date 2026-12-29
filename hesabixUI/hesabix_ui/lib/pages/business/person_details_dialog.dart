@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:dio/dio.dart';
-import 'package:file_picker/file_picker.dart';
+import 'package:hesabix_ui/core/file_pick.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -423,7 +423,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
     final link = _shareLink?.shortUrl;
     if (link == null || link.isEmpty) return;
     await Clipboard.setData(ClipboardData(text: link));
-    await Share.share(link);
+    await SharePlus.instance.share(ShareParams(text: link));
     if (!mounted) return;
     SnackBarHelper.showSuccess(context, message: appL10n().personShareLinkCopiedAndShare);
   }
@@ -2367,20 +2367,16 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
     final personId = widget.person.id;
     if (personId == null) return;
     try {
-      final result = await FilePicker.platform.pickFiles(
-        type: FileType.any,
-        withData: true,
-      );
-      if (result == null || result.files.isEmpty) return;
-      final file = result.files.first;
-      if (file.bytes == null) return;
+      final picked = await pickSingleLocalFile(type: FileType.any);
+      final bytes = picked?.bytes;
+      if (picked == null || bytes == null) return;
 
       setState(() => _uploadingFile = true);
       try {
         await _storageService.uploadFile(
           businessId: widget.businessId,
-          fileBytes: file.bytes!,
-          filename: file.name,
+          fileBytes: bytes,
+          filename: picked.name,
           moduleContext: 'persons',
           contextId: personId.toString(),
         );

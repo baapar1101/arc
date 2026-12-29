@@ -25,7 +25,13 @@ class AuthStore with ChangeNotifier {
   static const _kSelectedCurrencyId = 'selected_currency_id';
 
   final FlutterSecureStorage _secure = const FlutterSecureStorage(
-    aOptions: AndroidOptions(encryptedSharedPreferences: true),
+    // v10 migrated EncryptedSharedPreferences and old ciphers. v11 keeps the
+    // algorithm-change migration and backup so an interrupted upgrade can
+    // still recover the saved session.
+    aOptions: AndroidOptions(
+      migrateOnAlgorithmChange: true,
+      migrateWithBackup: true,
+    ),
     iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
   );
   String? _apiKey;

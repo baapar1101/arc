@@ -195,7 +195,7 @@ class _PayPageSendLinkDialogState extends State<PayPageSendLinkDialog> {
   }
 
   Future<void> _share(String url) async {
-    await Share.share(url);
+    await SharePlus.instance.share(ShareParams(text: url));
   }
 
   @override

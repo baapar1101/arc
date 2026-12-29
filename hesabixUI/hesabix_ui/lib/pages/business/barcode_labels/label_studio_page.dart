@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:file_picker/file_picker.dart';
+import 'package:hesabix_ui/core/file_pick.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -1632,12 +1632,10 @@ class _Inspector extends StatelessWidget {
     LabelElement element,
     ValueChanged<LabelElement> onChanged,
   ) async {
-    final result = await FilePicker.platform.pickFiles(type: FileType.image, withData: true);
-    if (result == null || result.files.isEmpty) return;
-    final file = result.files.first;
-    final bytes = file.bytes;
-    if (bytes == null || bytes.isEmpty) return;
-    final ext = (file.extension ?? 'png').toLowerCase();
+    final picked = await pickSingleLocalFile(type: FileType.image);
+    final bytes = picked?.bytes;
+    if (picked == null || bytes == null || bytes.isEmpty) return;
+    final ext = (picked.extension ?? 'png').toLowerCase();
     final mime = ext == 'jpg' || ext == 'jpeg' ? 'image/jpeg' : 'image/png';
     final props = Map<String, dynamic>.from(element.props)
       ..['source'] = 'upload'

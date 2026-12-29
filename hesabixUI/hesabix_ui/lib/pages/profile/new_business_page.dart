@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:file_picker/file_picker.dart';
+import 'package:hesabix_ui/core/file_pick.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
@@ -270,21 +270,20 @@ class _NewBusinessPageState extends State<NewBusinessPage> {
   Future<void> _importFromBackup() async {
     final t = appL10n();
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final picked = await pickSingleLocalFile(
         type: FileType.custom,
         allowedExtensions: const ['hbx'],
-        withData: true,
       );
-      if (result == null || result.files.isEmpty) return;
+      if (picked == null) return;
       if (!mounted) return;
 
-      final file = result.files.first;
-      if (file.bytes == null || file.bytes!.isEmpty) {
+      final bytes = picked.bytes;
+      if (bytes == null || bytes.isEmpty) {
         SnackBarHelper.showError(context, message: t.importBackupEmptyFile);
         return;
       }
 
-      final filename = file.name;
+      final filename = picked.name;
       final fileExt = filename.toLowerCase().split('.').last;
       if (fileExt == 'hs60') {
         SnackBarHelper.showError(
@@ -304,7 +303,7 @@ class _NewBusinessPageState extends State<NewBusinessPage> {
       try {
         final importResult = await BusinessApiService.importBusinessFromBackup(
           filename: filename,
-          fileBytes: file.bytes!,
+          fileBytes: bytes,
           asyncMode: true,
         );
         if (!mounted) return;

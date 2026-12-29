@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:file_picker/file_picker.dart';
+import 'package:hesabix_ui/core/file_pick.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
@@ -3142,16 +3142,12 @@ class _ReportTemplateStudioV3BuilderState
   }
 
   Future<void> _pickLogo() async {
-    final result = await FilePicker.platform.pickFiles(
-      type: FileType.image,
-      withData: true,
-    );
-    if (result == null ||
-        result.files.isEmpty ||
-        result.files.first.bytes == null) {
+    final picked = await pickSingleLocalFile(type: FileType.image);
+    final bytes = picked?.bytes;
+    if (picked == null || bytes == null) {
       return;
     }
-    final file = result.files.first;
+    final file = picked;
     final lower = file.name.toLowerCase();
     final mime = lower.endsWith('.jpg') || lower.endsWith('.jpeg')
         ? 'image/jpeg'
@@ -3160,7 +3156,7 @@ class _ReportTemplateStudioV3BuilderState
         : lower.endsWith('.gif')
         ? 'image/gif'
         : 'image/png';
-    final dataUri = 'data:$mime;base64,${base64Encode(file.bytes!)}';
+    final dataUri = 'data:$mime;base64,${base64Encode(bytes)}';
     _patchRoot((design) {
       final next =
           (design['branding'] as Map?)?.cast<String, dynamic>() ??

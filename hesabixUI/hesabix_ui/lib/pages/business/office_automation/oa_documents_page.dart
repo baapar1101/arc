@@ -1,4 +1,4 @@
-import 'package:file_picker/file_picker.dart';
+import 'package:hesabix_ui/core/file_pick.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
@@ -79,13 +79,13 @@ class _OaDocumentsPageState extends State<OaDocumentsPage> {
   }
 
   Future<String?> _uploadPicked() async {
-    final pick = await FilePicker.platform.pickFiles(withData: true);
-    if (pick == null || pick.files.isEmpty || pick.files.first.bytes == null) return null;
-    final file = pick.files.first;
+    final picked = await pickSingleLocalFile();
+    final bytes = picked?.bytes;
+    if (picked == null || bytes == null) return null;
     final saved = await _storage.uploadFile(
       businessId: widget.businessId,
-      fileBytes: file.bytes!,
-      filename: file.name,
+      fileBytes: bytes,
+      filename: picked.name,
       moduleContext: 'office_automation',
     );
     return saved['file_id']?.toString();

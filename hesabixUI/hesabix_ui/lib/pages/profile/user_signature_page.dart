@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart' as dio;
-import 'package:file_picker/file_picker.dart';
+import 'package:hesabix_ui/core/file_pick.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
@@ -61,13 +61,12 @@ class _UserSignaturePageState extends State<UserSignaturePage> {
       _uploading = true;
     });
     try {
-      final res = await FilePicker.platform.pickFiles(type: FileType.image, withData: true);
-      final f = res?.files.isNotEmpty == true ? res!.files.first : null;
-      if (f == null || f.bytes == null) return;
-      final bytes = f.bytes!;
+      final picked = await pickSingleLocalFile(type: FileType.image);
+      final bytes = picked?.bytes;
+      if (picked == null || bytes == null) return;
 
       final formData = dio.FormData.fromMap({
-        'file': dio.MultipartFile.fromBytes(bytes, filename: f.name),
+        'file': dio.MultipartFile.fromBytes(bytes, filename: picked.name),
       });
       final response = await _apiClient.post<Map<String, dynamic>>(
         '/api/v1/users/me/signature',

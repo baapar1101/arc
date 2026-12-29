@@ -4,7 +4,7 @@ import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/business_storage_service.dart';
-import 'package:file_picker/file_picker.dart';
+import 'package:hesabix_ui/core/file_pick.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/utils/date_formatters.dart';
@@ -250,23 +250,17 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
 
   Future<void> _uploadFile() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
-        type: FileType.any,
-        withData: true,
-      );
-
-      if (result == null || result.files.isEmpty) return;
-
-      final file = result.files.first;
-      if (file.bytes == null) return;
+      final picked = await pickSingleLocalFile(type: FileType.any);
+      final bytes = picked?.bytes;
+      if (picked == null || bytes == null) return;
 
       setState(() => _uploading = true);
 
       try {
         await _storageService.uploadFile(
           businessId: widget.businessId,
-          fileBytes: file.bytes!,
-          filename: file.name,
+          fileBytes: bytes,
+          filename: picked.name,
           moduleContext: _currentModuleContext ?? 'accounting',
         );
 

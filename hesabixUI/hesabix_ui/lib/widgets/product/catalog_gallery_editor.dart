@@ -1,4 +1,4 @@
-import 'package:file_picker/file_picker.dart';
+import 'package:hesabix_ui/core/file_pick.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
@@ -40,17 +40,13 @@ class _CatalogGalleryEditorState extends State<CatalogGalleryEditor> {
       SnackBarHelper.showError(context, message: appL10n().catGalAtMostP0ImagesAreAllowed('${widget.maxImages}'));
       return;
     }
-    final result = await FilePicker.platform.pickFiles(
-      type: FileType.image,
-      allowMultiple: true,
-      withData: true,
-    );
-    if (result == null || result.files.isEmpty) return;
+    final files = await pickMultipleLocalFiles(type: FileType.image);
+    if (files.isEmpty) return;
 
     setState(() => _uploading = true);
     try {
       final ids = List<String>.from(widget.fileIds);
-      for (final f in result.files) {
+      for (final f in files) {
         if (ids.length >= widget.maxImages) break;
         final bytes = f.bytes;
         if (bytes == null || bytes.isEmpty) continue;

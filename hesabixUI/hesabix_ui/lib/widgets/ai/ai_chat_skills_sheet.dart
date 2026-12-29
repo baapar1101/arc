@@ -1,4 +1,4 @@
-import 'package:file_picker/file_picker.dart';
+import 'package:hesabix_ui/core/file_pick.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
@@ -112,20 +112,17 @@ class _AIChatSkillsSheetState extends State<_AIChatSkillsSheet> {
   }
 
   Future<void> _importZip() async {
-    final result = await FilePicker.platform.pickFiles(
+    final picked = await pickSingleLocalFile(
       type: FileType.custom,
       allowedExtensions: const ['zip'],
-      withData: true,
     );
-    if (result == null || result.files.isEmpty) return;
-    final f = result.files.single;
-    final bytes = f.bytes;
-    if (bytes == null) return;
+    final bytes = picked?.bytes;
+    if (picked == null || bytes == null) return;
     setState(() => _busy = true);
     try {
       await widget.aiService.importSkillZip(
         businessId: widget.businessId,
-        filename: f.name,
+        filename: picked.name,
         bytes: bytes,
       );
       if (!mounted) return;

@@ -1,4 +1,4 @@
-import 'package:file_picker/file_picker.dart';
+import 'package:hesabix_ui/core/file_pick.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
@@ -133,16 +133,14 @@ class _AIChatKnowledgeSheetState extends State<_AIChatKnowledgeSheet> {
   }
 
   Future<void> _uploadFile() async {
-    final result = await FilePicker.platform.pickFiles(withData: true);
-    if (result == null || result.files.isEmpty) return;
-    final file = result.files.first;
-    final bytes = file.bytes;
-    if (bytes == null) return;
+    final picked = await pickSingleLocalFile();
+    final bytes = picked?.bytes;
+    if (picked == null || bytes == null) return;
     try {
       await widget.aiService.uploadKnowledgeDocument(
-        filename: file.name,
+        filename: picked.name,
         bytes: bytes,
-        title: file.name,
+        title: picked.name,
         businessId: widget.businessId,
       );
       await _load();

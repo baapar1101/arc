@@ -2876,7 +2876,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       }
 
       if (shareSnapshot.useNativeShare) {
-        await Share.share(shortUrl);
+        await SharePlus.instance.share(ShareParams(text: shortUrl));
       }
 
       return notes;

@@ -1,4 +1,4 @@
-import 'package:file_picker/file_picker.dart';
+import 'package:hesabix_ui/core/file_pick.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
@@ -61,9 +61,7 @@ class TicketAttachmentPicker extends StatelessWidget {
     );
   }
 
-  static Future<PlatformFile?> pickFile() async {
-    final result = await FilePicker.platform.pickFiles(withData: true, allowMultiple: false);
-    if (result == null || result.files.isEmpty) return null;
-    return result.files.first;
+  static Future<PickedLocalFile?> pickFile() async {
+    return pickSingleLocalFile();
   }
 }
