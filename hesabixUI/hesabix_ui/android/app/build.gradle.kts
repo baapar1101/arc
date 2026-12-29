@@ -80,7 +80,7 @@ val resolvedNdkVersion: String = run {
 
 android {
     namespace = "ir.hsxn.hesabix_ui"
-    compileSdk = 36
+    compileSdk = 37
     // Prefer android/gradle.properties (android.ndkVersion); if missing/offline, use newest *complete* local NDK.
     ndkVersion = resolvedNdkVersion
 

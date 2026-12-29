@@ -225,7 +225,8 @@ class SmsBankAssistantService {
     final status = await Permission.sms.status;
     if (status.isGranted) return true;
     if (!requestIfNeeded) return false;
-    if (status.isPermanentlyDenied) return false;
+    // On Android, only request() can report permanentlyDenied. status reports
+    // denied for a never-asked permission and for one reset to "Ask every time".
     final result = await Permission.sms.request();
     return result.isGranted;
   }

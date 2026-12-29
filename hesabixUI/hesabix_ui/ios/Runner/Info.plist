@@ -53,6 +53,8 @@
 	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>برای ثبت موقعیت ویزیت و تحویل در پخش، دسترسی به موقعیت مکانی لازم است.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>برای مکالمه صوتی با دستیار هوش مصنوعی، دسترسی به میکروفون لازم است.</string>
 	<key>NSCameraUsageDescription</key>
