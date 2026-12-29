@@ -18,6 +18,17 @@ from app.core.ai_mcp_plugin_dependency import (
     public_ai_mcp_plugin_access,
     restricted_mcp_tool_list,
 )
+from app.services.ai.ai_mcp_compact import (
+    INVOKE_READ_TOOL,
+    INVOKE_WRITE_TOOL,
+    LIST_CATEGORIES_TOOL,
+    MCP_LIST_PAGE_SIZE,
+    SEARCH_TOOLS_TOOL,
+    compact_mcp_instructions,
+    compact_mcp_tool_list,
+    parse_invoke_arguments,
+    should_compact_tool_list,
+)
 from app.services.ai.ai_mcp_discovery import (
     AGENT_TOOL_NAME,
     WRITE_SCOPE,
@@ -33,6 +44,8 @@ SERVER_VERSION = "1.9.0"
 _ACTIVE_MCP_INSTRUCTIONS = (
     "Tools operate only on the business and current user's permissions bound to this credential. "
     "Read hesabix://mcp/capabilities to discover this connection's tools. "
+    "If tools/list only shows category, search, and invoke helpers, call list_mcp_categories, then search_mcp_tools, "
+    "then invoke_mcp_read_tool or invoke_mcp_write_tool with the exact returned name. "
     "Write operations require a granted ai:tools:write scope and the user's current domain permission. "
     "If get_ai_mcp_plugin_status reports the MCP add-on is inactive or expired, tell the user and do not invent business data."
 )
@@ -208,6 +221,39 @@ def _validate_tool_arguments(arguments: Dict[str, Any], schema: Dict[str, Any]) 
         return str(exc)
 
 
+def _listed_mcp_tools(db: Session, ctx: AuthContext, business_id: int, plugin_access: Dict[str, Any]) -> list[Dict[str, Any]]:
+    registry, definitions = _get_tools(db, ctx, business_id)
+    write_allowed = WRITE_SCOPE in getattr(ctx, "mcp_scopes", set())
+    tools: list[Dict[str, Any]] = []
+    for definition in definitions:
+        tool = _openai_tool_to_mcp(definition, registry)
+        if tool["annotations"]["readOnlyHint"] or write_allowed:
+            tools.append(tool)
+    if should_compact_tool_list(len(tools)):
+        compact = compact_mcp_tool_list(
+            write_allowed=write_allowed,
+            include_agent=getattr(ctx, "mcp_tool_permissions", None) is None,
+        )
+        return inject_mcp_status_tool(compact, plugin_access)
+    # The internal agent discovers tools independently. Hide it for scoped
+    # OAuth grants so it cannot bypass the per-tool allowlist.
+    if getattr(ctx, "mcp_tool_permissions", None) is None:
+        tools.append(
+            {
+                "name": AGENT_TOOL_NAME,
+                "description": "پرسش چندمرحله‌ای از ایجنت حسابیکس؛ ایجنت ابزارهای مجاز و فقط‌خواندنی همین کسب‌وکار را انتخاب و ترکیب می‌کند.",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {"query": {"type": "string", "description": "درخواست یا پرسش درباره همین کسب‌وکار"}},
+                    "required": ["query"],
+                    "additionalProperties": False,
+                },
+                "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": False, "openWorldHint": False},
+            }
+        )
+    return inject_mcp_status_tool(tools, plugin_access)
+
+
 def _openai_tool_to_mcp(tool_def: Dict[str, Any], registry: Any) -> Dict[str, Any]:
     fn = tool_def.get("function") or {}
     name = str(fn.get("name", "unknown"))
@@ -251,6 +297,10 @@ async def handle_mcp_request(
     mcp_instructions = (
         _ACTIVE_MCP_INSTRUCTIONS if channel_open else mcp_plugin_inactive_instructions(plugin_access)
     )
+    if channel_open and method in {"initialize", "server/discover"}:
+        listed_names = {item.get("name") for item in _listed_mcp_tools(db, ctx, eff_business, plugin_access)}
+        if INVOKE_READ_TOOL in listed_names:
+            mcp_instructions = f"{mcp_instructions} {compact_mcp_instructions()}"
     plugin_public = public_ai_mcp_plugin_access(plugin_access)
 
     request_meta = params.get("_meta") if isinstance(params, dict) else None
@@ -422,35 +472,13 @@ async def handle_mcp_request(
         if not channel_open:
             tools = restricted_mcp_tool_list(plugin_access)
         else:
-            registry, definitions = _get_tools(db, ctx, eff_business)
-            tools = []
-            for definition in definitions:
-                tool = _openai_tool_to_mcp(definition, registry)
-                if tool["annotations"]["readOnlyHint"] or WRITE_SCOPE in getattr(ctx, "mcp_scopes", set()):
-                    tools.append(tool)
-            # The internal agent discovers tools independently. Hide it for scoped
-            # OAuth grants so it cannot bypass the per-tool allowlist.
-            if getattr(ctx, "mcp_tool_permissions", None) is None:
-                tools.append(
-                    {
-                        "name": AGENT_TOOL_NAME,
-                        "description": "پرسش چندمرحله‌ای از ایجنت حسابیکس؛ ایجنت ابزارهای مجاز و فقط‌خواندنی همین کسب‌وکار را انتخاب و ترکیب می‌کند.",
-                        "inputSchema": {
-                            "type": "object",
-                            "properties": {"query": {"type": "string", "description": "درخواست یا پرسش درباره همین کسب‌وکار"}},
-                            "required": ["query"],
-                            "additionalProperties": False,
-                        },
-                        "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": False, "openWorldHint": False},
-                    }
-                )
-            tools = inject_mcp_status_tool(tools, plugin_access)
+            tools = _listed_mcp_tools(db, ctx, eff_business, plugin_access)
         cursor = params.get("cursor")
         try:
             offset = max(0, int(cursor)) if cursor is not None else 0
         except (TypeError, ValueError):
             return _jsonrpc_error(req_id, -32602, "Invalid cursor")
-        page_size = 50
+        page_size = MCP_LIST_PAGE_SIZE
         page = tools[offset : offset + page_size]
         result: Dict[str, Any] = {"tools": page}
         if modern:
@@ -480,6 +508,54 @@ async def handle_mcp_request(
                 {
                     "content": [{"type": "text", "text": str(plugin_public.get("message") or "")}],
                     "isError": True,
+                    **({"resultType": "complete"} if modern else {}),
+                },
+            )
+
+        if name in {INVOKE_READ_TOOL, INVOKE_WRITE_TOOL}:
+            try:
+                target, inner = parse_invoke_arguments(arguments)
+            except ValueError as exc:
+                return _jsonrpc_error(req_id, -32602, str(exc))
+            registry, definitions = _get_tools(db, ctx, eff_business)
+            available_names = {str((item.get("function") or {}).get("name")) for item in definitions}
+            if target not in available_names:
+                return _jsonrpc_error(req_id, -32602, "Tool not found or not permitted")
+            target_readonly = _mcp_readonly(target, registry)
+            if name == INVOKE_READ_TOOL and not target_readonly:
+                return _jsonrpc_error(req_id, -32602, "invoke_mcp_read_tool only accepts read-only tools")
+            if name == INVOKE_WRITE_TOOL and target_readonly:
+                return _jsonrpc_error(req_id, -32602, "invoke_mcp_write_tool only accepts write tools")
+            return await handle_mcp_request(
+                db,
+                ctx,
+                {"jsonrpc": "2.0", "id": req_id, "method": "tools/call", "params": {"name": target, "arguments": inner}},
+                business_id=eff_business,
+                diagnostic_id=diagnostic_id,
+            )
+
+        if name in {LIST_CATEGORIES_TOOL, SEARCH_TOOLS_TOOL}:
+            from app.services.ai.ai_mcp_discovery import list_mcp_categories, search_mcp_tools
+
+            try:
+                if name == LIST_CATEGORIES_TOOL:
+                    payload = list_mcp_categories(db, ctx, eff_business)
+                else:
+                    payload = search_mcp_tools(
+                        db,
+                        ctx,
+                        eff_business,
+                        query=str(arguments.get("query") or ""),
+                        category=arguments.get("category"),
+                        limit=int(arguments.get("limit") or 20),
+                    )
+            except (TypeError, ValueError) as exc:
+                return _jsonrpc_error(req_id, -32602, str(exc))
+            return _jsonrpc_result(
+                req_id,
+                {
+                    "content": [{"type": "text", "text": json.dumps(payload, ensure_ascii=False, default=str)}],
+                    "isError": False,
                     **({"resultType": "complete"} if modern else {}),
                 },
             )

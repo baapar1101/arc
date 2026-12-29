@@ -260,8 +260,9 @@ def _has_explicit_business_access(db: Session, user_id: int, business_id: int) -
     return permissions.get("join") is True and membership_is_active(permission)
 
 
-def _consent_tool_catalog(db: Session, ctx: AuthContext, business_id: int) -> list[dict]:
+def _consent_tool_catalog(db: Session, ctx: AuthContext, business_id: int, locale: str | None = None) -> list[dict]:
     """Return only tools the signed-in member can already use in this business."""
+    from app.services.ai.ai_mcp_compact import attach_category_labels
     from app.services.ai.ai_mcp_service import _get_tools, _mcp_readonly, _openai_tool_to_mcp
 
     registry, definitions = _get_tools(db, ctx, business_id)
@@ -276,7 +277,8 @@ def _consent_tool_catalog(db: Session, ctx: AuthContext, business_id: int) -> li
             "category": getattr(func, "category", None) or "other",
             "read_only": readonly,
         })
-    return sorted(catalog, key=lambda item: (item["category"], item["name"]))
+    catalog = attach_category_labels(catalog, locale=locale or getattr(ctx, "language", None))
+    return sorted(catalog, key=lambda item: (item.get("category_label") or item["category"], item["name"]))
 
 
 def _append_query(uri: str, values: dict[str, str]) -> str:
@@ -546,7 +548,17 @@ def _authorization_html(
     .otp-summary svg {{ width:17px; height:17px; color:#39705f; flex:0 0 auto; }}
     .text-button {{ display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:40px; padding:6px 8px; color:var(--brand); background:transparent; border:0; border-radius:8px; cursor:pointer; font-size:12px; font-weight:600; }}
     .text-button:hover {{ background:#f0f6fa; }}
-    .tool-bulk {{ display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 8px; }}
+    .tool-bulk {{ display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 8px; align-items:center; }}
+    .tool-search {{ margin:0 0 10px; }}
+    .tool-summary {{ color:var(--muted); font-size:12px; margin:0 0 10px; }}
+    .tool-groups {{ display:grid; gap:8px; margin:8px 0 16px; max-height:min(58vh,520px); overflow:auto; padding:2px; }}
+    .tool-group {{ background:#f7fafc; border:1px solid #e2ebf0; border-radius:13px; }}
+    .tool-group-head {{ display:flex; align-items:center; gap:10px; padding:11px 12px; }}
+    .tool-group-head input {{ width:18px; height:18px; accent-color:var(--brand); flex:0 0 auto; }}
+    .tool-group-toggle {{ flex:1; display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:28px; padding:0; color:#29465a; background:transparent; border:0; cursor:pointer; font:inherit; font-weight:700; text-align:start; }}
+    .tool-group-toggle small {{ color:var(--muted); font-weight:600; }}
+    .tool-group-body {{ display:grid; gap:8px; padding:0 10px 10px; }}
+    .tool-empty {{ padding:16px 8px; color:var(--muted); font-size:12px; text-align:center; }}
     .permission-list {{ display:grid; gap:9px; margin:17px 0 19px; }}
     .permission {{ display:flex; align-items:flex-start; gap:11px; padding:14px; background:#f4f8fa; border:1px solid #e2ebf0; border-radius:13px; cursor:pointer; transition:border-color .16s,background .16s; }}
     .permission:has(input:checked) {{ background:#f0f7fb; border-color:#c9dce8; }}
@@ -617,7 +629,7 @@ def _authorization_html(
           <p class="section-hint" id="consentHint">{consent_hint}</p>
           <div id="pluginBanner" class="plugin-banner" hidden role="alert"></div>
           <label class="field" id="businessField"><span class="field-label business-label" for="business">{e["MCP_OAUTH_BUSINESS_LABEL"]}</span><select class="control" id="business"><option value="" selected disabled>{e["MCP_OAUTH_BUSINESS_PLACEHOLDER"]}</option></select></label>
-          <div id="toolPermissionSection" hidden><h3 class="section-heading">{e["MCP_OAUTH_TOOLS_HEADING"]}</h3><p class="section-hint">{e["MCP_OAUTH_TOOLS_HINT"]}</p><div class="tool-bulk"><button class="text-button" id="grantAll" type="button">{e["MCP_OAUTH_GRANT_ALL"]}</button><button class="text-button" id="grantNone" type="button">{e["MCP_OAUTH_GRANT_NONE"]}</button></div><div id="toolPermissions" class="permission-list"></div></div>
+          <div id="toolPermissionSection" hidden><h3 class="section-heading">{e["MCP_OAUTH_TOOLS_HEADING"]}</h3><p class="section-hint">{e["MCP_OAUTH_TOOLS_HINT"]}</p><label class="field tool-search"><span class="field-label" for="toolSearch">{e["MCP_OAUTH_SEARCH_TOOLS"]}</span><input class="control" id="toolSearch" type="search" maxlength="80" placeholder="{e['MCP_OAUTH_SEARCH_TOOLS_PH']}"></label><p class="tool-summary" id="toolSummary"></p><div class="tool-bulk"><button class="text-button" id="grantAll" type="button">{e["MCP_OAUTH_GRANT_ALL"]}</button><button class="text-button" id="grantNone" type="button">{e["MCP_OAUTH_GRANT_NONE"]}</button></div><div id="toolPermissions" class="tool-groups"></div></div>
           <div class="permission-list">{offline_option}</div>
           <div class="button-row"><button class="primary" id="approve" type="button">{e["MCP_OAUTH_APPROVE"]}</button><button class="secondary" id="deny" type="button">{e["MCP_OAUTH_DENY"]}</button></div>
           <p class="status" id="consentStatus" role="status" aria-live="polite"></p>
@@ -657,12 +669,69 @@ async function continueToConsent(login){{const consent=await request('/ai/mcp/oa
 $('verify').addEventListener('click',async()=>{{const button=$('verify');setBusy(button,true,i18n.MCP_OAUTH_VERIFYING);status('otpStatus','');try{{const otp=asciiDigits($('otp').value.trim());if(otp.length!==6)throw Error(i18n.ERR_INVALID_OTP_FORMAT);const login=await request('/auth/login/verify-otp?session_id='+encodeURIComponent(loginSession)+'&otp_code='+encodeURIComponent(otp),{{method:'POST'}});await continueToConsent(login)}}catch(error){{status('otpStatus',error.message,'error')}}finally{{setBusy(button,false)}}}});
 async function passwordLogin(){{const button=$('passwordLogin');let attempted=false;setBusy(button,true,i18n.MCP_OAUTH_SIGNING_IN);status('status','');try{{const identifier=$('identifier').value.trim(),password=$('password').value;if(!identifier)throw Error(i18n.MCP_OAUTH_ENTER_IDENTIFIER);if(!password)throw Error(i18n.MCP_OAUTH_ENTER_PASSWORD);if(!$('captchaCode').value.trim())throw Error(i18n.MCP_OAUTH_ENTER_CAPTCHA);if(!captchaId)throw Error(i18n.MCP_OAUTH_CAPTCHA_WAIT);attempted=true;const login=await request('/auth/login',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{identifier,password,captcha_id:captchaId,captcha_code:$('captchaCode').value.trim()}})}});await continueToConsent(login)}}catch(error){{status('status',error.message,'error');if(attempted)await loadCaptcha()}}finally{{setBusy(button,false)}}}}
 $('passwordLogin').addEventListener('click',passwordLogin);
-async function decide(approved){{const button=approved?$('approve'):$('deny');setBusy(button,true,approved?i18n.MCP_OAUTH_CONNECTING:i18n.MCP_OAUTH_RECORDING);status('consentStatus','');try{{const selected=[...document.querySelectorAll('[data-tool-name]:checked')].map(el=>el.dataset.toolName);const hasWrite=selected.some(name=>consentCatalog.some(tool=>tool.name===name&&!tool.read_only));const scopes=['ai:tools:read'];if(hasWrite)scopes.push('ai:tools:write');if($('offline')?.checked)scopes.push('offline_access');const payload={{request_id:rid,approved,scopes,tool_permissions:selected}};if(grantChannel!=='support')payload.business_id=Number($('business').value);const result=await request('/ai/mcp/oauth/authorize/consent',{{method:'POST',headers:{{'Content-Type':'application/json',Authorization:'Bearer '+sessionKey}},body:JSON.stringify(payload)}});location.assign(result.redirect_to)}}catch(error){{status('consentStatus',error.message,'error');setBusy(button,false)}}}}
+async function decide(approved){{const button=approved?$('approve'):$('deny');setBusy(button,true,approved?i18n.MCP_OAUTH_CONNECTING:i18n.MCP_OAUTH_RECORDING);status('consentStatus','');try{{const selected=[...selectedTools];if(approved&&!selected.length)throw Error(i18n.MCP_OAUTH_SELECT_TOOLS);const hasWrite=selected.some(name=>consentCatalog.some(tool=>tool.name===name&&!tool.read_only));const scopes=['ai:tools:read'];if(hasWrite)scopes.push('ai:tools:write');if($('offline')?.checked)scopes.push('offline_access');const payload={{request_id:rid,approved,scopes,tool_permissions:selected}};if(grantChannel!=='support')payload.business_id=Number($('business').value);const result=await request('/ai/mcp/oauth/authorize/consent',{{method:'POST',headers:{{'Content-Type':'application/json',Authorization:'Bearer '+sessionKey}},body:JSON.stringify(payload)}});location.assign(result.redirect_to)}}catch(error){{status('consentStatus',error.message,'error');setBusy(button,false)}}}}
 let consentCatalog=[];
-const categoryLabels={{invoices:i18n.MCP_OAUTH_CAT_INVOICES,products:i18n.MCP_OAUTH_CAT_PRODUCTS,inventory:i18n.MCP_OAUTH_CAT_INVENTORY,people:i18n.MCP_OAUTH_CAT_PEOPLE,financial:i18n.MCP_OAUTH_CAT_FINANCIAL,crm:i18n.MCP_OAUTH_CAT_CRM,reports:i18n.MCP_OAUTH_CAT_REPORTS,workflow:i18n.MCP_OAUTH_CAT_WORKFLOW,export:i18n.MCP_OAUTH_CAT_EXPORT,integration:i18n.MCP_OAUTH_CAT_INTEGRATION,support:i18n.MCP_OAUTH_CAT_SUPPORT,other:i18n.MCP_OAUTH_CAT_OTHER}};
+let selectedTools=new Set();
+let expandedCategories=new Set();
+const writeAllowed=__WRITE_ALLOWED__;
+function toolSelectable(tool){{return tool.read_only||writeAllowed}}
+function toolQuery(){{return (($('toolSearch')&&$('toolSearch').value)||'').trim().toLowerCase()}}
+function toolMatches(tool,query){{if(!query)return true;return [tool.name,tool.description,tool.category,tool.category_label].join(' ').toLowerCase().includes(query)}}
+function groupedTools(){{
+  const query=toolQuery();const groups=new Map();
+  for(const tool of consentCatalog){{
+    if(!toolMatches(tool,query))continue;
+    const category=tool.category||'other';
+    if(!groups.has(category))groups.set(category,{{label:tool.category_label||category,tools:[]}});
+    groups.get(category).tools.push(tool);
+  }}
+  return groups;
+}}
+function updateToolSummary(){{
+  const summary=$('toolSummary');if(!summary)return;
+  summary.textContent=i18n.MCP_OAUTH_SELECTED_COUNT.replace('{{selected}}',String(selectedTools.size)).replace('{{total}}',String(consentCatalog.length));
+}}
+function setCategorySelection(tools,enabled){{
+  for(const tool of tools){{
+    if(!toolSelectable(tool))continue;
+    if(enabled)selectedTools.add(tool.name);else selectedTools.delete(tool.name);
+  }}
+}}
+function renderToolPicker(){{
+  const host=$('toolPermissions');host.replaceChildren();
+  const groups=groupedTools();
+  if(!groups.size){{const empty=document.createElement('div');empty.className='tool-empty';empty.textContent=i18n.MCP_OAUTH_NO_MATCHING_TOOLS;host.append(empty);updateToolSummary();return}}
+  const query=toolQuery();
+  for(const [category,group] of groups){{
+    const wrap=document.createElement('section');wrap.className='tool-group';
+    const head=document.createElement('div');head.className='tool-group-head';
+    const selectable=group.tools.filter(toolSelectable);
+    const selectedCount=selectable.filter(tool=>selectedTools.has(tool.name)).length;
+    const box=document.createElement('input');box.type='checkbox';box.checked=selectable.length>0&&selectedCount===selectable.length;box.indeterminate=selectedCount>0&&selectedCount<selectable.length;box.disabled=!selectable.length;
+    box.addEventListener('change',()=>{{setCategorySelection(group.tools,box.checked);renderToolPicker()}});
+    const toggle=document.createElement('button');toggle.type='button';toggle.className='tool-group-toggle';
+    const open=query||expandedCategories.has(category);
+    toggle.innerHTML='';const title=document.createElement('span');title.textContent=group.label;const meta=document.createElement('small');meta.textContent=selectedCount+' / '+group.tools.length+(open?' ▾':' ▸');toggle.append(title,meta);
+    toggle.addEventListener('click',()=>{{if(expandedCategories.has(category))expandedCategories.delete(category);else expandedCategories.add(category);renderToolPicker()}});
+    head.append(box,toggle);wrap.append(head);
+    if(open){{
+      const body=document.createElement('div');body.className='tool-group-body';
+      for(const tool of group.tools){{
+        const label=document.createElement('label');label.className='permission';
+        const input=document.createElement('input');input.type='checkbox';input.dataset.toolName=tool.name;input.checked=selectedTools.has(tool.name);input.disabled=!toolSelectable(tool);
+        input.addEventListener('change',()=>{{if(input.checked)selectedTools.add(tool.name);else selectedTools.delete(tool.name);renderToolPicker()}});
+        const content=document.createElement('span');const titleEl=document.createElement('strong');titleEl.textContent=tool.name+(tool.read_only?i18n.MCP_OAUTH_READ_SUFFIX:i18n.MCP_OAUTH_WRITE_SUFFIX);const description=document.createElement('small');description.textContent=tool.description||'';content.append(titleEl,description);label.append(input,content);body.append(label);
+      }}
+      wrap.append(body);
+    }}
+    host.append(wrap);
+  }}
+  updateToolSummary();
+}}
 async function loadConsentCatalog(){{
   const host=$('toolPermissions');host.replaceChildren();$('toolPermissionSection').hidden=true;
   const banner=$('pluginBanner');if(banner){{banner.hidden=true;banner.textContent=''}}
+  selectedTools=new Set();expandedCategories=new Set();if($('toolSearch'))$('toolSearch').value='';
   if(grantChannel!=='support'&&!$('business').value)return;
   try{{
     const body=grantChannel==='support'?{{request_id:rid}}:{{request_id:rid,business_id:Number($('business').value)}};
@@ -675,22 +744,15 @@ async function loadConsentCatalog(){{
       consentCatalog=[];return;
     }}
     if(approve)approve.disabled=false;
-    consentCatalog=result.tools||[];const groups=new Map();
-    for(const tool of consentCatalog){{const category=tool.category||'other';if(!groups.has(category))groups.set(category,[]);groups.get(category).push(tool)}}
-    for(const [category,tools] of groups){{
-      const heading=document.createElement('h4');heading.textContent=categoryLabels[category]||category;host.append(heading);
-      for(const tool of tools){{
-        const label=document.createElement('label');label.className='permission';const input=document.createElement('input');input.type='checkbox';input.dataset.toolName=tool.name;
-        const isWrite=!tool.read_only;const writeAllowed=__WRITE_ALLOWED__;input.checked=false;input.disabled=isWrite&&!writeAllowed;
-        const content=document.createElement('span');const title=document.createElement('strong');title.textContent=tool.name+(isWrite?i18n.MCP_OAUTH_WRITE_SUFFIX:i18n.MCP_OAUTH_READ_SUFFIX);const description=document.createElement('small');description.textContent=tool.description||'';content.append(title,description);label.append(input,content);host.append(label)
-      }}
-    }}
+    consentCatalog=result.tools||[];
+    renderToolPicker();
     $('toolPermissionSection').hidden=false
   }}catch(error){{status('consentStatus',error.message,'error')}}
 }}
 $('business').addEventListener('change',loadConsentCatalog);
-$('grantAll').addEventListener('click',()=>{{document.querySelectorAll('#toolPermissions input[type="checkbox"]:not(:disabled)').forEach(input=>input.checked=true)}});
-$('grantNone').addEventListener('click',()=>{{document.querySelectorAll('#toolPermissions input[type="checkbox"]:not(:disabled)').forEach(input=>input.checked=false)}});
+$('grantAll').addEventListener('click',()=>{{selectedTools=new Set(consentCatalog.filter(toolSelectable).map(tool=>tool.name));renderToolPicker()}});
+$('grantNone').addEventListener('click',()=>{{selectedTools=new Set();renderToolPicker()}});
+if($('toolSearch'))$('toolSearch').addEventListener('input',()=>renderToolPicker());
 $('approve').addEventListener('click',()=>{{if(grantChannel!=='support'&&!$('business').value){{status('consentStatus',i18n.MCP_OAUTH_SELECT_BUSINESS,'error');return}}decide(true)}});$('deny').addEventListener('click',()=>decide(false));
 $('identifier').addEventListener('keydown',event=>{{if(event.key==='Enter'){{event.preventDefault();(loginMode==='password'?$('passwordLogin'):$('send')).click()}}}});$('captchaCode').addEventListener('keydown',event=>{{if(event.key==='Enter'){{event.preventDefault();(loginMode==='password'?$('passwordLogin'):$('send')).click()}}}});$('password').addEventListener('keydown',event=>{{if(event.key==='Enter'){{event.preventDefault();passwordLogin()}}}});$('otp').addEventListener('keydown',event=>{{if(event.key==='Enter'){{event.preventDefault();$('verify').click()}}}});
 </script>
@@ -801,7 +863,12 @@ def consent_catalog(payload: dict, request: Request, db: Session = Depends(get_d
     channel = _oauth_channel_for_user(row.resource, request, ctx)
     if channel == "support":
         _require_support_operator(ctx)
-        catalog = _support_consent_tools(db, ctx)
+        from app.services.ai.ai_mcp_compact import attach_category_labels
+
+        catalog = attach_category_labels(
+            _support_consent_tools(db, ctx),
+            locale=negotiate_locale(request.headers.get("accept-language")),
+        )
         return {
             "tools": catalog,
             "plugin": {
@@ -823,10 +890,11 @@ def consent_catalog(payload: dict, request: Request, db: Session = Depends(get_d
         raise HTTPException(403, "Business access is no longer active")
     from app.core.ai_mcp_plugin_dependency import get_ai_mcp_plugin_access, mcp_oauth_catalog_envelope
 
+    locale = negotiate_locale(request.headers.get("accept-language"))
     plugin_access = get_ai_mcp_plugin_access(
-        db, business_id, locale=negotiate_locale(request.headers.get("accept-language"))
+        db, business_id, locale=locale
     )
-    catalog = _consent_tool_catalog(db, ctx, business_id) if plugin_access["is_active"] else []
+    catalog = _consent_tool_catalog(db, ctx, business_id, locale=locale) if plugin_access["is_active"] else []
     return mcp_oauth_catalog_envelope(plugin_access, catalog)
 
 
@@ -894,6 +962,8 @@ def consent(payload: dict, request: Request, db: Session = Depends(get_db)) -> d
         raise HTTPException(400, "Invalid tool permissions")
     available_tools = {tool["name"]: tool for tool in tool_catalog}
     selected_tools = set(raw_tool_permissions)
+    if payload.get("approved") is True and not selected_tools:
+        raise HTTPException(400, "Select at least one tool")
     if not selected_tools <= set(available_tools):
         raise HTTPException(400, unavailable_message)
     selected_write = any(not available_tools[name]["read_only"] for name in selected_tools)

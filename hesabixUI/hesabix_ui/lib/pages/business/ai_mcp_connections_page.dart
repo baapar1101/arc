@@ -591,8 +591,11 @@ class _AiMcpPermissionsDialogState extends State<_AiMcpPermissionsDialog> {
                                 children: _grouped.entries.map((entry) {
                                   final names = entry.value.map((tool) => tool.name).toSet();
                                   final allOn = names.every(_selected.contains);
+                                  final categoryTitle = entry.value.first.categoryLabel.isNotEmpty
+                                      ? entry.value.first.categoryLabel
+                                      : entry.key;
                                   return ExpansionTile(
-                                    title: Text('${entry.key} (${entry.value.length})'),
+                                    title: Text('$categoryTitle (${entry.value.length})'),
                                     trailing: Checkbox(
                                       value: allOn,
                                       onChanged: _saving

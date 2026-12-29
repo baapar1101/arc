@@ -84,6 +84,7 @@ class AiMcpTool {
   final String name;
   final String description;
   final String category;
+  final String categoryLabel;
   final bool readOnly;
 
   const AiMcpTool({
@@ -91,13 +92,16 @@ class AiMcpTool {
     required this.description,
     required this.category,
     required this.readOnly,
+    this.categoryLabel = '',
   });
 
   factory AiMcpTool.fromJson(Map<String, dynamic> json) {
+    final category = (json['category'] ?? 'other').toString();
     return AiMcpTool(
       name: (json['name'] ?? '').toString(),
       description: (json['description'] ?? '').toString(),
-      category: (json['category'] ?? 'other').toString(),
+      category: category,
+      categoryLabel: (json['category_label'] ?? category).toString(),
       readOnly: json['read_only'] == true,
     );
   }
