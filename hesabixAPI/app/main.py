@@ -1400,6 +1400,9 @@ def create_app() -> FastAPI:
 
         asyncio.create_task(hscript_schedule_loop(60))
 
+        from app.services.database_backup_jobs import database_backup_schedule_loop
+        asyncio.create_task(database_backup_schedule_loop(60))
+
     @application.on_event("shutdown")
     async def _release_process_locks():
         _release_background_jobs_lock()

@@ -9,6 +9,7 @@ import gzip
 import io
 import logging
 import os
+import shutil
 import subprocess
 from datetime import datetime
 from typing import Literal
@@ -112,6 +113,57 @@ class DatabaseBackupService:
                 gz.write(raw_data)
             return buf.getvalue()
         return raw_data
+
+    def backup_directory(self) -> str:
+        path = os.environ.get("HESABIX_DB_BACKUP_DIR", "/opt/hesabix/db-backups")
+        os.makedirs(path, mode=0o750, exist_ok=True)
+        return path
+
+    def dump_database_to_file(self, filename: str) -> str:
+        """pg_dump را مستقیم روی دیسک می‌نویسد و فایل gzip برمی‌گرداند."""
+        env = os.environ.copy()
+        env["PGPASSWORD"] = self.settings.db_password
+        try:
+            pg_dump = resolve_postgres_tool("pg_dump", environment=env)
+        except PostgreSQLToolNotFoundError as e:
+            logger.error("database_backup_pg_dump_not_found: %s", e)
+            raise DatabaseBackupError(missing_client_message_fa("pg_dump")) from e
+
+        directory = self.backup_directory()
+        sql_path = os.path.join(directory, filename[:-3] if filename.endswith(".gz") else filename)
+        gz_path = os.path.join(directory, filename if filename.endswith(".gz") else f"{filename}.gz")
+        cmd = [
+            str(pg_dump),
+            "-h", self.settings.db_host,
+            "-p", str(self.settings.db_port),
+            "-U", self.settings.db_user,
+            "-d", self.settings.db_name,
+            "--no-owner",
+            "--no-acl",
+            "-f", sql_path,
+        ]
+        try:
+            subprocess.run(
+                cmd,
+                env=env,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.PIPE,
+                timeout=7200,
+                check=True,
+            )
+            with open(sql_path, "rb") as source, gzip.open(gz_path, "wb") as target:
+                shutil.copyfileobj(source, target, length=1024 * 1024)
+        except subprocess.TimeoutExpired as e:
+            raise DatabaseBackupError("زمان بکاپ به پایان رسید (timeout)") from e
+        except subprocess.CalledProcessError as e:
+            stderr = (e.stderr or b"").decode("utf-8", errors="replace")
+            if is_missing_debian_client_error(stderr):
+                raise DatabaseBackupError(missing_client_message_fa("pg_dump")) from e
+            raise DatabaseBackupError(f"خطا در pg_dump: {stderr[:200]}") from e
+        finally:
+            if os.path.exists(sql_path):
+                os.remove(sql_path)
+        return gz_path
 
     def get_backup_filename(self, compress: bool = True) -> str:
         ts = datetime.utcnow().strftime("%Y%m%d_%H%M%S")

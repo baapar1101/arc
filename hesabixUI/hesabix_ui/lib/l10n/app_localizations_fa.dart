@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -33620,7 +33621,84 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get aDatabaseBackupPageBackUpThePostgresqlDatabaseThen =>
-      'از کل دیتابیس PostgreSQL نسخه پشتیبان بگیرید و آن را دانلود کنید، ایمیل کنید یا روی FTP بگذارید.';
+      'از کل دیتابیس PostgreSQL در پس‌زمینه نسخه پشتیبان بگیرید، نسخه‌های اخیر را نگه دارید و در صورت نیاز دانلود کنید.';
+
+  @override
+  String get aDatabaseBackupPageStatus => 'وضعیت بکاپ';
+
+  @override
+  String get aDatabaseBackupPageLastSuccess => 'آخرین بکاپ موفق';
+
+  @override
+  String get aDatabaseBackupPageNextRun => 'بکاپ زمان‌بندی‌شده بعدی';
+
+  @override
+  String get aDatabaseBackupPageLastError => 'آخرین خطا';
+
+  @override
+  String get aDatabaseBackupPageNoBackupYet => 'هنوز بکاپی ساخته نشده است';
+
+  @override
+  String get aDatabaseBackupPageScheduleOff => 'بکاپ خودکار خاموش است';
+
+  @override
+  String get aDatabaseBackupPageBackupNow => 'بکاپ همین حالا';
+
+  @override
+  String get aDatabaseBackupPageBackupNowHint =>
+      'فایل بکاپ در پس‌زمینه روی دیسک نوشته می‌شود. می‌توانید این صفحه را ترک کنید.';
+
+  @override
+  String get aDatabaseBackupPageDestination => 'مقصد';
+
+  @override
+  String get aDatabaseBackupPageLocalDisk => 'دیسک سرور';
+
+  @override
+  String get aDatabaseBackupPageStarted => 'بکاپ در پس‌زمینه شروع شد';
+
+  @override
+  String get aDatabaseBackupPageSchedule => 'بکاپ خودکار';
+
+  @override
+  String get aDatabaseBackupPageScheduleEnabled => 'اجرا طبق زمان‌بندی';
+
+  @override
+  String get aDatabaseBackupPageDaily => 'روزانه';
+
+  @override
+  String get aDatabaseBackupPageWeekly => 'هفتگی';
+
+  @override
+  String get aDatabaseBackupPageHour => 'ساعت (تهران)';
+
+  @override
+  String get aDatabaseBackupPageWeekday => 'روز هفته';
+
+  @override
+  String get aDatabaseBackupPageRetention => 'نگهداری آخرین نسخه‌ها';
+
+  @override
+  String get aDatabaseBackupPageHistory => 'تاریخچه بکاپ';
+
+  @override
+  String get aDatabaseBackupPageHistoryEmpty => 'هنوز بکاپی ثبت نشده است';
+
+  @override
+  String get aDatabaseBackupPageDownloadFile => 'دانلود';
+
+  @override
+  String get aDatabaseBackupPageSucceeded => 'موفق';
+
+  @override
+  String get aDatabaseBackupPageFailed => 'ناموفق';
+
+  @override
+  String get aDatabaseBackupPageRunning => 'در حال اجرا';
+
+  @override
+  String get aDatabaseBackupPageUseS3ForObjectStorage =>
+      'برای فضای ابری پارس‌پک، پیکربندی S3 را انتخاب کنید.';
 
   @override
   String get aDatabaseBackupPageCompressGzip => 'فشرده‌سازی (gzip)';
@@ -90349,6 +90427,83 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   @override
   String get aDatabaseBackupPageBackUpThePostgresqlDatabaseThen =>
       'از کل دیتابیس PostgreSQL نسخه پشتیبان بگیرید و آن را دانلود کنید، ایمیل کنید یا روی FTP بگذارید.';
+
+  @override
+  String get aDatabaseBackupPageStatus => 'وضعیت بکاپ';
+
+  @override
+  String get aDatabaseBackupPageLastSuccess => 'آخرین بکاپ موفق';
+
+  @override
+  String get aDatabaseBackupPageNextRun => 'بکاپ زمان‌بندی‌شده بعدی';
+
+  @override
+  String get aDatabaseBackupPageLastError => 'آخرین خطا';
+
+  @override
+  String get aDatabaseBackupPageNoBackupYet => 'هنوز بکاپی ساخته نشده است';
+
+  @override
+  String get aDatabaseBackupPageScheduleOff => 'بکاپ خودکار خاموش است';
+
+  @override
+  String get aDatabaseBackupPageBackupNow => 'بکاپ همین حالا';
+
+  @override
+  String get aDatabaseBackupPageBackupNowHint =>
+      'فایل بکاپ در پس‌زمینه روی دیسک نوشته می‌شود. می‌توانید این صفحه را ترک کنید.';
+
+  @override
+  String get aDatabaseBackupPageDestination => 'مقصد';
+
+  @override
+  String get aDatabaseBackupPageLocalDisk => 'دیسک سرور';
+
+  @override
+  String get aDatabaseBackupPageStarted => 'بکاپ در پس‌زمینه شروع شد';
+
+  @override
+  String get aDatabaseBackupPageSchedule => 'بکاپ خودکار';
+
+  @override
+  String get aDatabaseBackupPageScheduleEnabled => 'اجرا طبق زمان‌بندی';
+
+  @override
+  String get aDatabaseBackupPageDaily => 'روزانه';
+
+  @override
+  String get aDatabaseBackupPageWeekly => 'هفتگی';
+
+  @override
+  String get aDatabaseBackupPageHour => 'ساعت (تهران)';
+
+  @override
+  String get aDatabaseBackupPageWeekday => 'روز هفته';
+
+  @override
+  String get aDatabaseBackupPageRetention => 'نگهداری آخرین نسخه‌ها';
+
+  @override
+  String get aDatabaseBackupPageHistory => 'تاریخچه بکاپ';
+
+  @override
+  String get aDatabaseBackupPageHistoryEmpty => 'هنوز بکاپی ثبت نشده است';
+
+  @override
+  String get aDatabaseBackupPageDownloadFile => 'دانلود';
+
+  @override
+  String get aDatabaseBackupPageSucceeded => 'موفق';
+
+  @override
+  String get aDatabaseBackupPageFailed => 'ناموفق';
+
+  @override
+  String get aDatabaseBackupPageRunning => 'در حال اجرا';
+
+  @override
+  String get aDatabaseBackupPageUseS3ForObjectStorage =>
+      'برای فضای ابری پارس‌پک، پیکربندی S3 را انتخاب کنید.';
 
   @override
   String get aDatabaseBackupPageCompressGzip => 'فشرده‌سازی (gzip)';

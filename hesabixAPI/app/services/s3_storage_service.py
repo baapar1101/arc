@@ -164,6 +164,11 @@ def build_s3_client(config_data: dict[str, Any]):
 	), cfg
 
 
+def upload_s3_file(config_data: dict[str, Any], key: str, local_path: str) -> None:
+	client, cfg = build_s3_client(config_data)
+	client.upload_file(local_path, cfg["bucket"], key)
+
+
 def put_s3_object(config_data: dict[str, Any], key: str, content: bytes, content_type: str | None = None) -> None:
 	client, cfg = build_s3_client(config_data)
 	extra: dict[str, Any] = {}

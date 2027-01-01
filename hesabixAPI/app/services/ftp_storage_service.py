@@ -82,6 +82,22 @@ def ensure_ftp_directory(ftp, remote_dir: str) -> None:
 			ftp.cwd(part)
 
 
+def upload_ftp_file(config_data: dict[str, Any] | None, remote_path: str, local_path: str) -> None:
+	params = params_from_storage_config(config_data)
+	ftp = _connect_ftp(params)
+	try:
+		path = _normalize_remote_path(remote_path)
+		parent = posixpath.dirname(path) or "/"
+		name = posixpath.basename(path)
+		if not name:
+			raise ValueError("مسیر فایل FTP نامعتبر است")
+		ensure_ftp_directory(ftp, parent)
+		with open(local_path, "rb") as handle:
+			ftp.storbinary(f"STOR {name}", handle, blocksize=65536)
+	finally:
+		_close_ftp(ftp)
+
+
 def put_ftp_object(config_data: dict[str, Any] | None, remote_path: str, content: bytes) -> None:
 	params = params_from_storage_config(config_data)
 	ftp = _connect_ftp(params)

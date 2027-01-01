@@ -2524,6 +2524,9 @@ print('Connection successful')
 
   # Set ownership
   chown -R www-data:www-data "${api_dir}"
+  mkdir -p /opt/hesabix/db-backups
+  chown www-data:www-data /opt/hesabix/db-backups
+  chmod 750 /opt/hesabix/db-backups
   chmod +x "${api_dir}/deployment/systemd/hesabix-api-prestart.sh" 2>/dev/null || true
 
   # systemd service

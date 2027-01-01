@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -33825,7 +33826,84 @@ class AppLocalizationsCkb extends AppLocalizations {
 
   @override
   String get aDatabaseBackupPageBackUpThePostgresqlDatabaseThen =>
-      'Back up the PostgreSQL database, then download it, email it, or upload it to FTP.';
+      'Back up the PostgreSQL database in the background, keep recent copies, and download them when needed.';
+
+  @override
+  String get aDatabaseBackupPageStatus => 'Backup status';
+
+  @override
+  String get aDatabaseBackupPageLastSuccess => 'Last successful backup';
+
+  @override
+  String get aDatabaseBackupPageNextRun => 'Next scheduled backup';
+
+  @override
+  String get aDatabaseBackupPageLastError => 'Last error';
+
+  @override
+  String get aDatabaseBackupPageNoBackupYet => 'No backup has been created yet';
+
+  @override
+  String get aDatabaseBackupPageScheduleOff => 'Automatic backup is off';
+
+  @override
+  String get aDatabaseBackupPageBackupNow => 'Back up now';
+
+  @override
+  String get aDatabaseBackupPageBackupNowHint =>
+      'The dump is written to disk in the background. You can leave this page.';
+
+  @override
+  String get aDatabaseBackupPageDestination => 'Destination';
+
+  @override
+  String get aDatabaseBackupPageLocalDisk => 'Server disk';
+
+  @override
+  String get aDatabaseBackupPageStarted => 'Backup started in the background';
+
+  @override
+  String get aDatabaseBackupPageSchedule => 'Automatic backup';
+
+  @override
+  String get aDatabaseBackupPageScheduleEnabled => 'Run on a schedule';
+
+  @override
+  String get aDatabaseBackupPageDaily => 'Daily';
+
+  @override
+  String get aDatabaseBackupPageWeekly => 'Weekly';
+
+  @override
+  String get aDatabaseBackupPageHour => 'Hour (Tehran)';
+
+  @override
+  String get aDatabaseBackupPageWeekday => 'Weekday';
+
+  @override
+  String get aDatabaseBackupPageRetention => 'Keep the last copies';
+
+  @override
+  String get aDatabaseBackupPageHistory => 'Backup history';
+
+  @override
+  String get aDatabaseBackupPageHistoryEmpty => 'No backups yet';
+
+  @override
+  String get aDatabaseBackupPageDownloadFile => 'Download';
+
+  @override
+  String get aDatabaseBackupPageSucceeded => 'Succeeded';
+
+  @override
+  String get aDatabaseBackupPageFailed => 'Failed';
+
+  @override
+  String get aDatabaseBackupPageRunning => 'Running';
+
+  @override
+  String get aDatabaseBackupPageUseS3ForObjectStorage =>
+      'For ParsPack object storage, choose the S3 configuration.';
 
   @override
   String get aDatabaseBackupPageCompressGzip => 'Compress (gzip)';

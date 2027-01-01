@@ -61275,8 +61275,158 @@ abstract class AppLocalizations {
   /// No description provided for @aDatabaseBackupPageBackUpThePostgresqlDatabaseThen.
   ///
   /// In en, this message translates to:
-  /// **'Back up the PostgreSQL database, then download it, email it, or upload it to FTP.'**
+  /// **'Back up the PostgreSQL database in the background, keep recent copies, and download them when needed.'**
   String get aDatabaseBackupPageBackUpThePostgresqlDatabaseThen;
+
+  /// No description provided for @aDatabaseBackupPageStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup status'**
+  String get aDatabaseBackupPageStatus;
+
+  /// No description provided for @aDatabaseBackupPageLastSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Last successful backup'**
+  String get aDatabaseBackupPageLastSuccess;
+
+  /// No description provided for @aDatabaseBackupPageNextRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Next scheduled backup'**
+  String get aDatabaseBackupPageNextRun;
+
+  /// No description provided for @aDatabaseBackupPageLastError.
+  ///
+  /// In en, this message translates to:
+  /// **'Last error'**
+  String get aDatabaseBackupPageLastError;
+
+  /// No description provided for @aDatabaseBackupPageNoBackupYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup has been created yet'**
+  String get aDatabaseBackupPageNoBackupYet;
+
+  /// No description provided for @aDatabaseBackupPageScheduleOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backup is off'**
+  String get aDatabaseBackupPageScheduleOff;
+
+  /// No description provided for @aDatabaseBackupPageBackupNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up now'**
+  String get aDatabaseBackupPageBackupNow;
+
+  /// No description provided for @aDatabaseBackupPageBackupNowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The dump is written to disk in the background. You can leave this page.'**
+  String get aDatabaseBackupPageBackupNowHint;
+
+  /// No description provided for @aDatabaseBackupPageDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination'**
+  String get aDatabaseBackupPageDestination;
+
+  /// No description provided for @aDatabaseBackupPageLocalDisk.
+  ///
+  /// In en, this message translates to:
+  /// **'Server disk'**
+  String get aDatabaseBackupPageLocalDisk;
+
+  /// No description provided for @aDatabaseBackupPageStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup started in the background'**
+  String get aDatabaseBackupPageStarted;
+
+  /// No description provided for @aDatabaseBackupPageSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backup'**
+  String get aDatabaseBackupPageSchedule;
+
+  /// No description provided for @aDatabaseBackupPageScheduleEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Run on a schedule'**
+  String get aDatabaseBackupPageScheduleEnabled;
+
+  /// No description provided for @aDatabaseBackupPageDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get aDatabaseBackupPageDaily;
+
+  /// No description provided for @aDatabaseBackupPageWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get aDatabaseBackupPageWeekly;
+
+  /// No description provided for @aDatabaseBackupPageHour.
+  ///
+  /// In en, this message translates to:
+  /// **'Hour (Tehran)'**
+  String get aDatabaseBackupPageHour;
+
+  /// No description provided for @aDatabaseBackupPageWeekday.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekday'**
+  String get aDatabaseBackupPageWeekday;
+
+  /// No description provided for @aDatabaseBackupPageRetention.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the last copies'**
+  String get aDatabaseBackupPageRetention;
+
+  /// No description provided for @aDatabaseBackupPageHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup history'**
+  String get aDatabaseBackupPageHistory;
+
+  /// No description provided for @aDatabaseBackupPageHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No backups yet'**
+  String get aDatabaseBackupPageHistoryEmpty;
+
+  /// No description provided for @aDatabaseBackupPageDownloadFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get aDatabaseBackupPageDownloadFile;
+
+  /// No description provided for @aDatabaseBackupPageSucceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Succeeded'**
+  String get aDatabaseBackupPageSucceeded;
+
+  /// No description provided for @aDatabaseBackupPageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get aDatabaseBackupPageFailed;
+
+  /// No description provided for @aDatabaseBackupPageRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get aDatabaseBackupPageRunning;
+
+  /// No description provided for @aDatabaseBackupPageUseS3ForObjectStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'For ParsPack object storage, choose the S3 configuration.'**
+  String get aDatabaseBackupPageUseS3ForObjectStorage;
 
   /// No description provided for @aDatabaseBackupPageCompressGzip.
   ///

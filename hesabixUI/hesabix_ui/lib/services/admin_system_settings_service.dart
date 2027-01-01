@@ -105,6 +105,54 @@ class AdminSystemSettingsService {
     return Map<String, dynamic>.from(res.data?['data'] as Map? ?? const {});
   }
 
+  Future<Map<String, dynamic>> startDatabaseBackup({String? storageConfigId}) async {
+    final delivery = (storageConfigId == null || storageConfigId.isEmpty) ? 'local' : 'storage';
+    final res = await _api.post<Map<String, dynamic>>(
+      '/api/v1/admin/system-settings/database-backup',
+      data: {
+        if (storageConfigId != null && storageConfigId.isNotEmpty) 'storage_config_id': storageConfigId,
+      },
+      query: {'delivery': delivery, 'compress': 'true'},
+    );
+    return Map<String, dynamic>.from(res.data?['data'] as Map? ?? const {});
+  }
+
+  Future<List<Map<String, dynamic>>> listDatabaseBackups() async {
+    final res = await _api.get<Map<String, dynamic>>('/api/v1/admin/system-settings/database-backups');
+    final items = res.data?['data']?['items'];
+    if (items is! List) return const [];
+    return items.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList();
+  }
+
+  Future<Uint8List> downloadStoredDatabaseBackup(String backupId) async {
+    final res = await _api.get<List<int>>(
+      '/api/v1/admin/system-settings/database-backups/$backupId/download',
+      responseType: ResponseType.bytes,
+      options: Options(
+        headers: {'Accept': 'application/octet-stream'},
+        receiveTimeout: const Duration(minutes: 30),
+      ),
+    );
+    return Uint8List.fromList(res.data ?? const <int>[]);
+  }
+
+  Future<void> deleteDatabaseBackup(String backupId) async {
+    await _api.delete('/api/v1/admin/system-settings/database-backups/$backupId');
+  }
+
+  Future<Map<String, dynamic>> getDatabaseBackupSchedule() async {
+    final res = await _api.get<Map<String, dynamic>>('/api/v1/admin/system-settings/database-backup/schedule');
+    return Map<String, dynamic>.from(res.data?['data'] as Map? ?? const {});
+  }
+
+  Future<Map<String, dynamic>> saveDatabaseBackupSchedule(Map<String, dynamic> payload) async {
+    final res = await _api.put<Map<String, dynamic>>(
+      '/api/v1/admin/system-settings/database-backup/schedule',
+      data: payload,
+    );
+    return Map<String, dynamic>.from(res.data?['data'] as Map? ?? const {});
+  }
+
   /// ایجاد بکاپ دیتابیس و دانلود مستقیم. برگرداندن بایت‌های فایل.
   Future<Uint8List> createDatabaseBackupDownload({bool compress = true}) async {
     final res = await _api.post<List<int>>(

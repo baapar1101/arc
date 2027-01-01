@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -33527,6 +33528,83 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get aDatabaseBackupPageBackUpThePostgresqlDatabaseThen =>
       'أنشئ نسخة احتياطية من قاعدة بيانات PostgreSQL ثم نزّلها أو أرسلها بالبريد أو ارفعها إلى FTP.';
+
+  @override
+  String get aDatabaseBackupPageStatus => 'حالة النسخ الاحتياطي';
+
+  @override
+  String get aDatabaseBackupPageLastSuccess => 'آخر نسخة ناجحة';
+
+  @override
+  String get aDatabaseBackupPageNextRun => 'النسخة المجدولة التالية';
+
+  @override
+  String get aDatabaseBackupPageLastError => 'آخر خطأ';
+
+  @override
+  String get aDatabaseBackupPageNoBackupYet => 'لم يتم إنشاء نسخة بعد';
+
+  @override
+  String get aDatabaseBackupPageScheduleOff => 'النسخ التلقائي متوقف';
+
+  @override
+  String get aDatabaseBackupPageBackupNow => 'انسخ الآن';
+
+  @override
+  String get aDatabaseBackupPageBackupNowHint =>
+      'يُكتب ملف النسخة على القرص في الخلفية. يمكنك مغادرة هذه الصفحة.';
+
+  @override
+  String get aDatabaseBackupPageDestination => 'الوجهة';
+
+  @override
+  String get aDatabaseBackupPageLocalDisk => 'قرص الخادم';
+
+  @override
+  String get aDatabaseBackupPageStarted => 'بدأ النسخ الاحتياطي في الخلفية';
+
+  @override
+  String get aDatabaseBackupPageSchedule => 'نسخ تلقائي';
+
+  @override
+  String get aDatabaseBackupPageScheduleEnabled => 'التشغيل حسب الجدول';
+
+  @override
+  String get aDatabaseBackupPageDaily => 'يومي';
+
+  @override
+  String get aDatabaseBackupPageWeekly => 'أسبوعي';
+
+  @override
+  String get aDatabaseBackupPageHour => 'الساعة (طهران)';
+
+  @override
+  String get aDatabaseBackupPageWeekday => 'يوم الأسبوع';
+
+  @override
+  String get aDatabaseBackupPageRetention => 'الاحتفاظ بآخر النسخ';
+
+  @override
+  String get aDatabaseBackupPageHistory => 'سجل النسخ';
+
+  @override
+  String get aDatabaseBackupPageHistoryEmpty => 'لا توجد نسخ بعد';
+
+  @override
+  String get aDatabaseBackupPageDownloadFile => 'تنزيل';
+
+  @override
+  String get aDatabaseBackupPageSucceeded => 'نجح';
+
+  @override
+  String get aDatabaseBackupPageFailed => 'فشل';
+
+  @override
+  String get aDatabaseBackupPageRunning => 'قيد التشغيل';
+
+  @override
+  String get aDatabaseBackupPageUseS3ForObjectStorage =>
+      'لتخزين ParsPack اختر إعداد S3.';
 
   @override
   String get aDatabaseBackupPageCompressGzip => 'ضغط (gzip)';

@@ -5,7 +5,7 @@ from urllib.parse import urlsplit, urlunsplit
 import structlog
 
 from fastapi import APIRouter, Depends, Body, Request, Query, UploadFile, File, BackgroundTasks
-from fastapi.responses import Response
+from fastapi.responses import FileResponse, Response
 from sqlalchemy.orm import Session
 
 from adapters.db.session import get_db
@@ -1010,71 +1010,46 @@ def create_database_backup_endpoint(
 	if not ctx.is_superadmin():
 		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
-	service = DatabaseBackupService(db)
 	delivery_lower = (delivery or "").lower().strip()
 
 	try:
-		if delivery_lower == "download":
-			content, filename = service.deliver_download(compress=compress)
-			record_admin_action(
-				db,
-				actor_user_id=ctx.get_user_id(),
-				action="database.backup",
-				summary="بکاپ دیتابیس (دانلود)",
-				target_type="database",
-				metadata={"delivery": "download", "compress": compress},
-				client_ip=client_ip_from_request(request),
-			)
-			return Response(
-				content=content,
-				media_type="application/octet-stream",
-				headers={
-					"Content-Disposition": f'attachment; filename="{filename}"',
-				},
-			)
-
-		elif delivery_lower == "email":
-			email_val = (payload and payload.email or "").strip()
-			if not email_val:
-				raise ApiError("EMAIL_REQUIRED", "EMAIL_REQUIRED", http_status=400)
-			ok = service.deliver_email(to_email=email_val, compress=compress)
-			if not ok:
-				raise ApiError("EMAIL_SEND_FAILED", "EMAIL_SEND_FAILED", http_status=500)
-			record_admin_action(
-				db,
-				actor_user_id=ctx.get_user_id(),
-				action="database.backup",
-				summary="بکاپ دیتابیس (ایمیل)",
-				target_type="database",
-				metadata={"delivery": "email", "compress": compress},
-				client_ip=client_ip_from_request(request),
-			)
-			return success_response(
-				{"sent": True, "to": email_val},
-				request,
-				message="DATABASE_BACKUP_EMAIL_SENT",
-			)
-
-		elif delivery_lower == "ftp":
-			config_id = (payload and payload.storage_config_id or "").strip()
-			if not config_id:
-				raise ApiError("STORAGE_CONFIG_REQUIRED", "STORAGE_CONFIG_REQUIRED", http_status=400)
-			result = service.deliver_ftp(storage_config_id=config_id, compress=compress)
-			record_admin_action(
-				db,
-				actor_user_id=ctx.get_user_id(),
-				action="database.backup",
-				summary="بکاپ دیتابیس (FTP)",
-				target_type="database",
-				metadata={"delivery": "ftp", "compress": compress},
-				client_ip=client_ip_from_request(request),
-			)
-			return success_response(result, request, message="DATABASE_BACKUP_FTP_UPLOADED")
-
-		else:
-			raise ApiError("INVALID_DELIVERY", "INVALID_DELIVERY",
+		if delivery_lower == "email":
+			raise ApiError(
+				"BACKUP_EMAIL_UNSUPPORTED",
+				"ارسال کل فایل بکاپ با ایمیل پشتیبانی نمی‌شود. بکاپ را در تاریخچه نگه دارید و در صورت نیاز دانلود کنید.",
 				http_status=400,
 			)
+
+		storage_config_id = None
+		if delivery_lower in {"ftp", "s3", "storage"}:
+			storage_config_id = (payload and payload.storage_config_id or "").strip()
+			if not storage_config_id:
+				raise ApiError("STORAGE_CONFIG_REQUIRED", "STORAGE_CONFIG_REQUIRED", http_status=400)
+		elif delivery_lower not in {"download", "local"}:
+			raise ApiError("INVALID_DELIVERY", "INVALID_DELIVERY", http_status=400)
+
+		from app.services.database_backup_jobs import backup_to_dict, enqueue_backup
+
+		row = enqueue_backup(
+			db,
+			storage_config_id=storage_config_id,
+			trigger="manual",
+			created_by=ctx.get_user_id(),
+		)
+		record_admin_action(
+			db,
+			actor_user_id=ctx.get_user_id(),
+			action="database.backup",
+			summary="شروع بکاپ دیتابیس",
+			target_type="database",
+			metadata={"delivery": delivery_lower, "backup_id": row.id, "compress": compress},
+			client_ip=client_ip_from_request(request),
+		)
+		return success_response(
+			{"job_id": row.job_id, "backup": backup_to_dict(row)},
+			request,
+			message="DATABASE_BACKUP_STARTED",
+		)
 
 	except DatabaseBackupError as e:
 		logger.error("database_backup_endpoint_failed", error=str(e), delivery=delivery_lower)
@@ -1082,6 +1057,100 @@ def create_database_backup_endpoint(
 	except Exception as e:
 		logger.exception("database_backup_endpoint_unexpected_error", error=str(e), delivery=delivery_lower)
 		raise
+
+
+@router.get("/database-backups", summary="فهرست بکاپ‌های دیتابیس")
+def list_database_backups(
+	request: Request,
+	db: Session = Depends(get_db),
+	ctx: AuthContext = Depends(get_current_user),
+):
+	if not ctx.is_superadmin():
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
+	from adapters.db.models.platform_database_backup import PlatformDatabaseBackup
+	from app.services.database_backup_jobs import backup_to_dict
+
+	rows = (
+		db.query(PlatformDatabaseBackup)
+		.order_by(PlatformDatabaseBackup.created_at.desc())
+		.limit(50)
+		.all()
+	)
+	return success_response({"items": [backup_to_dict(row) for row in rows]}, request)
+
+
+@router.get("/database-backups/{backup_id}/download", summary="دانلود فایل بکاپ ذخیره‌شده")
+def download_database_backup(
+	backup_id: str,
+	db: Session = Depends(get_db),
+	ctx: AuthContext = Depends(get_current_user),
+):
+	if not ctx.is_superadmin():
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
+	import os
+	from adapters.db.models.platform_database_backup import PlatformDatabaseBackup
+
+	row = db.query(PlatformDatabaseBackup).filter(PlatformDatabaseBackup.id == backup_id).first()
+	if not row or not row.local_path or not os.path.isfile(row.local_path):
+		raise ApiError("BACKUP_FILE_NOT_FOUND", "فایل بکاپ روی سرور موجود نیست", http_status=404)
+	return FileResponse(row.local_path, filename=row.filename, media_type="application/gzip")
+
+
+@router.delete("/database-backups/{backup_id}", summary="حذف بکاپ دیتابیس")
+def delete_database_backup(
+	backup_id: str,
+	request: Request,
+	db: Session = Depends(get_db),
+	ctx: AuthContext = Depends(get_current_user),
+):
+	if not ctx.is_superadmin():
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
+	from adapters.db.models.platform_database_backup import PlatformDatabaseBackup
+	from app.services.database_backup_jobs import delete_backup_files
+
+	row = db.query(PlatformDatabaseBackup).filter(PlatformDatabaseBackup.id == backup_id).first()
+	if not row:
+		raise ApiError("BACKUP_NOT_FOUND", "بکاپ یافت نشد", http_status=404)
+	if row.status in {"queued", "running"}:
+		raise ApiError("BACKUP_IN_PROGRESS", "بکاپ در حال اجراست", http_status=409)
+	delete_backup_files(db, row)
+	db.delete(row)
+	db.commit()
+	return success_response({"deleted": True}, request)
+
+
+@router.get("/database-backup/schedule", summary="زمان‌بندی بکاپ دیتابیس")
+def get_database_backup_schedule(
+	request: Request,
+	db: Session = Depends(get_db),
+	ctx: AuthContext = Depends(get_current_user),
+):
+	if not ctx.is_superadmin():
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
+	from app.services.database_backup_jobs import load_schedule, next_run_at
+
+	schedule = load_schedule(db)
+	schedule["next_run_at"] = next_run_at(schedule)
+	return success_response(schedule, request)
+
+
+@router.put("/database-backup/schedule", summary="ذخیره زمان‌بندی بکاپ دیتابیس")
+def update_database_backup_schedule(
+	request: Request,
+	payload: dict = Body(...),
+	db: Session = Depends(get_db),
+	ctx: AuthContext = Depends(get_current_user),
+):
+	if not ctx.is_superadmin():
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
+	from app.services.database_backup_jobs import next_run_at, save_schedule
+
+	try:
+		schedule = save_schedule(db, payload)
+	except DatabaseBackupError as e:
+		raise ApiError("BACKUP_SCHEDULE_INVALID", str(e), http_status=400)
+	schedule["next_run_at"] = next_run_at(schedule)
+	return success_response(schedule, request)
 
 
 @router.post(

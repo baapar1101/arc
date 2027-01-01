@@ -415,6 +415,9 @@ if [[ -f "${ensure_secrets}" ]]; then
   fi
 fi
 chown -R www-data:www-data "${api_dir}"
+mkdir -p /opt/hesabix/db-backups
+chown www-data:www-data /opt/hesabix/db-backups
+chmod 750 /opt/hesabix/db-backups
 ensure_api_resilience
 systemctl daemon-reload
 # Softphone Media Edge holds media_hub in-memory (workers=1); restart with API when installed.

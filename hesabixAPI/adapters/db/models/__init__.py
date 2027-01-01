@@ -40,6 +40,7 @@ from .support import *  # noqa: F401, F403
 
 # Import file storage models
 from .file_storage import *
+from .platform_database_backup import PlatformDatabaseBackup  # noqa: F401
 
 # Import email config models
 from .email_config import EmailConfig  # noqa: F401, F403
