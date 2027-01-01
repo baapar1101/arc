@@ -29,6 +29,7 @@ QUEUE_EMAIL = "email"
 QUEUE_REPORTS = "reports"
 QUEUE_EXPORTS = "exports"
 QUEUE_TAX = "tax"  # Queue مخصوص عملیات مالیاتی
+QUEUE_BACKUP = "backup"  # دامپ دیتابیس و کارهای چندساعته
 
 
 def load_redis_settings_from_configuration() -> tuple[bool, str, int, int, Optional[str]]:
@@ -67,7 +68,7 @@ def is_redis_enabled_in_configuration() -> bool:
     return load_redis_settings_from_configuration()[0]
 
 
-def get_redis_connection() -> Optional[Redis]:
+def get_redis_connection(*, for_worker: bool = False) -> Optional[Redis]:
     """دریافت Redis connection برای RQ"""
     client = get_redis_client()
     if client is None:
@@ -80,6 +81,7 @@ def get_redis_connection() -> Optional[Redis]:
 
     try:
         # RQ نیاز به Redis بدون decode_responses دارد
+        # worker با دستور blocking منتظر صف می‌ماند؛ timeout کوتاه اتصال API برای آن مناسب نیست
         redis_conn = Redis(
             host=redis_host,
             port=redis_port,
@@ -87,8 +89,7 @@ def get_redis_connection() -> Optional[Redis]:
             password=redis_password,
             decode_responses=False,  # RQ نیاز به bytes دارد
             socket_connect_timeout=2,
-            socket_timeout=2,
-            retry_on_timeout=True,
+            socket_timeout=None if for_worker else 2,
             health_check_interval=30,
         )
         redis_conn.ping()
@@ -149,12 +150,16 @@ class QueueService:
             if queue is None:
                 return None
             
+            # RQ 2+ مهلت اجرا را با job_timeout می‌گیرد. timeout به‌عنوان آرگومان تابع می‌رود.
+            function_kwargs = dict(kwargs)
+            function_kwargs.pop("timeout", None)
             enqueue_options = {
-                "job_id": job_id,
-                "timeout": timeout,
+                "job_timeout": timeout,
                 "result_ttl": result_ttl,
-                **kwargs,
+                **function_kwargs,
             }
+            if job_id:
+                enqueue_options["job_id"] = job_id
             if job_meta is not None:
                 enqueue_options["meta"] = dict(job_meta)
             job = queue.enqueue(func, *args, **enqueue_options)
@@ -280,7 +285,7 @@ class QueueService:
         try:
             # بررسی در تمام queue ها
             for queue_name in [QUEUE_DEFAULT, QUEUE_REPORTS, QUEUE_HIGH_PRIORITY, 
-                              QUEUE_LOW_PRIORITY, QUEUE_EMAIL, QUEUE_EXPORTS, QUEUE_TAX]:
+                              QUEUE_LOW_PRIORITY, QUEUE_EMAIL, QUEUE_EXPORTS, QUEUE_TAX, QUEUE_BACKUP]:
                 try:
                     queue = Queue(queue_name, connection=self.redis_conn)
                     failed_registry = FailedJobRegistry(queue=queue)

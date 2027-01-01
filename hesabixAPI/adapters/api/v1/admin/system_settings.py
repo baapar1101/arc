@@ -1068,8 +1068,9 @@ def list_database_backups(
 	if not ctx.is_superadmin():
 		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	from adapters.db.models.platform_database_backup import PlatformDatabaseBackup
-	from app.services.database_backup_jobs import backup_to_dict
+	from app.services.database_backup_jobs import backup_to_dict, reconcile_stale_backups
 
+	reconcile_stale_backups(db)
 	rows = (
 		db.query(PlatformDatabaseBackup)
 		.order_by(PlatformDatabaseBackup.created_at.desc())

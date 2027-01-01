@@ -421,7 +421,14 @@ chmod 750 /opt/hesabix/db-backups
 ensure_api_resilience
 systemctl daemon-reload
 # Softphone Media Edge holds media_hub in-memory (workers=1); restart with API when installed.
-_hesabix_restart_units=(hesabix-api hesabix-rq-worker hesabix-notification-moderation)
+if [[ -f "${api_dir}/deployment/systemd/hesabix-rq-backup-worker.service" ]]; then
+  sed "s|/opt/hesabix/app/hesabixAPI|${api_dir}|g" \
+    "${api_dir}/deployment/systemd/hesabix-rq-backup-worker.service" \
+    > /etc/systemd/system/hesabix-rq-backup-worker.service
+  systemctl daemon-reload
+  systemctl enable hesabix-rq-backup-worker >/dev/null 2>&1 || true
+fi
+_hesabix_restart_units=(hesabix-api hesabix-rq-worker hesabix-rq-backup-worker hesabix-notification-moderation)
 if [[ -f "${api_dir}/deployment/systemd/hesabix-support-mail.service" ]]; then
   sed "s|/var/www/arc/hesabixAPI|${api_dir}|g" \
     "${api_dir}/deployment/systemd/hesabix-support-mail.service" \

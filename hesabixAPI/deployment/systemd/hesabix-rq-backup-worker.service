@@ -1,0 +1,34 @@
+[Unit]
+Description=Hesabix RQ Backup Worker
+Documentation=https://hesabix.com/docs/rq-worker
+After=network.target redis.service postgresql.service
+Wants=redis.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/hesabix/app/hesabixAPI
+
+Environment="PYTHONUNBUFFERED=1"
+Environment="TZ=UTC"
+Environment="PYTHONPATH=/opt/hesabix/app/hesabixAPI"
+Environment="PATH=/opt/hesabix/app/hesabixAPI/.venv/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="HESABIX_RQ_WORKER=backup"
+
+ExecStart=/opt/hesabix/app/hesabixAPI/.venv/bin/python /opt/hesabix/app/hesabixAPI/rq_worker.py
+
+Restart=on-failure
+RestartSec=10
+StartLimitInterval=5min
+StartLimitBurst=3
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=hesabix-rq-backup-worker
+
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

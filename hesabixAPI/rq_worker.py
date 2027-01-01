@@ -19,6 +19,8 @@ from app.core.queue import (
     QUEUE_EMAIL,
     QUEUE_REPORTS,
     QUEUE_EXPORTS,
+    QUEUE_TAX,
+    QUEUE_BACKUP,
 )
 
 if __name__ == "__main__":
@@ -34,7 +36,7 @@ if __name__ == "__main__":
         )
         sys.exit(0)
 
-    redis_conn = get_redis_connection()
+    redis_conn = get_redis_connection(for_worker=True)
 
     if redis_conn is None:
         print(
@@ -42,20 +44,22 @@ if __name__ == "__main__":
             "Check host/port/firewall and Redis service, then retry."
         )
         sys.exit(1)
-    
-    # تعریف queues به ترتیب اولویت
-    queues = [
-        QUEUE_HIGH_PRIORITY,
-        QUEUE_DEFAULT,
-        QUEUE_EMAIL,
-        QUEUE_REPORTS,
-        QUEUE_EXPORTS,
-        QUEUE_LOW_PRIORITY,
-    ]
-    
-    print(f"Starting RQ worker for queues: {', '.join(queues)}")
-    
-    # در RQ 2.x، Connection دیگر لازم نیست
+
+    worker_role = (os.environ.get("HESABIX_RQ_WORKER") or "default").strip().lower()
+    if worker_role == "backup":
+        queues = [QUEUE_BACKUP]
+    else:
+        queues = [
+            QUEUE_HIGH_PRIORITY,
+            QUEUE_DEFAULT,
+            QUEUE_EMAIL,
+            QUEUE_REPORTS,
+            QUEUE_EXPORTS,
+            QUEUE_TAX,
+            QUEUE_LOW_PRIORITY,
+        ]
+
+    print(f"Starting RQ worker ({worker_role}) for queues: {', '.join(queues)}")
+
     worker = Worker(queues, connection=redis_conn)
     worker.work()
-

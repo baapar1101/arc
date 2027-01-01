@@ -224,7 +224,30 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
     _service.getJobStatus(jobId).then((status) async {
       if (!mounted) return;
       setState(() => _backupJobStatus = status);
-      final state = status['state'] as String?;
+      var state = status['state'] as String?;
+      if (state != 'succeeded' && state != 'failed') {
+        await _refreshHistory();
+        if (!mounted) return;
+        Map<String, dynamic>? current;
+        for (final item in _history) {
+          if (item['job_id'] == jobId) {
+            current = item;
+            break;
+          }
+        }
+        final rowStatus = current?['status'] as String?;
+        if (rowStatus == 'succeeded' || rowStatus == 'failed') {
+          state = rowStatus;
+          if (rowStatus == 'failed') {
+            status = {
+              ...status,
+              'state': 'failed',
+              'error': current?['error_message'] ?? status['error'],
+            };
+            setState(() => _backupJobStatus = status);
+          }
+        }
+      }
       if (state == 'succeeded' || state == 'failed') {
         _backupJobTimer?.cancel();
         _backupJobTimer = null;

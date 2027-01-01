@@ -138,6 +138,65 @@ def resolve_destination(db: Session, storage_config_id: str | None) -> tuple[str
 	return storage_type, config.id, data
 
 
+def mark_backup_failed(db: Session, row: PlatformDatabaseBackup, message: str) -> None:
+	if row.status in {"succeeded", "failed"}:
+		return
+	row.status = "failed"
+	row.error_message = (message or "بکاپ ناموفق بود")[:1000]
+	row.finished_at = datetime.utcnow()
+	db.commit()
+	if row.job_id:
+		try:
+			JobManager.instance().fail(row.job_id, row.error_message)
+		except Exception:
+			logger.warning("could not mark backup job failed job_id=%s", row.job_id)
+
+
+def mark_backup_rq_failure(job, connection, *exc_info) -> None:
+	backup_id = None
+	if getattr(job, "args", None):
+		backup_id = job.args[0]
+	if not backup_id:
+		return
+	message = "بکاپ در worker ناموفق شد"
+	if len(exc_info) >= 2 and exc_info[1] is not None:
+		message = str(exc_info[1])
+	with get_db_session() as db:
+		row = db.query(PlatformDatabaseBackup).filter(PlatformDatabaseBackup.id == str(backup_id)).first()
+		if row is not None:
+			mark_backup_failed(db, row, message)
+
+
+def reconcile_stale_backups(db: Session) -> None:
+	"""بکاپی که worker قبل از اجرا رد کرده یا بیش از حد مانده را failed می‌کند."""
+	rows = (
+		db.query(PlatformDatabaseBackup)
+		.filter(PlatformDatabaseBackup.status.in_(["queued", "running"]))
+		.all()
+	)
+	if not rows:
+		return
+	from app.core.queue import get_queue_service
+
+	queue = get_queue_service()
+	now = datetime.utcnow()
+	for row in rows:
+		age_seconds = (now - (row.started_at or row.created_at or now)).total_seconds()
+		rq_state = None
+		if queue and queue.enabled and row.job_id:
+			status = queue.get_job_status(row.job_id)
+			if status:
+				rq_state = status.get("state")
+		if rq_state == "failed":
+			mark_backup_failed(db, row, (status or {}).get("error") or "کار صف ناموفق شد")
+			continue
+		if row.status == "queued" and age_seconds > 300 and rq_state not in {"queued", "started", "deferred", "scheduled"}:
+			mark_backup_failed(db, row, "بکاپ در صف اجرا نشد")
+			continue
+		if row.status == "running" and age_seconds > 10800:
+			mark_backup_failed(db, row, "زمان اجرای بکاپ به پایان رسید")
+
+
 def enqueue_backup(
 	db: Session,
 	*,
@@ -145,6 +204,7 @@ def enqueue_backup(
 	trigger: str,
 	created_by: int | None,
 ) -> PlatformDatabaseBackup:
+	reconcile_stale_backups(db)
 	running = (
 		db.query(PlatformDatabaseBackup)
 		.filter(PlatformDatabaseBackup.status.in_(["queued", "running"]))
@@ -170,7 +230,7 @@ def enqueue_backup(
 	db.commit()
 	db.refresh(row)
 
-	from app.core.queue import QUEUE_DEFAULT, get_queue_service
+	from app.core.queue import QUEUE_BACKUP, get_queue_service
 
 	queue = get_queue_service()
 	queued = None
@@ -178,10 +238,15 @@ def enqueue_backup(
 		queued = queue.enqueue(
 			run_platform_database_backup,
 			row.id,
-			queue_name=QUEUE_DEFAULT,
+			queue_name=QUEUE_BACKUP,
 			timeout=10800,
 			result_ttl=86400,
+			job_id=job_id,
+			on_failure=mark_backup_rq_failure,
 		)
+		if queued is None:
+			mark_backup_failed(db, row, "ثبت بکاپ در صف انجام نشد")
+			raise DatabaseBackupError("ثبت بکاپ در صف انجام نشد")
 	if queued is None:
 		import threading
 
@@ -284,6 +349,7 @@ def maybe_enqueue_scheduled_backup() -> None:
 		slot = schedule_slot(schedule)
 		if not slot:
 			return
+		reconcile_stale_backups(db)
 		running = (
 			db.query(PlatformDatabaseBackup)
 			.filter(PlatformDatabaseBackup.status.in_(["queued", "running"]))

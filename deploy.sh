@@ -2637,6 +2637,42 @@ UNIT
     log_warning "Otherwise check: journalctl -u hesabix-rq-worker -n 50"
   fi
 
+  cat > /etc/systemd/system/hesabix-rq-backup-worker.service <<UNIT
+[Unit]
+Description=Hesabix RQ Backup Worker
+After=network.target postgresql.service redis-server.service redis.service
+Wants=redis-server.service redis.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=${api_dir}
+Environment=PATH=${api_dir}/.venv/bin
+Environment=PYTHONUNBUFFERED=1
+Environment=TZ=UTC
+Environment=HESABIX_RQ_WORKER=backup
+ExecStart=${api_dir}/.venv/bin/python ${api_dir}/rq_worker.py
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+  systemctl daemon-reload
+  systemctl enable hesabix-rq-backup-worker
+  systemctl start hesabix-rq-backup-worker
+  sleep 2
+  if systemctl is-active --quiet hesabix-rq-backup-worker 2>/dev/null; then
+    log_success "RQ backup worker is running (hesabix-rq-backup-worker)."
+  else
+    log_warning "RQ backup worker is not active. If Redis is disabled in system settings, this is expected."
+    log_warning "Otherwise check: journalctl -u hesabix-rq-backup-worker -n 50"
+  fi
+
   # Notification Moderation Worker service
   # redis-server.service = Debian/Ubuntu; redis.service = other distros
   cat > /etc/systemd/system/hesabix-notification-moderation.service <<UNIT
@@ -4331,6 +4367,7 @@ main() {
   echo "  systemctl restart hesabix-api                      # Restart API"
   echo "  journalctl -u hesabix-api -f                       # View API logs"
   echo "  systemctl status hesabix-rq-worker                 # RQ Worker status"
+  echo "  systemctl status hesabix-rq-backup-worker          # RQ backup worker status"
   echo "  systemctl status hesabix-notification-moderation   # Notification Moderation Worker status"
   echo "  systemctl status hesabix-support-mail              # Support mailbox IMAP worker"
   echo "  systemctl status nginx                             # Nginx status"

@@ -213,7 +213,7 @@ async def get_queue_stats(request: Request, ctx: AuthContext = Depends(get_curre
     
     from app.core.queue import (
         QUEUE_DEFAULT, QUEUE_HIGH_PRIORITY, QUEUE_LOW_PRIORITY,
-        QUEUE_EMAIL, QUEUE_REPORTS, QUEUE_EXPORTS, QUEUE_TAX
+        QUEUE_EMAIL, QUEUE_REPORTS, QUEUE_EXPORTS, QUEUE_TAX, QUEUE_BACKUP
     )
     
     queues = {
@@ -224,6 +224,7 @@ async def get_queue_stats(request: Request, ctx: AuthContext = Depends(get_curre
         "reports": queue_service.get_queue_length(QUEUE_REPORTS),
         "exports": queue_service.get_queue_length(QUEUE_EXPORTS),
         "tax": queue_service.get_queue_length(QUEUE_TAX),
+        "backup": queue_service.get_queue_length(QUEUE_BACKUP),
     }
     
     return success_response({
