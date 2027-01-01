@@ -25,8 +25,8 @@ from adapters.db.models.business import Business
 from adapters.db.models.business_permission import BusinessPermission
 from adapters.db.models.user import User
 from adapters.db.session import get_db
-from app.core.auth_dependency import AuthContext, get_current_user
-from app.core.i18n import negotiate_locale
+from app.core.auth_dependency import AuthContext, _detect_language, get_current_user
+from app.core.i18n import SUPPORTED_LOCALES, canonical_locale, negotiate_locale
 from app.core.business_membership import membership_is_active
 from app.core.responses import ApiError
 from app.core.security import generate_api_key, hash_api_key
@@ -92,6 +92,31 @@ def mcp_resource_channel(resource: str, request: Request) -> str | None:
 
 def _is_support_operator(ctx: AuthContext) -> bool:
     return bool(ctx.is_superadmin() or ctx.can_access_support_operator())
+
+
+def _locale_from_ui_locales(raw: str | None) -> str | None:
+    if not raw:
+        return None
+    for part in str(raw).replace(",", " ").split():
+        canonical = canonical_locale(part)
+        if canonical in SUPPORTED_LOCALES:
+            return canonical
+    return None
+
+
+def _oauth_locale(request: Request, db: Session | None = None) -> str:
+    """Use the OAuth UI language hint, then the same detection as the rest of Hesabix."""
+    hinted = _locale_from_ui_locales(request.query_params.get("ui_locales"))
+    if hinted:
+        return hinted
+    if request.headers.get("accept-language"):
+        state_locale = getattr(getattr(request, "state", None), "locale", None)
+        if isinstance(state_locale, str) and state_locale.strip():
+            canonical = canonical_locale(state_locale)
+            if canonical in SUPPORTED_LOCALES:
+                return canonical
+        return negotiate_locale(request.headers.get("accept-language"))
+    return _detect_language(request, db)
 
 
 def _oauth_channel_for_user(resource: str, request: Request, ctx: AuthContext) -> str | None:
@@ -260,8 +285,9 @@ def _has_explicit_business_access(db: Session, user_id: int, business_id: int) -
     return permissions.get("join") is True and membership_is_active(permission)
 
 
-def _consent_tool_catalog(db: Session, ctx: AuthContext, business_id: int) -> list[dict]:
+def _consent_tool_catalog(db: Session, ctx: AuthContext, business_id: int, locale: str | None = None) -> list[dict]:
     """Return only tools the signed-in member can already use in this business."""
+    from app.services.ai.ai_mcp_compact import attach_category_labels
     from app.services.ai.ai_mcp_service import _get_tools, _mcp_readonly, _openai_tool_to_mcp
 
     registry, definitions = _get_tools(db, ctx, business_id)
@@ -276,7 +302,8 @@ def _consent_tool_catalog(db: Session, ctx: AuthContext, business_id: int) -> li
             "category": getattr(func, "category", None) or "other",
             "read_only": readonly,
         })
-    return sorted(catalog, key=lambda item: (item["category"], item["name"]))
+    catalog = attach_category_labels(catalog, locale=locale or getattr(ctx, "language", None))
+    return sorted(catalog, key=lambda item: (item.get("category_label") or item["category"], item["name"]))
 
 
 def _append_query(uri: str, values: dict[str, str]) -> str:
@@ -401,12 +428,12 @@ async def authorize(
         raw_request_id,
         client.client_name,
         "offline_access" in requested_scopes,
-        locale=negotiate_locale(request.headers.get("accept-language")),
+        locale=_oauth_locale(request, db),
         channel=channel,
     )
     return HTMLResponse(html_body, headers={
         "Cache-Control": "no-store", "Pragma": "no-cache",
-        "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src data:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+        "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
         "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff",
     })
 
@@ -433,6 +460,24 @@ def oauth_font(font_name: str) -> FileResponse:
     )
 
 
+@oauth_router.get("/assets/logo", include_in_schema=False)
+def oauth_logo() -> FileResponse:
+    """Public product logo for the unauthenticated OAuth consent page."""
+    from app.core.branding import logo_content_type, logo_etag, resolve_product_logo_path
+
+    logo_path = resolve_product_logo_path()
+    if logo_path is None or not logo_path.is_file():
+        raise HTTPException(404, "Logo not found")
+    return FileResponse(
+        logo_path,
+        media_type=logo_content_type(logo_path),
+        headers={
+            "ETag": logo_etag(logo_path),
+            "Cache-Control": "public, max-age=3600",
+        },
+    )
+
+
 def _authorization_html(
     request_id: str,
     client_name: str,
@@ -440,6 +485,7 @@ def _authorization_html(
     locale: str | None = None,
     channel: str = "business",
 ) -> str:
+    from app.core.branding import branding_product_name, resolve_product_logo_path
     from app.core.i18n import ARABIC_SCRIPT_LOCALES, get_translator
     from app.services.mcp_oauth_ui_i18n import oauth_ui_strings
 
@@ -462,6 +508,16 @@ def _authorization_html(
     channel_json = json.dumps("support" if channel == "support" else "business")
     heading = e["MCP_OAUTH_H1_SUPPORT"] if channel == "support" else e["MCP_OAUTH_H1"]
     eyebrow = e["MCP_OAUTH_EYEBROW_SUPPORT"] if channel == "support" else e["MCP_OAUTH_EYEBROW"]
+    brand_name = html.escape(branding_product_name(loc))
+    logo_url = html.escape(f"{get_settings().api_v1_prefix}/ai/mcp/oauth/assets/logo")
+    if resolve_product_logo_path() is not None:
+        favicon_tag = f'<link rel="icon" href="{logo_url}">'
+        brand_mark = (
+            f'<div class="brand-mark"><img src="{logo_url}" alt="{brand_name}" width="48" height="48"></div>'
+        )
+    else:
+        favicon_tag = ""
+        brand_mark = ""
     consent_hint = e["MCP_OAUTH_SUPPORT_CONSENT_HINT"] if channel == "support" else e["MCP_OAUTH_CONSENT_HINT"]
     intro = e["MCP_OAUTH_SUPPORT_INTRO"] if channel == "support" else e["MCP_OAUTH_INTRO"]
     offline_option = (
@@ -477,6 +533,7 @@ def _authorization_html(
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
   <title>{e['MCP_OAUTH_TITLE']}</title>
+  {favicon_tag}
   <style>
     @font-face {{ font-family: YekanBakh; src: url("{get_settings().api_v1_prefix}/ai/mcp/oauth/assets/fonts/YekanBakhFaNum-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }}
     @font-face {{ font-family: YekanBakh; src: url("{get_settings().api_v1_prefix}/ai/mcp/oauth/assets/fonts/YekanBakhFaNum-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }}
@@ -491,8 +548,8 @@ def _authorization_html(
     .card {{ overflow:hidden; background:var(--surface); border:1px solid rgba(18,63,94,.08); border-radius:26px; box-shadow:0 28px 80px rgba(21,52,76,.14),0 3px 12px rgba(21,52,76,.04); }}
     .card-head {{ padding:clamp(22px,6vw,34px) clamp(22px,6vw,42px) 20px; }}
     .brand-row {{ display:flex; align-items:center; gap:12px; }}
-    .brand-mark {{ width:48px; height:48px; flex:0 0 48px; display:grid; place-items:center; color:#fff; background:linear-gradient(145deg,#2181ae,#0a426f); border-radius:16px; box-shadow:0 8px 18px rgba(15,76,129,.22); }}
-    .brand-mark svg {{ width:26px; height:26px; }}
+    .brand-mark {{ width:48px; height:48px; flex:0 0 48px; display:grid; place-items:center; overflow:hidden; border-radius:14px; }}
+    .brand-mark img {{ width:100%; height:100%; object-fit:contain; display:block; }}
     .brand-copy {{ min-width:0; }}
     .eyebrow {{ margin:0; color:#526d80; font-size:12px; font-weight:600; }}
     h1 {{ margin:2px 0 0; font-size:clamp(21px,5vw,26px); line-height:1.4; font-weight:700; letter-spacing:-.02em; }}
@@ -546,7 +603,17 @@ def _authorization_html(
     .otp-summary svg {{ width:17px; height:17px; color:#39705f; flex:0 0 auto; }}
     .text-button {{ display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:40px; padding:6px 8px; color:var(--brand); background:transparent; border:0; border-radius:8px; cursor:pointer; font-size:12px; font-weight:600; }}
     .text-button:hover {{ background:#f0f6fa; }}
-    .tool-bulk {{ display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 8px; }}
+    .tool-bulk {{ display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 8px; align-items:center; }}
+    .tool-search {{ margin:0 0 10px; }}
+    .tool-summary {{ color:var(--muted); font-size:12px; margin:0 0 10px; }}
+    .tool-groups {{ display:grid; gap:8px; margin:8px 0 16px; max-height:min(58vh,520px); overflow:auto; padding:2px; }}
+    .tool-group {{ background:#f7fafc; border:1px solid #e2ebf0; border-radius:13px; }}
+    .tool-group-head {{ display:flex; align-items:center; gap:10px; padding:11px 12px; }}
+    .tool-group-head input {{ width:18px; height:18px; accent-color:var(--brand); flex:0 0 auto; }}
+    .tool-group-toggle {{ flex:1; display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:28px; padding:0; color:#29465a; background:transparent; border:0; cursor:pointer; font:inherit; font-weight:700; text-align:start; }}
+    .tool-group-toggle small {{ color:var(--muted); font-weight:600; }}
+    .tool-group-body {{ display:grid; gap:8px; padding:0 10px 10px; }}
+    .tool-empty {{ padding:16px 8px; color:var(--muted); font-size:12px; text-align:center; }}
     .permission-list {{ display:grid; gap:9px; margin:17px 0 19px; }}
     .permission {{ display:flex; align-items:flex-start; gap:11px; padding:14px; background:#f4f8fa; border:1px solid #e2ebf0; border-radius:13px; cursor:pointer; transition:border-color .16s,background .16s; }}
     .permission:has(input:checked) {{ background:#f0f7fb; border-color:#c9dce8; }}
@@ -569,7 +636,7 @@ def _authorization_html(
   <main class="shell">
     <article class="card" aria-labelledby="page-title">
       <header class="card-head">
-        <div class="brand-row"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.8 20 6v5.4c0 5.2-3.5 8.4-8 10.1-4.5-1.7-8-4.9-8-10.1V6l8-3.2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.7 12.1 2.2 2.2 4.6-4.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-copy"><p class="eyebrow">{eyebrow}</p><h1 id="page-title">{heading}</h1></div></div>
+        <div class="brand-row">{brand_mark}<div class="brand-copy"><p class="eyebrow">{eyebrow}</p><h1 id="page-title">{heading}</h1></div></div>
         <p class="intro">{intro}</p>
         <div class="trust-row"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 19 6v5c0 4.6-3 7.5-7 9-4-1.5-7-4.4-7-9V6l7-3Z" stroke="currentColor" stroke-width="1.8"/><path d="m9 11.5 2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>{e['MCP_OAUTH_TRUST']}</span></div>
         <div class="steps" aria-label="{e['MCP_OAUTH_STEPS_ARIA']}"><span class="step active" id="stepLogin"><span class="step-number">{e['MCP_OAUTH_STEP_1_NUM']}</span><span>{e['MCP_OAUTH_STEP_1']}</span></span><span class="step" id="stepConsent"><span class="step-number">{e['MCP_OAUTH_STEP_2_NUM']}</span><span>{e['MCP_OAUTH_STEP_2']}</span></span></div>
@@ -617,7 +684,7 @@ def _authorization_html(
           <p class="section-hint" id="consentHint">{consent_hint}</p>
           <div id="pluginBanner" class="plugin-banner" hidden role="alert"></div>
           <label class="field" id="businessField"><span class="field-label business-label" for="business">{e["MCP_OAUTH_BUSINESS_LABEL"]}</span><select class="control" id="business"><option value="" selected disabled>{e["MCP_OAUTH_BUSINESS_PLACEHOLDER"]}</option></select></label>
-          <div id="toolPermissionSection" hidden><h3 class="section-heading">{e["MCP_OAUTH_TOOLS_HEADING"]}</h3><p class="section-hint">{e["MCP_OAUTH_TOOLS_HINT"]}</p><div class="tool-bulk"><button class="text-button" id="grantAll" type="button">{e["MCP_OAUTH_GRANT_ALL"]}</button><button class="text-button" id="grantNone" type="button">{e["MCP_OAUTH_GRANT_NONE"]}</button></div><div id="toolPermissions" class="permission-list"></div></div>
+          <div id="toolPermissionSection" hidden><h3 class="section-heading">{e["MCP_OAUTH_TOOLS_HEADING"]}</h3><p class="section-hint">{e["MCP_OAUTH_TOOLS_HINT"]}</p><label class="field tool-search"><span class="field-label" for="toolSearch">{e["MCP_OAUTH_SEARCH_TOOLS"]}</span><input class="control" id="toolSearch" type="search" maxlength="80" placeholder="{e['MCP_OAUTH_SEARCH_TOOLS_PH']}"></label><p class="tool-summary" id="toolSummary"></p><div class="tool-bulk"><button class="text-button" id="grantAll" type="button">{e["MCP_OAUTH_GRANT_ALL"]}</button><button class="text-button" id="grantNone" type="button">{e["MCP_OAUTH_GRANT_NONE"]}</button></div><div id="toolPermissions" class="tool-groups"></div></div>
           <div class="permission-list">{offline_option}</div>
           <div class="button-row"><button class="primary" id="approve" type="button">{e["MCP_OAUTH_APPROVE"]}</button><button class="secondary" id="deny" type="button">{e["MCP_OAUTH_DENY"]}</button></div>
           <p class="status" id="consentStatus" role="status" aria-live="polite"></p>
@@ -631,6 +698,8 @@ const api={api_json},rid={request_json},i18n={i18n_json},mcpChannel={channel_jso
 const $=id=>document.getElementById(id);
 function status(id,message,tone=''){{const el=$(id);el.textContent=message;el.dataset.tone=tone}}
 async function request(path,options={{}}){{
+  const headers=Object.assign({{'Accept-Language':document.documentElement.lang||'fa'}}, options.headers||{{}});
+  options=Object.assign({{}}, options, {{headers}});
   let response;try{{response=await fetch(api+path,options)}}catch{{throw Error(i18n.MCP_OAUTH_NET_ERROR)}}
   let payload;try{{payload=await response.json()}}catch{{if(response.status===404)throw Error(i18n.MCP_OAUTH_PATH_404.replace('{{path}}',path));throw Error(i18n.MCP_OAUTH_BAD_RESPONSE.replace('{{status}}',String(response.status)))}}
   const error=payload?.error&&typeof payload.error==='object'?payload.error:payload;
@@ -657,12 +726,69 @@ async function continueToConsent(login){{const consent=await request('/ai/mcp/oa
 $('verify').addEventListener('click',async()=>{{const button=$('verify');setBusy(button,true,i18n.MCP_OAUTH_VERIFYING);status('otpStatus','');try{{const otp=asciiDigits($('otp').value.trim());if(otp.length!==6)throw Error(i18n.ERR_INVALID_OTP_FORMAT);const login=await request('/auth/login/verify-otp?session_id='+encodeURIComponent(loginSession)+'&otp_code='+encodeURIComponent(otp),{{method:'POST'}});await continueToConsent(login)}}catch(error){{status('otpStatus',error.message,'error')}}finally{{setBusy(button,false)}}}});
 async function passwordLogin(){{const button=$('passwordLogin');let attempted=false;setBusy(button,true,i18n.MCP_OAUTH_SIGNING_IN);status('status','');try{{const identifier=$('identifier').value.trim(),password=$('password').value;if(!identifier)throw Error(i18n.MCP_OAUTH_ENTER_IDENTIFIER);if(!password)throw Error(i18n.MCP_OAUTH_ENTER_PASSWORD);if(!$('captchaCode').value.trim())throw Error(i18n.MCP_OAUTH_ENTER_CAPTCHA);if(!captchaId)throw Error(i18n.MCP_OAUTH_CAPTCHA_WAIT);attempted=true;const login=await request('/auth/login',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{identifier,password,captcha_id:captchaId,captcha_code:$('captchaCode').value.trim()}})}});await continueToConsent(login)}}catch(error){{status('status',error.message,'error');if(attempted)await loadCaptcha()}}finally{{setBusy(button,false)}}}}
 $('passwordLogin').addEventListener('click',passwordLogin);
-async function decide(approved){{const button=approved?$('approve'):$('deny');setBusy(button,true,approved?i18n.MCP_OAUTH_CONNECTING:i18n.MCP_OAUTH_RECORDING);status('consentStatus','');try{{const selected=[...document.querySelectorAll('[data-tool-name]:checked')].map(el=>el.dataset.toolName);const hasWrite=selected.some(name=>consentCatalog.some(tool=>tool.name===name&&!tool.read_only));const scopes=['ai:tools:read'];if(hasWrite)scopes.push('ai:tools:write');if($('offline')?.checked)scopes.push('offline_access');const payload={{request_id:rid,approved,scopes,tool_permissions:selected}};if(grantChannel!=='support')payload.business_id=Number($('business').value);const result=await request('/ai/mcp/oauth/authorize/consent',{{method:'POST',headers:{{'Content-Type':'application/json',Authorization:'Bearer '+sessionKey}},body:JSON.stringify(payload)}});location.assign(result.redirect_to)}}catch(error){{status('consentStatus',error.message,'error');setBusy(button,false)}}}}
+async function decide(approved){{const button=approved?$('approve'):$('deny');setBusy(button,true,approved?i18n.MCP_OAUTH_CONNECTING:i18n.MCP_OAUTH_RECORDING);status('consentStatus','');try{{const selected=[...selectedTools];if(approved&&!selected.length)throw Error(i18n.MCP_OAUTH_SELECT_TOOLS);const hasWrite=selected.some(name=>consentCatalog.some(tool=>tool.name===name&&!tool.read_only));const scopes=['ai:tools:read'];if(hasWrite)scopes.push('ai:tools:write');if($('offline')?.checked)scopes.push('offline_access');const payload={{request_id:rid,approved,scopes,tool_permissions:selected}};if(grantChannel!=='support')payload.business_id=Number($('business').value);const result=await request('/ai/mcp/oauth/authorize/consent',{{method:'POST',headers:{{'Content-Type':'application/json',Authorization:'Bearer '+sessionKey}},body:JSON.stringify(payload)}});location.assign(result.redirect_to)}}catch(error){{status('consentStatus',error.message,'error');setBusy(button,false)}}}}
 let consentCatalog=[];
-const categoryLabels={{invoices:i18n.MCP_OAUTH_CAT_INVOICES,products:i18n.MCP_OAUTH_CAT_PRODUCTS,inventory:i18n.MCP_OAUTH_CAT_INVENTORY,people:i18n.MCP_OAUTH_CAT_PEOPLE,financial:i18n.MCP_OAUTH_CAT_FINANCIAL,crm:i18n.MCP_OAUTH_CAT_CRM,reports:i18n.MCP_OAUTH_CAT_REPORTS,workflow:i18n.MCP_OAUTH_CAT_WORKFLOW,export:i18n.MCP_OAUTH_CAT_EXPORT,integration:i18n.MCP_OAUTH_CAT_INTEGRATION,support:i18n.MCP_OAUTH_CAT_SUPPORT,other:i18n.MCP_OAUTH_CAT_OTHER}};
+let selectedTools=new Set();
+let expandedCategories=new Set();
+const writeAllowed=__WRITE_ALLOWED__;
+function toolSelectable(tool){{return tool.read_only||writeAllowed}}
+function toolQuery(){{return (($('toolSearch')&&$('toolSearch').value)||'').trim().toLowerCase()}}
+function toolMatches(tool,query){{if(!query)return true;return [tool.name,tool.description,tool.category,tool.category_label].join(' ').toLowerCase().includes(query)}}
+function groupedTools(){{
+  const query=toolQuery();const groups=new Map();
+  for(const tool of consentCatalog){{
+    if(!toolMatches(tool,query))continue;
+    const category=tool.category||'other';
+    if(!groups.has(category))groups.set(category,{{label:tool.category_label||category,tools:[]}});
+    groups.get(category).tools.push(tool);
+  }}
+  return groups;
+}}
+function updateToolSummary(){{
+  const summary=$('toolSummary');if(!summary)return;
+  summary.textContent=i18n.MCP_OAUTH_SELECTED_COUNT.replace('{{selected}}',String(selectedTools.size)).replace('{{total}}',String(consentCatalog.length));
+}}
+function setCategorySelection(tools,enabled){{
+  for(const tool of tools){{
+    if(!toolSelectable(tool))continue;
+    if(enabled)selectedTools.add(tool.name);else selectedTools.delete(tool.name);
+  }}
+}}
+function renderToolPicker(){{
+  const host=$('toolPermissions');host.replaceChildren();
+  const groups=groupedTools();
+  if(!groups.size){{const empty=document.createElement('div');empty.className='tool-empty';empty.textContent=i18n.MCP_OAUTH_NO_MATCHING_TOOLS;host.append(empty);updateToolSummary();return}}
+  const query=toolQuery();
+  for(const [category,group] of groups){{
+    const wrap=document.createElement('section');wrap.className='tool-group';
+    const head=document.createElement('div');head.className='tool-group-head';
+    const selectable=group.tools.filter(toolSelectable);
+    const selectedCount=selectable.filter(tool=>selectedTools.has(tool.name)).length;
+    const box=document.createElement('input');box.type='checkbox';box.checked=selectable.length>0&&selectedCount===selectable.length;box.indeterminate=selectedCount>0&&selectedCount<selectable.length;box.disabled=!selectable.length;
+    box.addEventListener('change',()=>{{setCategorySelection(group.tools,box.checked);renderToolPicker()}});
+    const toggle=document.createElement('button');toggle.type='button';toggle.className='tool-group-toggle';
+    const open=query||expandedCategories.has(category);
+    toggle.innerHTML='';const title=document.createElement('span');title.textContent=group.label;const meta=document.createElement('small');meta.textContent=selectedCount+' / '+group.tools.length+(open?' ▾':' ▸');toggle.append(title,meta);
+    toggle.addEventListener('click',()=>{{if(expandedCategories.has(category))expandedCategories.delete(category);else expandedCategories.add(category);renderToolPicker()}});
+    head.append(box,toggle);wrap.append(head);
+    if(open){{
+      const body=document.createElement('div');body.className='tool-group-body';
+      for(const tool of group.tools){{
+        const label=document.createElement('label');label.className='permission';
+        const input=document.createElement('input');input.type='checkbox';input.dataset.toolName=tool.name;input.checked=selectedTools.has(tool.name);input.disabled=!toolSelectable(tool);
+        input.addEventListener('change',()=>{{if(input.checked)selectedTools.add(tool.name);else selectedTools.delete(tool.name);renderToolPicker()}});
+        const content=document.createElement('span');const titleEl=document.createElement('strong');titleEl.textContent=tool.name+(tool.read_only?i18n.MCP_OAUTH_READ_SUFFIX:i18n.MCP_OAUTH_WRITE_SUFFIX);const description=document.createElement('small');description.textContent=tool.description||'';content.append(titleEl,description);label.append(input,content);body.append(label);
+      }}
+      wrap.append(body);
+    }}
+    host.append(wrap);
+  }}
+  updateToolSummary();
+}}
 async function loadConsentCatalog(){{
   const host=$('toolPermissions');host.replaceChildren();$('toolPermissionSection').hidden=true;
   const banner=$('pluginBanner');if(banner){{banner.hidden=true;banner.textContent=''}}
+  selectedTools=new Set();expandedCategories=new Set();if($('toolSearch'))$('toolSearch').value='';
   if(grantChannel!=='support'&&!$('business').value)return;
   try{{
     const body=grantChannel==='support'?{{request_id:rid}}:{{request_id:rid,business_id:Number($('business').value)}};
@@ -675,22 +801,15 @@ async function loadConsentCatalog(){{
       consentCatalog=[];return;
     }}
     if(approve)approve.disabled=false;
-    consentCatalog=result.tools||[];const groups=new Map();
-    for(const tool of consentCatalog){{const category=tool.category||'other';if(!groups.has(category))groups.set(category,[]);groups.get(category).push(tool)}}
-    for(const [category,tools] of groups){{
-      const heading=document.createElement('h4');heading.textContent=categoryLabels[category]||category;host.append(heading);
-      for(const tool of tools){{
-        const label=document.createElement('label');label.className='permission';const input=document.createElement('input');input.type='checkbox';input.dataset.toolName=tool.name;
-        const isWrite=!tool.read_only;const writeAllowed=__WRITE_ALLOWED__;input.checked=false;input.disabled=isWrite&&!writeAllowed;
-        const content=document.createElement('span');const title=document.createElement('strong');title.textContent=tool.name+(isWrite?i18n.MCP_OAUTH_WRITE_SUFFIX:i18n.MCP_OAUTH_READ_SUFFIX);const description=document.createElement('small');description.textContent=tool.description||'';content.append(title,description);label.append(input,content);host.append(label)
-      }}
-    }}
+    consentCatalog=result.tools||[];
+    renderToolPicker();
     $('toolPermissionSection').hidden=false
   }}catch(error){{status('consentStatus',error.message,'error')}}
 }}
 $('business').addEventListener('change',loadConsentCatalog);
-$('grantAll').addEventListener('click',()=>{{document.querySelectorAll('#toolPermissions input[type="checkbox"]:not(:disabled)').forEach(input=>input.checked=true)}});
-$('grantNone').addEventListener('click',()=>{{document.querySelectorAll('#toolPermissions input[type="checkbox"]:not(:disabled)').forEach(input=>input.checked=false)}});
+$('grantAll').addEventListener('click',()=>{{selectedTools=new Set(consentCatalog.filter(toolSelectable).map(tool=>tool.name));renderToolPicker()}});
+$('grantNone').addEventListener('click',()=>{{selectedTools=new Set();renderToolPicker()}});
+if($('toolSearch'))$('toolSearch').addEventListener('input',()=>renderToolPicker());
 $('approve').addEventListener('click',()=>{{if(grantChannel!=='support'&&!$('business').value){{status('consentStatus',i18n.MCP_OAUTH_SELECT_BUSINESS,'error');return}}decide(true)}});$('deny').addEventListener('click',()=>decide(false));
 $('identifier').addEventListener('keydown',event=>{{if(event.key==='Enter'){{event.preventDefault();(loginMode==='password'?$('passwordLogin'):$('send')).click()}}}});$('captchaCode').addEventListener('keydown',event=>{{if(event.key==='Enter'){{event.preventDefault();(loginMode==='password'?$('passwordLogin'):$('send')).click()}}}});$('password').addEventListener('keydown',event=>{{if(event.key==='Enter'){{event.preventDefault();passwordLogin()}}}});$('otp').addEventListener('keydown',event=>{{if(event.key==='Enter'){{event.preventDefault();$('verify').click()}}}});
 </script>
@@ -801,7 +920,12 @@ def consent_catalog(payload: dict, request: Request, db: Session = Depends(get_d
     channel = _oauth_channel_for_user(row.resource, request, ctx)
     if channel == "support":
         _require_support_operator(ctx)
-        catalog = _support_consent_tools(db, ctx)
+        from app.services.ai.ai_mcp_compact import attach_category_labels
+
+        catalog = attach_category_labels(
+            _support_consent_tools(db, ctx),
+            locale=_oauth_locale(request, db),
+        )
         return {
             "tools": catalog,
             "plugin": {
@@ -823,10 +947,11 @@ def consent_catalog(payload: dict, request: Request, db: Session = Depends(get_d
         raise HTTPException(403, "Business access is no longer active")
     from app.core.ai_mcp_plugin_dependency import get_ai_mcp_plugin_access, mcp_oauth_catalog_envelope
 
+    locale = _oauth_locale(request, db)
     plugin_access = get_ai_mcp_plugin_access(
-        db, business_id, locale=negotiate_locale(request.headers.get("accept-language"))
+        db, business_id, locale=locale
     )
-    catalog = _consent_tool_catalog(db, ctx, business_id) if plugin_access["is_active"] else []
+    catalog = _consent_tool_catalog(db, ctx, business_id, locale=locale) if plugin_access["is_active"] else []
     return mcp_oauth_catalog_envelope(plugin_access, catalog)
 
 
@@ -881,11 +1006,11 @@ def consent(payload: dict, request: Request, db: Session = Depends(get_db)) -> d
         from app.core.ai_mcp_plugin_dependency import get_ai_mcp_plugin_access
 
         plugin_access = get_ai_mcp_plugin_access(
-            db, business_id, locale=negotiate_locale(request.headers.get("accept-language"))
+            db, business_id, locale=_oauth_locale(request, db)
         )
         if not plugin_access["is_active"]:
             raise HTTPException(403, plugin_access["message"])
-        tool_catalog = _consent_tool_catalog(db, ctx, business_id)
+        tool_catalog = _consent_tool_catalog(db, ctx, business_id, locale=_oauth_locale(request, db))
         unavailable_message = "A selected tool is unavailable for this business member"
     raw_tool_permissions = payload.get("tool_permissions")
     if (not isinstance(raw_tool_permissions, list)
@@ -894,6 +1019,8 @@ def consent(payload: dict, request: Request, db: Session = Depends(get_db)) -> d
         raise HTTPException(400, "Invalid tool permissions")
     available_tools = {tool["name"]: tool for tool in tool_catalog}
     selected_tools = set(raw_tool_permissions)
+    if payload.get("approved") is True and not selected_tools:
+        raise HTTPException(400, "Select at least one tool")
     if not selected_tools <= set(available_tools):
         raise HTTPException(400, unavailable_message)
     selected_write = any(not available_tools[name]["read_only"] for name in selected_tools)

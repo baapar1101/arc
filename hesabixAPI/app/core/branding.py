@@ -189,6 +189,70 @@ def branding_display_names() -> tuple[str, str]:
 	return state.name_fa, state.name_en
 
 
+_DEFAULT_PRODUCT_LOGOS = ("logo.png", "logo-blue.png", "logo-light.png")
+
+
+def _locale_uses_arabic_script(locale: str | None) -> bool:
+	from app.core.i18n import ARABIC_SCRIPT_LOCALES, canonical_locale
+
+	canonical = canonical_locale(locale) or (locale or "")
+	raw = str(canonical).strip()
+	return raw in ARABIC_SCRIPT_LOCALES or raw.lower().startswith(("fa", "ar", "ps", "ckb"))
+
+
+def branding_product_name(locale: str | None = None) -> str:
+	"""Display name for standalone pages; custom pack wins, otherwise Hesabix."""
+	arabic = _locale_uses_arabic_script(locale)
+	state = resolve_branding_state()
+	if state.enabled:
+		if arabic:
+			return state.name_fa or state.name_en or "حسابیکس"
+		return state.name_en or state.name_fa or "Hesabix"
+	return "حسابیکس" if arabic else "Hesabix"
+
+
+def rebrand_product_text(
+	text: str,
+	locale: str | None = None,
+	*,
+	escape_html: bool = False,
+) -> str:
+	"""Replace Hesabix / حسابیکس when a custom product name is active."""
+	if not text:
+		return text
+	state = resolve_branding_state()
+	if not state.enabled:
+		return text
+	name = branding_product_name(locale)
+	if not name:
+		return text
+	if escape_html:
+		import html as html_lib
+
+		name = html_lib.escape(name, quote=False)
+	return (
+		text.replace("حسابیکس", name)
+		.replace("حساب‌یکس", name)
+		.replace("Hesabix", name)
+	)
+
+
+def resolve_product_logo_path() -> Optional[Path]:
+	"""Custom pack logo when branding is on; otherwise the default Hesabix mark."""
+	state = resolve_branding_state()
+	if state.enabled and state.has_logo and state.logo_path is not None:
+		return state.logo_path
+	repo_root = Path(__file__).resolve().parents[3]
+	for name in _DEFAULT_PRODUCT_LOGOS:
+		for candidate in (
+			repo_root / "hesabixUI" / "hesabix_ui" / "assets" / "images" / name,
+			repo_root / "hesabixUI" / "hesabix_ui" / "web" / "images" / name,
+		):
+			if candidate.is_file():
+				return candidate
+	return None
+
+
 def logo_content_type(path: Path) -> str:
 	return _LOGO_CONTENT_TYPES.get(path.suffix.lower(), "application/octet-stream")
 

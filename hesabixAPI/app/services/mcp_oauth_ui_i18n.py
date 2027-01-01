@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from typing import Dict
 
+from app.core.branding import rebrand_product_text
 from app.core.i18n import Translator, apply_format
 
 
@@ -19,7 +20,7 @@ def oauth_ui_strings(tr: Translator, *, client_html: str = "") -> Dict[str, str]
         ),
         client=client_html or "{client}",
     )
-    return {
+    strings = {
         "MCP_OAUTH_TITLE": g("MCP_OAUTH_TITLE", "Secure connection | Hesabix"),
         "MCP_OAUTH_EYEBROW": g("MCP_OAUTH_EYEBROW", "Hesabix · Connect to AI"),
         "MCP_OAUTH_H1": g("MCP_OAUTH_H1", "Secure account connection"),
@@ -108,8 +109,13 @@ def oauth_ui_strings(tr: Translator, *, client_html: str = "") -> Dict[str, str]
         "MCP_OAUTH_TOOLS_HEADING": g("MCP_OAUTH_TOOLS_HEADING", "Choose tools"),
         "MCP_OAUTH_TOOLS_HINT": g(
             "MCP_OAUTH_TOOLS_HINT",
-            "Only tools allowed for your account are shown. Write tools can also be selected according to your access.",
+            "Tools are grouped by category. Open a group to choose individual tools, or enable a whole category. If many tools are granted, ChatGPT discovers them by category and search.",
         ),
+        "MCP_OAUTH_SEARCH_TOOLS": g("MCP_OAUTH_SEARCH_TOOLS", "Search tools"),
+        "MCP_OAUTH_SEARCH_TOOLS_PH": g("MCP_OAUTH_SEARCH_TOOLS_PH", "Name, description, or category"),
+        "MCP_OAUTH_SELECTED_COUNT": g("MCP_OAUTH_SELECTED_COUNT", "{selected} of {total} tools selected"),
+        "MCP_OAUTH_NO_MATCHING_TOOLS": g("MCP_OAUTH_NO_MATCHING_TOOLS", "No tools match this search."),
+        "MCP_OAUTH_SELECT_TOOLS": g("MCP_OAUTH_SELECT_TOOLS", "Select at least one tool."),
         "MCP_OAUTH_GRANT_ALL": g("MCP_OAUTH_GRANT_ALL", "Enable all allowed access"),
         "MCP_OAUTH_GRANT_NONE": g("MCP_OAUTH_GRANT_NONE", "Disable all access"),
         "MCP_OAUTH_APPROVE": g("MCP_OAUTH_APPROVE", "Approve and connect"),
@@ -251,4 +257,9 @@ def oauth_ui_strings(tr: Translator, *, client_html: str = "") -> Dict[str, str]
         "MCP_OAUTH_CAT_EXPORT": g("MCP_OAUTH_CAT_EXPORT", "Exports"),
         "MCP_OAUTH_CAT_INTEGRATION": g("MCP_OAUTH_CAT_INTEGRATION", "Integrations"),
         "MCP_OAUTH_CAT_OTHER": g("MCP_OAUTH_CAT_OTHER", "Other"),
+    }
+    html_keys = {"MCP_OAUTH_INTRO", "MCP_OAUTH_SUPPORT_INTRO"}
+    return {
+        key: rebrand_product_text(value, tr.locale, escape_html=key in html_keys)
+        for key, value in strings.items()
     }
