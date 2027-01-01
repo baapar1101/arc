@@ -57124,7 +57124,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get adminOpsRefundHint =>
-      'شناسه تراکنش کیف‌پول را وارد کنید و عبارت تأیید را بنویسید.';
+      'یک تراکنش موفق را انتخاب کنید. برای استرداد کامل، مبلغ را خالی بگذارید.';
 
   @override
   String get adminOpsAvailable => 'قابل برداشت';
@@ -57136,11 +57136,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get adminOpsWalletCountLabel => 'کیف‌پول‌ها';
 
   @override
-  String get adminOpsWalletsSearchHint =>
-      'جستجو در نام، شناسه یا وضعیت کسب‌وکار';
+  String get adminOpsWalletsSearchHint => 'جستجو در نام یا شناسه کسب‌وکار';
 
   @override
-  String get adminOpsWalletsEmptyBody => 'کیف‌پولی با این جستجو پیدا نشد.';
+  String get adminOpsWalletsEmptyBody => 'کیف‌پولی با فیلتر فعلی پیدا نشد.';
 
   @override
   String get adminOpsHscriptSearchHint =>
@@ -57298,6 +57297,102 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get adminOpsInvoicesByStatus => 'صورت‌حساب به تفکیک وضعیت';
+
+  @override
+  String get adminOpsWalletsFunded => 'دارای مانده';
+
+  @override
+  String get adminOpsWalletsZero => 'مانده صفر';
+
+  @override
+  String get adminOpsWalletsAllBalances => 'همه مانده‌ها';
+
+  @override
+  String get adminOpsWalletsActive => 'فعال';
+
+  @override
+  String get adminOpsWalletsSuspended => 'معلق';
+
+  @override
+  String get adminOpsWalletsSortBalance => 'بیشترین مانده';
+
+  @override
+  String get adminOpsWalletsSortNewest => 'جدیدترین';
+
+  @override
+  String adminOpsWalletsZeroHidden(String count) {
+    return '$count کیف‌پول با مانده صفر پنهان شده‌اند';
+  }
+
+  @override
+  String get adminOpsWalletsZeroHiddenBody =>
+      'نمای پیش‌فرض کیف‌پول‌های خالی را کنار می‌گذارد. برای دیدنشان فیلتر مانده را تغییر دهید.';
+
+  @override
+  String get adminOpsWalletsShowZero => 'نمایش همه کیف‌پول‌ها';
+
+  @override
+  String get adminOpsWalletsFundedCount => 'کیف‌پول دارای مانده';
+
+  @override
+  String get adminOpsWalletsZeroCount => 'کیف‌پول مانده صفر';
+
+  @override
+  String get adminOpsWalletsZeroHint => 'برای فهرست کیف‌پول‌های خالی بزنید';
+
+  @override
+  String adminOpsWalletsTotalHint(String count) {
+    return 'از مجموع $count کیف‌پول';
+  }
+
+  @override
+  String get adminOpsWalletsEmptyFunded =>
+      'کیف‌پول دارای مانده‌ای با این نما پیدا نشد. تا وقتی فیلتر را عوض نکنید، مانده‌های صفر پنهان می‌مانند.';
+
+  @override
+  String get adminOpsWalletTransactions => 'تراکنش‌ها';
+
+  @override
+  String get adminOpsWalletNoTransactions => 'این کیف‌پول هنوز تراکنشی ندارد.';
+
+  @override
+  String get adminOpsRefundPickTx => 'تراکنش برای استرداد';
+
+  @override
+  String get adminOpsRefundAmount => 'مبلغ استرداد';
+
+  @override
+  String get adminOpsRefundAmountHint => 'برای استرداد کامل خالی بگذارید';
+
+  @override
+  String get adminOpsRefundable => 'قابل استرداد';
+
+  @override
+  String get adminOpsOpenPayouts => 'درخواست‌های تسویه';
+
+  @override
+  String get adminOpsOpenWalletSettings => 'تنظیمات کیف‌پول';
+
+  @override
+  String get adminOpsWalletUpdated => 'به‌روزرسانی';
+
+  @override
+  String get adminOpsInvalidRefundAmount =>
+      'مبلغ استرداد باید بزرگ‌تر از صفر و حداکثر برابر مبلغ تراکنش باشد.';
+
+  @override
+  String get adminOpsSelectTransaction => 'یک تراکنش انتخاب کنید.';
+
+  @override
+  String get adminOpsNoRefundableTx => 'تراکنش موفقی برای استرداد وجود ندارد.';
+
+  @override
+  String adminOpsTxId(String id) {
+    return 'تراکنش $id';
+  }
+
+  @override
+  String get adminOpsWalletsReversed => 'برگشت‌خورده';
 }
 
 /// The translations for Persian, as used in Afghanistan (`fa_AF`).
@@ -114184,7 +114279,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get adminOpsRefundHint =>
-      'شناسه تراکنش کیف‌پول را وارد کنید و عبارت تأیید را بنویسید.';
+      'یک تراکنش موفق را انتخاب کنید. برای استرداد کامل، مبلغ را خالی بگذارید.';
 
   @override
   String get adminOpsAvailable => 'قابل برداشت';
@@ -114196,11 +114291,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get adminOpsWalletCountLabel => 'کیف‌پول‌ها';
 
   @override
-  String get adminOpsWalletsSearchHint =>
-      'جستجو در نام، شناسه یا وضعیت کسب‌وکار';
+  String get adminOpsWalletsSearchHint => 'جستجو در نام یا شناسه کسب‌وکار';
 
   @override
-  String get adminOpsWalletsEmptyBody => 'کیف‌پولی با این جستجو پیدا نشد.';
+  String get adminOpsWalletsEmptyBody => 'کیف‌پولی با فیلتر فعلی پیدا نشد.';
 
   @override
   String get adminOpsHscriptSearchHint =>
@@ -114358,4 +114452,100 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get adminOpsInvoicesByStatus => 'صورت‌حساب به تفکیک وضعیت';
+
+  @override
+  String get adminOpsWalletsFunded => 'دارای مانده';
+
+  @override
+  String get adminOpsWalletsZero => 'مانده صفر';
+
+  @override
+  String get adminOpsWalletsAllBalances => 'همه مانده‌ها';
+
+  @override
+  String get adminOpsWalletsActive => 'فعال';
+
+  @override
+  String get adminOpsWalletsSuspended => 'معلق';
+
+  @override
+  String get adminOpsWalletsSortBalance => 'بیشترین مانده';
+
+  @override
+  String get adminOpsWalletsSortNewest => 'جدیدترین';
+
+  @override
+  String adminOpsWalletsZeroHidden(String count) {
+    return '$count کیف‌پول با مانده صفر پنهان شده‌اند';
+  }
+
+  @override
+  String get adminOpsWalletsZeroHiddenBody =>
+      'نمای پیش‌فرض کیف‌پول‌های خالی را کنار می‌گذارد. برای دیدنشان فیلتر مانده را تغییر دهید.';
+
+  @override
+  String get adminOpsWalletsShowZero => 'نمایش همه کیف‌پول‌ها';
+
+  @override
+  String get adminOpsWalletsFundedCount => 'کیف‌پول دارای مانده';
+
+  @override
+  String get adminOpsWalletsZeroCount => 'کیف‌پول مانده صفر';
+
+  @override
+  String get adminOpsWalletsZeroHint => 'برای فهرست کیف‌پول‌های خالی بزنید';
+
+  @override
+  String adminOpsWalletsTotalHint(String count) {
+    return 'از مجموع $count کیف‌پول';
+  }
+
+  @override
+  String get adminOpsWalletsEmptyFunded =>
+      'کیف‌پول دارای مانده‌ای با این نما پیدا نشد. تا وقتی فیلتر را عوض نکنید، مانده‌های صفر پنهان می‌مانند.';
+
+  @override
+  String get adminOpsWalletTransactions => 'تراکنش‌ها';
+
+  @override
+  String get adminOpsWalletNoTransactions => 'این کیف‌پول هنوز تراکنشی ندارد.';
+
+  @override
+  String get adminOpsRefundPickTx => 'تراکنش برای استرداد';
+
+  @override
+  String get adminOpsRefundAmount => 'مبلغ استرداد';
+
+  @override
+  String get adminOpsRefundAmountHint => 'برای استرداد کامل خالی بگذارید';
+
+  @override
+  String get adminOpsRefundable => 'قابل استرداد';
+
+  @override
+  String get adminOpsOpenPayouts => 'درخواست‌های تسویه';
+
+  @override
+  String get adminOpsOpenWalletSettings => 'تنظیمات کیف‌پول';
+
+  @override
+  String get adminOpsWalletUpdated => 'به‌روزرسانی';
+
+  @override
+  String get adminOpsInvalidRefundAmount =>
+      'مبلغ استرداد باید بزرگ‌تر از صفر و حداکثر برابر مبلغ تراکنش باشد.';
+
+  @override
+  String get adminOpsSelectTransaction => 'یک تراکنش انتخاب کنید.';
+
+  @override
+  String get adminOpsNoRefundableTx => 'تراکنش موفقی برای استرداد وجود ندارد.';
+
+  @override
+  String adminOpsTxId(String id) {
+    return 'تراکنش $id';
+  }
+
+  @override
+  String get adminOpsWalletsReversed => 'برگشت‌خورده';
 }

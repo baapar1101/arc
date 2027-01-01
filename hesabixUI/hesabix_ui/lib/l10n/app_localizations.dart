@@ -101583,7 +101583,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminOpsRefundHint.
   ///
   /// In en, this message translates to:
-  /// **'Enter the wallet transaction id and type the confirmation phrase.'**
+  /// **'Select a succeeded transaction. Leave the amount empty to refund it in full.'**
   String get adminOpsRefundHint;
 
   /// No description provided for @adminOpsAvailable.
@@ -101607,13 +101607,13 @@ abstract class AppLocalizations {
   /// No description provided for @adminOpsWalletsSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search business name, id, or status'**
+  /// **'Search business name or id'**
   String get adminOpsWalletsSearchHint;
 
   /// No description provided for @adminOpsWalletsEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'No wallets match this search.'**
+  /// **'No wallets match the current filters.'**
   String get adminOpsWalletsEmptyBody;
 
   /// No description provided for @adminOpsHscriptSearchHint.
@@ -101915,6 +101915,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Invoices by status'**
   String get adminOpsInvoicesByStatus;
+
+  /// No description provided for @adminOpsWalletsFunded.
+  ///
+  /// In en, this message translates to:
+  /// **'With balance'**
+  String get adminOpsWalletsFunded;
+
+  /// No description provided for @adminOpsWalletsZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Zero balance'**
+  String get adminOpsWalletsZero;
+
+  /// No description provided for @adminOpsWalletsAllBalances.
+  ///
+  /// In en, this message translates to:
+  /// **'All balances'**
+  String get adminOpsWalletsAllBalances;
+
+  /// No description provided for @adminOpsWalletsActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get adminOpsWalletsActive;
+
+  /// No description provided for @adminOpsWalletsSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended'**
+  String get adminOpsWalletsSuspended;
+
+  /// No description provided for @adminOpsWalletsSortBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest balance'**
+  String get adminOpsWalletsSortBalance;
+
+  /// No description provided for @adminOpsWalletsSortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get adminOpsWalletsSortNewest;
+
+  /// No description provided for @adminOpsWalletsZeroHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} zero-balance wallets are hidden'**
+  String adminOpsWalletsZeroHidden(String count);
+
+  /// No description provided for @adminOpsWalletsZeroHiddenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The default view keeps empty wallets out of the way. Change the balance filter to include them.'**
+  String get adminOpsWalletsZeroHiddenBody;
+
+  /// No description provided for @adminOpsWalletsShowZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all wallets'**
+  String get adminOpsWalletsShowZero;
+
+  /// No description provided for @adminOpsWalletsFundedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallets with balance'**
+  String get adminOpsWalletsFundedCount;
+
+  /// No description provided for @adminOpsWalletsZeroCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Zero-balance wallets'**
+  String get adminOpsWalletsZeroCount;
+
+  /// No description provided for @adminOpsWalletsZeroHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to list empty wallets'**
+  String get adminOpsWalletsZeroHint;
+
+  /// No description provided for @adminOpsWalletsTotalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} wallets in total'**
+  String adminOpsWalletsTotalHint(String count);
+
+  /// No description provided for @adminOpsWalletsEmptyFunded.
+  ///
+  /// In en, this message translates to:
+  /// **'No wallets with a balance match this view. Zero-balance wallets stay hidden until you change the filter.'**
+  String get adminOpsWalletsEmptyFunded;
+
+  /// No description provided for @adminOpsWalletTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions'**
+  String get adminOpsWalletTransactions;
+
+  /// No description provided for @adminOpsWalletNoTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'This wallet has no transactions yet.'**
+  String get adminOpsWalletNoTransactions;
+
+  /// No description provided for @adminOpsRefundPickTx.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction to refund'**
+  String get adminOpsRefundPickTx;
+
+  /// No description provided for @adminOpsRefundAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund amount'**
+  String get adminOpsRefundAmount;
+
+  /// No description provided for @adminOpsRefundAmountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to refund the full amount'**
+  String get adminOpsRefundAmountHint;
+
+  /// No description provided for @adminOpsRefundable.
+  ///
+  /// In en, this message translates to:
+  /// **'Refundable'**
+  String get adminOpsRefundable;
+
+  /// No description provided for @adminOpsOpenPayouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout requests'**
+  String get adminOpsOpenPayouts;
+
+  /// No description provided for @adminOpsOpenWalletSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet settings'**
+  String get adminOpsOpenWalletSettings;
+
+  /// No description provided for @adminOpsWalletUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated'**
+  String get adminOpsWalletUpdated;
+
+  /// No description provided for @adminOpsInvalidRefundAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a refund amount greater than zero and not above the transaction amount.'**
+  String get adminOpsInvalidRefundAmount;
+
+  /// No description provided for @adminOpsSelectTransaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a transaction.'**
+  String get adminOpsSelectTransaction;
+
+  /// No description provided for @adminOpsNoRefundableTx.
+  ///
+  /// In en, this message translates to:
+  /// **'No succeeded transaction is available to refund.'**
+  String get adminOpsNoRefundableTx;
+
+  /// No description provided for @adminOpsTxId.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction {id}'**
+  String adminOpsTxId(String id);
+
+  /// No description provided for @adminOpsWalletsReversed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversed'**
+  String get adminOpsWalletsReversed;
 }
 
 class _AppLocalizationsDelegate

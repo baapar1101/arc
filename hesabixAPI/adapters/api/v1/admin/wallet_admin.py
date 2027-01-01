@@ -10,7 +10,11 @@ from sqlalchemy.orm import Session
 from adapters.db.session import get_db
 from app.core.auth_dependency import get_current_user, AuthContext
 from app.core.responses import success_response, ApiError
-from adapters.db.models.wallet import WalletAccount, WalletPayout
+from adapters.db.models.wallet import WalletPayout
+from app.services.wallet_admin_service import (
+	list_wallet_transactions_admin,
+	list_wallets_admin as list_wallets_admin_data,
+)
 from app.services.wallet_service import (
 	refund_transaction,
 	settle_payout,
@@ -45,30 +49,59 @@ def list_wallets_admin(
 	request: Request,
 	limit: int = Query(50, ge=1, le=200),
 	skip: int = Query(0, ge=0),
+	search: str | None = Query(None),
+	status: str | None = Query(None),
+	balance: str = Query("all"),
+	sort: str = Query("newest"),
 	db: Session = Depends(get_db),
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
 		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
-	from adapters.db.models.business import Business
-	q = db.query(WalletAccount).order_by(WalletAccount.id.desc())
-	items = q.offset(skip).limit(limit).all()
-	business_ids = [it.business_id for it in items if it.business_id is not None]
-	names = {}
-	if business_ids:
-		for business in db.query(Business).filter(Business.id.in_(business_ids)).all():
-			names[business.id] = business.name
-	data = [
-		{
-			"id": it.id,
-			"business_id": it.business_id,
-			"business_name": names.get(it.business_id),
-			"available_balance": float(it.available_balance or 0),
-			"pending_balance": float(it.pending_balance or 0),
-			"status": it.status,
+	data = list_wallets_admin_data(
+		db,
+		limit=limit,
+		skip=skip,
+		search=search,
+		status=status,
+		balance=balance,
+		sort=sort,
+	)
+	try:
+		from app.services.system_settings_service import get_wallet_settings
+		settings = get_wallet_settings(db)
+		data["currency"] = {
+			"code": settings.get("wallet_base_currency_code"),
+			"title": settings.get("wallet_base_currency_title"),
+			"symbol": settings.get("wallet_base_currency_symbol"),
 		}
-		for it in items
-	]
+	except Exception:
+		data["currency"] = {"code": None, "title": None, "symbol": None}
+	return success_response(data, request)
+
+
+@router.get(
+	"/{business_id}/transactions",
+	summary="تراکنش‌های کیف‌پول یک کسب‌وکار",
+)
+def list_wallet_transactions_admin_endpoint(
+	request: Request,
+	business_id: int,
+	limit: int = Query(50, ge=1, le=200),
+	skip: int = Query(0, ge=0),
+	refundable_only: bool = Query(False),
+	db: Session = Depends(get_db),
+	ctx: AuthContext = Depends(get_current_user),
+) -> dict:
+	if not ctx.has_app_permission("system_settings"):
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
+	data = list_wallet_transactions_admin(
+		db,
+		business_id,
+		limit=limit,
+		skip=skip,
+		refundable_only=refundable_only,
+	)
 	return success_response(data, request)
 
 

@@ -48,23 +48,60 @@ class AdminOperationsService {
     },
   );
 
-  Future<List<Map<String, dynamic>>> wallets() async {
+  Future<Map<String, dynamic>> wallets({
+    int limit = 40,
+    int skip = 0,
+    String? search,
+    String? status,
+    String balance = 'funded',
+    String sort = 'balance',
+  }) async {
     final res = await _api.get<Map<String, dynamic>>(
       '/api/v1/admin/wallets',
-      query: {'limit': 200},
+      query: {
+        'limit': limit,
+        'skip': skip,
+        'balance': balance,
+        'sort': sort,
+        if (search != null && search.isNotEmpty) 'search': search,
+        if (status != null && status.isNotEmpty && status != 'all')
+          'status': status,
+      },
     );
     final data = res.data?['data'];
+    if (data is Map<String, dynamic>) return data;
+    if (data is Map) return Map<String, dynamic>.from(data);
     if (data is List) {
-      return data.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+      return {
+        'items': data.map((e) => Map<String, dynamic>.from(e as Map)).toList(),
+        'total': data.length,
+        'has_more': false,
+        'summary': <String, dynamic>{},
+      };
     }
-    return const [];
+    return <String, dynamic>{};
   }
+
+  Future<Map<String, dynamic>> walletTransactions({
+    required int businessId,
+    int limit = 40,
+    int skip = 0,
+    bool refundableOnly = false,
+  }) => _dataOf(
+    '/api/v1/admin/wallets/$businessId/transactions',
+    query: {
+      'limit': limit,
+      'skip': skip,
+      if (refundableOnly) 'refundable_only': true,
+    },
+  );
 
   Future<void> refund({
     required int businessId,
     required int transactionId,
     required String confirmation,
     String? reason,
+    num? amount,
   }) async {
     await _api.post<Map<String, dynamic>>(
       '/api/v1/admin/wallets/$businessId/refunds',
@@ -72,6 +109,7 @@ class AdminOperationsService {
         'transaction_id': transactionId,
         'confirmation': confirmation,
         if (reason != null && reason.isNotEmpty) 'reason': reason,
+        'amount': ?amount,
       },
     );
   }

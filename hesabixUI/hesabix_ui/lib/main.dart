@@ -305,6 +305,7 @@ import 'pages/public/public_storage_file_share_page.dart';
 import 'pages/admin/ai_settings_page.dart';
 import 'pages/admin/ai_admin_hub_page.dart';
 import 'pages/admin/admin_operations_pages.dart';
+import 'pages/admin/admin_wallets_page.dart';
 import 'pages/admin/ai_plans_admin_page.dart';
 import 'pages/admin/ai_models_admin_page.dart';
 import 'pages/admin/ai_voice_models_admin_page.dart';

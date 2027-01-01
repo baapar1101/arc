@@ -57475,7 +57475,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get adminOpsRefundHint =>
-      'Enter the wallet transaction id and type the confirmation phrase.';
+      'Select a succeeded transaction. Leave the amount empty to refund it in full.';
 
   @override
   String get adminOpsAvailable => 'Available';
@@ -57487,10 +57487,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get adminOpsWalletCountLabel => 'Wallets';
 
   @override
-  String get adminOpsWalletsSearchHint => 'Search business name, id, or status';
+  String get adminOpsWalletsSearchHint => 'Search business name or id';
 
   @override
-  String get adminOpsWalletsEmptyBody => 'No wallets match this search.';
+  String get adminOpsWalletsEmptyBody =>
+      'No wallets match the current filters.';
 
   @override
   String get adminOpsHscriptSearchHint =>
@@ -57648,4 +57649,103 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get adminOpsInvoicesByStatus => 'Invoices by status';
+
+  @override
+  String get adminOpsWalletsFunded => 'With balance';
+
+  @override
+  String get adminOpsWalletsZero => 'Zero balance';
+
+  @override
+  String get adminOpsWalletsAllBalances => 'All balances';
+
+  @override
+  String get adminOpsWalletsActive => 'Active';
+
+  @override
+  String get adminOpsWalletsSuspended => 'Suspended';
+
+  @override
+  String get adminOpsWalletsSortBalance => 'Highest balance';
+
+  @override
+  String get adminOpsWalletsSortNewest => 'Newest';
+
+  @override
+  String adminOpsWalletsZeroHidden(String count) {
+    return '$count zero-balance wallets are hidden';
+  }
+
+  @override
+  String get adminOpsWalletsZeroHiddenBody =>
+      'The default view keeps empty wallets out of the way. Change the balance filter to include them.';
+
+  @override
+  String get adminOpsWalletsShowZero => 'Show all wallets';
+
+  @override
+  String get adminOpsWalletsFundedCount => 'Wallets with balance';
+
+  @override
+  String get adminOpsWalletsZeroCount => 'Zero-balance wallets';
+
+  @override
+  String get adminOpsWalletsZeroHint => 'Tap to list empty wallets';
+
+  @override
+  String adminOpsWalletsTotalHint(String count) {
+    return '$count wallets in total';
+  }
+
+  @override
+  String get adminOpsWalletsEmptyFunded =>
+      'No wallets with a balance match this view. Zero-balance wallets stay hidden until you change the filter.';
+
+  @override
+  String get adminOpsWalletTransactions => 'Transactions';
+
+  @override
+  String get adminOpsWalletNoTransactions =>
+      'This wallet has no transactions yet.';
+
+  @override
+  String get adminOpsRefundPickTx => 'Transaction to refund';
+
+  @override
+  String get adminOpsRefundAmount => 'Refund amount';
+
+  @override
+  String get adminOpsRefundAmountHint =>
+      'Leave empty to refund the full amount';
+
+  @override
+  String get adminOpsRefundable => 'Refundable';
+
+  @override
+  String get adminOpsOpenPayouts => 'Payout requests';
+
+  @override
+  String get adminOpsOpenWalletSettings => 'Wallet settings';
+
+  @override
+  String get adminOpsWalletUpdated => 'Updated';
+
+  @override
+  String get adminOpsInvalidRefundAmount =>
+      'Enter a refund amount greater than zero and not above the transaction amount.';
+
+  @override
+  String get adminOpsSelectTransaction => 'Select a transaction.';
+
+  @override
+  String get adminOpsNoRefundableTx =>
+      'No succeeded transaction is available to refund.';
+
+  @override
+  String adminOpsTxId(String id) {
+    return 'Transaction $id';
+  }
+
+  @override
+  String get adminOpsWalletsReversed => 'Reversed';
 }
