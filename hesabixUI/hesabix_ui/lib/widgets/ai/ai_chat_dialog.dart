@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:file_picker/file_picker.dart';
+import 'package:hesabix_ui/core/file_pick.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
@@ -940,7 +940,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
       canApplyHScript: widget.onApplyHScriptCode != null,
       onCopy: () => _copyToClipboard(msg.content),
       onShare: () {
-        Share.share(msg.content);
+        SharePlus.instance.share(ShareParams(text: msg.content));
       },
       onApplyHScript: widget.onApplyHScriptCode == null
           ? null
@@ -1464,7 +1464,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
   }
 
   Future<void> _pickAndUploadAttachment() async {
-    final result = await FilePicker.platform.pickFiles(
+    final picked = await pickSingleLocalFile(
       type: FileType.custom,
       allowedExtensions: [
         'txt',
@@ -1486,16 +1486,14 @@ class _AIChatDialogState extends State<AIChatDialog> {
         'xlsx',
         'xlsm',
       ],
-      withData: true,
     );
-    if (result == null || result.files.isEmpty) return;
-    final file = result.files.first;
-    final bytes = file.bytes;
+    if (picked == null) return;
+    final bytes = picked.bytes;
     if (bytes == null || bytes.isEmpty) {
       _showError(appL10n().aiChatEmptyFile);
       return;
     }
-    await _uploadAttachmentBytes(filename: file.name, bytes: bytes);
+    await _uploadAttachmentBytes(filename: picked.name, bytes: bytes);
   }
 
   Future<int> _userAttachmentCount() async {
@@ -2024,7 +2022,9 @@ class _AIChatDialogState extends State<AIChatDialog> {
         _showSnackbar(appL10n().aiChatExportEmpty);
         return;
       }
-      await Share.share(md, subject: data['title'] as String?);
+      await SharePlus.instance.share(
+        ShareParams(text: md, subject: data['title'] as String?),
+      );
     } catch (e) {
       if (!mounted) return;
       _showError(

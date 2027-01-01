@@ -1,5 +1,5 @@
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:hesabix_ui/core/file_pick.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' as intl;
 import '../../../services/repair_shop_service.dart';
@@ -529,17 +529,16 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
     );
     if (attachmentType == null) return;
 
-    final picked = await FilePicker.platform.pickFiles(withData: true);
-    if (picked == null || picked.files.isEmpty) return;
-    final file = picked.files.first;
-    if (file.bytes == null) return;
+    final picked = await pickSingleLocalFile();
+    final bytes = picked?.bytes;
+    if (picked == null || bytes == null) return;
 
     await _runAction(() async {
       try {
         final uploaded = await _storage.uploadFile(
           businessId: widget.businessId,
-          fileBytes: file.bytes!,
-          filename: file.name,
+          fileBytes: bytes,
+          filename: picked.name,
           moduleContext: 'repair_shop',
           contextId: widget.orderId.toString(),
         );
@@ -548,7 +547,7 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
         if (fileId == null) {
           throw Exception(appL10n().repairShopFileIdMissing);
         }
-        final name = file.name.toLowerCase();
+        final name = picked.name.toLowerCase();
         final fileType = name.endsWith('.mp4') || name.endsWith('.mov')
             ? 'video'
             : (name.endsWith('.png') ||
@@ -563,7 +562,7 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
           fileStorageId: fileId,
           fileType: fileType,
           attachmentType: attachmentType,
-          description: file.name,
+          description: picked.name,
         );
         if (mounted) {
           SnackBarHelper.show(context, message: appL10n().repairShopAttachmentAdded);

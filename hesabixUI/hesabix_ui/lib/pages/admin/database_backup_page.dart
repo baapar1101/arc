@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:hesabix_ui/core/file_pick.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/admin_system_settings_service.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
@@ -161,16 +161,14 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
   }
 
   Future<void> _pickRestoreFile() async {
-    final result = await FilePicker.platform.pickFiles(
+    final picked = await pickSingleLocalFile(
       type: FileType.custom,
       allowedExtensions: ['sql', 'gz'],
-      withData: true,
     );
-    if (result != null && result.files.isNotEmpty) {
-      final f = result.files.first;
-      final bytes = f.bytes;
-      final name = f.name;
-      if (bytes != null && bytes.isNotEmpty && name != null) {
+    if (picked != null) {
+      final bytes = picked.bytes;
+      final name = picked.name;
+      if (bytes != null && bytes.isNotEmpty && name.isNotEmpty) {
         final lower = name.toLowerCase();
         if (lower.endsWith('.sql') || lower.endsWith('.sql.gz') || lower.endsWith('.gz')) {
           setState(() {

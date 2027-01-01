@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'data_table_config.dart';
 import 'data_table_widget.dart';
 

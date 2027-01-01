@@ -1,5 +1,5 @@
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:hesabix_ui/core/file_pick.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
@@ -87,14 +87,14 @@ class _DeliveryPodSheetState extends State<_DeliveryPodSheet> {
   }
 
   Future<void> _pickPhoto() async {
-    final pick = await FilePicker.platform.pickFiles(type: FileType.image, withData: true);
-    if (pick == null || pick.files.isEmpty || pick.files.first.bytes == null) return;
-    final f = pick.files.first;
+    final picked = await pickSingleLocalFile(type: FileType.image);
+    final bytes = picked?.bytes;
+    if (picked == null || bytes == null) return;
     try {
       final uploaded = await BusinessStorageService(ApiClient()).uploadFile(
         businessId: widget.businessId,
-        fileBytes: f.bytes!,
-        filename: f.name,
+        fileBytes: bytes,
+        filename: picked.name,
         moduleContext: 'distribution',
         contextId: '${widget.stop['id']}',
       );

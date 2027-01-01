@@ -1,9 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:camera_platform_interface/camera_platform_interface.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hesabix_ui/controllers/product_form_controller.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
@@ -18,14 +19,16 @@ final _png = base64Decode(
 
 void main() {
   late CameraPlatform originalCamera;
+  late FilePickerPlatform originalPicker;
   late _TestCamera camera;
   late ProductFormController controller;
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     originalCamera = CameraPlatform.instance;
+    originalPicker = FilePickerPlatform.instance;
     CameraPlatform.instance = camera = _TestCamera();
-    FilePicker.platform = _TestPicker();
+    FilePickerPlatform.instance = _TestPicker();
     controller = ProductFormController(businessId: 1)
       ..updateFormData(ProductFormData(imageFileId: 'previous-file'));
   });
@@ -33,6 +36,7 @@ void main() {
   tearDown(() {
     controller.dispose();
     CameraPlatform.instance = originalCamera;
+    FilePickerPlatform.instance = originalPicker;
   });
 
   Future<void> showForm(WidgetTester tester) async {
@@ -283,26 +287,52 @@ class _TestPhoto extends XFile {
   final String name;
 }
 
-class _TestPicker extends FilePicker {
+class _TestPicker extends FilePickerPlatform {
   @override
-  Future<FilePickerResult?> pickFiles({
+  Future<PlatformFile?> pickFile({
     String? dialogTitle,
     String? initialDirectory,
     FileType type = FileType.any,
     List<String>? allowedExtensions,
     Function(FilePickerStatus)? onFileLoading,
-    bool allowCompression = false,
     int compressionQuality = 0,
-    bool allowMultiple = false,
-    bool withData = false,
-    bool withReadStream = false,
-    bool lockParentWindow = false,
-    bool readSequential = false,
+    AndroidOptions androidOptions = const AndroidOptions(),
+    DarwinOptions darwinOptions = const DarwinOptions(),
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
   }) async {
     expect(type, FileType.image);
-    expect(withData, isTrue);
-    return FilePickerResult([
-      PlatformFile(name: 'from-file.png', size: _png.length, bytes: _png),
-    ]);
+    return _MemoryPlatformFile(name: 'from-file.png', bytes: _png);
+  }
+}
+
+base class _MemoryPlatformFile extends PlatformFile {
+  _MemoryPlatformFile({required this.name, required Uint8List bytes})
+    : _bytes = bytes;
+
+  @override
+  final String name;
+
+  final Uint8List _bytes;
+
+  @override
+  Uri get uri => Uri.dataFromBytes(_bytes, mimeType: 'image/png');
+
+  @override
+  XFile get xFile => XFile.fromData(_bytes, name: name, mimeType: 'image/png');
+
+  @override
+  int? lengthSync() => _bytes.length;
+
+  @override
+  Future<int?> length() async => _bytes.length;
+
+  @override
+  Future<Uint8List> readAsBytes() async => _bytes;
+
+  @override
+  Stream<Uint8List> readAsByteStream() async* {
+    yield _bytes;
   }
 }

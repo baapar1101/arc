@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 /// تأیید حذف یکسان برای ماژول CRM (آیکن، هشدار ثانویه، دکمهٔ خطر).

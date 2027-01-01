@@ -45,6 +45,7 @@ dependencies = [
     "pytz>=2024.1",
 	"tzdata>=2025.1; sys_platform == 'win32'",
     "paramiko>=3.4.0",
+    "boto3>=1.34.0",
     "qrcode>=7.4.2",
     "basalam-sdk>=0.1.0",
     "audioop-lts>=0.2.1; python_version>='3.13'",

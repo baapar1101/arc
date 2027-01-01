@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:desktop_drop/desktop_drop.dart';
-import 'package:file_picker/file_picker.dart';
+import 'package:hesabix_ui/core/file_pick.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -1348,10 +1348,9 @@ class _CrmWebChatPageState extends State<CrmWebChatPage> {
       return;
     }
     try {
-      final pick = await FilePicker.platform.pickFiles(withData: true, type: FileType.any, allowMultiple: false);
-      if (pick == null || pick.files.isEmpty) return;
-      final f = pick.files.first;
-      final bytes = f.bytes;
+      final picked = await pickSingleLocalFile(type: FileType.any);
+      if (picked == null) return;
+      final bytes = picked.bytes;
       if (bytes == null) {
         if (mounted) {
           SnackBarHelper.show(
@@ -1362,14 +1361,8 @@ class _CrmWebChatPageState extends State<CrmWebChatPage> {
         }
         return;
       }
-      final name = f.name.isNotEmpty ? f.name : 'file';
-      Uint8List u8;
-      if (bytes is Uint8List) {
-        u8 = bytes;
-      } else {
-        u8 = Uint8List.fromList(bytes);
-      }
-      await _sendAgentAttachmentBytes(u8, name);
+      final name = picked.name.isNotEmpty ? picked.name : 'file';
+      await _sendAgentAttachmentBytes(bytes, name);
     } catch (e) {
       if (mounted) {
         SnackBarHelper.show(

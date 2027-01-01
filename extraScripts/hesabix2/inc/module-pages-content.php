@@ -163,8 +163,8 @@ function hesabix2_module_pages_extended_content() {
         ),
         'accounting' => array(
             'page_design'     => 'rich',
-            'seo_title'       => __('حسابداری آنلاین | گزارش در پنل و پیام‌رسان', 'hesabix2'),
-            'seo_description' => __('سند خودکار از فاکتور، تراز و داشبورد؛ خلاصهٔ مالی در بله و تلگرام برای مدیر.', 'hesabix2'),
+            'seo_title'       => __('حسابداری آنلاین رایگان | نرم‌افزار حسابیکس', 'hesabix2'),
+            'seo_description' => __('نرم‌افزار حسابداری آنلاین رایگان برای سند، تراز و داشبورد؛ خلاصهٔ مالی در بله و تلگرام برای مدیر.', 'hesabix2'),
             'rich'            => array(
                 'stats'          => array(
                     array('value' => '1', 'label' => __('منبع حقیقت مالی', 'hesabix2')),
@@ -811,8 +811,8 @@ function hesabix2_module_pages_extended_content() {
         ),
         'live-chat' => array(
             'page_design'     => 'rich',
-            'seo_title'       => __('چت آنلاین + بله و تلگرام | پشتیبانی یکپارچه', 'hesabix2'),
-            'seo_description' => __('ویجت وب، افزونه وردپرس و ادامهٔ گفتگو در بله/تلگرام — یک تاریخچه در CRM.', 'hesabix2'),
+            'seo_title'       => __('چت آنلاین با پشتیبانی تلگرام | حسابیکس', 'hesabix2'),
+            'seo_description' => __('چت آنلاین سایت با پشتیبانی تلگرام و بله؛ ویجت وب، ادامه گفتگو در پیام‌رسان و یک تاریخچه در CRM.', 'hesabix2'),
             'rich'            => array(
                 'stats'          => array(
                     array('value' => '4', 'label' => __('کانال پاسخ‌گویی', 'hesabix2')),

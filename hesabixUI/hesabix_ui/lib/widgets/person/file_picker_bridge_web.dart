@@ -1,4 +1,4 @@
-import 'package:file_picker/file_picker.dart';
+import 'package:hesabix_ui/core/file_pick.dart';
 
 class PickedFileData {
   final String name;
@@ -16,15 +16,12 @@ class FilePickerBridge {
   }
 
   static Future<PickedFileData?> _pickFile({required List<String> extensions}) async {
-    final res = await FilePicker.platform.pickFiles(
+    final picked = await pickSingleLocalFile(
       type: FileType.custom,
       allowedExtensions: extensions,
-      withData: true,
     );
-    if (res == null || res.files.isEmpty) return null;
-    final pf = res.files.first;
-    final bytes = pf.bytes;
-    if (bytes == null || bytes.isEmpty) return null;
-    return PickedFileData(pf.name, bytes);
+    final bytes = picked?.bytes;
+    if (picked == null || bytes == null || bytes.isEmpty) return null;
+    return PickedFileData(picked.name, bytes);
   }
 }

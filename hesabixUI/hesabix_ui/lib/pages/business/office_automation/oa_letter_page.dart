@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:hesabix_ui/core/file_pick.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
@@ -619,16 +619,16 @@ class _OaLetterPageState extends State<OaLetterPage> with SingleTickerProviderSt
 
   Future<void> _attach() async {
     if (_positionId == null || widget.letterId == null) return;
-    final pick = await FilePicker.platform.pickFiles(withData: true);
-    if (pick == null || pick.files.isEmpty || pick.files.first.bytes == null) return;
-    final file = pick.files.first;
+    final picked = await pickSingleLocalFile();
+    final bytes = picked?.bytes;
+    if (picked == null || bytes == null) return;
     try {
       await _svc.uploadAttachment(
         businessId: widget.businessId,
         letterId: widget.letterId!,
         positionId: _positionId!,
-        bytes: file.bytes!,
-        filename: file.name,
+        bytes: bytes,
+        filename: picked.name,
       );
       await _load();
     } catch (e) {

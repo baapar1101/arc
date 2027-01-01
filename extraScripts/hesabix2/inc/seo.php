@@ -606,6 +606,22 @@ function hesabix2_seo_breadcrumb_items() {
 }
 
 /**
+ * برچسب آیتم breadcrumb؛ قالب label می‌خواند و افزونه راهنما name می‌فرستد.
+ *
+ * @param array<string, mixed> $item
+ * @return string
+ */
+function hesabix2_seo_breadcrumb_item_label($item) {
+    if (!empty($item['label'])) {
+        return (string) $item['label'];
+    }
+    if (!empty($item['name'])) {
+        return (string) $item['name'];
+    }
+    return '';
+}
+
+/**
  * نمایش breadcrumb در قالب
  *
  * @param string $class
@@ -625,7 +641,7 @@ function hesabix2_seo_render_breadcrumb($class = 'hesabix2-breadcrumb') {
 
     $last = count($items) - 1;
     foreach ($items as $i => $item) {
-        $label = isset($item['label']) ? $item['label'] : '';
+        $label = hesabix2_seo_breadcrumb_item_label($item);
         if ($label === '') {
             continue;
         }
@@ -1394,10 +1410,14 @@ function hesabix2_seo_breadcrumb_list_schema() {
     $list = array();
     $pos  = 1;
     foreach ($items as $item) {
+        $label = hesabix2_seo_breadcrumb_item_label($item);
+        if ($label === '') {
+            continue;
+        }
         $entry = array(
             '@type'    => 'ListItem',
             'position' => $pos,
-            'name'     => $item['label'],
+            'name'     => $label,
         );
         if (!empty($item['url'])) {
             $entry['item'] = $item['url'];
@@ -1406,6 +1426,10 @@ function hesabix2_seo_breadcrumb_list_schema() {
         }
         $list[] = $entry;
         $pos++;
+    }
+
+    if (count($list) < 2) {
+        return null;
     }
 
     return array(

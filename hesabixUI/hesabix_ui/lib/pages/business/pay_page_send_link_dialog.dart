@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
@@ -195,7 +195,7 @@ class _PayPageSendLinkDialogState extends State<PayPageSendLinkDialog> {
   }
 
   Future<void> _share(String url) async {
-    await Share.share(url);
+    await SharePlus.instance.share(ShareParams(text: url));
   }
 
   @override

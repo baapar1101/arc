@@ -14,6 +14,7 @@ dependencies:
     sdk: flutter
   cross_file: ^0.3.3+4
 
+  cupertino_ui: ^1.1.8
 dev_dependencies:
   flutter_test:
     sdk: flutter

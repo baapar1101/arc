@@ -54,6 +54,11 @@ subprojects {
         }
     }
 }
+// Plugin scripts such as android_file_picker read the Flutter Gradle
+// extension while they evaluate. Evaluate :app first so that extension exists.
+subprojects {
+    project.evaluationDependsOn(":app")
+}
 
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)

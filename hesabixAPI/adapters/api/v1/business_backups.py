@@ -973,7 +973,7 @@ async def delete_backup(
     # تلاش برای حذف فیزیکی حتی اگر قبلاً soft-delete شده باشد
     storage = FileStorageService(db)
     try:
-        await storage._delete_file_from_storage(file.file_path, file.storage_type)  # type: ignore[attr-defined]
+        await storage._delete_file_from_storage(file.file_path, file.storage_type, file.storage_config_id)  # type: ignore[attr-defined]
     except Exception:
         pass
     # اگر قبلاً soft-delete نشده، انجام ده؛ در غیر این صورت نتیجه موفق ایدمپوتنت برگردان

@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart' as dio;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
@@ -2876,7 +2876,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       }
 
       if (shareSnapshot.useNativeShare) {
-        await Share.share(shortUrl);
+        await SharePlus.instance.share(ShareParams(text: shortUrl));
       }
 
       return notes;

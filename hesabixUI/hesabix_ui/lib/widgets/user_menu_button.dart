@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'calendar_switcher.dart';
 import 'language_switcher.dart';
 import 'theme_mode_switcher.dart';

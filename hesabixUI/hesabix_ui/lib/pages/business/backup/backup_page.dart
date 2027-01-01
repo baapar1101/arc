@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/backup_service.dart';
 import 'package:hesabix_ui/services/business_ftp_backup_service.dart';
-import 'package:file_saver/file_saver.dart';
+import 'package:hesabix_ui/services/bytes_export/bytes_export_service.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import '../../../utils/job_status_utils.dart';
@@ -181,12 +181,14 @@ class _BusinessBackupPageState extends State<BusinessBackupPage> {
   Future<void> _download(String id, String filename) async {
     try {
       final bytes = await _service.downloadBackup(widget.businessId, id);
-      await FileSaver.instance.saveFile(
-        name: filename,
+      final result = await BytesExportService.export(
         bytes: bytes,
-        ext: 'hbx',
-        mimeType: MimeType.other,
+        filename: BytesExportFilename.ensureExtension(filename, 'hbx'),
+        mimeType: 'application/octet-stream',
       );
+      if (mounted) {
+        BytesExportService.showFeedback(context, result);
+      }
     } catch (e) {
       _showSnackBar('$e');
     }

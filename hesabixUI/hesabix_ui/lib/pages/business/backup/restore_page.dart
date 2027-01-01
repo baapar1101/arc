@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:file_picker/file_picker.dart';
+import 'package:hesabix_ui/core/file_pick.dart';
 import 'package:dio/dio.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
@@ -566,17 +566,15 @@ class _BusinessRestorePageState extends State<BusinessRestorePage> {
                   ? null
                   : () async {
                       try {
-                        final res = await FilePicker.platform.pickFiles(
+                        final picked = await pickSingleLocalFile(
                           type: FileType.custom,
                           allowedExtensions: const ['hbx', 'zip'],
-                          withData: true,
                         );
-                        if (res != null && res.files.isNotEmpty) {
-                          final f = res.files.first;
+                        if (picked != null) {
                           setState(() {
-                            _selectedFilePath = f.path;
-                            _selectedFileName = f.name;
-                            _selectedFileBytes = f.bytes;
+                            _selectedFilePath = picked.path;
+                            _selectedFileName = picked.name;
+                            _selectedFileBytes = picked.bytes;
                             _selectedBackupId = null;
                             _source = _RestoreSource.file;
                           });

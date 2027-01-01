@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
@@ -10,7 +10,7 @@ import 'package:hesabix_ui/services/business_storage_service.dart';
 import 'package:hesabix_ui/widgets/attached_files/attached_files_widget.dart';
 import 'package:hesabix_ui/widgets/document/document_details_dialog.dart';
 import 'package:hesabix_ui/core/api_client.dart';
-import 'package:file_picker/file_picker.dart';
+import 'package:hesabix_ui/core/file_pick.dart';
 import 'package:dio/dio.dart';
 import 'package:go_router/go_router.dart';
 import '../../utils/snackbar_helper.dart';
@@ -116,20 +116,17 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
 
   Future<void> _attachFile() async {
     try {
-      final result = await FilePicker.platform.pickFiles(type: FileType.any, withData: true);
-
-      if (result == null || result.files.isEmpty) return;
-
-      final file = result.files.first;
-      if (file.bytes == null) return;
+      final picked = await pickSingleLocalFile(type: FileType.any);
+      final bytes = picked?.bytes;
+      if (picked == null || bytes == null) return;
 
       setState(() => _uploadingFile = true);
 
       try {
         await _storageService.uploadFile(
           businessId: widget.businessId,
-          fileBytes: file.bytes!,
-          filename: file.name,
+          fileBytes: bytes,
+          filename: picked.name,
           moduleContext: 'checks',
           contextId: widget.checkId.toString(),
         );

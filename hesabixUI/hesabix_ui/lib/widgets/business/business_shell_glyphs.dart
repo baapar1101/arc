@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// آیکن‌های نوار ابزار پنل کسب‌وکار بدون وابستگی به فونت MaterialIcons (وب در صورت ۴۰۴ فونت، آیکن خالی نمی‌ماند).
 class BusinessShellMenuGlyph extends StatelessWidget {

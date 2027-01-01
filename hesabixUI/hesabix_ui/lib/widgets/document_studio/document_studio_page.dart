@@ -7,7 +7,7 @@ import 'package:csslib/visitor.dart' show Declaration, RuleSet;
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show Uint8List, kIsWeb, mapEquals;
 import 'package:flutter/gestures.dart' show DragStartBehavior;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:html/dom.dart' as html_dom;

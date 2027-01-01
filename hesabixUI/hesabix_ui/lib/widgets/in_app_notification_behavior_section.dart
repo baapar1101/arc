@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../services/in_app_notification_preferences_controller.dart';
 import '../services/notification_alert_sound_player.dart';

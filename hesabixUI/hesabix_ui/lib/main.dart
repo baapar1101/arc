@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'core/hesabix_router_pages.dart';
@@ -948,6 +948,13 @@ class _MyAppState extends State<MyApp> {
         locale: _controller?.locale ?? AppLocale.faIR,
         supportedLocales: AppLocale.supportedLocales,
         localizationsDelegates: AppLocale.localizationsDelegates,
+        builder: (context, child) {
+          // Temporary bridge while stage-4 packages still use legacy Material.
+          // ignore: deprecated_member_use
+          return MaterialUiCompatibilityBridge(
+            child: child ?? const SizedBox.shrink(),
+          );
+        },
       );
     }
 
@@ -6869,7 +6876,10 @@ class _MyAppState extends State<MyApp> {
                 final theme = Theme.of(context);
                 final baseStyle =
                     theme.textTheme.bodyMedium ?? const TextStyle();
-                return InAppNotificationsBootstrap(
+                // Temporary bridge while stage-4 packages still use legacy Material.
+                // ignore: deprecated_member_use
+                return MaterialUiCompatibilityBridge(
+                  child: InAppNotificationsBootstrap(
                   authStore: _authStore!,
                   calendarController: _calendarController,
                   child: SmsBankBootstrap(
@@ -6897,6 +6907,7 @@ class _MyAppState extends State<MyApp> {
                       ),
                     ),
                   ),
+                ),
                 );
               },
             ),

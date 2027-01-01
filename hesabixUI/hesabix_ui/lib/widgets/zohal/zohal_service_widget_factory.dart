@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hesabix_ui/widgets/zohal/inquiry_widgets/card_inquiry_widget.dart';
 import 'package:hesabix_ui/widgets/zohal/inquiry_widgets/shahkar_inquiry_widget.dart';
 import 'package:hesabix_ui/widgets/zohal/inquiry_widgets/vehicle_inquiry_widget.dart';

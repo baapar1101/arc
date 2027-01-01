@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:hesabix_ui/core/file_pick.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:dio/dio.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
@@ -77,12 +77,10 @@ class _ProductMediaEditorState extends State<ProductMediaEditor> {
   }
 
   Future<void> _pick() async {
-    final result = await FilePicker.platform.pickFiles(type: FileType.image, withData: true);
-    if (result == null || result.files.isEmpty) return;
-    final file = result.files.first;
-    final bytes = file.bytes;
-    if (bytes == null || bytes.isEmpty) return;
-    await _addBytes(bytes, file.name);
+    final picked = await pickSingleLocalFile(type: FileType.image);
+    final bytes = picked?.bytes;
+    if (picked == null || bytes == null || bytes.isEmpty) return;
+    await _addBytes(bytes, picked.name);
   }
 
   Future<void> _capture() async {

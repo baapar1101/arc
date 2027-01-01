@@ -1,10 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/widgets/admin/file_storage/storage_config_list_widget.dart';
 import 'package:hesabix_ui/widgets/admin/file_storage/storage_config_form_dialog.dart';
-import 'package:hesabix_ui/widgets/admin/file_storage/storage_share_link_settings_card.dart';
-import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:hesabix_ui/utils/snackbar_helper.dart';
 import 'admin_compact_scaffold.dart';
 
 class AdminStorageManagementPage extends StatefulWidget {
@@ -23,28 +21,22 @@ class _AdminStorageManagementPageState extends State<AdminStorageManagementPage>
 
     return AdminCompactScaffold(
       title: t.storageManagement,
-      subtitle: appL10n().aStorageManagementPageFileLocationsAndShareLinks,
+      subtitle: t.aStorageManagementPageFileLocationsAndShareLinks,
       actions: [
+        IconButton(
+          tooltip: t.reload,
+          onPressed: () => _listKey.currentState?.loadStorageConfigs(),
+          icon: const Icon(Icons.refresh, size: 20),
+        ),
         IconButton(
           tooltip: t.addStorageConfig,
           onPressed: () => _showCreateDialog(context),
           icon: const Icon(Icons.add, size: 20),
         ),
       ],
-      body: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: StorageShareLinkSettingsCard(),
-            ),
-            Expanded(
-              child: StorageConfigListWidget(
-                key: _listKey,
-                onRefresh: () => _listKey.currentState?.loadStorageConfigs(),
-              ),
-            ),
-          ],
+      body: StorageConfigListWidget(
+        key: _listKey,
+        onCreate: () => _showCreateDialog(context),
       ),
     );
   }
@@ -52,17 +44,12 @@ class _AdminStorageManagementPageState extends State<AdminStorageManagementPage>
   void _showCreateDialog(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => StorageConfigFormDialog(
+      builder: (dialogContext) => StorageConfigFormDialog(
         onSaved: () {
-          // Refresh the list
           _listKey.currentState?.loadStorageConfigs();
-          // Show success message
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('${appL10n().addStorageConfig} ${appL10n().save}'),
-              backgroundColor: SemanticColorResolver.positive(context),
-            ),
-          );
+          if (context.mounted) {
+            SnackBarHelper.showSuccess(context, message: appL10n().storageConfigCreated);
+          }
         },
       ),
     );

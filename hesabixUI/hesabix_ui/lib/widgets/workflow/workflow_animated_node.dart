@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../models/workflow_editor_models.dart';
 import 'workflow_node_widget.dart';
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// آستانه‌های واکنش‌گرا و اسکلهٔ ناوبری اپ — همه از این کلاس استفاده کنند تا تغییرات بعدی یکجا اعمال شود.
 class ResponsiveHelper {

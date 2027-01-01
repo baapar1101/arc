@@ -25,7 +25,7 @@ REPO_ROOT="$SCRIPT_DIR"
 # Mirrors (defaults; overridden if corresponding env vars are already set)
 DEFAULT_PUB_HOSTED_URL="https://dart.devneeds.ir"
 DEFAULT_FLUTTER_STORAGE_BASE_URL="https://storage.devneeds.ir"
-DEFAULT_FLUTTER_SDK_TARBALL_URL="https://shell.hesabix.ir/flutter_linux_3.41.1-stable.tar.xz"
+DEFAULT_FLUTTER_SDK_TARBALL_URL="https://shell.hesabix.ir/flutter_linux_3.50.4-stable.tar.xz"
 
 DEFAULT_MODE="release" # debug|profile|release
 DEFAULT_BUILD_AAB=false

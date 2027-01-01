@@ -204,11 +204,25 @@ class StorageConfigRepository(BaseRepository[StorageConfig]):
         # اگر این config به عنوان پیش‌فرض تنظیم می‌شود، بقیه را غیرفعال کن
         if is_default:
             await self.clear_default_configs()
+
+        stored_config = dict(config_data) if isinstance(config_data, dict) else {}
+        if storage_type == "s3":
+            from app.services.s3_storage_service import normalize_s3_config
+            normalized = normalize_s3_config(stored_config)
+            stored_config.update({
+                "endpoint_url": normalized["endpoint_url"],
+                "access_key": normalized["access_key"],
+                "secret_key": normalized["secret_key"],
+                "bucket": normalized["bucket"],
+                "region": normalized["region"],
+                "prefix": normalized["prefix"],
+                "force_path_style": normalized["force_path_style"],
+            })
         
         storage_config = StorageConfig(
             name=name,
             storage_type=storage_type,
-            config_data=config_data,
+            config_data=stored_config,
             created_by=created_by,
             is_default=is_default,
             is_active=is_active
@@ -286,6 +300,20 @@ class StorageConfigRepository(BaseRepository[StorageConfig]):
             prev = row.config_data if isinstance(row.config_data, dict) else {}
             if not str(merged.get("password") or "").strip() and str(prev.get("password") or "").strip():
                 merged["password"] = prev["password"]
+        elif storage_type == "s3":
+            from app.services.s3_storage_service import merge_s3_secret, normalize_s3_config
+            prev = row.config_data if isinstance(row.config_data, dict) else {}
+            merged = merge_s3_secret(merged, prev)
+            normalized = normalize_s3_config(merged)
+            merged.update({
+                "endpoint_url": normalized["endpoint_url"],
+                "access_key": normalized["access_key"],
+                "secret_key": normalized["secret_key"],
+                "bucket": normalized["bucket"],
+                "region": normalized["region"],
+                "prefix": normalized["prefix"],
+                "force_path_style": normalized["force_path_style"],
+            })
         row.name = name
         row.storage_type = storage_type
         row.config_data = merged

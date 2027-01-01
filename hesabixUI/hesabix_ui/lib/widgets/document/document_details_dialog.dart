@@ -1,7 +1,7 @@
 import 'dart:math' show min;
 import 'dart:ui' as ui;
 import 'dart:ui' show FontFeature;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hesabix_ui/models/document_model.dart';
 import 'package:hesabix_ui/services/document_service.dart';
 import 'package:hesabix_ui/core/api_client.dart';
@@ -19,7 +19,7 @@ import 'package:hesabix_ui/services/receipt_payment_service.dart';
 import 'package:hesabix_ui/models/receipt_payment_document.dart';
 import 'package:hesabix_ui/core/date_utils.dart' show HesabixDateUtils;
 import 'package:hesabix_ui/services/business_storage_service.dart';
-import 'package:file_picker/file_picker.dart';
+import 'package:hesabix_ui/core/file_pick.dart';
 import 'package:dio/dio.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/business_named_route_locations.dart';
@@ -210,23 +210,17 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
     if (_document == null) return;
 
     try {
-      final result = await FilePicker.platform.pickFiles(
-        type: FileType.any,
-        withData: true,
-      );
-
-      if (result == null || result.files.isEmpty) return;
-
-      final file = result.files.first;
-      if (file.bytes == null) return;
+      final picked = await pickSingleLocalFile(type: FileType.any);
+      final bytes = picked?.bytes;
+      if (picked == null || bytes == null) return;
 
       setState(() => _uploadingFile = true);
 
       try {
         await _storageService.uploadFile(
           businessId: _document!.businessId,
-          fileBytes: file.bytes!,
-          filename: file.name,
+          fileBytes: bytes,
+          filename: picked.name,
           moduleContext: 'accounting',
           contextId: _document!.id.toString(),
         );
@@ -705,7 +699,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
     final u = _invoicePublicShareLink?['short_url']?.toString();
     if (u == null || u.isEmpty) return;
     await Clipboard.setData(ClipboardData(text: u));
-    await Share.share(u);
+    await SharePlus.instance.share(ShareParams(text: u));
     if (!mounted) return;
     SnackBarHelper.showSuccess(
       context,

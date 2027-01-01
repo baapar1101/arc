@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 import 'package:dio/dio.dart';
-import 'package:file_picker/file_picker.dart';
+import 'package:hesabix_ui/core/file_pick.dart';
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
@@ -1023,22 +1023,17 @@ class _ProductsPageState extends State<ProductsPage> {
       return;
     }
     
-    final result = await FilePicker.platform.pickFiles(
-      type: FileType.any,
-      withData: true,
-    );
-    if (result == null || result.files.isEmpty) return;
-    
-    final file = result.files.first;
-    if (file.bytes == null) return;
+    final picked = await pickSingleLocalFile(type: FileType.any);
+    final bytes = picked?.bytes;
+    if (picked == null || bytes == null) return;
     
     onUploadingChanged(true);
     
     try {
       await _storageService.uploadFile(
         businessId: widget.businessId,
-        fileBytes: file.bytes!,
-        filename: file.name,
+        fileBytes: bytes,
+        filename: picked.name,
         moduleContext: _productModuleContext,
         contextId: productId.toString(),
       );

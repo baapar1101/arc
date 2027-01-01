@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart' as dio;
-import 'package:file_picker/file_picker.dart';
+import 'package:hesabix_ui/core/file_pick.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
@@ -582,13 +582,12 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
       _uploadingLogo = true;
     });
     try {
-      final res = await FilePicker.platform.pickFiles(type: FileType.image, withData: true);
-      final f = res?.files.isNotEmpty == true ? res!.files.first : null;
-      if (f == null || f.bytes == null) return;
-      final bytes = f.bytes!;
+      final picked = await pickSingleLocalFile(type: FileType.image);
+      final bytes = picked?.bytes;
+      if (picked == null || bytes == null) return;
       await BusinessApiService.uploadLogo(
         businessId: widget.businessId,
-        filename: f.name,
+        filename: picked.name,
         bytes: bytes,
       );
       _logoBytes = Uint8List.fromList(bytes);
@@ -618,13 +617,12 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
       _uploadingStamp = true;
     });
     try {
-      final res = await FilePicker.platform.pickFiles(type: FileType.image, withData: true);
-      final f = res?.files.isNotEmpty == true ? res!.files.first : null;
-      if (f == null || f.bytes == null) return;
-      final bytes = f.bytes!;
+      final picked = await pickSingleLocalFile(type: FileType.image);
+      final bytes = picked?.bytes;
+      if (picked == null || bytes == null) return;
       await BusinessApiService.uploadStamp(
         businessId: widget.businessId,
-        filename: f.name,
+        filename: picked.name,
         bytes: bytes,
       );
       _stampBytes = Uint8List.fromList(bytes);

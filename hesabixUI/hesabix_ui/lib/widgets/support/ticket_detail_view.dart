@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
@@ -236,12 +236,13 @@ class _TicketDetailViewState extends State<TicketDetailView> {
 
   Future<void> _pickAttachment() async {
     final file = await TicketAttachmentPicker.pickFile();
-    if (file == null || file.bytes == null) return;
+    final bytes = file?.bytes;
+    if (file == null || bytes == null) return;
     setState(() => _isUploadingAttachment = true);
     try {
       final attachment = await SupportService(ApiClient()).uploadAttachment(
         _ticket.id,
-        file.bytes!,
+        bytes,
         file.name,
         isOperator: widget.isOperator,
       );

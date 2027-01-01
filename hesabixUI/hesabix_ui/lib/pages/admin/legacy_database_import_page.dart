@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:hesabix_ui/core/file_pick.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
@@ -57,16 +57,14 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
   }
 
   Future<void> _pickFile() async {
-    final result = await FilePicker.platform.pickFiles(
+    final picked = await pickSingleLocalFile(
       type: FileType.custom,
       allowedExtensions: ['sql', 'gz', 'zip', 'hs60'],
-      withData: true,
     );
-    if (result == null || result.files.isEmpty) return;
-    final f = result.files.first;
-    final bytes = f.bytes;
-    final name = f.name;
-    if (bytes == null || bytes.isEmpty || name == null) {
+    if (picked == null) return;
+    final bytes = picked.bytes;
+    final name = picked.name;
+    if (bytes == null || bytes.isEmpty || name.isEmpty) {
       if (mounted) SnackBarHelper.showError(context, message: appL10n().aDatabaseBackupPageCouldNotReadTheFile);
       return;
     }

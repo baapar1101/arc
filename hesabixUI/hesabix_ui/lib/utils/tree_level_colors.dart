@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// استایل بصری یک سطح در نمای درختی سلسله‌مراتبی.
 @immutable

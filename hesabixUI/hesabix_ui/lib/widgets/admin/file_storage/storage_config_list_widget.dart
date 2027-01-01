@@ -1,19 +1,21 @@
-import 'package:flutter/material.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/widgets/admin/file_storage/storage_config_form_dialog.dart';
 import 'package:hesabix_ui/widgets/admin/file_storage/storage_config_card.dart';
+import 'package:hesabix_ui/widgets/admin/file_storage/storage_share_link_settings_card.dart';
 import '../../../core/api_client.dart';
-import '../../../l10n/app_localizations.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import '../../../utils/snackbar_helper.dart';
+import '../../../theme/tokens/extensions.dart';
 
 class StorageConfigListWidget extends StatefulWidget {
   final VoidCallback? onRefresh;
-  
+  final VoidCallback? onCreate;
+
   const StorageConfigListWidget({
     super.key,
     this.onRefresh,
+    this.onCreate,
   });
 
   @override
@@ -24,6 +26,7 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
   List<Map<String, dynamic>> _storageConfigs = [];
   bool _isLoading = true;
   String? _error;
+  String? _testingId;
 
   @override
   void initState() {
@@ -40,7 +43,7 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
     try {
       final api = ApiClient();
       final response = await api.get('/api/v1/admin/files/storage-configs/');
-      
+
       if (response.data != null && response.data['success'] == true) {
         setState(() {
           _storageConfigs = (response.data['data']['configs'] as List<dynamic>)
@@ -60,10 +63,11 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
   }
 
   Future<void> _testConnection(String configId) async {
+    setState(() => _testingId = configId);
     try {
       final api = ApiClient();
       final response = await api.post('/api/v1/admin/files/storage-configs/$configId/test');
-      
+
       if (!mounted) return;
       if (response.data != null && response.data['success'] == true) {
         final testResult = response.data['data']['test_result'];
@@ -79,8 +83,10 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: appL10n().storCfgConnectionFailedP0('${ErrorExtractor.forContext(e, context)}'),
+        message: appL10n().storCfgConnectionFailedP0(ErrorExtractor.forContext(e, context)),
       );
+    } finally {
+      if (mounted) setState(() => _testingId = null);
     }
   }
 
@@ -93,51 +99,43 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(appL10n().aiVoiceAdminCancel),
+            child: Text(appL10n().cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(appL10n().reportTemplateDelete),
+            child: Text(appL10n().delete),
           ),
         ],
       ),
     );
 
-    if (confirmed == true) {
-      try {
-        final api = ApiClient();
-        final response = await api.delete('/api/v1/admin/files/storage-configs/$configId');
-        
-        if (!mounted) return;
-        if (response.data != null && response.data['success'] == true) {
-          SnackBarHelper.showSuccess(context, message: appL10n().fileDeleted);
-          
-          // Refresh the list
-          loadStorageConfigs();
-        } else {
-          final errorMessage = response.data?['error']?['message'] ?? 
-                              response.data?['message'] ?? 
-                              appL10n().storCfgErrorDeletingSettings;
-          throw Exception(errorMessage);
-        }
-      } catch (e) {
-        if (!context.mounted) return;
-        final ctx = context;
-        String errorMessage = AppLocalizations.of(ctx).error;
-        
-        // بررسی نوع خطا
-        if (e.toString().contains('STORAGE_CONFIG_HAS_FILES')) {
-          errorMessage = AppLocalizations.of(ctx).cannotDeleteDefault;
-        } else if (e.toString().contains('STORAGE_CONFIG_NOT_FOUND')) {
-          errorMessage = AppLocalizations.of(ctx).noEmailConfigurations;
-        } else if (e.toString().contains('FORBIDDEN')) {
-          errorMessage = AppLocalizations.of(ctx).accessDenied;
-        } else {
-          errorMessage = ErrorExtractor.forContext(e, ctx);
-        }
-        
-        SnackBarHelper.showError(ctx, message: errorMessage);
+    if (confirmed != true) return;
+
+    try {
+      final api = ApiClient();
+      final response = await api.delete('/api/v1/admin/files/storage-configs/$configId');
+
+      if (!mounted) return;
+      if (response.data != null && response.data['success'] == true) {
+        SnackBarHelper.showSuccess(context, message: appL10n().storageConfigDeleted);
+        loadStorageConfigs();
+      } else {
+        final errorMessage = response.data?['error']?['message'] ??
+            response.data?['message'] ??
+            appL10n().storCfgErrorDeletingSettings;
+        throw Exception(errorMessage);
       }
+    } catch (e) {
+      if (!mounted) return;
+      final raw = e.toString();
+      final message = raw.contains('STORAGE_CONFIG_HAS_FILES')
+          ? appL10n().storCfgCannotDeleteHasFiles
+          : raw.contains('STORAGE_CONFIG_NOT_FOUND')
+              ? appL10n().storCfgConfigNotFound
+              : raw.contains('FORBIDDEN')
+                  ? appL10n().accessDenied
+                  : ErrorExtractor.forContext(e, context);
+      SnackBarHelper.showError(context, message: message);
     }
   }
 
@@ -145,26 +143,19 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
     try {
       final api = ApiClient();
       final response = await api.put('/api/v1/admin/files/storage-configs/$configId/set-default');
-      
-      if (!context.mounted) return;
-      final ctx = context;
+
+      if (!mounted) return;
       if (response.data != null && response.data['success'] == true) {
-          final t = AppLocalizations.of(ctx);
-          SnackBarHelper.showSuccess(ctx, message: t.defaultSetSuccessfully);
-        
-        // Refresh the list
+        SnackBarHelper.showSuccess(context, message: appL10n().defaultSetSuccessfully);
         loadStorageConfigs();
       } else {
-        throw Exception(response.data?['message'] ?? AppLocalizations.of(ctx).defaultSetFailed);
+        throw Exception(response.data?['message'] ?? appL10n().defaultSetFailed);
       }
     } catch (e) {
-      if (!context.mounted) return;
-      final ctx2 = context;
-      final t2 = AppLocalizations.of(ctx2);
+      if (!mounted) return;
       SnackBarHelper.showError(
-        ctx2,
-        message:
-            '${t2.defaultSetFailed}: ${ErrorExtractor.forContext(e, ctx2)}',
+        context,
+        message: '${appL10n().defaultSetFailed}: ${ErrorExtractor.forContext(e, context)}',
       );
     }
   }
@@ -176,7 +167,6 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
         config: config,
         onSaved: () {
           loadStorageConfigs();
-          // Show success message
           SnackBarHelper.showSuccess(context, message: appL10n().storageConfigUpdated);
         },
       ),
@@ -186,152 +176,121 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-
-    if (_isLoading) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            CircularProgressIndicator(
-              color: theme.colorScheme.primary,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              appL10n().loading,
-              style: theme.textTheme.bodyLarge,
-            ),
-          ],
-        ),
-      );
-    }
-
-    if (_error != null) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.error_outline,
-              size: 64,
-              color: theme.colorScheme.error,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              appL10n().error,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                color: theme.colorScheme.error,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              _error!,
-              style: theme.textTheme.bodyMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton.icon(
-              onPressed: loadStorageConfigs,
-              icon: const Icon(Icons.refresh),
-              label: Text(appL10n().loanFacilityRetry),
-            ),
-          ],
-        ),
-      );
-    }
-
-    if (_storageConfigs.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.storage_outlined,
-              size: 64,
-              color: theme.colorScheme.primary.withValues(alpha: 0.5),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              appL10n().storCfgThereIsNoStorageConfiguration,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              appL10n().storCfgCreateTheFirstStorageConfiguration,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            Text(
-              appL10n().storCfgUseTheButtonAtTheBottom,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-                fontStyle: FontStyle.italic,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
+    final hub = context.settingsHub;
+    final width = MediaQuery.sizeOf(context).width;
 
     return RefreshIndicator(
       onRefresh: loadStorageConfigs,
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header
-            Row(
-              children: [
-                Icon(
-                  Icons.storage,
-                  color: theme.colorScheme.primary,
-                  size: 28,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: hub.pagePaddingFor(width),
+        children: [
+          const StorageShareLinkSettingsCard(),
+          SizedBox(height: hub.sectionGapFor(width)),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  appL10n().storPageProfilesTitle,
+                  style: hub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                 ),
-                const SizedBox(width: 12),
-                Text(
-                  appL10n().storageConfigurations,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: theme.colorScheme.onSurface,
-                  ),
-                ),
-                const Spacer(),
+              ),
+              if (!_isLoading && _error == null)
                 Text(
                   appL10n().storCfgP0Configurations('${_storageConfigs.length}'),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 24),
-            
-            // Storage Configs List
-            Expanded(
-              child: ListView.builder(
-                itemCount: _storageConfigs.length,
-                itemBuilder: (context, index) {
-                  final config = _storageConfigs[index];
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 16.0),
-                    child: StorageConfigCard(
-                      config: config,
-                      onEdit: () => _editStorageConfig(config),
-                      onSetDefault: config['is_default'] == false
-                          ? () => _setAsDefault(config['id'])
-                          : null,
-                      onTestConnection: () => _testConnection(config['id']),
-                      onDelete: () => _deleteConfig(config['id']),
-                    ),
-                  );
-                },
+            ],
+          ),
+          const SizedBox(height: 10),
+          if (_isLoading)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 32),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (_error != null)
+            _messageCard(
+              context,
+              icon: Icons.error_outline,
+              title: appL10n().storCfgErrorLoadingStorageSettings,
+              body: _error!,
+              action: FilledButton.tonalIcon(
+                onPressed: loadStorageConfigs,
+                icon: const Icon(Icons.refresh, size: 18),
+                label: Text(appL10n().loanFacilityRetry),
               ),
+            )
+          else if (_storageConfigs.isEmpty)
+            _messageCard(
+              context,
+              icon: Icons.storage_outlined,
+              title: appL10n().storCfgThereIsNoStorageConfiguration,
+              body: appL10n().storCfgCreateTheFirstStorageConfiguration,
+              action: widget.onCreate == null
+                  ? null
+                  : FilledButton.icon(
+                      onPressed: widget.onCreate,
+                      icon: const Icon(Icons.add, size: 18),
+                      label: Text(appL10n().storPageEmptyCta),
+                    ),
+            )
+          else
+            ...[
+              for (final config in _storageConfigs)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: StorageConfigCard(
+                    config: config,
+                    testing: _testingId == config['id']?.toString(),
+                    onEdit: () => _editStorageConfig(config),
+                    onSetDefault: config['is_default'] == false
+                        ? () => _setAsDefault(config['id'])
+                        : null,
+                    onTestConnection: () => _testConnection(config['id'].toString()),
+                    onDelete: () => _deleteConfig(config['id'].toString()),
+                  ),
+                ),
+            ],
+        ],
+      ),
+    );
+  }
+
+  Widget _messageCard(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String body,
+    Widget? action,
+  }) {
+    final theme = Theme.of(context);
+    final hub = context.settingsHub;
+    return Card(
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(hub.cardRadius),
+        side: BorderSide(color: theme.colorScheme.outline.withValues(alpha: 0.18)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
+        child: Column(
+          children: [
+            Icon(icon, size: 32, color: theme.colorScheme.primary),
+            const SizedBox(height: 10),
+            Text(title, textAlign: TextAlign.center, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 6),
+            Text(
+              body,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
+            if (action != null) ...[
+              const SizedBox(height: 14),
+              action,
+            ],
           ],
         ),
       ),

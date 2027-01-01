@@ -44,7 +44,7 @@ Write-Host "روش 1: دانلود دستی" -ForegroundColor Yellow
 Write-Host "  1. به آدرس زیر بروید:" -ForegroundColor White
 Write-Host "     https://docs.flutter.dev/get-started/install/windows" -ForegroundColor Green
 Write-Host "  2. یا از لینک مستقیم دانلود کنید:" -ForegroundColor White
-Write-Host "     https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_3.24.0-stable.zip" -ForegroundColor Green
+Write-Host "     https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_3.50.4-stable.zip" -ForegroundColor Green
 Write-Host "  3. فایل zip را استخراج کنید به: $installPath" -ForegroundColor White
 Write-Host "  4. مسیر $flutterDir\bin را به PATH اضافه کنید" -ForegroundColor White
 Write-Host ""

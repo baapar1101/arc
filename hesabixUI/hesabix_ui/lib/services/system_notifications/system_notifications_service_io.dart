@@ -83,7 +83,8 @@ class SystemNotificationsService {
     if (!requestIfNeeded) return false;
     final status = await Permission.notification.status;
     if (status.isGranted) return true;
-    if (status.isPermanentlyDenied) return false;
+    // On Android, only request() can report permanentlyDenied. status reports
+    // denied for a never-asked permission and for one reset to "Ask every time".
     final result = await Permission.notification.request();
     return result.isGranted;
   }

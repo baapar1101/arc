@@ -38,6 +38,9 @@ class _BiometricAuthServiceIo implements BiometricAuthService {
 
       // Fallback: some OEMs report empty types but still allow BiometricPrompt.
       return isDeviceSupported;
+    } on LocalAuthException catch (e) {
+      debugPrint('Biometric isAvailable LocalAuthException: ${e.code.name} ${e.description}');
+      return false;
     } on PlatformException catch (e) {
       debugPrint('Biometric isAvailable PlatformException: ${e.code} ${e.message}');
       return false;
@@ -58,25 +61,15 @@ class _BiometricAuthServiceIo implements BiometricAuthService {
     try {
       final ok = await _auth.authenticate(
         localizedReason: reason,
-        options: const AuthenticationOptions(
-          stickyAuth: true,
-          // Allow PIN/pattern as fallback when fingerprint UI is unavailable
-          // (still primarily biometric on enrolled devices).
-          biometricOnly: false,
-          useErrorDialogs: true,
-        ),
+        persistAcrossBackgrounding: true,
+        // Allow PIN/pattern as fallback when fingerprint UI is unavailable
+        // (still primarily biometric on enrolled devices).
+        biometricOnly: false,
         authMessages: <AuthMessages>[
           AndroidAuthMessages(
             signInTitle: _svcL10n().bioAuthBiometricAuthentication,
             cancelButton: _svcL10n().bioAuthCancel,
-            biometricHint: _svcL10n().bioAuthPlaceYourFingerOnTheSensor,
-            biometricNotRecognized: _svcL10n().bioAuthNotRecognizedTryAgain,
-            biometricSuccess: _svcL10n().bioAuthSuccess,
-            biometricRequiredTitle: _svcL10n().bioAuthFingerprint,
-            deviceCredentialsRequiredTitle: _svcL10n().bioAuthDevicePin,
-            deviceCredentialsSetupDescription: _svcL10n().bioAuthEnableTheDevicePinOrFingerprint,
-            goToSettingsButton: _svcL10n().bioAuthSettings,
-            goToSettingsDescription: _svcL10n().bioAuthBiometricAuthenticationIsNotEnabledIn,
+            signInHint: _svcL10n().bioAuthPlaceYourFingerOnTheSensor,
           ),
         ],
       );
@@ -85,6 +78,15 @@ class _BiometricAuthServiceIo implements BiometricAuthService {
         errorCode: 'failed',
         errorMessage: 'Authentication failed',
         canceled: true,
+      );
+    } on LocalAuthException catch (e) {
+      debugPrint('Biometric authenticate LocalAuthException: ${e.code.name} ${e.description}');
+      final canceled = e.code == LocalAuthExceptionCode.userCanceled ||
+          e.code == LocalAuthExceptionCode.systemCanceled;
+      return BiometricAuthResult.fail(
+        errorCode: e.code.name,
+        errorMessage: e.description,
+        canceled: canceled,
       );
     } on PlatformException catch (e) {
       debugPrint('Biometric authenticate PlatformException: ${e.code} ${e.message}');

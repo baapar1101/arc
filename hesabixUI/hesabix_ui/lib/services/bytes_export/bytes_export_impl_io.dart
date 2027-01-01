@@ -15,15 +15,18 @@ Future<BytesExportResult> exportBytesImpl({
 }) async {
   if (mode == BytesExportMode.share) {
     try {
-      final result = await Share.shareXFiles(
-        [
-          XFile.fromData(
-            bytes,
-            mimeType: mimeType,
-            name: filename,
-          ),
-        ],
-        subject: filename,
+      final result = await SharePlus.instance.share(
+        ShareParams(
+          files: [
+            XFile.fromData(
+              bytes,
+              mimeType: mimeType,
+              name: filename,
+            ),
+          ],
+          subject: filename,
+          fileNameOverrides: [filename],
+        ),
       );
       if (result.status == ShareResultStatus.dismissed) {
         return BytesExportResult(
@@ -56,14 +59,12 @@ Future<BytesExportResult> _save({
 
   if (_supportsSaveAs) {
     try {
-      // Windows native saveAs only opens the dialog and returns the path;
-      // bytes must be written in Dart (file_saver windows/file_saver_plugin.cpp).
-      // Windows also expects ext with a leading dot for the default filename/filter.
-      final saveAsExt = Platform.isWindows ? '.$ext' : ext;
+      // 0.7 writes the selected path on Windows and Linux; Dart no longer
+      // needs a second write after the dialog returns.
       final path = await FileSaver.instance.saveAs(
         name: baseName,
         bytes: bytes,
-        ext: saveAsExt,
+        fileExtension: ext,
         mimeType: mime.mimeType,
         customMimeType: mime.customMimeType,
       );
@@ -76,15 +77,14 @@ Future<BytesExportResult> _save({
       if (_looksLikeSaveError(path)) {
         throw Exception(path);
       }
-      final savedPath = Platform.isWindows
-          ? await _writeBytesToPath(bytes: bytes, path: path, ext: ext)
-          : path;
       return BytesExportResult(
         outcome: BytesExportOutcome.saved,
         filename: filename,
-        path: savedPath,
+        path: path,
       );
     } on UnimplementedError {
+      // Fall through to Downloads-style saveFile.
+    } on UnsupportedError {
       // Fall through to Downloads-style saveFile.
     }
   }
@@ -92,7 +92,7 @@ Future<BytesExportResult> _save({
   final path = await FileSaver.instance.saveFile(
     name: baseName,
     bytes: bytes,
-    ext: ext,
+    fileExtension: ext,
     mimeType: mime.mimeType,
     customMimeType: mime.customMimeType,
   );
@@ -107,28 +107,11 @@ Future<BytesExportResult> _save({
 }
 
 bool get _supportsSaveAs {
-  if (Platform.isAndroid || Platform.isIOS || Platform.isMacOS || Platform.isWindows) {
-    return true;
-  }
-  return false;
-}
-
-Future<String> _writeBytesToPath({
-  required Uint8List bytes,
-  required String path,
-  required String ext,
-}) async {
-  var target = path;
-  if (ext.isNotEmpty) {
-    final dotted = ext.startsWith('.') ? ext : '.$ext';
-    if (!target.toLowerCase().endsWith(dotted.toLowerCase())) {
-      target = '$target$dotted';
-    }
-  }
-  final file = File(target);
-  await file.parent.create(recursive: true);
-  await file.writeAsBytes(bytes, flush: true);
-  return file.path;
+  return Platform.isAndroid ||
+      Platform.isIOS ||
+      Platform.isMacOS ||
+      Platform.isWindows ||
+      Platform.isLinux;
 }
 
 bool _looksLikeSaveError(String path) {

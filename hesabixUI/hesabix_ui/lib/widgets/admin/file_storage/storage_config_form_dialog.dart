@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
@@ -32,19 +32,27 @@ class _StorageConfigFormDialogState extends State<StorageConfigFormDialog> {
   final _ftpUsernameController = TextEditingController();
   final _ftpPasswordController = TextEditingController();
   final _ftpDirectoryController = TextEditingController();
+  final _s3EndpointController = TextEditingController();
+  final _s3AccessKeyController = TextEditingController();
+  final _s3SecretKeyController = TextEditingController();
+  final _s3BucketController = TextEditingController();
+  final _s3PrefixController = TextEditingController();
 
   String _selectedStorageType = 'local';
   bool _isDefault = false;
   bool _isActive = true;
   bool _isLoading = false;
   bool _testingFtp = false;
+  bool _testingS3 = false;
   bool _useTls = false;
   bool _ftpPassive = true;
   bool _hasStoredFtpPassword = false;
+  bool _hasStoredS3Secret = false;
 
   @override
   void initState() {
     super.initState();
+    _s3PrefixController.text = 'hesabix_files';
     if (widget.config != null) {
       _loadConfigData();
     }
@@ -69,6 +77,13 @@ class _StorageConfigFormDialogState extends State<StorageConfigFormDialog> {
       _useTls = configData['use_tls'] == true;
       _ftpPassive = configData['passive'] != false;
       _hasStoredFtpPassword = configData['has_password'] == true;
+    } else if (_selectedStorageType == 's3') {
+      _s3EndpointController.text = configData['endpoint_url'] ?? configData['endpoint'] ?? '';
+      _s3AccessKeyController.text = configData['access_key'] ?? '';
+      _s3SecretKeyController.clear();
+      _s3BucketController.text = configData['bucket'] ?? '';
+      _s3PrefixController.text = configData['prefix'] ?? 'hesabix_files';
+      _hasStoredS3Secret = configData['has_secret_key'] == true;
     }
   }
 
@@ -81,6 +96,11 @@ class _StorageConfigFormDialogState extends State<StorageConfigFormDialog> {
     _ftpUsernameController.dispose();
     _ftpPasswordController.dispose();
     _ftpDirectoryController.dispose();
+    _s3EndpointController.dispose();
+    _s3AccessKeyController.dispose();
+    _s3SecretKeyController.dispose();
+    _s3BucketController.dispose();
+    _s3PrefixController.dispose();
     super.dispose();
   }
 
@@ -180,6 +200,78 @@ class _StorageConfigFormDialogState extends State<StorageConfigFormDialog> {
     }
   }
 
+  Future<void> _testS3Connection(AppLocalizations t) async {
+    if (_selectedStorageType != 's3') return;
+
+    final endpoint = _s3EndpointController.text.trim();
+    final accessKey = _s3AccessKeyController.text.trim();
+    if (endpoint.isEmpty || accessKey.isEmpty) {
+      SnackBarHelper.showError(context, message: t.fixFormErrors);
+      return;
+    }
+    final secret = _s3SecretKeyController.text.trim();
+    if (widget.config == null && secret.isEmpty) {
+      SnackBarHelper.showError(context, message: t.fixFormErrors);
+      return;
+    }
+    if (widget.config != null && secret.isEmpty && !_hasStoredS3Secret) {
+      SnackBarHelper.showError(context, message: t.fixFormErrors);
+      return;
+    }
+
+    setState(() => _testingS3 = true);
+    try {
+      final api = ApiClient();
+      final cd = <String, dynamic>{
+        'endpoint_url': endpoint,
+        'access_key': accessKey,
+        'bucket': _s3BucketController.text.trim(),
+        'prefix': _s3PrefixController.text.trim().isEmpty ? 'hesabix_files' : _s3PrefixController.text.trim(),
+        'force_path_style': true,
+      };
+      if (secret.isNotEmpty) {
+        cd['secret_key'] = secret;
+      }
+      final res = await api.post<Map<String, dynamic>>(
+        '/api/v1/admin/files/storage-configs/s3/test-draft',
+        data: <String, dynamic>{
+          'config_data': cd,
+          if (widget.config != null) 'existing_config_id': widget.config!['id'],
+        },
+      );
+      if (!mounted) return;
+      final root = res.data;
+      if (root == null || root['success'] != true) {
+        SnackBarHelper.showError(context, message: t.adminStorageTestFailed);
+        return;
+      }
+      final inner = root['data'];
+      Map<String, dynamic>? payload;
+      if (inner is Map) {
+        payload = Map<String, dynamic>.from(inner);
+      }
+      final testResult = payload?['test_result'];
+      final success = testResult is Map && testResult['success'] == true;
+      if (success) {
+        SnackBarHelper.showSuccess(context, message: t.adminStorageTestSuccess);
+      } else {
+        final err = testResult is Map ? (testResult['error'] as String?) : null;
+        SnackBarHelper.showError(
+          context,
+          message: err != null && err.isNotEmpty ? '${t.adminStorageTestFailed}: $err' : t.adminStorageTestFailed,
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        SnackBarHelper.showError(context, message: _formatApiError(e, t));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _testingS3 = false);
+      }
+    }
+  }
+
   Future<void> _saveConfig() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -208,6 +300,18 @@ class _StorageConfigFormDialogState extends State<StorageConfigFormDialog> {
         final pw = _ftpPasswordController.text.trim();
         if (pw.isNotEmpty) {
           configData['password'] = pw;
+        }
+      } else if (_selectedStorageType == 's3') {
+        configData = {
+          'endpoint_url': _s3EndpointController.text.trim(),
+          'access_key': _s3AccessKeyController.text.trim(),
+          'bucket': _s3BucketController.text.trim(),
+          'prefix': _s3PrefixController.text.trim().isEmpty ? 'hesabix_files' : _s3PrefixController.text.trim(),
+          'force_path_style': true,
+        };
+        final secret = _s3SecretKeyController.text.trim();
+        if (secret.isNotEmpty) {
+          configData['secret_key'] = secret;
         }
       }
 
@@ -259,239 +363,288 @@ class _StorageConfigFormDialogState extends State<StorageConfigFormDialog> {
     final l10n = appL10n();
     final theme = Theme.of(context);
     final isEditing = widget.config != null;
-    final busy = _isLoading || _testingFtp;
+    final testing = _testingFtp || _testingS3;
+    final busy = _isLoading || testing;
 
     return Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 600, maxHeight: 700),
-        child: Stack(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 640, maxHeight: 720),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+              child: Row(
+                children: [
+                  Icon(
+                    isEditing ? Icons.edit_outlined : Icons.add,
                     color: theme.colorScheme.primary,
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(20),
-                      topRight: Radius.circular(20),
+                    size: 20,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      isEditing ? l10n.adminStorageEditTitle : l10n.adminStorageCreateTitle,
+                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        isEditing ? Icons.edit : Icons.add,
-                        color: theme.colorScheme.onPrimary,
-                        size: 28,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          isEditing ? l10n.adminStorageEditTitle : l10n.adminStorageCreateTitle,
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                            color: theme.colorScheme.onPrimary,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: busy ? null : () => context.pop(),
-                        icon: const Icon(Icons.close),
-                        color: theme.colorScheme.onPrimary,
-                      ),
-                    ],
+                  IconButton(
+                    onPressed: _isLoading ? null : () => context.pop(),
+                    icon: const Icon(Icons.close),
                   ),
-                ),
-                Flexible(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(24),
-                    child: Form(
-                      key: _formKey,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildSectionHeader(context, l10n.adminStorageFormSectionBasic),
-                          const SizedBox(height: 16),
-                          TextFormField(
-                            controller: _nameController,
-                            decoration: InputDecoration(
-                              labelText: l10n.configurationName,
-                              hintText: l10n.adminStorageNameHint,
-                              prefixIcon: const Icon(Icons.label_outline),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            validator: (value) {
-                              if (value == null || value.trim().isEmpty) {
-                                return l10n.fixFormErrors;
-                              }
-                              return null;
-                            },
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            l10n.storageType,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Column(
-                            children: [
-                              ListTile(
-                                leading: Radio<String>(
-                                  value: 'local',
-                                  // ignore: deprecated_member_use
-                                  groupValue: _selectedStorageType,
-                                  // ignore: deprecated_member_use
-                                  onChanged: busy
-                                      ? null
-                                      : (value) => setState(() => _selectedStorageType = value!),
-                                ),
-                                title: Text(l10n.localStorage),
-                                trailing: const Icon(Icons.storage, size: 20),
-                                onTap: busy ? null : () => setState(() => _selectedStorageType = 'local'),
-                                contentPadding: EdgeInsets.zero,
-                              ),
-                              ListTile(
-                                leading: Radio<String>(
-                                  value: 'ftp',
-                                  // ignore: deprecated_member_use
-                                  groupValue: _selectedStorageType,
-                                  // ignore: deprecated_member_use
-                                  onChanged: busy
-                                      ? null
-                                      : (value) => setState(() => _selectedStorageType = value!),
-                                ),
-                                title: Text(l10n.adminStorageFtpServerTitle),
-                                trailing: const Icon(Icons.cloud_upload, size: 20),
-                                onTap: busy ? null : () => setState(() => _selectedStorageType = 'ftp'),
-                                contentPadding: EdgeInsets.zero,
-                              ),
-                            ],
-                          ),
-                          if (_selectedStorageType == 'ftp') ...[
-                            const SizedBox(height: 8),
-                            Text(
-                              l10n.adminStorageFtpPurposeSubtitle,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurface.withValues(alpha: 0.75),
-                              ),
-                            ),
-                          ],
-                          const SizedBox(height: 24),
-                          _buildSectionHeader(context, l10n.adminStorageFormSectionDetails),
-                          const SizedBox(height: 16),
-                          if (_selectedStorageType == 'local') ...[
-                            _buildLocalConfigFields(context, l10n),
-                          ] else if (_selectedStorageType == 'ftp') ...[
-                            _buildFtpConfigFields(context, l10n, theme),
-                          ],
-                          const SizedBox(height: 24),
-                          _buildSectionHeader(context, l10n.adminStorageFormSectionOptions),
-                          const SizedBox(height: 16),
-                          SwitchListTile(
-                            title: Text(l10n.adminStorageDefaultTitle),
-                            subtitle: Text(l10n.adminStorageDefaultSubtitle),
-                            value: _isDefault,
-                            onChanged: busy
-                                ? null
-                                : (value) {
-                                    setState(() {
-                                      _isDefault = value;
-                                    });
-                                  },
-                            secondary: const Icon(Icons.star),
-                          ),
-                          SwitchListTile(
-                            title: Text(l10n.adminStorageActiveTitle),
-                            subtitle: Text(l10n.adminStorageActiveSubtitle),
-                            value: _isActive,
-                            onChanged: busy
-                                ? null
-                                : (value) {
-                                    setState(() {
-                                      _isActive = value;
-                                    });
-                                  },
-                            secondary: const Icon(Icons.power),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-                    borderRadius: const BorderRadius.only(
-                      bottomLeft: Radius.circular(20),
-                      bottomRight: Radius.circular(20),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      if (_selectedStorageType == 'ftp')
-                        OutlinedButton.icon(
-                          onPressed: busy ? null : () => _testFtpConnection(l10n),
-                          icon: _testingFtp
-                              ? const SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              : const Icon(Icons.link),
-                          label: Text(
-                            _testingFtp ? l10n.adminStorageTestingConnection : l10n.adminStorageTestConnection,
-                          ),
-                        ),
-                      const Spacer(),
-                      TextButton(
-                        onPressed: busy ? null : () => context.pop(),
-                        child: Text(l10n.cancel),
-                      ),
-                      const SizedBox(width: 12),
-                      FilledButton.icon(
-                        onPressed: busy ? null : _saveConfig,
-                        icon: _isLoading
-                            ? const SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              )
-                            : Icon(isEditing ? Icons.save : Icons.add),
-                        label: Text(
-                          _isLoading
-                              ? l10n.adminStorageSaveInProgress
-                              : (isEditing ? l10n.adminStorageUpdateButton : l10n.adminStorageCreateButton),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-            if (busy)
-              Positioned.fill(
-                child: AbsorbPointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.surface.withValues(alpha: 0.55),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Center(
-                      child: CircularProgressIndicator(),
-                    ),
+            const Divider(height: 1),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildSectionHeader(context, l10n.adminStorageFormSectionBasic),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _nameController,
+                        enabled: !_isLoading,
+                        decoration: InputDecoration(
+                          labelText: l10n.configurationName,
+                          hintText: l10n.adminStorageNameHint,
+                          prefixIcon: const Icon(Icons.label_outline),
+                          border: const OutlineInputBorder(),
+                          isDense: true,
+                        ),
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return l10n.fixFormErrors;
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        l10n.storageType,
+                        style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 8),
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final wide = constraints.maxWidth >= 520;
+                          final tiles = [
+                            _typeChoice(
+                              context,
+                              value: 'local',
+                              icon: Icons.folder_outlined,
+                              title: l10n.storCardLocalType,
+                              enabled: !busy,
+                            ),
+                            _typeChoice(
+                              context,
+                              value: 'ftp',
+                              icon: Icons.cloud_upload_outlined,
+                              title: l10n.adminStorageFtpServerTitle,
+                              enabled: !busy,
+                            ),
+                            _typeChoice(
+                              context,
+                              value: 's3',
+                              icon: Icons.cloud_outlined,
+                              title: l10n.adminStorageS3Title,
+                              enabled: !busy,
+                            ),
+                          ];
+                          if (!wide) {
+                            return Column(
+                              children: [
+                                for (var i = 0; i < tiles.length; i++) ...[
+                                  if (i > 0) const SizedBox(height: 8),
+                                  tiles[i],
+                                ],
+                              ],
+                            );
+                          }
+                          return Row(
+                            children: [
+                              for (var i = 0; i < tiles.length; i++) ...[
+                                if (i > 0) const SizedBox(width: 8),
+                                Expanded(child: tiles[i]),
+                              ],
+                            ],
+                          );
+                        },
+                      ),
+                      if (_selectedStorageType == 'ftp') ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          l10n.adminStorageFtpPurposeSubtitle,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                      if (_selectedStorageType == 's3') ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          l10n.adminStorageS3PurposeSubtitle,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 20),
+                      _buildSectionHeader(context, l10n.adminStorageFormSectionDetails),
+                      const SizedBox(height: 12),
+                      if (_selectedStorageType == 'local')
+                        _buildLocalConfigFields(context, l10n)
+                      else if (_selectedStorageType == 'ftp')
+                        _buildFtpConfigFields(context, l10n, theme)
+                      else if (_selectedStorageType == 's3')
+                        _buildS3ConfigFields(context, l10n),
+                      const SizedBox(height: 20),
+                      _buildSectionHeader(context, l10n.adminStorageFormSectionOptions),
+                      const SizedBox(height: 4),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(l10n.adminStorageDefaultTitle),
+                        subtitle: Text(l10n.adminStorageDefaultSubtitle),
+                        value: _isDefault,
+                        onChanged: busy
+                            ? null
+                            : (value) {
+                                setState(() {
+                                  _isDefault = value;
+                                });
+                              },
+                      ),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(l10n.adminStorageActiveTitle),
+                        subtitle: Text(l10n.adminStorageActiveSubtitle),
+                        value: _isActive,
+                        onChanged: busy
+                            ? null
+                            : (value) {
+                                setState(() {
+                                  _isActive = value;
+                                });
+                              },
+                      ),
+                    ],
                   ),
                 ),
               ),
+            ),
+            const Divider(height: 1),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.end,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (_selectedStorageType == 'ftp')
+                    OutlinedButton.icon(
+                      onPressed: busy ? null : () => _testFtpConnection(l10n),
+                      icon: _testingFtp
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.link, size: 18),
+                      label: Text(
+                        _testingFtp ? l10n.adminStorageTestingConnection : l10n.adminStorageTestConnection,
+                      ),
+                    ),
+                  if (_selectedStorageType == 's3')
+                    OutlinedButton.icon(
+                      onPressed: busy ? null : () => _testS3Connection(l10n),
+                      icon: _testingS3
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.link, size: 18),
+                      label: Text(
+                        _testingS3 ? l10n.adminStorageTestingConnection : l10n.adminStorageTestConnection,
+                      ),
+                    ),
+                  TextButton(
+                    onPressed: busy ? null : () => context.pop(),
+                    child: Text(l10n.cancel),
+                  ),
+                  FilledButton.icon(
+                    onPressed: busy ? null : _saveConfig,
+                    icon: _isLoading
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Icon(isEditing ? Icons.save_outlined : Icons.add, size: 18),
+                    label: Text(
+                      _isLoading
+                          ? l10n.adminStorageSaveInProgress
+                          : (isEditing ? l10n.adminStorageUpdateButton : l10n.adminStorageCreateButton),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _typeChoice(
+    BuildContext context, {
+    required String value,
+    required IconData icon,
+    required String title,
+    required bool enabled,
+  }) {
+    final theme = Theme.of(context);
+    final selected = _selectedStorageType == value;
+    return Material(
+      color: selected
+          ? theme.colorScheme.primary.withValues(alpha: 0.08)
+          : theme.colorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(
+          color: selected ? theme.colorScheme.primary : theme.colorScheme.outline.withValues(alpha: 0.28),
+          width: selected ? 1.5 : 1,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: enabled ? () => setState(() => _selectedStorageType = value) : null,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          child: Row(
+            children: [
+              Icon(icon, size: 18, color: selected ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+              ),
+              if (selected) Icon(Icons.check_circle, size: 16, color: theme.colorScheme.primary),
+            ],
+          ),
         ),
       ),
     );
@@ -499,26 +652,12 @@ class _StorageConfigFormDialogState extends State<StorageConfigFormDialog> {
 
   Widget _buildSectionHeader(BuildContext context, String title) {
     final theme = Theme.of(context);
-
-    return Row(
-      children: [
-        Container(
-          width: 4,
-          height: 20,
-          decoration: BoxDecoration(
-            color: theme.colorScheme.primary,
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Text(
-          title,
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: theme.colorScheme.onSurface,
-          ),
-        ),
-      ],
+    return Text(
+      title,
+      style: theme.textTheme.titleSmall?.copyWith(
+        fontWeight: FontWeight.w700,
+        color: theme.colorScheme.onSurface,
+      ),
     );
   }
 
@@ -667,6 +806,95 @@ class _StorageConfigFormDialogState extends State<StorageConfigFormDialog> {
                   });
                 },
           secondary: const Icon(Icons.security),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildS3ConfigFields(BuildContext context, AppLocalizations l10n) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextFormField(
+          controller: _s3EndpointController,
+          decoration: InputDecoration(
+            labelText: l10n.adminStorageS3EndpointLabel,
+            hintText: l10n.adminStorageS3EndpointHint,
+            prefixIcon: const Icon(Icons.link),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          validator: (value) {
+            if (value == null || value.trim().isEmpty) {
+              return l10n.fixFormErrors;
+            }
+            return null;
+          },
+        ),
+        const SizedBox(height: 16),
+        TextFormField(
+          controller: _s3AccessKeyController,
+          decoration: InputDecoration(
+            labelText: l10n.adminStorageS3AccessKeyLabel,
+            prefixIcon: const Icon(Icons.vpn_key_outlined),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          validator: (value) {
+            if (value == null || value.trim().isEmpty) {
+              return l10n.fixFormErrors;
+            }
+            return null;
+          },
+        ),
+        const SizedBox(height: 16),
+        TextFormField(
+          controller: _s3SecretKeyController,
+          decoration: InputDecoration(
+            labelText: l10n.adminStorageS3SecretKeyLabel,
+            hintText: widget.config != null && _hasStoredS3Secret ? l10n.adminStorageS3SecretOptionalHint : null,
+            prefixIcon: const Icon(Icons.lock),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          obscureText: true,
+          validator: (value) {
+            final v = value?.trim() ?? '';
+            if (widget.config == null && v.isEmpty) {
+              return l10n.fixFormErrors;
+            }
+            if (widget.config != null && v.isEmpty && !_hasStoredS3Secret) {
+              return l10n.fixFormErrors;
+            }
+            return null;
+          },
+        ),
+        const SizedBox(height: 16),
+        TextFormField(
+          controller: _s3BucketController,
+          decoration: InputDecoration(
+            labelText: l10n.adminStorageS3BucketLabel,
+            hintText: l10n.adminStorageS3BucketHint,
+            prefixIcon: const Icon(Icons.inventory_2_outlined),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        TextFormField(
+          controller: _s3PrefixController,
+          decoration: InputDecoration(
+            labelText: l10n.adminStorageS3PrefixLabel,
+            hintText: l10n.adminStorageS3PrefixHint,
+            prefixIcon: const Icon(Icons.folder),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
         ),
       ],
     );

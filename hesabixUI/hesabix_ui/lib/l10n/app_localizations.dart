@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_ar.dart';
@@ -7001,6 +7001,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'FTP server'**
   String get adminStorageFtpServerTitle;
+
+  /// No description provided for @adminStorageS3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'S3 / ParsPack cloud storage'**
+  String get adminStorageS3Title;
+
+  /// No description provided for @storPageProfilesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage profiles'**
+  String get storPageProfilesTitle;
+
+  /// No description provided for @storPageEmptyCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Create the first profile'**
+  String get storPageEmptyCta;
+
+  /// No description provided for @storCardLocalType.
+  ///
+  /// In en, this message translates to:
+  /// **'Local'**
+  String get storCardLocalType;
+
+  /// No description provided for @storCardFtpType.
+  ///
+  /// In en, this message translates to:
+  /// **'FTP'**
+  String get storCardFtpType;
+
+  /// No description provided for @storLinkUrlLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Base URL'**
+  String get storLinkUrlLabel;
+
+  /// No description provided for @storLinkUrlSchemeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Must start with http:// or https://'**
+  String get storLinkUrlSchemeError;
+
+  /// No description provided for @storCfgCannotDeleteHasFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'This profile still has files and cannot be deleted'**
+  String get storCfgCannotDeleteHasFiles;
+
+  /// No description provided for @storCfgConfigNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage profile not found'**
+  String get storCfgConfigNotFound;
+
+  /// No description provided for @adminStorageS3PurposeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the Endpoint URL, Access Key, and Secret Key from the ParsPack cloud storage panel. Path-style S3 addressing is used.'**
+  String get adminStorageS3PurposeSubtitle;
+
+  /// No description provided for @adminStorageS3EndpointLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Endpoint URL'**
+  String get adminStorageS3EndpointLabel;
+
+  /// No description provided for @adminStorageS3EndpointHint.
+  ///
+  /// In en, this message translates to:
+  /// **'https://c123456.parspack.net'**
+  String get adminStorageS3EndpointHint;
+
+  /// No description provided for @adminStorageS3AccessKeyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Access Key'**
+  String get adminStorageS3AccessKeyLabel;
+
+  /// No description provided for @adminStorageS3SecretKeyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Secret Key'**
+  String get adminStorageS3SecretKeyLabel;
+
+  /// No description provided for @adminStorageS3SecretOptionalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to keep the current secret'**
+  String get adminStorageS3SecretOptionalHint;
+
+  /// No description provided for @adminStorageS3BucketLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bucket'**
+  String get adminStorageS3BucketLabel;
+
+  /// No description provided for @adminStorageS3BucketHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to use the ParsPack bucket id from the endpoint'**
+  String get adminStorageS3BucketHint;
+
+  /// No description provided for @adminStorageS3PrefixLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Object prefix'**
+  String get adminStorageS3PrefixLabel;
+
+  /// No description provided for @adminStorageS3PrefixHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder prefix inside the bucket, for example hesabix_files'**
+  String get adminStorageS3PrefixHint;
+
+  /// No description provided for @storCardS3Configuration.
+  ///
+  /// In en, this message translates to:
+  /// **'S3 configuration'**
+  String get storCardS3Configuration;
 
   /// No description provided for @adminStorageTestConnection.
   ///

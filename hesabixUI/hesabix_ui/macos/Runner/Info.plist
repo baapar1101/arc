@@ -34,6 +34,10 @@
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>$(PRODUCT_COPYRIGHT)</string>
+	<key>NSLocationUsageDescription</key>
+	<string>برای ثبت موقعیت ویزیت و تحویل در پخش، دسترسی به موقعیت مکانی لازم است.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>برای ثبت موقعیت ویزیت و تحویل در پخش، دسترسی به موقعیت مکانی لازم است.</string>
 	<key>NSMainNibFile</key>
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>

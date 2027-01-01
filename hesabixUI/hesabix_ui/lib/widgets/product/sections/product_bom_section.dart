@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../../services/bom_service.dart';
@@ -647,10 +647,15 @@ class _CreateBomDialogState extends State<_CreateBomDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     
-    return WillPopScope(
-      onWillPop: () async {
-        if (_isLoading) return false;
-        return await _handleClose();
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop || _isLoading) return;
+        final navigator = Navigator.of(context);
+        final shouldClose = await _handleClose();
+        if (shouldClose && mounted) {
+          navigator.pop();
+        }
       },
       child: Dialog(
         shape: RoundedRectangleBorder(
@@ -1011,10 +1016,15 @@ class _EditBomDialogState extends State<_EditBomDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     
-    return WillPopScope(
-      onWillPop: () async {
-        if (_isLoading) return false;
-        return await _handleClose();
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop || _isLoading) return;
+        final navigator = Navigator.of(context);
+        final shouldClose = await _handleClose();
+        if (shouldClose && mounted) {
+          navigator.pop();
+        }
       },
       child: Dialog(
         shape: RoundedRectangleBorder(

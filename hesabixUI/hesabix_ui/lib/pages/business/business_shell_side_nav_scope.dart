@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// کنترل نمای ریل کناری منو در [BusinessShell] (فقط وقتی `useRail` فعال است).
 class BusinessShellSideNavScope extends InheritedWidget {
