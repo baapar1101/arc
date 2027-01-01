@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 
+import 'system_report_widgets.dart';
+
+enum SystemReportGroup { users, operations, security, revenue }
+
+enum SystemReportAccess { users, ops }
+
 /// تعریف یک گزارش در پنل «گزارشات» مدیریت سیستم.
-///
-/// برای افزودن گزارش جدید:
-/// 1) یک نمونهٔ جدید به [SystemReportRegistry.items] اضافه کنید.
-/// 2) مسیر متناظر را در `main.dart` زیر `system-settings` ثبت کنید (`subPath`).
-/// 3) رشته‌های l10n مورد استفاده در [titleBuilder] و [descriptionBuilder] را به `app_*.arb` بیفزایید.
 @immutable
 class SystemReportDefinition {
   const SystemReportDefinition({
@@ -16,6 +17,8 @@ class SystemReportDefinition {
     required this.descriptionBuilder,
     required this.icon,
     required this.iconColor,
+    required this.group,
+    required this.access,
   });
 
   final String id;
@@ -24,8 +27,16 @@ class SystemReportDefinition {
   final String Function(AppLocalizations t) descriptionBuilder;
   final IconData icon;
   final Color iconColor;
+  final SystemReportGroup group;
+  final SystemReportAccess access;
 
   String get fullPath => '/user/profile/system-settings/$subPath';
+
+  bool get isVisible {
+    return access == SystemReportAccess.ops
+        ? systemReportsCanViewOps()
+        : systemReportsCanViewUsers();
+  }
 }
 
 class SystemReportRegistry {
@@ -36,49 +47,68 @@ class SystemReportRegistry {
       id: 'active_users',
       subPath: 'reports-active-users',
       titleBuilder: (AppLocalizations t) => t.systemReportActiveUsersTitle,
-      descriptionBuilder: (AppLocalizations t) => t.systemReportActiveUsersDescription,
+      descriptionBuilder: (AppLocalizations t) =>
+          t.systemReportActiveUsersDescription,
       icon: Icons.sensors_rounded,
       iconColor: const Color(0xFF00796B),
+      group: SystemReportGroup.users,
+      access: SystemReportAccess.users,
     ),
     SystemReportDefinition(
       id: 'signups_timeline',
       subPath: 'reports-signups-timeline',
       titleBuilder: (AppLocalizations t) => t.systemReportSignupsTitle,
-      descriptionBuilder: (AppLocalizations t) => t.systemReportSignupsDescription,
+      descriptionBuilder: (AppLocalizations t) =>
+          t.systemReportSignupsDescription,
       icon: Icons.timeline_outlined,
       iconColor: const Color(0xFF6A1B9A),
+      group: SystemReportGroup.users,
+      access: SystemReportAccess.users,
     ),
     SystemReportDefinition(
       id: 'storage_usage',
       subPath: 'reports-storage',
       titleBuilder: (AppLocalizations t) => t.systemReportStorageUsageTitle,
-      descriptionBuilder: (AppLocalizations t) => t.systemReportStorageUsageDescription,
+      descriptionBuilder: (AppLocalizations t) =>
+          t.systemReportStorageUsageDescription,
       icon: Icons.cloud_outlined,
       iconColor: const Color(0xFF0277BD),
+      group: SystemReportGroup.operations,
+      access: SystemReportAccess.ops,
     ),
     SystemReportDefinition(
       id: 'inactive_businesses',
       subPath: 'reports-inactive-businesses',
-      titleBuilder: (AppLocalizations t) => t.systemReportInactiveBusinessesTitle,
-      descriptionBuilder: (AppLocalizations t) => t.systemReportInactiveBusinessesDescription,
+      titleBuilder: (AppLocalizations t) =>
+          t.systemReportInactiveBusinessesTitle,
+      descriptionBuilder: (AppLocalizations t) =>
+          t.systemReportInactiveBusinessesDescription,
       icon: Icons.business_outlined,
       iconColor: const Color(0xFF6D4C41),
+      group: SystemReportGroup.operations,
+      access: SystemReportAccess.ops,
     ),
     SystemReportDefinition(
       id: 'failed_logins',
       subPath: 'reports-failed-logins',
       titleBuilder: (AppLocalizations t) => t.systemReportFailedLoginsTitle,
-      descriptionBuilder: (AppLocalizations t) => t.systemReportFailedLoginsDescription,
+      descriptionBuilder: (AppLocalizations t) =>
+          t.systemReportFailedLoginsDescription,
       icon: Icons.lock_outline,
       iconColor: const Color(0xFFC62828),
+      group: SystemReportGroup.security,
+      access: SystemReportAccess.ops,
     ),
     SystemReportDefinition(
       id: 'support_revenue',
       subPath: 'reports-support-revenue',
       titleBuilder: (AppLocalizations t) => t.systemReportSupportRevenueTitle,
-      descriptionBuilder: (AppLocalizations t) => t.systemReportSupportRevenueDescription,
+      descriptionBuilder: (AppLocalizations t) =>
+          t.systemReportSupportRevenueDescription,
       icon: Icons.payments_outlined,
       iconColor: const Color(0xFF2E7D32),
+      group: SystemReportGroup.revenue,
+      access: SystemReportAccess.ops,
     ),
   ];
 }

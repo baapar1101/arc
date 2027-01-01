@@ -49,11 +49,16 @@ def schedules_endpoint(
 def storage_report_endpoint(
 	request: Request,
 	limit: int = Query(30, ge=1, le=200),
+	skip: int = Query(0, ge=0),
+	search: str | None = Query(None),
 	db: Session = Depends(get_db),
 	ctx: AuthContext = Depends(get_current_user),
 ):
 	_require_admin(ctx)
-	return success_response(storage_usage_report(db, limit=limit), request)
+	return success_response(
+		storage_usage_report(db, limit=limit, skip=skip, search=search),
+		request,
+	)
 
 
 @router.get("/reports/inactive-businesses", summary="کسب‌وکارهای بدون فعالیت")
@@ -61,11 +66,16 @@ def inactive_businesses_endpoint(
 	request: Request,
 	days: int = Query(90, ge=7, le=3650),
 	limit: int = Query(50, ge=1, le=200),
+	skip: int = Query(0, ge=0),
+	search: str | None = Query(None),
 	db: Session = Depends(get_db),
 	ctx: AuthContext = Depends(get_current_user),
 ):
 	_require_admin(ctx)
-	return success_response(inactive_businesses_report(db, days=days, limit=limit), request)
+	return success_response(
+		inactive_businesses_report(db, days=days, limit=limit, skip=skip, search=search),
+		request,
+	)
 
 
 @router.get("/reports/failed-logins", summary="شکست ورود و کپچا")
@@ -73,11 +83,16 @@ def failed_logins_endpoint(
 	request: Request,
 	hours: int = Query(24, ge=1, le=2160),
 	limit: int = Query(80, ge=1, le=200),
+	skip: int = Query(0, ge=0),
+	search: str | None = Query(None),
 	db: Session = Depends(get_db),
 	ctx: AuthContext = Depends(get_current_user),
 ):
 	_require_admin(ctx)
-	return success_response(failed_login_report(db, hours=hours, limit=limit), request)
+	return success_response(
+		failed_login_report(db, hours=hours, limit=limit, skip=skip, search=search),
+		request,
+	)
 
 
 @router.get("/licenses/expiring", summary="لایسنس افزونه‌های در حال انقضا")

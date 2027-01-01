@@ -1155,19 +1155,41 @@ def get_users_summary(
 def get_users_online_stats(
 	request: Request,
 	window_minutes: int = Query(5, ge=1, le=120, description="بازه زمانی برای شمار کاربر «اخیراً فعال»"),
+	include_users: bool = Query(False),
+	limit: int = Query(40, ge=1, le=200),
+	skip: int = Query(0, ge=0),
 	_: AuthContext = Depends(verify_user_management_page_access),
 	db: Session = Depends(get_db),
 ):
 	repo = UserRepository(db)
 	online_approx = repo.count_recently_active_users(within_minutes=window_minutes)
-	return success_response(
-		{
-			"recently_active_count": online_approx,
-			"window_minutes": window_minutes,
-			"note": "تعداد کاربران فعال با فعالیت ثبت‌شده در بازهٔ اخیر (ضربان اپ؛ تقریبی).",
-		},
-		request,
-	)
+	payload = {
+		"recently_active_count": online_approx,
+		"window_minutes": window_minutes,
+		"note": "تعداد کاربران فعال با فعالیت ثبت‌شده در بازهٔ اخیر (ضربان اپ؛ تقریبی).",
+	}
+	if include_users:
+		users = repo.list_recently_active_users(
+			within_minutes=window_minutes,
+			limit=limit,
+			skip=skip,
+		)
+		payload["items"] = [
+			{
+				"id": user.id,
+				"first_name": user.first_name,
+				"last_name": user.last_name,
+				"email": user.email,
+				"mobile": user.mobile,
+				"last_activity_at": user.last_activity_at,
+			}
+			for user in users
+		]
+		payload["total"] = online_approx
+		payload["skip"] = skip
+		payload["limit"] = limit
+		payload["has_more"] = skip + len(users) < online_approx
+	return success_response(payload, request)
 
 
 @router.get(

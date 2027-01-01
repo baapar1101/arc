@@ -11,6 +11,41 @@ from adapters.db.repositories.base_repo import BaseRepository
 from adapters.api.v1.schemas import QueryInfo
 
 
+def _signup_bucket_start(value: datetime, granularity: Literal["day", "week", "month"]) -> datetime:
+	if granularity == "month":
+		return datetime(value.year, value.month, 1)
+	if granularity == "week":
+		monday = value - timedelta(days=value.weekday())
+		return datetime(monday.year, monday.month, monday.day)
+	return datetime(value.year, value.month, value.day)
+
+
+def _next_signup_bucket(value: datetime, granularity: Literal["day", "week", "month"]) -> datetime:
+	if granularity == "day":
+		return value + timedelta(days=1)
+	if granularity == "week":
+		return value + timedelta(days=7)
+	month = value.month + 1
+	year = value.year + (1 if month == 13 else 0)
+	return datetime(year, 1 if month == 13 else month, 1)
+
+
+def fill_signup_buckets(
+	counted: dict[datetime, int],
+	start_utc: datetime,
+	end_utc: datetime,
+	granularity: Literal["day", "week", "month"],
+) -> List[tuple[datetime, int]]:
+	if start_utc >= end_utc:
+		return []
+	cursor = _signup_bucket_start(start_utc, granularity)
+	out: List[tuple[datetime, int]] = []
+	while cursor < end_utc:
+		out.append((cursor, int(counted.get(cursor, 0))))
+		cursor = _next_signup_bucket(cursor, granularity)
+	return out
+
+
 class UserRepository(BaseRepository[User]):
 	def __init__(self, db: Session) -> None:
 		super().__init__(db, User)
@@ -45,13 +80,15 @@ class UserRepository(BaseRepository[User]):
 			.order_by(bucket)
 		)
 		rows = self.db.execute(stmt).all()
-		out: List[tuple[datetime, int]] = []
+		counted: dict[datetime, int] = {}
 		for row in rows:
 			b = row.bucket
 			if b is None:
 				continue
-			out.append((b, int(row.cnt or 0)))
-		return out
+			if getattr(b, "tzinfo", None) is not None:
+				b = b.replace(tzinfo=None)
+			counted[_signup_bucket_start(b, granularity)] = int(row.cnt or 0)
+		return fill_signup_buckets(counted, start_utc, end_utc, granularity)
 
 	def count_recently_active_users(self, within_minutes: int = 5) -> int:
 		"""تعداد کاربران فعالی که ضربان فعالیت در بازهٔ اخیر داشته‌اند (برآورد «کاربر آنلاین»)."""
@@ -62,6 +99,26 @@ class UserRepository(BaseRepository[User]):
 			User.last_activity_at >= cutoff,
 		)
 		return int(self.db.execute(stmt).scalar() or 0)
+
+	def list_recently_active_users(
+		self,
+		within_minutes: int = 5,
+		limit: int = 40,
+		skip: int = 0,
+	) -> List[User]:
+		cutoff = datetime.utcnow() - timedelta(minutes=max(1, min(within_minutes, 120)))
+		stmt = (
+			select(User)
+			.where(
+				User.is_active == True,
+				User.last_activity_at.is_not(None),
+				User.last_activity_at >= cutoff,
+			)
+			.order_by(User.last_activity_at.desc(), User.id.desc())
+			.offset(max(0, int(skip)))
+			.limit(max(1, min(200, int(limit))))
+		)
+		return list(self.db.execute(stmt).scalars().all())
 
 	def touch_last_activity(self, user_id: int, throttle_seconds: int = 45) -> Optional[datetime]:
 		"""

@@ -49,6 +49,10 @@ import 'pages/admin/user_management_page.dart';
 import 'pages/admin/system_reports/system_reports_hub_page.dart';
 import 'pages/admin/system_reports/active_users_stats_report_page.dart';
 import 'pages/admin/system_reports/signups_timeline_report_page.dart';
+import 'pages/admin/system_reports/storage_usage_report_page.dart';
+import 'pages/admin/system_reports/inactive_businesses_report_page.dart';
+import 'pages/admin/system_reports/failed_logins_report_page.dart';
+import 'pages/admin/system_reports/support_revenue_report_page.dart';
 import 'pages/admin/email_settings_page.dart';
 import 'pages/admin/redis_settings_page.dart';
 import 'pages/admin/firewall_admin_page.dart';
@@ -1872,12 +1876,7 @@ class _MyAppState extends State<MyApp> {
                         !(_authStore!.isSuperAdmin || _authStore!.hasAppPermission('system_settings'))) {
                       return PermissionGuard.buildAccessDeniedPage();
                     }
-                    final t = appL10n();
-                    return AdminSystemReportPage(
-                      title: t.systemReportStorageUsageTitle,
-                      subtitle: t.systemReportStorageUsageDescription,
-                      load: (ops) => ops.storageReport(),
-                    );
+                    return const StorageUsageReportPage();
                   },
                 ),
                 GoRoute(
@@ -1888,12 +1887,7 @@ class _MyAppState extends State<MyApp> {
                         !(_authStore!.isSuperAdmin || _authStore!.hasAppPermission('system_settings'))) {
                       return PermissionGuard.buildAccessDeniedPage();
                     }
-                    final t = appL10n();
-                    return AdminSystemReportPage(
-                      title: t.systemReportInactiveBusinessesTitle,
-                      subtitle: t.systemReportInactiveBusinessesDescription,
-                      load: (ops) => ops.inactiveBusinesses(),
-                    );
+                    return const InactiveBusinessesReportPage();
                   },
                 ),
                 GoRoute(
@@ -1904,12 +1898,7 @@ class _MyAppState extends State<MyApp> {
                         !(_authStore!.isSuperAdmin || _authStore!.hasAppPermission('system_settings'))) {
                       return PermissionGuard.buildAccessDeniedPage();
                     }
-                    final t = appL10n();
-                    return AdminSystemReportPage(
-                      title: t.systemReportFailedLoginsTitle,
-                      subtitle: t.systemReportFailedLoginsDescription,
-                      load: (ops) => ops.failedLogins(),
-                    );
+                    return const FailedLoginsReportPage();
                   },
                 ),
                 GoRoute(
@@ -1920,12 +1909,7 @@ class _MyAppState extends State<MyApp> {
                         !(_authStore!.isSuperAdmin || _authStore!.hasAppPermission('system_settings'))) {
                       return PermissionGuard.buildAccessDeniedPage();
                     }
-                    final t = appL10n();
-                    return AdminSystemReportPage(
-                      title: t.systemReportSupportRevenueTitle,
-                      subtitle: t.systemReportSupportRevenueDescription,
-                      load: (ops) => ops.supportStats(),
-                    );
+                    return const SupportRevenueReportPage();
                   },
                 ),
                 GoRoute(

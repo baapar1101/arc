@@ -6,10 +6,13 @@ import logging
 from datetime import datetime, timedelta
 from typing import Any
 
-from sqlalchemy import func, or_
+import json
+
+from sqlalchemy import String, cast, func, or_
 from sqlalchemy.orm import Session
 
 from adapters.db.models.ai_eval_schedule import AIEvalSchedule
+from adapters.db.models.auth_security_event import AuthSecurityEvent
 from adapters.db.models.business import Business
 from adapters.db.models.file_storage import FileStorage
 from adapters.db.models.marketplace import BusinessPlugin, MarketplacePlugin
@@ -155,16 +158,40 @@ def list_schedules(db: Session) -> dict[str, Any]:
 	return {"ai_eval": ai_eval, "workflows": items}
 
 
-def storage_usage_report(db: Session, limit: int = 30) -> dict[str, Any]:
-	rows = (
+def _page_bounds(limit: int, skip: int, max_limit: int = 200) -> tuple[int, int]:
+	return max(1, min(max_limit, int(limit))), max(0, int(skip))
+
+
+def storage_usage_report(
+	db: Session,
+	limit: int = 30,
+	skip: int = 0,
+	search: str | None = None,
+) -> dict[str, Any]:
+	limit, skip = _page_bounds(limit, skip)
+	filters = [FileStorage.deleted_at.is_(None), FileStorage.is_active.is_(True)]
+	grouped = (
 		db.query(
 			FileStorage.business_id,
 			func.count(FileStorage.id),
 			func.coalesce(func.sum(FileStorage.file_size), 0),
 		)
-		.filter(FileStorage.deleted_at.is_(None), FileStorage.is_active.is_(True))
-		.group_by(FileStorage.business_id)
-		.order_by(func.sum(FileStorage.file_size).desc())
+		.filter(*filters)
+	)
+	term = str(search or "").strip()
+	if term:
+		like = f"%{term}%"
+		grouped = grouped.outerjoin(Business, Business.id == FileStorage.business_id).filter(
+			or_(
+				Business.name.ilike(like),
+				cast(FileStorage.business_id, String).like(like),
+			)
+		)
+	grouped = grouped.group_by(FileStorage.business_id)
+	total = grouped.count()
+	rows = (
+		grouped.order_by(func.sum(FileStorage.file_size).desc())
+		.offset(skip)
 		.limit(limit)
 		.all()
 	)
@@ -175,12 +202,20 @@ def storage_usage_report(db: Session, limit: int = 30) -> dict[str, Any]:
 			names[business.id] = business.name
 	total_bytes = int(
 		db.query(func.coalesce(func.sum(FileStorage.file_size), 0))
-		.filter(FileStorage.deleted_at.is_(None), FileStorage.is_active.is_(True))
+		.filter(*filters)
 		.scalar()
 		or 0
 	)
+	total_files = int(
+		db.query(func.count(FileStorage.id)).filter(*filters).scalar() or 0
+	)
 	return {
 		"total_bytes": total_bytes,
+		"total_files": total_files,
+		"total": int(total),
+		"skip": skip,
+		"limit": limit,
+		"has_more": skip + len(rows) < int(total),
 		"items": [
 			{
 				"business_id": row[0],
@@ -193,17 +228,34 @@ def storage_usage_report(db: Session, limit: int = 30) -> dict[str, Any]:
 	}
 
 
-def inactive_businesses_report(db: Session, days: int = 90, limit: int = 50) -> dict[str, Any]:
+def inactive_businesses_report(
+	db: Session,
+	days: int = 90,
+	limit: int = 50,
+	skip: int = 0,
+	search: str | None = None,
+) -> dict[str, Any]:
+	limit, skip = _page_bounds(limit, skip)
 	cutoff = datetime.utcnow() - timedelta(days=days)
-	rows = (
-		db.query(Business)
-		.filter(Business.deleted_at.is_(None), Business.updated_at < cutoff)
-		.order_by(Business.updated_at.asc())
-		.limit(limit)
-		.all()
+	query = db.query(Business).filter(
+		Business.deleted_at.is_(None),
+		Business.updated_at < cutoff,
 	)
+	term = str(search or "").strip()
+	if term:
+		like = f"%{term}%"
+		clauses = [Business.name.ilike(like)]
+		if term.isdigit():
+			clauses.append(Business.id == int(term))
+		query = query.filter(or_(*clauses))
+	total = query.count()
+	rows = query.order_by(Business.updated_at.asc()).offset(skip).limit(limit).all()
 	return {
 		"days": days,
+		"total": int(total),
+		"skip": skip,
+		"limit": limit,
+		"has_more": skip + len(rows) < int(total),
 		"items": [
 			{
 				"id": row.id,
@@ -216,22 +268,80 @@ def inactive_businesses_report(db: Session, days: int = 90, limit: int = 50) -> 
 	}
 
 
-def failed_login_report(db: Session, hours: int = 24, limit: int = 80) -> dict[str, Any]:
-	report = get_auth_security_report(db, hours=hours, limit=limit)
-	by_type = report.get("by_type") or {}
-	recent = [
-		item
-		for item in (report.get("recent") or [])
-		if "fail" in str(item.get("event_type") or "").lower()
-		or str(item.get("event_type") or "") in _FAIL_EVENTS
-	]
+def _fail_event_clause():
+	return or_(
+		AuthSecurityEvent.event_type.in_(tuple(_FAIL_EVENTS)),
+		AuthSecurityEvent.event_type.ilike("%fail%"),
+	)
+
+
+def failed_login_report(
+	db: Session,
+	hours: int = 24,
+	limit: int = 80,
+	skip: int = 0,
+	search: str | None = None,
+) -> dict[str, Any]:
+	limit, skip = _page_bounds(limit, skip)
+	hours = max(1, min(2160, int(hours)))
+	since = datetime.utcnow() - timedelta(hours=hours)
+	query = db.query(AuthSecurityEvent).filter(
+		AuthSecurityEvent.created_at >= since,
+		_fail_event_clause(),
+	)
+	term = str(search or "").strip()
+	if term:
+		like = f"%{term}%"
+		query = query.filter(
+			or_(
+				AuthSecurityEvent.event_type.ilike(like),
+				AuthSecurityEvent.client_ip.ilike(like),
+				AuthSecurityEvent.account_key.ilike(like),
+			)
+		)
+	by_type_rows = (
+		db.query(AuthSecurityEvent.event_type, func.count(AuthSecurityEvent.id))
+		.filter(
+			AuthSecurityEvent.created_at >= since,
+			_fail_event_clause(),
+		)
+		.group_by(AuthSecurityEvent.event_type)
+		.all()
+	)
+	by_type = {str(key): int(count or 0) for key, count in by_type_rows}
+	total = query.count()
+	rows = (
+		query.order_by(AuthSecurityEvent.created_at.desc(), AuthSecurityEvent.id.desc())
+		.offset(skip)
+		.limit(limit)
+		.all()
+	)
+	recent = []
+	for ev in rows:
+		detail = None
+		if ev.detail_json:
+			try:
+				detail = json.loads(ev.detail_json)
+			except Exception:
+				detail = ev.detail_json
+		recent.append(
+			{
+				"id": ev.id,
+				"created_at": ev.created_at.isoformat() if ev.created_at else None,
+				"event_type": ev.event_type,
+				"client_ip": ev.client_ip,
+				"account_key": ev.account_key,
+				"detail": detail,
+			}
+		)
 	return {
 		"period_hours": hours,
-		"by_type": {
-			key: count
-			for key, count in by_type.items()
-			if "fail" in str(key).lower() or str(key) in _FAIL_EVENTS
-		},
+		"total": int(total),
+		"failed_count": int(sum(by_type.values())),
+		"skip": skip,
+		"limit": limit,
+		"has_more": skip + len(recent) < int(total),
+		"by_type": by_type,
 		"recent": recent,
 	}
 

@@ -1,41 +1,40 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
-import 'package:hesabix_ui/utils/date_formatters.dart';
+import 'package:hesabix_ui/services/system_reports_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 
 import '../admin_compact_scaffold.dart';
+import '../ops/admin_ops_widgets.dart';
+import 'system_report_widgets.dart';
 
-/// گزارش تعداد عضویت در بازهٔ تاریخی با تجمیع روز/هفته/ماه.
 class SignupsTimelineReportPage extends StatefulWidget {
   const SignupsTimelineReportPage({super.key});
 
   @override
-  State<SignupsTimelineReportPage> createState() => _SignupsTimelineReportPageState();
+  State<SignupsTimelineReportPage> createState() =>
+      _SignupsTimelineReportPageState();
 }
 
 class _SignupsTimelineReportPageState extends State<SignupsTimelineReportPage> {
-  final _api = ApiClient();
-  bool _loading = false;
-  bool _hasRunQuery = false;
+  final _service = SystemReportsService(ApiClient());
+  bool _loading = true;
+  bool _ready = false;
   String? _error;
   DateTimeRange _range = DateTimeRange(
-    start: DateTime.now().subtract(const Duration(days: 30)),
+    start: DateTime.now().subtract(const Duration(days: 29)),
     end: DateTime.now(),
   );
+  String _preset = '30';
   String _granularity = 'day';
   List<Map<String, dynamic>> _rows = [];
-  int? _totalInRange;
+  int _totalInRange = 0;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+    _load();
   }
-
-  String _isoDate(DateTime d) =>
-      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
   Future<void> _load() async {
     setState(() {
@@ -43,79 +42,67 @@ class _SignupsTimelineReportPageState extends State<SignupsTimelineReportPage> {
       _error = null;
     });
     try {
-      final res = await _api.get<Map<String, dynamic>>(
-        '/api/v1/users/stats/signups-timeline',
-        query: {
-          'start_date': _isoDate(_range.start),
-          'end_date': _isoDate(_range.end),
-          'granularity': _granularity,
-        },
+      final data = await _service.signupsTimeline(
+        startDate: systemReportIsoDate(_range.start),
+        endDate: systemReportIsoDate(_range.end),
+        granularity: _granularity,
       );
       if (!mounted) return;
-      final body = res.data;
-      if (!mounted) return;
-      final data = body != null && body['data'] is Map<String, dynamic>
-          ? body['data'] as Map<String, dynamic>
-          : null;
-      if (data == null) {
-        if (!mounted) return;
-        setState(() {
-          _loading = false;
-          _hasRunQuery = true;
-          _rows = [];
-          _totalInRange = null;
-        });
-        return;
-      }
-      final raw = data['buckets'];
-      final list = <Map<String, dynamic>>[];
-      if (raw is List) {
-        for (final e in raw) {
-          if (e is Map<String, dynamic>) {
-            list.add(e);
-          }
-        }
-      }
-      final tot = data['total_in_range'];
-      if (!mounted) return;
       setState(() {
-        _loading = false;
-        _hasRunQuery = true;
-        _rows = list;
-        _totalInRange = tot is int ? tot : int.tryParse('$tot');
+        _rows = adminOpsMapList(data['buckets']);
+        _totalInRange = adminOpsInt(data['total_in_range']) ?? 0;
+        _ready = true;
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _hasRunQuery = true;
-        _error = ErrorExtractor.forContext(e, context);
-      });
+      setState(() => _error = ErrorExtractor.forContext(e, context));
+    } finally {
+      if (mounted) setState(() => _loading = false);
     }
+  }
+
+  void _applyPreset(String value) {
+    if (value == 'custom') {
+      _pickRange();
+      return;
+    }
+    final days = int.tryParse(value);
+    if (days == null) return;
+    setState(() {
+      _preset = value;
+      _granularity = days >= 90 ? 'week' : 'day';
+      _range = DateTimeRange(
+        start: DateTime.now().subtract(Duration(days: days - 1)),
+        end: DateTime.now(),
+      );
+    });
+    _load();
   }
 
   Future<void> _pickRange() async {
-    final t = appL10n();
-    final picked = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime(2020),
-      lastDate: DateTime.now().add(const Duration(days: 1)),
-      initialDateRange: _range,
-      helpText: t.systemReportSignupsPickRange,
-    );
-    if (picked != null && mounted) {
-      setState(() => _range = picked);
-    }
+    final picked = await pickSystemReportRange(context, current: _range);
+    if (picked == null || !mounted) return;
+    setState(() {
+      _range = picked;
+      _preset = 'custom';
+    });
+    await _load();
   }
 
-  String _formatPeriod(dynamic v) => DateFormatters.formatServerDateTime(v);
+  DateTime? _periodDate(Object? value) {
+    if (value == null) return null;
+    return DateTime.tryParse('$value'.replaceFirst(' ', 'T'));
+  }
 
   @override
   Widget build(BuildContext context) {
     final t = appL10n();
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-
+    final peak = _rows.fold<int>(
+      0,
+      (max, row) => (adminOpsInt(row['count']) ?? 0) > max
+          ? (adminOpsInt(row['count']) ?? 0)
+          : max,
+    );
     return AdminCompactScaffold(
       title: t.systemReportSignupsTitle,
       subtitle: t.systemReportSignupsDescription,
@@ -123,97 +110,118 @@ class _SignupsTimelineReportPageState extends State<SignupsTimelineReportPage> {
       actions: [
         IconButton(
           tooltip: t.systemReportRefresh,
-          icon: const Icon(Icons.refresh, size: 20),
           onPressed: _load,
+          icon: const Icon(Icons.refresh),
         ),
       ],
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          OutlinedButton.icon(
-            onPressed: _pickRange,
-            icon: const Icon(Icons.date_range),
-            label: Text(
-              '${_isoDate(_range.start)}  —  ${_isoDate(_range.end)}',
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: InputDecorator(
-                  decoration: InputDecoration(
-                    labelText: t.systemReportGranularityLabel,
-                    border: const OutlineInputBorder(),
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<String>(
-                      isExpanded: true,
-                      value: _granularity,
-                      items: [
-                        DropdownMenuItem(value: 'day', child: Text(t.systemReportGranularityDay)),
-                        DropdownMenuItem(value: 'week', child: Text(t.systemReportGranularityWeek)),
-                        DropdownMenuItem(value: 'month', child: Text(t.systemReportGranularityMonth)),
-                      ],
-                      onChanged: (v) {
-                        if (v != null) setState(() => _granularity = v);
-                      },
-                    ),
-                  ),
+      body: AdminLoadBody(
+        loading: _loading,
+        error: _error,
+        onRetry: _load,
+        keepContent: _ready,
+        child: AdminOpsPageBody(
+          onRefresh: _load,
+          children: [
+            AdminOpsKpiGrid(
+              children: [
+                AdminOpsKpiCard(
+                  icon: Icons.person_add_alt_1_outlined,
+                  label: t.systemReportTotalInRange,
+                  value: adminOpsNumber(_totalInRange),
+                  tone: AdminOpsTone.success,
                 ),
-              ),
-              const SizedBox(width: 12),
-              FilledButton(
-                onPressed: _loading ? null : _load,
-                child: _loading
-                    ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(t.systemReportApplyRange),
-              ),
-            ],
-          ),
-          if (_error != null) ...[
-            const SizedBox(height: 16),
-            Text(_error!, style: TextStyle(color: scheme.error)),
-          ],
-          if (_totalInRange != null) ...[
-            const SizedBox(height: 16),
-            Text(
-              '${t.systemReportTotalInRange}: $_totalInRange',
-              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                AdminOpsKpiCard(
+                  icon: Icons.insights_outlined,
+                  label: t.systemReportPeakPeriod,
+                  value: adminOpsNumber(peak),
+                ),
+                AdminOpsKpiCard(
+                  icon: Icons.calendar_view_week_outlined,
+                  label: t.systemReportPeriodCount,
+                  value: adminOpsNumber(_rows.length),
+                ),
+              ],
             ),
-          ],
-          const SizedBox(height: 16),
-          if (_hasRunQuery && _rows.isEmpty && !_loading && _error == null)
-            Text(
-              t.systemReportSignupsEmptyHint,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: scheme.onSurface.withValues(alpha: 0.6),
+            const SizedBox(height: 12),
+            AdminOpsFilterChips(
+              selected: _preset,
+              onSelected: _applyPreset,
+              options: [
+                (id: '7', label: t.systemReportRange7),
+                (id: '30', label: t.systemReportRange30),
+                (id: '90', label: t.systemReportRange90),
+                (id: 'custom', label: t.systemReportSignupsPickRange),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: SystemReportRangeButton(
+                range: _range,
+                onPressed: _pickRange,
               ),
-            )
-          else if (_rows.isNotEmpty)
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: DataTable(
-                columns: [
-                  DataColumn(label: Text(t.systemReportPeriodColumn)),
-                  DataColumn(label: Text(t.systemReportCountColumn), numeric: true),
+            ),
+            const SizedBox(height: 10),
+            AdminOpsFilterChips(
+              selected: _granularity,
+              onSelected: (value) {
+                setState(() => _granularity = value);
+                _load();
+              },
+              options: [
+                (id: 'day', label: t.systemReportGranularityDay),
+                (id: 'week', label: t.systemReportGranularityWeek),
+                (id: 'month', label: t.systemReportGranularityMonth),
+              ],
+            ),
+            AdminOpsSection(
+              title: t.systemReportSignupsChart,
+              child: SystemReportLineChart(
+                values: [
+                  for (final row in _rows) (adminOpsDouble(row['count']) ?? 0),
                 ],
-                rows: _rows.map((b) {
-                  return DataRow(
-                    cells: [
-                      DataCell(Text(_formatPeriod(b['period_start']))),
-                      DataCell(Text('${b['count'] ?? '—'}')),
-                    ],
-                  );
-                }).toList(),
+                labels: [
+                  for (final row in _rows)
+                    formatSystemReportChartLabel(
+                      _periodDate(row['period_start']) ?? DateTime.now(),
+                    ),
+                ],
+                color: const Color(0xFF6A1B9A),
               ),
             ),
-        ],
+            AdminOpsSection(
+              title: t.systemReportPeriodColumn,
+              subtitle: t.adminOpsShowingCount(
+                '${_rows.length}',
+                '${_rows.length}',
+              ),
+              child: _rows.isEmpty
+                  ? AdminOpsEmptyState(
+                      icon: Icons.timeline_outlined,
+                      title: t.adminOpsEmptyTitle,
+                      body: t.systemReportSignupsEmptyHint,
+                    )
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final row in _rows)
+                          AdminOpsRecordCard(
+                            title: formatSystemReportDate(
+                              _periodDate(row['period_start']) ??
+                                  DateTime.now(),
+                            ),
+                            trailing: AdminOpsStatusChip(
+                              label: adminOpsNumber(row['count']),
+                              tone: (adminOpsInt(row['count']) ?? 0) > 0
+                                  ? AdminOpsTone.success
+                                  : AdminOpsTone.neutral,
+                            ),
+                          ),
+                      ],
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }

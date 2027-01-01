@@ -2255,21 +2255,21 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get systemReportsHubIntro =>
-      'یک گزارش را انتخاب کنید. برای افزودن گزارش جدید، آن را در SystemReportRegistry ثبت کرده و مسیر GoRouter متناظر را اضافه کنید.';
+      'اول جمع‌های زنده را ببینید، بعد گزارش مورد نیاز را باز کنید. گزارش کاربر از ذخیره‌سازی، امنیت و درآمد جداست.';
 
   @override
   String get systemReportActiveUsersTitle => 'کاربران فعال و آنلاین (تقریبی)';
 
   @override
   String get systemReportActiveUsersDescription =>
-      'خلاصهٔ همهٔ کاربران به‌همراه شمار کاربران با فعالیت اخیر بر اساس ضربان اپ (تقریبی؛ شمار سوکت زنده نیست).';
+      'جمع حساب‌ها و فهرست کسانی که در پنجرهٔ انتخاب‌شده از اپ استفاده کرده‌اند.';
 
   @override
   String get systemReportSignupsTitle => 'عضویت در بازهٔ زمانی';
 
   @override
   String get systemReportSignupsDescription =>
-      'تعداد ثبت‌نام کاربران جدید به‌صورت روزانه، هفتگی یا ماهانه در بازهٔ انتخاب‌شده (مرز تاریخ‌ها نیمه‌شب UTC).';
+      'ثبت‌نام کاربران جدید به‌صورت روزانه، هفتگی یا ماهانه. دوره‌های بدون عضویت هم دیده می‌شوند تا روند روشن بماند.';
 
   @override
   String get systemReportSignupsPickRange => 'انتخاب بازهٔ تاریخ';
@@ -2301,7 +2301,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get systemReportOnlineNote =>
-      'شمار آنلاین از فیلد last_activity_at و ضربان اپ است؛ برای سیگنال سست‌تر، پنجرهٔ دقیقه را بزرگ‌تر کنید.';
+      'فعالیت اخیر از ضربان اپ حساب می‌شود، نه اتصال زنده.';
 
   @override
   String get systemReportGranularityLabel => 'تجمیع';
@@ -26633,27 +26633,28 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get systemReportStorageUsageDescription =>
-      'حجم فایل به تفکیک کسب‌وکار';
+      'کدام کسب‌وکار بیشترین فایل را دارد و سهم هر کدام از کل چقدر است.';
 
   @override
   String get systemReportInactiveBusinessesTitle => 'کسب‌وکارهای کم‌فعال';
 
   @override
   String get systemReportInactiveBusinessesDescription =>
-      'کسب‌وکارهایی که ۹۰ روز به‌روز نشده‌اند';
+      'کسب‌وکارهایی که آخرین به‌روزرسانی‌شان از پنجرهٔ انتخاب‌شده قدیمی‌تر است.';
 
   @override
   String get systemReportFailedLoginsTitle => 'شکست ورود';
 
   @override
-  String get systemReportFailedLoginsDescription => 'ورود و کپچای ناموفق';
+  String get systemReportFailedLoginsDescription =>
+      'ورود، رمز، کپچا و رمز یک‌بارمصرف ناموفق.';
 
   @override
   String get systemReportSupportRevenueTitle => 'درآمد پشتیبانی';
 
   @override
   String get systemReportSupportRevenueDescription =>
-      'اشتراک و صورت‌حساب پشتیبانی';
+      'درآمد پرداخت‌شده، اشتراک، صورت‌حساب و سلامت مشترکان.';
 
   @override
   String get systemAdminOpsHomeTitle => 'خانه عملیاتی';
@@ -57393,6 +57394,161 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get adminOpsWalletsReversed => 'برگشت‌خورده';
+
+  @override
+  String get systemReportGroupUsers => 'کاربران';
+
+  @override
+  String get systemReportGroupOperations => 'عملیات';
+
+  @override
+  String get systemReportGroupSecurity => 'امنیت';
+
+  @override
+  String get systemReportGroupRevenue => 'درآمد';
+
+  @override
+  String get systemReportHubSearchHint => 'جستجو در گزارش‌ها';
+
+  @override
+  String get systemReportHubEmpty => 'گزارشی با این جستجو پیدا نشد.';
+
+  @override
+  String systemReportHubOnlineHint(String count) {
+    return '$count فعال اخیر';
+  }
+
+  @override
+  String systemReportHubUsersHint(String count) {
+    return '$count کاربر';
+  }
+
+  @override
+  String systemReportHubInactiveHint(String count) {
+    return '$count کم‌فعال';
+  }
+
+  @override
+  String systemReportHubFailedHint(String count) {
+    return '$count شکست در ۲۴ ساعت';
+  }
+
+  @override
+  String get systemReportHubWindowHint => 'پنجره ۱۵ دقیقه';
+
+  @override
+  String systemReportWindowMinutes(String minutes) {
+    return '$minutes دقیقه';
+  }
+
+  @override
+  String get systemReportWindowHours24 => '۲۴ ساعت';
+
+  @override
+  String get systemReportOnlineUsersTitle => 'کاربران با فعالیت اخیر';
+
+  @override
+  String get systemReportOnlineEmpty =>
+      'در این پنجره کاربری با فعالیت اخیر نیست.';
+
+  @override
+  String get systemReportPeakPeriod => 'بیشترین در یک دوره';
+
+  @override
+  String get systemReportPeriodCount => 'تعداد دوره‌ها';
+
+  @override
+  String get systemReportRange7 => '۷ روز';
+
+  @override
+  String get systemReportRange30 => '۳۰ روز';
+
+  @override
+  String get systemReportRange90 => '۹۰ روز';
+
+  @override
+  String get systemReportSignupsChart => 'روند عضویت';
+
+  @override
+  String get systemReportChartEmpty => 'در این بازه نقطه‌ای برای نمودار نیست.';
+
+  @override
+  String get systemReportBusinessesWithFiles => 'کسب‌وکار دارای فایل';
+
+  @override
+  String get systemReportStorageSearchHint => 'نام یا شناسه کسب‌وکار';
+
+  @override
+  String systemReportShareOfTotal(String percent) {
+    return '$percent٪ از کل';
+  }
+
+  @override
+  String systemReportInactiveDays(String days) {
+    return '$days روز بدون به‌روزرسانی';
+  }
+
+  @override
+  String get systemReportInactiveSearchHint => 'نام یا شناسه کسب‌وکار';
+
+  @override
+  String get systemReportInactiveEmpty =>
+      'کسب‌وکار کم‌فعالی با این فیلتر نیست.';
+
+  @override
+  String systemReportIdleDays(String days) {
+    return '$days روز بدون به‌روزرسانی';
+  }
+
+  @override
+  String get systemReportEventPasswordFailed => 'شکست رمز';
+
+  @override
+  String get systemReportEventLoginFailed => 'شکست ورود';
+
+  @override
+  String get systemReportEventCaptchaFailed => 'شکست کپچا';
+
+  @override
+  String get systemReportEventOtpFailed => 'شکست رمز یک‌بارمصرف';
+
+  @override
+  String get systemReportFailedSearchHint => 'نوع رویداد، IP یا حساب';
+
+  @override
+  String get systemReportFailedEmpty => 'شکست ورودی در این بازه ثبت نشده.';
+
+  @override
+  String get systemReportOpenBillingStats => 'آمار کامل صورت‌حساب';
+
+  @override
+  String get systemReportSupportHealth => 'سلامت پشتیبانی';
+
+  @override
+  String get systemReportCsatSubscribers => 'رضایت مشترکان';
+
+  @override
+  String systemReportCsatCount(String count) {
+    return '$count امتیاز';
+  }
+
+  @override
+  String get systemReportTicketsPerSubscriber => 'تیکت به‌ازای مشترک';
+
+  @override
+  String get systemReportBillingMode => 'حالت صورت‌حساب';
+
+  @override
+  String get systemReportQuotaUtilization => 'مصرف سهمیه';
+
+  @override
+  String get systemReportBillingFree => 'رایگان';
+
+  @override
+  String get systemReportBillingPaid => 'پولی';
+
+  @override
+  String get systemReportBillingHybrid => 'ترکیبی';
 }
 
 /// The translations for Persian, as used in Afghanistan (`fa_AF`).
@@ -59643,21 +59799,21 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get systemReportsHubIntro =>
-      'یک راپور را انتخاب کنید. برای افزودن راپور جدید، آن را در SystemReportRegistry ثبت کرده و مسیر GoRouter متناظر را اضافه کنید.';
+      'اول جمع‌های زنده را ببینید، بعد گزارش مورد نیاز را باز کنید. گزارش کاربر از ذخیره‌سازی، امنیت و درآمد جداست.';
 
   @override
   String get systemReportActiveUsersTitle => 'کاربران فعال و آنلاین (تقریبی)';
 
   @override
   String get systemReportActiveUsersDescription =>
-      'خلاصهٔ همهٔ کاربران به‌همراه شمار کاربران با فعالیت اخیر بر اساس ضربان اپ (تقریبی؛ شمار سوکت زنده نیست).';
+      'جمع حساب‌ها و فهرست کسانی که در پنجرهٔ انتخاب‌شده از اپ استفاده کرده‌اند.';
 
   @override
   String get systemReportSignupsTitle => 'عضویت در بازهٔ زمانی';
 
   @override
   String get systemReportSignupsDescription =>
-      'تعداد ثبت‌نام کاربران جدید به‌صورت روزانه، هفتگی یا ماهانه در بازهٔ انتخاب‌شده (مرز تاریخ‌ها نیمه‌شب UTC).';
+      'ثبت‌نام کاربران جدید به‌صورت روزانه، هفتگی یا ماهانه. دوره‌های بدون عضویت هم دیده می‌شوند تا روند روشن بماند.';
 
   @override
   String get systemReportSignupsPickRange => 'انتخاب بازهٔ تاریخ';
@@ -59689,7 +59845,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get systemReportOnlineNote =>
-      'شمار آنلاین از فیلد last_activity_at و ضربان اپ است؛ برای سیگنال سست‌تر، پنجرهٔ دقیقه را بزرگ‌تر کنید.';
+      'فعالیت اخیر از ضربان اپ حساب می‌شود، نه اتصال زنده.';
 
   @override
   String get systemReportGranularityLabel => 'تجمیع';
@@ -83952,27 +84108,29 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get systemReportStorageUsageTitle => 'مصرف ذخیره‌سازی';
 
   @override
-  String get systemReportStorageUsageDescription => 'حجم فایل به تفکیک تجارت';
+  String get systemReportStorageUsageDescription =>
+      'کدام تجارت بیشترین فایل را دارد و سهم هر کدام از کل چقدر است.';
 
   @override
   String get systemReportInactiveBusinessesTitle => 'تجارت‌های کم‌فعال';
 
   @override
   String get systemReportInactiveBusinessesDescription =>
-      'تجارت‌هایی که ۹۰ روز به‌روز نشده‌اند';
+      'تجارت‌هایی که آخرین به‌روزرسانی‌شان از پنجرهٔ انتخاب‌شده قدیمی‌تر است.';
 
   @override
   String get systemReportFailedLoginsTitle => 'شکست ورود';
 
   @override
-  String get systemReportFailedLoginsDescription => 'ورود و کپچای ناکام';
+  String get systemReportFailedLoginsDescription =>
+      'ورود، رمز، کپچا و رمز یک‌بارمصرف ناکام.';
 
   @override
   String get systemReportSupportRevenueTitle => 'عاید پشتیبانی';
 
   @override
   String get systemReportSupportRevenueDescription =>
-      'اشتراک و صورت‌حساب پشتیبانی';
+      'عاید پرداخت‌شده، اشتراک، صورت‌حساب و سلامت مشترکان.';
 
   @override
   String get systemAdminOpsHomeTitle => 'خانه عملیاتی';
@@ -114548,4 +114706,158 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get adminOpsWalletsReversed => 'برگشت‌خورده';
+
+  @override
+  String get systemReportGroupUsers => 'کاربران';
+
+  @override
+  String get systemReportGroupOperations => 'عملیات';
+
+  @override
+  String get systemReportGroupSecurity => 'امنیت';
+
+  @override
+  String get systemReportGroupRevenue => 'درآمد';
+
+  @override
+  String get systemReportHubSearchHint => 'جستجو در گزارش‌ها';
+
+  @override
+  String get systemReportHubEmpty => 'گزارشی با این جستجو پیدا نشد.';
+
+  @override
+  String systemReportHubOnlineHint(String count) {
+    return '$count فعال اخیر';
+  }
+
+  @override
+  String systemReportHubUsersHint(String count) {
+    return '$count کاربر';
+  }
+
+  @override
+  String systemReportHubInactiveHint(String count) {
+    return '$count کم‌فعال';
+  }
+
+  @override
+  String systemReportHubFailedHint(String count) {
+    return '$count شکست در ۲۴ ساعت';
+  }
+
+  @override
+  String get systemReportHubWindowHint => 'پنجره ۱۵ دقیقه';
+
+  @override
+  String systemReportWindowMinutes(String minutes) {
+    return '$minutes دقیقه';
+  }
+
+  @override
+  String get systemReportWindowHours24 => '۲۴ ساعت';
+
+  @override
+  String get systemReportOnlineUsersTitle => 'کاربران با فعالیت اخیر';
+
+  @override
+  String get systemReportOnlineEmpty =>
+      'در این پنجره کاربری با فعالیت اخیر نیست.';
+
+  @override
+  String get systemReportPeakPeriod => 'بیشترین در یک دوره';
+
+  @override
+  String get systemReportPeriodCount => 'تعداد دوره‌ها';
+
+  @override
+  String get systemReportRange7 => '۷ روز';
+
+  @override
+  String get systemReportRange30 => '۳۰ روز';
+
+  @override
+  String get systemReportRange90 => '۹۰ روز';
+
+  @override
+  String get systemReportSignupsChart => 'روند عضویت';
+
+  @override
+  String get systemReportChartEmpty => 'در این بازه نقطه‌ای برای نمودار نیست.';
+
+  @override
+  String get systemReportBusinessesWithFiles => 'تجارت دارای فایل';
+
+  @override
+  String get systemReportStorageSearchHint => 'نام یا شناسه تجارت';
+
+  @override
+  String systemReportShareOfTotal(String percent) {
+    return '$percent٪ از کل';
+  }
+
+  @override
+  String systemReportInactiveDays(String days) {
+    return '$days روز بدون به‌روزرسانی';
+  }
+
+  @override
+  String get systemReportInactiveSearchHint => 'نام یا شناسه تجارت';
+
+  @override
+  String get systemReportInactiveEmpty => 'تجارت کم‌فعالی با این فیلتر نیست.';
+
+  @override
+  String systemReportIdleDays(String days) {
+    return '$days روز بدون به‌روزرسانی';
+  }
+
+  @override
+  String get systemReportEventPasswordFailed => 'شکست رمز';
+
+  @override
+  String get systemReportEventLoginFailed => 'شکست ورود';
+
+  @override
+  String get systemReportEventCaptchaFailed => 'شکست کپچا';
+
+  @override
+  String get systemReportEventOtpFailed => 'شکست رمز یک‌بارمصرف';
+
+  @override
+  String get systemReportFailedSearchHint => 'نوع رویداد، IP یا حساب';
+
+  @override
+  String get systemReportFailedEmpty => 'شکست ورودی در این بازه ثبت نشده.';
+
+  @override
+  String get systemReportOpenBillingStats => 'آمار کامل صورت‌حساب';
+
+  @override
+  String get systemReportSupportHealth => 'سلامت پشتیبانی';
+
+  @override
+  String get systemReportCsatSubscribers => 'رضایت مشترکان';
+
+  @override
+  String systemReportCsatCount(String count) {
+    return '$count امتیاز';
+  }
+
+  @override
+  String get systemReportTicketsPerSubscriber => 'تیکت به‌ازای مشترک';
+
+  @override
+  String get systemReportBillingMode => 'حالت صورت‌حساب';
+
+  @override
+  String get systemReportQuotaUtilization => 'مصرف سهمیه';
+
+  @override
+  String get systemReportBillingFree => 'رایگان';
+
+  @override
+  String get systemReportBillingPaid => 'پولی';
+
+  @override
+  String get systemReportBillingHybrid => 'ترکیبی';
 }

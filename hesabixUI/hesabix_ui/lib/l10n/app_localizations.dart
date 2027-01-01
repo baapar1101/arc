@@ -4319,7 +4319,7 @@ abstract class AppLocalizations {
   /// No description provided for @systemReportsHubIntro.
   ///
   /// In en, this message translates to:
-  /// **'Choose a report. To add a new one, register it in SystemReportRegistry and add a matching GoRoute.'**
+  /// **'Live totals, then the report you need. User reports stay separate from storage, security, and revenue.'**
   String get systemReportsHubIntro;
 
   /// No description provided for @systemReportActiveUsersTitle.
@@ -4331,7 +4331,7 @@ abstract class AppLocalizations {
   /// No description provided for @systemReportActiveUsersDescription.
   ///
   /// In en, this message translates to:
-  /// **'Summary of all users plus recently active users based on app heartbeat (approximate, not live socket count).'**
+  /// **'Account totals and the people who used the app in the selected window.'**
   String get systemReportActiveUsersDescription;
 
   /// No description provided for @systemReportSignupsTitle.
@@ -4343,7 +4343,7 @@ abstract class AppLocalizations {
   /// No description provided for @systemReportSignupsDescription.
   ///
   /// In en, this message translates to:
-  /// **'New user registrations aggregated by day, week, or month for the selected date range (UTC midnight boundaries).'**
+  /// **'New user registrations by day, week, or month. Empty periods stay visible so the trend is easy to read.'**
   String get systemReportSignupsDescription;
 
   /// No description provided for @systemReportSignupsPickRange.
@@ -4403,7 +4403,7 @@ abstract class AppLocalizations {
   /// No description provided for @systemReportOnlineNote.
   ///
   /// In en, this message translates to:
-  /// **'Online count uses last_activity_at from the mobile/web app heartbeat; widen the window if you need a looser signal.'**
+  /// **'Recent activity is based on the app heartbeat, not a live socket.'**
   String get systemReportOnlineNote;
 
   /// No description provided for @systemReportGranularityLabel.
@@ -49180,7 +49180,7 @@ abstract class AppLocalizations {
   /// No description provided for @systemReportStorageUsageDescription.
   ///
   /// In en, this message translates to:
-  /// **'File volume by business'**
+  /// **'See which businesses hold the most files, and how much of the total each one uses.'**
   String get systemReportStorageUsageDescription;
 
   /// No description provided for @systemReportInactiveBusinessesTitle.
@@ -49192,7 +49192,7 @@ abstract class AppLocalizations {
   /// No description provided for @systemReportInactiveBusinessesDescription.
   ///
   /// In en, this message translates to:
-  /// **'Businesses with no update for 90 days'**
+  /// **'Businesses whose last update is older than the selected window.'**
   String get systemReportInactiveBusinessesDescription;
 
   /// No description provided for @systemReportFailedLoginsTitle.
@@ -49204,7 +49204,7 @@ abstract class AppLocalizations {
   /// No description provided for @systemReportFailedLoginsDescription.
   ///
   /// In en, this message translates to:
-  /// **'Failed sign-in and captcha events'**
+  /// **'Failed sign-in, password, captcha, and one-time-code events.'**
   String get systemReportFailedLoginsDescription;
 
   /// No description provided for @systemReportSupportRevenueTitle.
@@ -49216,7 +49216,7 @@ abstract class AppLocalizations {
   /// No description provided for @systemReportSupportRevenueDescription.
   ///
   /// In en, this message translates to:
-  /// **'Support subscriptions and invoices'**
+  /// **'Paid support revenue, subscriptions, invoices, and subscriber health.'**
   String get systemReportSupportRevenueDescription;
 
   /// No description provided for @systemAdminOpsHomeTitle.
@@ -102089,6 +102089,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reversed'**
   String get adminOpsWalletsReversed;
+
+  /// No description provided for @systemReportGroupUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Users'**
+  String get systemReportGroupUsers;
+
+  /// No description provided for @systemReportGroupOperations.
+  ///
+  /// In en, this message translates to:
+  /// **'Operations'**
+  String get systemReportGroupOperations;
+
+  /// No description provided for @systemReportGroupSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get systemReportGroupSecurity;
+
+  /// No description provided for @systemReportGroupRevenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue'**
+  String get systemReportGroupRevenue;
+
+  /// No description provided for @systemReportHubSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search reports'**
+  String get systemReportHubSearchHint;
+
+  /// No description provided for @systemReportHubEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No report matches this search.'**
+  String get systemReportHubEmpty;
+
+  /// No description provided for @systemReportHubOnlineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} recently active'**
+  String systemReportHubOnlineHint(String count);
+
+  /// No description provided for @systemReportHubUsersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} users'**
+  String systemReportHubUsersHint(String count);
+
+  /// No description provided for @systemReportHubInactiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} inactive'**
+  String systemReportHubInactiveHint(String count);
+
+  /// No description provided for @systemReportHubFailedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} failed in 24 hours'**
+  String systemReportHubFailedHint(String count);
+
+  /// No description provided for @systemReportHubWindowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'15-minute window'**
+  String get systemReportHubWindowHint;
+
+  /// No description provided for @systemReportWindowMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} minutes'**
+  String systemReportWindowMinutes(String minutes);
+
+  /// No description provided for @systemReportWindowHours24.
+  ///
+  /// In en, this message translates to:
+  /// **'24 hours'**
+  String get systemReportWindowHours24;
+
+  /// No description provided for @systemReportOnlineUsersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently active users'**
+  String get systemReportOnlineUsersTitle;
+
+  /// No description provided for @systemReportOnlineEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No user was active in this window.'**
+  String get systemReportOnlineEmpty;
+
+  /// No description provided for @systemReportPeakPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak period'**
+  String get systemReportPeakPeriod;
+
+  /// No description provided for @systemReportPeriodCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Periods'**
+  String get systemReportPeriodCount;
+
+  /// No description provided for @systemReportRange7.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get systemReportRange7;
+
+  /// No description provided for @systemReportRange30.
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get systemReportRange30;
+
+  /// No description provided for @systemReportRange90.
+  ///
+  /// In en, this message translates to:
+  /// **'90 days'**
+  String get systemReportRange90;
+
+  /// No description provided for @systemReportSignupsChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Signup trend'**
+  String get systemReportSignupsChart;
+
+  /// No description provided for @systemReportChartEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no point to chart in this range.'**
+  String get systemReportChartEmpty;
+
+  /// No description provided for @systemReportBusinessesWithFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Businesses with files'**
+  String get systemReportBusinessesWithFiles;
+
+  /// No description provided for @systemReportStorageSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Business name or id'**
+  String get systemReportStorageSearchHint;
+
+  /// No description provided for @systemReportShareOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of total'**
+  String systemReportShareOfTotal(String percent);
+
+  /// No description provided for @systemReportInactiveDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days without update'**
+  String systemReportInactiveDays(String days);
+
+  /// No description provided for @systemReportInactiveSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Business name or id'**
+  String get systemReportInactiveSearchHint;
+
+  /// No description provided for @systemReportInactiveEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No inactive business matches this filter.'**
+  String get systemReportInactiveEmpty;
+
+  /// No description provided for @systemReportIdleDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days idle'**
+  String systemReportIdleDays(String days);
+
+  /// No description provided for @systemReportEventPasswordFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Password failed'**
+  String get systemReportEventPasswordFailed;
+
+  /// No description provided for @systemReportEventLoginFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in failed'**
+  String get systemReportEventLoginFailed;
+
+  /// No description provided for @systemReportEventCaptchaFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Captcha failed'**
+  String get systemReportEventCaptchaFailed;
+
+  /// No description provided for @systemReportEventOtpFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time code failed'**
+  String get systemReportEventOtpFailed;
+
+  /// No description provided for @systemReportFailedSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Event, IP, or account'**
+  String get systemReportFailedSearchHint;
+
+  /// No description provided for @systemReportFailedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No failed sign-in was recorded in this window.'**
+  String get systemReportFailedEmpty;
+
+  /// No description provided for @systemReportOpenBillingStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Full billing stats'**
+  String get systemReportOpenBillingStats;
+
+  /// No description provided for @systemReportSupportHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Support health'**
+  String get systemReportSupportHealth;
+
+  /// No description provided for @systemReportCsatSubscribers.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriber satisfaction'**
+  String get systemReportCsatSubscribers;
+
+  /// No description provided for @systemReportCsatCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ratings'**
+  String systemReportCsatCount(String count);
+
+  /// No description provided for @systemReportTicketsPerSubscriber.
+  ///
+  /// In en, this message translates to:
+  /// **'Tickets per subscriber'**
+  String get systemReportTicketsPerSubscriber;
+
+  /// No description provided for @systemReportBillingMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing mode'**
+  String get systemReportBillingMode;
+
+  /// No description provided for @systemReportQuotaUtilization.
+  ///
+  /// In en, this message translates to:
+  /// **'Quota use'**
+  String get systemReportQuotaUtilization;
+
+  /// No description provided for @systemReportBillingFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get systemReportBillingFree;
+
+  /// No description provided for @systemReportBillingPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get systemReportBillingPaid;
+
+  /// No description provided for @systemReportBillingHybrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Hybrid'**
+  String get systemReportBillingHybrid;
 }
 
 class _AppLocalizationsDelegate

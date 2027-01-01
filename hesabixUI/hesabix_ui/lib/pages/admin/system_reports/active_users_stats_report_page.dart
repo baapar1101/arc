@@ -1,29 +1,38 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:hesabix_ui/core/api_client.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
+import 'package:hesabix_ui/services/system_reports_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 
 import '../admin_compact_scaffold.dart';
+import '../ops/admin_ops_widgets.dart';
 
-/// گزارش خلاصهٔ کاربران و فعالیت اخیر (آنلاین تقریبی).
 class ActiveUsersStatsReportPage extends StatefulWidget {
   const ActiveUsersStatsReportPage({super.key});
 
   @override
-  State<ActiveUsersStatsReportPage> createState() => _ActiveUsersStatsReportPageState();
+  State<ActiveUsersStatsReportPage> createState() =>
+      _ActiveUsersStatsReportPageState();
 }
 
-class _ActiveUsersStatsReportPageState extends State<ActiveUsersStatsReportPage> {
-  final _api = ApiClient();
+class _ActiveUsersStatsReportPageState
+    extends State<ActiveUsersStatsReportPage> {
+  static const _pageSize = 40;
+  static const _windows = [5, 15, 60, 120];
+
+  final _service = SystemReportsService(ApiClient());
   bool _loading = true;
+  bool _loadingMore = false;
+  bool _ready = false;
   String? _error;
-  int? _totalUsers;
-  int? _activeUsers;
-  int? _inactiveUsers;
+  int _windowMinutes = 15;
+  int _totalUsers = 0;
+  int _activeUsers = 0;
+  int _inactiveUsers = 0;
   double? _activePct;
-  int? _recentlyActive;
-  int _windowMinutes = 5;
+  int _recentlyActive = 0;
+  int _listed = 0;
+  List<Map<String, dynamic>> _items = [];
 
   @override
   void initState() {
@@ -31,205 +40,180 @@ class _ActiveUsersStatsReportPageState extends State<ActiveUsersStatsReportPage>
     _load();
   }
 
-  Future<void> _load() async {
+  Future<void> _load({bool append = false}) async {
     setState(() {
-      _loading = true;
-      _error = null;
+      if (append) {
+        _loadingMore = true;
+      } else {
+        _loading = true;
+        _error = null;
+      }
     });
     try {
-      final summary = await _api.get<Map<String, dynamic>>('/api/v1/users/stats/summary');
-      final online = await _api.get<Map<String, dynamic>>(
-        '/api/v1/users/stats/online',
-        query: {'window_minutes': _windowMinutes},
+      if (!append) {
+        final summary = await _service.usersSummary();
+        if (!mounted) return;
+        _totalUsers = adminOpsInt(summary['total_users']) ?? 0;
+        _activeUsers = adminOpsInt(summary['active_users']) ?? 0;
+        _inactiveUsers = adminOpsInt(summary['inactive_users']) ?? 0;
+        _activePct = adminOpsDouble(summary['active_percentage']);
+      }
+      final online = await _service.onlineUsers(
+        windowMinutes: _windowMinutes,
+        includeUsers: true,
+        limit: _pageSize,
+        skip: append ? _items.length : 0,
       );
+      final raw = adminOpsMapList(online['items']);
       if (!mounted) return;
-      final sBody = summary.data;
-      final oBody = online.data;
-      final sData = sBody != null && sBody['data'] is Map<String, dynamic>
-          ? sBody['data'] as Map<String, dynamic>
-          : null;
-      final oData = oBody != null && oBody['data'] is Map<String, dynamic>
-          ? oBody['data'] as Map<String, dynamic>
-          : null;
       setState(() {
-        _loading = false;
-        if (sData != null) {
-          _totalUsers = _asInt(sData['total_users']);
-          _activeUsers = _asInt(sData['active_users']);
-          _inactiveUsers = _asInt(sData['inactive_users']);
-          final ap = sData['active_percentage'];
-          _activePct = ap is num ? ap.toDouble() : double.tryParse('$ap');
-        }
-        if (oData != null) {
-          _recentlyActive = _asInt(oData['recently_active_count']);
-        }
+        _recentlyActive = adminOpsInt(online['recently_active_count']) ?? 0;
+        _listed = adminOpsInt(online['total']) ?? _recentlyActive;
+        _items = append ? [..._items, ...raw] : raw;
+        _ready = true;
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _error = ErrorExtractor.forContext(e, context);
-      });
+      setState(() => _error = ErrorExtractor.forContext(e, context));
+    } finally {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _loadingMore = false;
+        });
+      }
     }
   }
 
-  int? _asInt(dynamic v) {
-    if (v is int) return v;
-    if (v is num) return v.toInt();
-    return int.tryParse('$v');
+  String _userName(Map<String, dynamic> user) {
+    final name = [user['first_name'], user['last_name']]
+        .map((e) => '$e'.trim())
+        .where((e) => e.isNotEmpty && e != 'null')
+        .join(' ');
+    if (name.isNotEmpty) return name;
+    return adminOpsText(
+      user['email'] ?? user['mobile'],
+      fallback: '#${user['id'] ?? '—'}',
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = appL10n();
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-
     return AdminCompactScaffold(
       title: t.systemReportActiveUsersTitle,
+      subtitle: t.systemReportActiveUsersDescription,
       backFallback: '/user/profile/system-settings/reports',
       actions: [
         IconButton(
           tooltip: t.systemReportRefresh,
-          icon: const Icon(Icons.refresh, size: 20),
-          onPressed: _load,
+          onPressed: () => _load(),
+          icon: const Icon(Icons.refresh),
         ),
       ],
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
+      body: AdminLoadBody(
+        loading: _loading,
+        error: _error,
+        onRetry: () => _load(),
+        keepContent: _ready,
+        child: AdminOpsPageBody(
+          onRefresh: () => _load(),
+          children: [
+            AdminOpsKpiGrid(
+              children: [
+                AdminOpsKpiCard(
+                  icon: Icons.groups_outlined,
+                  label: t.systemReportSummaryTotal,
+                  value: adminOpsNumber(_totalUsers),
+                ),
+                AdminOpsKpiCard(
+                  icon: Icons.verified_user_outlined,
+                  label: t.systemReportSummaryActive,
+                  value: adminOpsNumber(_activeUsers),
+                  tone: AdminOpsTone.success,
+                ),
+                AdminOpsKpiCard(
+                  icon: Icons.person_off_outlined,
+                  label: t.systemReportSummaryInactive,
+                  value: adminOpsNumber(_inactiveUsers),
+                ),
+                AdminOpsKpiCard(
+                  icon: Icons.percent,
+                  label: t.systemReportSummaryActivePct,
+                  value: _activePct == null
+                      ? '—'
+                      : '${adminOpsNumber(_activePct, decimals: 1)}%',
+                ),
+                AdminOpsKpiCard(
+                  icon: Icons.sensors_rounded,
+                  label: t.systemReportOnlineApprox,
+                  value: adminOpsNumber(_recentlyActive),
+                  hint: t.systemReportOnlineNote,
+                  tone: AdminOpsTone.info,
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            AdminOpsFilterChips(
+              selected: '$_windowMinutes',
+              onSelected: (value) {
+                setState(() => _windowMinutes = int.parse(value));
+                _load();
+              },
+              options: [
+                for (final minutes in _windows)
+                  (
+                    id: '$minutes',
+                    label: t.systemReportWindowMinutes('$minutes'),
+                  ),
+              ],
+            ),
+            AdminOpsSection(
+              title: t.systemReportOnlineUsersTitle,
+              subtitle: t.adminOpsShowingCount('${_items.length}', '$_listed'),
+              child: _items.isEmpty
+                  ? AdminOpsEmptyState(
+                      icon: Icons.sensors_off_outlined,
+                      title: t.adminOpsEmptyTitle,
+                      body: t.systemReportOnlineEmpty,
+                    )
+                  : Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.error_outline, size: 48, color: scheme.error),
-                        const SizedBox(height: 12),
-                        Text(_error!, textAlign: TextAlign.center),
-                        const SizedBox(height: 16),
-                        FilledButton(onPressed: _load, child: Text(t.systemReportRefresh)),
-                      ],
-                    ),
-                  ),
-                )
-              : ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    Text(
-                      t.systemReportActiveUsersDescription,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: scheme.onSurface.withValues(alpha: 0.75),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '${t.systemReportActiveWindowLabel}: $_windowMinutes',
-                            style: theme.textTheme.bodyMedium,
+                        for (final user in _items)
+                          AdminOpsRecordCard(
+                            title: _userName(user),
+                            subtitle: [
+                              if ('${user['email'] ?? ''}'.trim().isNotEmpty)
+                                '${user['email']}'.trim(),
+                              if ('${user['mobile'] ?? ''}'.trim().isNotEmpty)
+                                '${user['mobile']}'.trim(),
+                            ].join(' · '),
+                            meta: [
+                              AdminOpsMeta(
+                                icon: Icons.schedule,
+                                text: adminOpsDateTime(
+                                  user['last_activity_at'],
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
+                        if (_items.length < _listed)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: OutlinedButton(
+                              onPressed: _loadingMore
+                                  ? null
+                                  : () => _load(append: true),
+                              child: Text(
+                                _loadingMore
+                                    ? t.adminOpsLoadingMore
+                                    : t.adminOpsLoadMore,
+                              ),
+                            ),
+                          ),
                       ],
                     ),
-                    Slider(
-                      value: _windowMinutes.toDouble(),
-                      min: 1,
-                      max: 120,
-                      divisions: 119,
-                      label: '$_windowMinutes',
-                      onChanged: (v) {
-                        setState(() => _windowMinutes = v.round());
-                      },
-                      onChangeEnd: (_) => _load(),
-                    ),
-                    const SizedBox(height: 8),
-                    _StatCard(
-                      icon: Icons.groups_outlined,
-                      title: t.systemReportSummaryTotal,
-                      value: '${_totalUsers ?? '—'}',
-                      color: scheme.primary,
-                    ),
-                    const SizedBox(height: 12),
-                    _StatCard(
-                      icon: Icons.verified_user_outlined,
-                      title: t.systemReportSummaryActive,
-                      value: '${_activeUsers ?? '—'}',
-                      color: const Color(0xFF2E7D32),
-                    ),
-                    const SizedBox(height: 12),
-                    _StatCard(
-                      icon: Icons.person_off_outlined,
-                      title: t.systemReportSummaryInactive,
-                      value: '${_inactiveUsers ?? '—'}',
-                      color: scheme.outline,
-                    ),
-                    const SizedBox(height: 12),
-                    _StatCard(
-                      icon: Icons.percent,
-                      title: t.systemReportSummaryActivePct,
-                      value: _activePct != null ? '${_activePct!.toStringAsFixed(1)}%' : '—',
-                      color: scheme.secondary,
-                    ),
-                    const SizedBox(height: 12),
-                    _StatCard(
-                      icon: Icons.sensors_rounded,
-                      title: t.systemReportOnlineApprox,
-                      value: '${_recentlyActive ?? '—'}',
-                      color: const Color(0xFF00695C),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      t.systemReportOnlineNote,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurface.withValues(alpha: 0.65),
-                      ),
-                    ),
-                  ],
-                ),
-    );
-  }
-}
-
-class _StatCard extends StatelessWidget {
-  const _StatCard({
-    required this.icon,
-    required this.title,
-    required this.value,
-    required this.color,
-  });
-
-  final IconData icon;
-  final String title;
-  final String value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return Card(
-      elevation: 0,
-      color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Icon(icon, color: color, size: 28),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Text(
-                title,
-                style: theme.textTheme.titleSmall,
-              ),
-            ),
-            Text(
-              value,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: scheme.onSurface,
-              ),
             ),
           ],
         ),

@@ -2257,21 +2257,21 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get systemReportsHubIntro =>
-      'Choose a report. To add a new one, register it in SystemReportRegistry and add a matching GoRoute.';
+      'Live totals, then the report you need. User reports stay separate from storage, security, and revenue.';
 
   @override
   String get systemReportActiveUsersTitle => 'Active & online users';
 
   @override
   String get systemReportActiveUsersDescription =>
-      'Summary of all users plus recently active users based on app heartbeat (approximate, not live socket count).';
+      'Account totals and the people who used the app in the selected window.';
 
   @override
   String get systemReportSignupsTitle => 'Signups over time';
 
   @override
   String get systemReportSignupsDescription =>
-      'New user registrations aggregated by day, week, or month for the selected date range (UTC midnight boundaries).';
+      'New user registrations by day, week, or month. Empty periods stay visible so the trend is easy to read.';
 
   @override
   String get systemReportSignupsPickRange => 'Select date range';
@@ -2304,7 +2304,7 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get systemReportOnlineNote =>
-      'Online count uses last_activity_at from the mobile/web app heartbeat; widen the window if you need a looser signal.';
+      'Recent activity is based on the app heartbeat, not a live socket.';
 
   @override
   String get systemReportGranularityLabel => 'Granularity';
@@ -57474,4 +57474,160 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get adminOpsWalletsReversed => 'Reversed';
+
+  @override
+  String get systemReportGroupUsers => 'Users';
+
+  @override
+  String get systemReportGroupOperations => 'Operations';
+
+  @override
+  String get systemReportGroupSecurity => 'Security';
+
+  @override
+  String get systemReportGroupRevenue => 'Revenue';
+
+  @override
+  String get systemReportHubSearchHint => 'Search reports';
+
+  @override
+  String get systemReportHubEmpty => 'No report matches this search.';
+
+  @override
+  String systemReportHubOnlineHint(String count) {
+    return '$count recently active';
+  }
+
+  @override
+  String systemReportHubUsersHint(String count) {
+    return '$count users';
+  }
+
+  @override
+  String systemReportHubInactiveHint(String count) {
+    return '$count inactive';
+  }
+
+  @override
+  String systemReportHubFailedHint(String count) {
+    return '$count failed in 24 hours';
+  }
+
+  @override
+  String get systemReportHubWindowHint => '15-minute window';
+
+  @override
+  String systemReportWindowMinutes(String minutes) {
+    return '$minutes minutes';
+  }
+
+  @override
+  String get systemReportWindowHours24 => '24 hours';
+
+  @override
+  String get systemReportOnlineUsersTitle => 'Recently active users';
+
+  @override
+  String get systemReportOnlineEmpty => 'No user was active in this window.';
+
+  @override
+  String get systemReportPeakPeriod => 'Peak period';
+
+  @override
+  String get systemReportPeriodCount => 'Periods';
+
+  @override
+  String get systemReportRange7 => '7 days';
+
+  @override
+  String get systemReportRange30 => '30 days';
+
+  @override
+  String get systemReportRange90 => '90 days';
+
+  @override
+  String get systemReportSignupsChart => 'Signup trend';
+
+  @override
+  String get systemReportChartEmpty =>
+      'There is no point to chart in this range.';
+
+  @override
+  String get systemReportBusinessesWithFiles => 'Businesses with files';
+
+  @override
+  String get systemReportStorageSearchHint => 'Business name or id';
+
+  @override
+  String systemReportShareOfTotal(String percent) {
+    return '$percent% of total';
+  }
+
+  @override
+  String systemReportInactiveDays(String days) {
+    return '$days days without update';
+  }
+
+  @override
+  String get systemReportInactiveSearchHint => 'Business name or id';
+
+  @override
+  String get systemReportInactiveEmpty =>
+      'No inactive business matches this filter.';
+
+  @override
+  String systemReportIdleDays(String days) {
+    return '$days days idle';
+  }
+
+  @override
+  String get systemReportEventPasswordFailed => 'Password failed';
+
+  @override
+  String get systemReportEventLoginFailed => 'Sign-in failed';
+
+  @override
+  String get systemReportEventCaptchaFailed => 'Captcha failed';
+
+  @override
+  String get systemReportEventOtpFailed => 'One-time code failed';
+
+  @override
+  String get systemReportFailedSearchHint => 'Event, IP, or account';
+
+  @override
+  String get systemReportFailedEmpty =>
+      'No failed sign-in was recorded in this window.';
+
+  @override
+  String get systemReportOpenBillingStats => 'Full billing stats';
+
+  @override
+  String get systemReportSupportHealth => 'Support health';
+
+  @override
+  String get systemReportCsatSubscribers => 'Subscriber satisfaction';
+
+  @override
+  String systemReportCsatCount(String count) {
+    return '$count ratings';
+  }
+
+  @override
+  String get systemReportTicketsPerSubscriber => 'Tickets per subscriber';
+
+  @override
+  String get systemReportBillingMode => 'Billing mode';
+
+  @override
+  String get systemReportQuotaUtilization => 'Quota use';
+
+  @override
+  String get systemReportBillingFree => 'Free';
+
+  @override
+  String get systemReportBillingPaid => 'Paid';
+
+  @override
+  String get systemReportBillingHybrid => 'Hybrid';
 }
