@@ -20,7 +20,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 70.20.302+70020302
 
 environment:
-  sdk: ^3.9.2
+  sdk: ^3.14.0
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -29,7 +29,6 @@ environment:
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
-  flutter_simple_treeview: ^3.0.2
   flutter_fancy_tree_view: ^1.6.0
   flutter:
     sdk: flutter
@@ -46,7 +45,6 @@ dependencies:
   shared_preferences: ^2.3.2
   flutter_secure_storage: ^11.2.0
   uuid: ^4.4.2
-  persian_datetime_picker: ^3.2.0
   shamsi_date: ^1.1.1
   intl: ^0.20.0
   file_saver: ^0.7.0
@@ -76,7 +74,7 @@ dependencies:
   desktop_drop: ^0.4.4
   mobile_scanner: ^7.2.0
   local_auth: ^3.0.4
-  flutter_markdown: ^0.7.7+1
+  flutter_markdown_plus: ^2.0.2
   markdown: ^7.1.1
   package_info_plus: ^10.2.2
   path_provider: ^2.1.5
