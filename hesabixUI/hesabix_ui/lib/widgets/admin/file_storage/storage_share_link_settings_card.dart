@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 
@@ -7,6 +6,7 @@ import '../../../core/api_client.dart';
 import '../../../services/system_settings_service.dart';
 import '../../../utils/error_extractor.dart';
 import '../../../utils/snackbar_helper.dart';
+import '../../../theme/tokens/extensions.dart';
 
 /// همان کلید `share_link_public_app_url` در تنظیمات سیستم؛ برای لینک اشتراک فایل و کارت حساب.
 class StorageShareLinkSettingsCard extends StatefulWidget {
@@ -63,7 +63,7 @@ class _StorageShareLinkSettingsCardState extends State<StorageShareLinkSettingsC
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: appL10n().docDlgErrorSavingP0('${ErrorExtractor.forContext(e, context)}'));
+        SnackBarHelper.showError(context, message: appL10n().docDlgErrorSavingP0(ErrorExtractor.forContext(e, context)));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -73,12 +73,21 @@ class _StorageShareLinkSettingsCardState extends State<StorageShareLinkSettingsC
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final hub = context.settingsHub;
     return Card(
-      elevation: 2,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(hub.cardRadius),
+        side: BorderSide(color: theme.colorScheme.outline.withValues(alpha: 0.18)),
+      ),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
         child: _loading
-            ? const Center(child: Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator()))
+            ? const Padding(
+                padding: EdgeInsets.symmetric(vertical: 16),
+                child: Center(child: CircularProgressIndicator()),
+              )
             : _error != null
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -95,31 +104,29 @@ class _StorageShareLinkSettingsCardState extends State<StorageShareLinkSettingsC
                       children: [
                         Row(
                           children: [
-                            Icon(Icons.public, color: theme.colorScheme.primary),
+                            Icon(Icons.public, size: 18, color: theme.colorScheme.primary),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 appL10n().storLinkAppUrlForPublicLinks,
-                                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                                style: hub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 4),
                         Text(
-                          appL10n().storLinkUsedForStorageFileSharesAnd +
-                          appL10n().storLinkTheValueIsStoredInSystem,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
+                          '${appL10n().storLinkUsedForStorageFileSharesAnd}${appL10n().storLinkTheValueIsStoredInSystem}',
+                          style: hub.cardSubtitleStyle(theme.textTheme, color: theme.colorScheme.onSurfaceVariant),
                         ),
                         const SizedBox(height: 12),
                         TextFormField(
                           controller: _urlController,
-                          decoration: const InputDecoration(
-                            labelText: 'آدرس پایه (مثلاً https://app.example.com)',
-                            prefixIcon: Icon(Icons.link),
-                            border: OutlineInputBorder(),
+                          decoration: InputDecoration(
+                            labelText: appL10n().storLinkUrlLabel,
+                            hintText: 'https://app.example.com',
+                            prefixIcon: const Icon(Icons.link),
+                            border: const OutlineInputBorder(),
                             isDense: true,
                           ),
                           validator: (value) {
@@ -127,7 +134,7 @@ class _StorageShareLinkSettingsCardState extends State<StorageShareLinkSettingsC
                             if (text.isEmpty) return appL10n().aShareLinkSettingsPageUrlIsRequired;
                             final lower = text.toLowerCase();
                             if (!lower.startsWith('http://') && !lower.startsWith('https://')) {
-                              return 'با http:// یا https:// شروع شود';
+                              return appL10n().storLinkUrlSchemeError;
                             }
                             if (lower.endsWith('/public')) {
                               return appL10n().storLinkDoNotWriteThePublicSuffix;
@@ -146,9 +153,9 @@ class _StorageShareLinkSettingsCardState extends State<StorageShareLinkSettingsC
                                   ? const SizedBox(
                                       width: 16,
                                       height: 16,
-                                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                      child: CircularProgressIndicator(strokeWidth: 2),
                                     )
-                                  : const Icon(Icons.save, size: 18),
+                                  : const Icon(Icons.save_outlined, size: 18),
                               label: Text(_saving ? appL10n().saving : appL10n().save),
                             ),
                             OutlinedButton.icon(

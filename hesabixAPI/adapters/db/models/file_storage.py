@@ -15,7 +15,7 @@ class FileStorage(Base):
     file_path = Column(String(500), nullable=False)
     file_size = Column(Integer, nullable=False)
     mime_type = Column(String(100), nullable=False)
-    storage_type = Column(String(20), nullable=False)  # local, ftp
+    storage_type = Column(String(20), nullable=False)  # local, ftp, s3
     storage_config_id = Column(String(36), ForeignKey("storage_configs.id"), nullable=True)
     uploaded_by = Column(Integer, ForeignKey("users.id"), nullable=False)
     business_id = Column(Integer, ForeignKey("businesses.id", ondelete="CASCADE"), nullable=True, index=True)  # کسب‌وکار مالک فایل
@@ -70,7 +70,7 @@ class StorageConfig(Base):
 
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     name = Column(String(100), nullable=False)
-    storage_type = Column(String(20), nullable=False)  # local, ftp
+    storage_type = Column(String(20), nullable=False)  # local, ftp, s3
     is_default = Column(Boolean, default=False, nullable=False)
     is_active = Column(Boolean, default=True, nullable=False)
     config_data = Column(JSON, nullable=False)

@@ -3728,6 +3728,71 @@ class AppLocalizationsTr extends AppLocalizations {
   String get adminStorageFtpServerTitle => 'FTP server';
 
   @override
+  String get adminStorageS3Title => 'S3 / ParsPack cloud storage';
+
+  @override
+  String get storPageProfilesTitle => 'Storage profiles';
+
+  @override
+  String get storPageEmptyCta => 'Create the first profile';
+
+  @override
+  String get storCardLocalType => 'Local';
+
+  @override
+  String get storCardFtpType => 'FTP';
+
+  @override
+  String get storLinkUrlLabel => 'Base URL';
+
+  @override
+  String get storLinkUrlSchemeError => 'Must start with http:// or https://';
+
+  @override
+  String get storCfgCannotDeleteHasFiles =>
+      'This profile still has files and cannot be deleted';
+
+  @override
+  String get storCfgConfigNotFound => 'Storage profile not found';
+
+  @override
+  String get adminStorageS3PurposeSubtitle =>
+      'Use the Endpoint URL, Access Key, and Secret Key from the ParsPack cloud storage panel. Path-style S3 addressing is used.';
+
+  @override
+  String get adminStorageS3EndpointLabel => 'Endpoint URL';
+
+  @override
+  String get adminStorageS3EndpointHint => 'https://c123456.parspack.net';
+
+  @override
+  String get adminStorageS3AccessKeyLabel => 'Access Key';
+
+  @override
+  String get adminStorageS3SecretKeyLabel => 'Secret Key';
+
+  @override
+  String get adminStorageS3SecretOptionalHint =>
+      'Leave empty to keep the current secret';
+
+  @override
+  String get adminStorageS3BucketLabel => 'Bucket';
+
+  @override
+  String get adminStorageS3BucketHint =>
+      'Leave empty to use the ParsPack bucket id from the endpoint';
+
+  @override
+  String get adminStorageS3PrefixLabel => 'Object prefix';
+
+  @override
+  String get adminStorageS3PrefixHint =>
+      'Folder prefix inside the bucket, for example hesabix_files';
+
+  @override
+  String get storCardS3Configuration => 'S3 configuration';
+
+  @override
   String get adminStorageTestConnection => 'Test connection';
 
   @override

@@ -34,6 +34,19 @@ class FtpStorageTestDraftRequest(BaseModel):
     )
 
 
+class S3StorageTestDraftRequest(BaseModel):
+    """تست اتصال S3 قبل از ذخیره یا با ادغام secret از پیکربندی موجود."""
+
+    config_data: Dict[str, Any] = Field(
+        ...,
+        description="endpoint_url, access_key, secret_key?, bucket?, prefix?, region?",
+    )
+    existing_config_id: Optional[str] = Field(
+        default=None,
+        description="اگر ست شود و secret_key در config_data خالی باشد، مقدار از DB خوانده می‌شود",
+    )
+
+
 class FileUploadRequest(BaseModel):
     module_context: str = Field(..., description="زمینه ماژول")
     context_id: Optional[UUID] = Field(default=None, description="شناسه زمینه")

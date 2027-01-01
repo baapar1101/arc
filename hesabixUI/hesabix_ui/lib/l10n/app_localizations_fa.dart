@@ -3709,6 +3709,70 @@ class AppLocalizationsFa extends AppLocalizations {
   String get adminStorageFtpServerTitle => 'سرور FTP';
 
   @override
+  String get adminStorageS3Title => 'فضای ابری S3 / پارسپک';
+
+  @override
+  String get storPageProfilesTitle => 'پروفایل‌های ذخیره‌سازی';
+
+  @override
+  String get storPageEmptyCta => 'ساخت اولین پروفایل';
+
+  @override
+  String get storCardLocalType => 'محلی';
+
+  @override
+  String get storCardFtpType => 'FTP';
+
+  @override
+  String get storLinkUrlLabel => 'آدرس پایه';
+
+  @override
+  String get storLinkUrlSchemeError => 'باید با http:// یا https:// شروع شود';
+
+  @override
+  String get storCfgCannotDeleteHasFiles =>
+      'این پروفایل هنوز فایل دارد و قابل حذف نیست';
+
+  @override
+  String get storCfgConfigNotFound => 'پیکربندی ذخیره‌سازی یافت نشد';
+
+  @override
+  String get adminStorageS3PurposeSubtitle =>
+      'از Endpoint URL، Access Key و Secret Key پنل فضای ابری پارسپک استفاده کنید. آدرس‌دهی S3 به صورت path-style انجام می‌شود.';
+
+  @override
+  String get adminStorageS3EndpointLabel => 'Endpoint URL';
+
+  @override
+  String get adminStorageS3EndpointHint => 'https://c123456.parspack.net';
+
+  @override
+  String get adminStorageS3AccessKeyLabel => 'Access Key';
+
+  @override
+  String get adminStorageS3SecretKeyLabel => 'Secret Key';
+
+  @override
+  String get adminStorageS3SecretOptionalHint =>
+      'برای حفظ کلید فعلی خالی بگذارید';
+
+  @override
+  String get adminStorageS3BucketLabel => 'باکت';
+
+  @override
+  String get adminStorageS3BucketHint =>
+      'اگر خالی باشد، شناسه باکت پارسپک از روی Endpoint برداشته می‌شود';
+
+  @override
+  String get adminStorageS3PrefixLabel => 'پیشوند آبجکت';
+
+  @override
+  String get adminStorageS3PrefixHint => 'پوشه داخل باکت، مثلاً hesabix_files';
+
+  @override
+  String get storCardS3Configuration => 'پیکربندی S3';
+
+  @override
   String get adminStorageTestConnection => 'تست اتصال';
 
   @override
@@ -60534,6 +60598,70 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get adminStorageFtpServerTitle => 'سرور FTP';
+
+  @override
+  String get adminStorageS3Title => 'فضای ابری S3 / پارسپک';
+
+  @override
+  String get storPageProfilesTitle => 'پروفایل‌های ذخیره‌سازی';
+
+  @override
+  String get storPageEmptyCta => 'ساخت اولین پروفایل';
+
+  @override
+  String get storCardLocalType => 'محلی';
+
+  @override
+  String get storCardFtpType => 'FTP';
+
+  @override
+  String get storLinkUrlLabel => 'آدرس پایه';
+
+  @override
+  String get storLinkUrlSchemeError => 'باید با http:// یا https:// شروع شود';
+
+  @override
+  String get storCfgCannotDeleteHasFiles =>
+      'این پروفایل هنوز فایل دارد و قابل حذف نیست';
+
+  @override
+  String get storCfgConfigNotFound => 'پیکربندی ذخیره‌سازی یافت نشد';
+
+  @override
+  String get adminStorageS3PurposeSubtitle =>
+      'از Endpoint URL، Access Key و Secret Key پنل فضای ابری پارسپک استفاده کنید. آدرس‌دهی S3 به صورت path-style انجام می‌شود.';
+
+  @override
+  String get adminStorageS3EndpointLabel => 'Endpoint URL';
+
+  @override
+  String get adminStorageS3EndpointHint => 'https://c123456.parspack.net';
+
+  @override
+  String get adminStorageS3AccessKeyLabel => 'Access Key';
+
+  @override
+  String get adminStorageS3SecretKeyLabel => 'Secret Key';
+
+  @override
+  String get adminStorageS3SecretOptionalHint =>
+      'برای حفظ کلید فعلی خالی بگذارید';
+
+  @override
+  String get adminStorageS3BucketLabel => 'باکت';
+
+  @override
+  String get adminStorageS3BucketHint =>
+      'اگر خالی باشد، شناسه باکت پارسپک از روی Endpoint برداشته می‌شود';
+
+  @override
+  String get adminStorageS3PrefixLabel => 'پیشوند آبجکت';
+
+  @override
+  String get adminStorageS3PrefixHint => 'پوشه داخل باکت، مثلاً hesabix_files';
+
+  @override
+  String get storCardS3Configuration => 'پیکربندی S3';
 
   @override
   String get adminStorageTestConnection => 'تست اتصال';

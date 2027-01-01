@@ -18,6 +18,7 @@ from adapters.api.v1.schema_models.file_storage import (
     StorageConfigCreateRequest,
     StorageConfigUpdateRequest,
     FtpStorageTestDraftRequest,
+    S3StorageTestDraftRequest,
     FileUploadRequest,
     FileVerificationRequest,
     FileInfo,
@@ -284,149 +285,79 @@ async def get_file_statistics(
 def test_ftp_config_data(config_data: dict) -> dict:
     """تست اتصال FTP از دیکشنری پیکربندی (بدون نیاز به ردیف دیتابیس)."""
     import ftplib
-    import os
-    import tempfile
     from datetime import datetime
 
+    from app.services.ftp_storage_service import (
+        delete_ftp_object,
+        ftp_remote_file_path,
+        ftp_storage_directory,
+        get_ftp_object,
+        params_from_storage_config,
+        put_ftp_object,
+    )
+
+    tested_at = datetime.utcnow().isoformat()
     try:
         cd = config_data or {}
-        host = cd.get("host")
-        port = int(cd.get("port", 21))
-        username = cd.get("username")
-        password = cd.get("password")
-        directory = cd.get("directory", "/")
-        use_tls = bool(cd.get("use_tls", False))
-        passive = cd.get("passive", True) is not False
-
-        if not all([host, username, password]):
-            return {
-                "success": False,
-                "error": "پارامترهای ضروری FTP (host, username, password) موجود نیست",
-                "storage_type": "ftp",
-                "tested_at": datetime.utcnow().isoformat(),
-            }
-
-        if use_tls:
-            ftp: ftplib.FTP | ftplib.FTP_TLS = ftplib.FTP_TLS()
-        else:
-            ftp = ftplib.FTP()
-
-        ftp.connect(host, port, timeout=15)
-        ftp.login(username, password)
-        if use_tls and isinstance(ftp, ftplib.FTP_TLS):
-            try:
-                ftp.prot_p()
-            except Exception as e:
-                try:
-                    ftp.quit()
-                except Exception:
-                    try:
-                        ftp.close()
-                    except Exception:
-                        pass
-                return {
-                    "success": False,
-                    "error": f"فعال‌سازی TLS روی کانال داده (prot_p) ناموفق: {e}",
-                    "storage_type": "ftp",
-                    "tested_at": datetime.utcnow().isoformat(),
-                }
-        ftp.set_pasv(passive)
-
-        if directory and str(directory).strip() not in ("", "/"):
-            try:
-                ftp.cwd(directory)
-            except ftplib.error_perm:
-                try:
-                    ftp.quit()
-                except Exception:
-                    pass
-                return {
-                    "success": False,
-                    "error": f"دسترسی به دایرکتوری {directory} وجود ندارد",
-                    "storage_type": "ftp",
-                    "tested_at": datetime.utcnow().isoformat(),
-                }
-
+        params = params_from_storage_config(cd)
+        directory = ftp_storage_directory(cd)
         test_filename = f"test_connection_{datetime.utcnow().timestamp()}.txt"
-        test_content = "Test FTP connection file"
-
-        with tempfile.NamedTemporaryFile(mode="w", delete=False, suffix=".txt") as temp_file:
-            temp_file.write(test_content)
-            temp_file_path = temp_file.name
-
+        remote_path = ftp_remote_file_path(cd, test_filename)
+        payload = b"Test FTP connection file"
+        put_ftp_object(cd, remote_path, payload)
         try:
-            with open(temp_file_path, "rb") as file:
-                ftp.storbinary(f"STOR {test_filename}", file)
-
-            file_list: list[str] = []
-            ftp.retrlines("LIST", file_list.append)
-            file_exists = any(test_filename in line for line in file_list)
-
-            if not file_exists:
+            got = get_ftp_object(cd, remote_path)
+            if got != payload:
                 return {
                     "success": False,
-                    "error": "فایل تست آپلود نشد",
+                    "error": "خواندن فایل تست FTP با محتوای نوشته‌شده مطابقت ندارد",
                     "storage_type": "ftp",
-                    "tested_at": datetime.utcnow().isoformat(),
+                    "tested_at": tested_at,
                 }
-
-            try:
-                ftp.delete(test_filename)
-            except ftplib.error_perm:
-                pass
-
-            try:
-                ftp.quit()
-            except Exception:
-                try:
-                    ftp.close()
-                except Exception:
-                    pass
-
-            return {
-                "success": True,
-                "message": "اتصال به FTP server موفقیت‌آمیز بود",
-                "storage_type": "ftp",
-                "host": host,
-                "port": port,
-                "directory": directory,
-                "use_tls": use_tls,
-                "passive": passive,
-                "tested_at": datetime.utcnow().isoformat(),
-            }
         finally:
             try:
-                os.unlink(temp_file_path)
-            except OSError:
+                delete_ftp_object(cd, remote_path)
+            except Exception:
                 pass
 
+        return {
+            "success": True,
+            "message": "اتصال به FTP server موفقیت‌آمیز بود",
+            "storage_type": "ftp",
+            "host": params.host,
+            "port": params.port,
+            "directory": directory,
+            "use_tls": params.use_ftps,
+            "passive": params.passive,
+            "tested_at": tested_at,
+        }
     except ftplib.error_perm as e:
         return {
             "success": False,
             "error": f"خطا در احراز هویت FTP: {str(e)}",
             "storage_type": "ftp",
-            "tested_at": datetime.utcnow().isoformat(),
+            "tested_at": tested_at,
         }
     except ftplib.error_temp as e:
         return {
             "success": False,
             "error": f"خطای موقت FTP: {str(e)}",
             "storage_type": "ftp",
-            "tested_at": datetime.utcnow().isoformat(),
+            "tested_at": tested_at,
         }
     except ConnectionRefusedError:
         return {
             "success": False,
             "error": "اتصال به سرور FTP رد شد. بررسی کنید که سرور در حال اجرا باشد",
             "storage_type": "ftp",
-            "tested_at": datetime.utcnow().isoformat(),
+            "tested_at": tested_at,
         }
     except Exception as e:
         return {
             "success": False,
             "error": f"خطا در تست FTP storage: {str(e)}",
             "storage_type": "ftp",
-            "tested_at": datetime.utcnow().isoformat(),
+            "tested_at": tested_at,
         }
 
 
@@ -452,6 +383,9 @@ async def get_storage_configs(
                 has_pw = bool(str(cd_out.get("password") or "").strip())
                 cd_out.pop("password", None)
                 cd_out["has_password"] = has_pw
+            elif config.storage_type == "s3":
+                from app.services.s3_storage_service import public_s3_config
+                cd_out = public_s3_config(cd_out)
             configs_out.append(
                 {
                     "id": str(config.id),
@@ -534,6 +468,42 @@ async def test_ftp_storage_draft(
                     if prev_pw:
                         data["password"] = prev_pw
         test_result = test_ftp_config_data(data)
+        if test_result.get("success"):
+            msg = translator.t("STORAGE_CONNECTION_SUCCESS", "اتصال به storage موفقیت‌آمیز بود")
+        else:
+            msg = translator.t("STORAGE_CONNECTION_FAILED", "اتصال به storage ناموفق بود")
+        return success_response({"message": msg, "test_result": test_result}, request)
+    except ApiError:
+        raise
+    except Exception as e:
+        raise ApiError(
+            code="TEST_STORAGE_DRAFT_ERROR",
+            message=translator.t("TEST_STORAGE_DRAFT_ERROR", f"خطا در تست اتصال: {str(e)}"),
+            http_status=500,
+            translator=translator,
+        )
+
+
+@router.post("/storage-configs/s3/test-draft", response_model=dict)
+@require_app_permission("superadmin")
+async def test_s3_storage_draft(
+    request: Request,
+    body: S3StorageTestDraftRequest,
+    db: Session = Depends(get_db),
+    current_user: AuthContext = Depends(get_current_user),
+    translator = Depends(locale_dependency),
+):
+    """تست اتصال S3 با مقادیر فرم (بدون ذخیره). برای ویرایش، secret ذخیره‌شده ادغام می‌شود."""
+    try:
+        from app.services.s3_storage_service import merge_s3_secret, run_s3_connection_test
+
+        data = dict(body.config_data)
+        ex_id = (body.existing_config_id or "").strip()
+        if ex_id:
+            row = db.query(StorageConfig).filter(StorageConfig.id == ex_id).first()
+            if row and row.storage_type == "s3" and isinstance(row.config_data, dict):
+                data = merge_s3_secret(data, row.config_data)
+        test_result = run_s3_connection_test(data)
         if test_result.get("success"):
             msg = translator.t("STORAGE_CONNECTION_SUCCESS", "اتصال به storage موفقیت‌آمیز بود")
         else:
@@ -735,6 +705,9 @@ async def _test_storage_connection(config: StorageConfig) -> dict:
             return await _test_local_storage(config)
         elif config.storage_type == "ftp":
             return test_ftp_config_data(config.config_data if isinstance(config.config_data, dict) else {})
+        elif config.storage_type == "s3":
+            from app.services.s3_storage_service import run_s3_connection_test
+            return run_s3_connection_test(config.config_data if isinstance(config.config_data, dict) else {})
         else:
             return {
                 "success": False,

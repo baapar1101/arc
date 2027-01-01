@@ -80,10 +80,13 @@ class FileStorageService:
             stored_name = f"{uuid.uuid4()}{file_extension}"
             
             # تعیین مسیر ذخیره‌سازی
-            if storage_config.storage_type == "local":
+            storage_type = (storage_config.storage_type or "local").lower()
+            if storage_type == "local":
                 file_path = await self._get_local_file_path(stored_name, storage_config.config_data)
-            elif storage_config.storage_type == "ftp":
+            elif storage_type == "ftp":
                 file_path = await self._get_ftp_file_path(stored_name, storage_config.config_data)
+            elif storage_type == "s3":
+                file_path = await self._get_s3_object_key(stored_name, storage_config.config_data)
             else:
                 raise HTTPException(status_code=400, detail="Unsupported storage type")
 
@@ -273,7 +276,11 @@ class FileStorageService:
             raise HTTPException(status_code=404, detail="File not found")
 
         # خواندن فایل از storage
-        file_content = await self._read_file_from_storage(file_storage.file_path, file_storage.storage_type)
+        file_content = await self._read_file_from_storage(
+            file_storage.file_path,
+            file_storage.storage_type,
+            file_storage.storage_config_id,
+        )
         
         return {
             "content": file_content,
@@ -302,7 +309,11 @@ class FileStorageService:
             return await self.download_file(file_id)
 
         # خواندن فایل اصلی
-        file_content = await self._read_file_from_storage(file_storage.file_path, file_storage.storage_type)
+        file_content = await self._read_file_from_storage(
+            file_storage.file_path,
+            file_storage.storage_type,
+            file_storage.storage_config_id,
+        )
 
         try:
             # تبدیل بایت‌ها به تصویر PIL
@@ -364,7 +375,11 @@ class FileStorageService:
             )
         except Exception:
             pass
-        await self._delete_file_from_storage(file_storage.file_path, file_storage.storage_type)
+        await self._delete_file_from_storage(
+            file_storage.file_path,
+            file_storage.storage_type,
+            file_storage.storage_config_id,
+        )
         
         # حذف نرم از دیتابیس
         try:
@@ -412,7 +427,11 @@ class FileStorageService:
         
         for file_storage in unverified_files:
             if file_storage.expires_at and file_storage.expires_at < datetime.utcnow():
-                await self._delete_file_from_storage(file_storage.file_path, file_storage.storage_type)
+                await self._delete_file_from_storage(
+                    file_storage.file_path,
+                    file_storage.storage_type,
+                    file_storage.storage_config_id,
+                )
                 await self.file_repo.soft_delete_file(file_storage.id)
                 cleaned_count += 1
         
@@ -431,19 +450,41 @@ class FileStorageService:
         return os.path.join(base_path, stored_name)
 
     async def _get_ftp_file_path(self, stored_name: str, config_data: Dict) -> str:
-        # برای FTP، مسیر نسبی را برمی‌گردانیم
-        base_path = config_data.get("base_path", "/hesabix_files")
-        return f"{base_path}/{stored_name}"
+        from app.services.ftp_storage_service import ftp_remote_file_path
+        return ftp_remote_file_path(config_data if isinstance(config_data, dict) else {}, stored_name)
+
+    async def _get_s3_object_key(self, stored_name: str, config_data: Dict) -> str:
+        from app.services.s3_storage_service import s3_object_key
+        return s3_object_key(config_data if isinstance(config_data, dict) else {}, stored_name)
+
+    def _load_storage_config_data(self, storage_config_id: Optional[str]) -> Dict[str, Any]:
+        if not storage_config_id:
+            return {}
+        row = self.db.query(StorageConfig).filter(StorageConfig.id == str(storage_config_id)).first()
+        if row and isinstance(row.config_data, dict):
+            return row.config_data
+        return {}
 
     async def _save_file_to_storage(self, content: bytes, file_path: str, storage_config: StorageConfig):
-        if storage_config.storage_type == "local":
+        storage_type = (storage_config.storage_type or "").lower()
+        if storage_type == "local":
             with open(file_path, "wb") as f:
                 f.write(content)
-        elif storage_config.storage_type == "ftp":
-            # TODO: پیاده‌سازی FTP upload
-            pass
+        elif storage_type == "ftp":
+            from app.services.ftp_storage_service import put_ftp_object
+            put_ftp_object(storage_config.config_data if isinstance(storage_config.config_data, dict) else {}, file_path, content)
+        elif storage_type == "s3":
+            from app.services.s3_storage_service import put_s3_object
+            put_s3_object(storage_config.config_data if isinstance(storage_config.config_data, dict) else {}, file_path, content)
+        else:
+            raise ValueError(f"Unsupported storage type: {storage_config.storage_type}")
 
-    async def _read_file_from_storage(self, file_path: str, storage_type: str) -> bytes:
+    async def _read_file_from_storage(
+        self,
+        file_path: str,
+        storage_type: str,
+        storage_config_id: Optional[str] = None,
+    ) -> bytes:
         st = (storage_type or "").lower()
         if st == "local":
             path = file_path
@@ -477,11 +518,19 @@ class FileStorageService:
             except Exception as e:
                 raise IOError(f"Error reading file: {target_path} - {str(e)}") from e
         elif st == "ftp":
-            # TODO: پیاده‌سازی FTP download
-            raise NotImplementedError("FTP storage not implemented")
+            from app.services.ftp_storage_service import get_ftp_object
+            return get_ftp_object(self._load_storage_config_data(storage_config_id), file_path)
+        elif st == "s3":
+            from app.services.s3_storage_service import get_s3_object
+            return get_s3_object(self._load_storage_config_data(storage_config_id), file_path)
         raise ValueError(f"Unsupported storage type: {storage_type}")
 
-    async def _delete_file_from_storage(self, file_path: str, storage_type: str):
+    async def _delete_file_from_storage(
+        self,
+        file_path: str,
+        storage_type: str,
+        storage_config_id: Optional[str] = None,
+    ):
         st = (storage_type or "").lower()
         try:
             self.logger.info(
@@ -545,11 +594,8 @@ class FileStorageService:
                 except Exception:
                     pass
         elif st == "ftp":
-            # TODO: پیاده‌سازی FTP delete
-            try:
-                self.logger.warning(
-                    "storage_delete_unimplemented",
-                    extra={"storage_type": st, "path": file_path},
-                )
-            except Exception:
-                pass
+            from app.services.ftp_storage_service import delete_ftp_object
+            delete_ftp_object(self._load_storage_config_data(storage_config_id), file_path)
+        elif st == "s3":
+            from app.services.s3_storage_service import delete_s3_object
+            delete_s3_object(self._load_storage_config_data(storage_config_id), file_path)

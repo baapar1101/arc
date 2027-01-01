@@ -3717,6 +3717,70 @@ class AppLocalizationsPs extends AppLocalizations {
   String get adminStorageFtpServerTitle => 'سرور FTP';
 
   @override
+  String get adminStorageS3Title => 'S3 / ParsPack cloud storage';
+
+  @override
+  String get storPageProfilesTitle => 'د ساتنې پروفایلونه';
+
+  @override
+  String get storPageEmptyCta => 'لومړی پروفایل جوړ کړئ';
+
+  @override
+  String get storCardLocalType => 'محلي';
+
+  @override
+  String get storCardFtpType => 'FTP';
+
+  @override
+  String get storLinkUrlLabel => 'بنسټیز پته';
+
+  @override
+  String get storLinkUrlSchemeError => 'باید په http:// یا https:// پیل شي';
+
+  @override
+  String get storCfgCannotDeleteHasFiles =>
+      'دا پروفایل لا هم فایلونه لري او نشي حذف کېدای';
+
+  @override
+  String get storCfgConfigNotFound => 'د ساتنې پروفایل ونه موندل شو';
+
+  @override
+  String get adminStorageS3PurposeSubtitle =>
+      'د پارسپک کلاوډ ذخیره له Endpoint URL، Access Key او Secret Key څخه کار واخلئ.';
+
+  @override
+  String get adminStorageS3EndpointLabel => 'Endpoint URL';
+
+  @override
+  String get adminStorageS3EndpointHint => 'https://c123456.parspack.net';
+
+  @override
+  String get adminStorageS3AccessKeyLabel => 'Access Key';
+
+  @override
+  String get adminStorageS3SecretKeyLabel => 'Secret Key';
+
+  @override
+  String get adminStorageS3SecretOptionalHint =>
+      'د اوسني کیلي ساتلو لپاره یې تش پرېږدئ';
+
+  @override
+  String get adminStorageS3BucketLabel => 'Bucket';
+
+  @override
+  String get adminStorageS3BucketHint =>
+      'که تش وي، د پارسپک bucket پېژند له Endpoint اخیستل کېږي';
+
+  @override
+  String get adminStorageS3PrefixLabel => 'Object prefix';
+
+  @override
+  String get adminStorageS3PrefixHint => 'په bucket کې پوښۍ، لکه hesabix_files';
+
+  @override
+  String get storCardS3Configuration => 'د S3 تنظیمات';
+
+  @override
   String get adminStorageTestConnection => 'تست نښلېدنه';
 
   @override

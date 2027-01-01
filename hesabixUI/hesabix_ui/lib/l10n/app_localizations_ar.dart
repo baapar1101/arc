@@ -3686,6 +3686,70 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adminStorageFtpServerTitle => 'خادم FTP';
 
   @override
+  String get adminStorageS3Title => 'تخزين سحابي S3 / ParsPack';
+
+  @override
+  String get storPageProfilesTitle => 'ملفات التخزين';
+
+  @override
+  String get storPageEmptyCta => 'إنشاء أول ملف';
+
+  @override
+  String get storCardLocalType => 'محلي';
+
+  @override
+  String get storCardFtpType => 'FTP';
+
+  @override
+  String get storLinkUrlLabel => 'العنوان الأساسي';
+
+  @override
+  String get storLinkUrlSchemeError => 'يجب أن يبدأ بـ http:// أو https://';
+
+  @override
+  String get storCfgCannotDeleteHasFiles =>
+      'هذا الملف ما زال يحتوي على ملفات ولا يمكن حذفه';
+
+  @override
+  String get storCfgConfigNotFound => 'ملف التخزين غير موجود';
+
+  @override
+  String get adminStorageS3PurposeSubtitle =>
+      'استخدم Endpoint URL وAccess Key وSecret Key من لوحة تخزين ParsPack. يتم استخدام عنونة S3 بنمط المسار.';
+
+  @override
+  String get adminStorageS3EndpointLabel => 'Endpoint URL';
+
+  @override
+  String get adminStorageS3EndpointHint => 'https://c123456.parspack.net';
+
+  @override
+  String get adminStorageS3AccessKeyLabel => 'Access Key';
+
+  @override
+  String get adminStorageS3SecretKeyLabel => 'Secret Key';
+
+  @override
+  String get adminStorageS3SecretOptionalHint =>
+      'اتركه فارغًا للاحتفاظ بالمفتاح الحالي';
+
+  @override
+  String get adminStorageS3BucketLabel => 'الحاوية';
+
+  @override
+  String get adminStorageS3BucketHint =>
+      'إذا تُرك فارغًا يُستخرج معرف حاوية ParsPack من العنوان';
+
+  @override
+  String get adminStorageS3PrefixLabel => 'بادئة الكائن';
+
+  @override
+  String get adminStorageS3PrefixHint => 'مجلد داخل الحاوية، مثل hesabix_files';
+
+  @override
+  String get storCardS3Configuration => 'إعداد S3';
+
+  @override
   String get adminStorageTestConnection => 'اختبار الاتصال';
 
   @override
