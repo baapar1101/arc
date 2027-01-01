@@ -29,6 +29,7 @@ import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
 import 'invoices_list_page.dart';
 import '../../utils/invoice_global_discount_calculator.dart';
+import '../../utils/production_invoice_price.dart';
 import '../../services/business_api_service.dart';
 import '../../services/currency_service.dart';
 import '../../services/business_currency_rate_service.dart';
@@ -853,7 +854,9 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
         final Map<String, dynamic> info = Map<String, dynamic>.from(r['extra_info'] ?? const {});
 
         final num qty = _toNum(r['quantity']);
-        final num unitPrice = _toNum(info['unit_price']);
+        final num unitPrice = _selectedInvoiceType == InvoiceType.production
+            ? productionDisplayUnitPrice(info)
+            : _toNum(info['unit_price']);
         final num lineDiscount = _toNum(info['line_discount']);
         final num taxAmount = _toNum(info['tax_amount']);
         final String discountType = (info['discount_type']?.toString() ?? (info['discount_value'] != null ? 'amount' : 'amount'));
@@ -2009,7 +2012,24 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
 
     final lineDiscount = e.discountAmount;
     final taxAmount = e.taxAmount;
-    final lineTotal = e.total;
+    final serializedUnitPrice = _selectedInvoiceType == InvoiceType.production
+        ? productionDisplayUnitPrice({
+            ...?e.extraInfo,
+            'unit_price': e.unitPrice,
+          })
+        : e.unitPrice;
+    final lineTotal = serializedUnitPrice == e.unitPrice
+        ? e.total
+        : productionDisplayLineTotal(
+            extraInfo: {
+              ...?e.extraInfo,
+              'line_discount': lineDiscount,
+              'tax_amount': taxAmount,
+              'line_total': 0,
+            },
+            quantity: e.quantity,
+            unitPrice: serializedUnitPrice,
+          );
 
     final extraInfoMap = <String, dynamic>{};
     if (e.extraInfo != null) {
@@ -2020,7 +2040,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
       }
     }
     extraInfoMap.addAll({
-      'unit_price': e.unitPrice,
+      'unit_price': serializedUnitPrice,
       'line_discount': lineDiscount,
       'tax_amount': taxAmount,
       'line_total': lineTotal,

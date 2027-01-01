@@ -24,6 +24,7 @@ logger = logging.getLogger(__name__)
 
 INVOICE_SALES = "invoice_sales"
 INVOICE_PURCHASE = "invoice_purchase"
+INVOICE_PRODUCTION = "invoice_production"
 
 BASIS_UNIT_PRICE = "unit_price"
 BASIS_NET_AFTER_LINE_DISCOUNT = "net_after_line_discount"
@@ -92,8 +93,13 @@ def _per_unit_line_currency(
 
     if basis == BASIS_COST_PRICE:
         cp = info.get("cost_price")
-        if invoice_type == INVOICE_PURCHASE and cp is not None:
-            return Decimal(str(cp))
+        if invoice_type in (INVOICE_PURCHASE, INVOICE_PRODUCTION) and cp is not None:
+            cost = Decimal(str(cp))
+            if invoice_type == INVOICE_PRODUCTION and cost <= 0 and unit_price > 0:
+                return unit_price
+            return cost
+        if invoice_type == INVOICE_PRODUCTION and unit_price > 0:
+            return unit_price
         return unit_price
 
     return unit_price
@@ -184,7 +190,7 @@ def apply_invoice_product_price_sync(
 ) -> None:
     if document.is_proforma:
         return
-    if invoice_type not in (INVOICE_SALES, INVOICE_PURCHASE):
+    if invoice_type not in (INVOICE_SALES, INVOICE_PURCHASE, INVOICE_PRODUCTION):
         return
 
     update_sales = bool(getattr(business, "invoice_sync_update_sales_price_enabled", False))
@@ -192,6 +198,8 @@ def apply_invoice_product_price_sync(
     if invoice_type == INVOICE_SALES and not update_sales:
         return
     if invoice_type == INVOICE_PURCHASE and not update_purchase:
+        return
+    if invoice_type == INVOICE_PRODUCTION and not update_purchase:
         return
 
     default_cur = business.default_currency_id
@@ -219,6 +227,9 @@ def apply_invoice_product_price_sync(
         BASIS_NET_AFTER_LINE_DISCOUNT,
     )
     basis = sales_basis if invoice_type == INVOICE_SALES else purchase_basis
+    if invoice_type == INVOICE_PRODUCTION:
+        # Finished-good cost is the production unit cost, not the invoice unit-price basis.
+        basis = BASIS_COST_PRICE
 
     lines = (
         db.query(InvoiceItemLine)
@@ -251,6 +262,8 @@ def apply_invoice_product_price_sync(
 
         if invoice_type == INVOICE_PURCHASE and invoice_line_skips_inventory_kardex(info):
             continue
+        if invoice_type == INVOICE_PRODUCTION and info.get("movement") != "in":
+            continue
         per_line = _per_unit_line_currency(
             info,
             qty,
@@ -258,6 +271,8 @@ def apply_invoice_product_price_sync(
             invoice_type,
         )
         if per_line is None or per_line < 0:
+            continue
+        if invoice_type == INVOICE_PRODUCTION and per_line <= 0:
             continue
 
         line_unit = info.get("unit")
@@ -281,7 +296,7 @@ def apply_invoice_product_price_sync(
         product = products[pid]
         if invoice_type == INVOICE_SALES and update_sales:
             product.base_sales_price = _select_multi_line_price(candidates, POLICY_LAST_LINE)
-        elif invoice_type == INVOICE_PURCHASE and update_purchase:
+        elif invoice_type in (INVOICE_PURCHASE, INVOICE_PRODUCTION) and update_purchase:
             if _source_is_newer_than_document(product, document):
                 logger.info(
                     "invoice_product_price_sync skipped older purchase document %s for product %s",

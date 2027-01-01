@@ -39,6 +39,7 @@ import '../../models/invoice_transaction.dart';
 import '../../models/account_model.dart';
 import '../../models/invoice_line_item.dart';
 import '../../utils/invoice_line_preferences.dart';
+import '../../utils/production_invoice_price.dart';
 import '../../utils/invoice_global_discount_calculator.dart';
 import '../../services/invoice_service.dart';
 import '../../services/document_numbering_api_service.dart';
@@ -3912,7 +3913,24 @@ class _NewInvoicePageState extends State<NewInvoicePage>
     // محاسبه مقادیر
     final lineDiscount = e.discountAmount;
     final taxAmount = e.taxAmount;
-    final lineTotal = e.total;
+    final serializedUnitPrice = _selectedInvoiceType == InvoiceType.production
+        ? productionDisplayUnitPrice({
+            ...?e.extraInfo,
+            'unit_price': e.unitPrice,
+          })
+        : e.unitPrice;
+    final lineTotal = serializedUnitPrice == e.unitPrice
+        ? e.total
+        : productionDisplayLineTotal(
+            extraInfo: {
+              ...?e.extraInfo,
+              'line_discount': lineDiscount,
+              'tax_amount': taxAmount,
+              'line_total': 0,
+            },
+            quantity: e.quantity,
+            unitPrice: serializedUnitPrice,
+          );
 
     // extra_info مبدأ (کپی فاکتور) ممکن است unit_price قدیمی داشته باشد؛
     // مثل صفحه ویرایش، مقادیر زندهٔ فرم باید آخر نوشته شوند.
@@ -3921,7 +3939,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
       extraInfo.addAll(_stripLocalExtraInfo(e.extraInfo!));
     }
     extraInfo.addAll({
-      'unit_price': e.unitPrice,
+      'unit_price': serializedUnitPrice,
       'line_discount': lineDiscount,
       'tax_amount': taxAmount,
       'line_total': lineTotal,
@@ -4254,8 +4272,11 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                   onExploded: (newItems, bomId) {
                     setState(() {
                       // سفارش متصل یک مجموعه خط مصرف/خروجی واحد دارد؛ انفجار مجدد باید آن را جایگزین کند.
+                      final keptLines = _lineItems
+                          .where((item) => item.productId != null)
+                          .toList();
                       _lineItems = _productionOrderId == null
-                          ? [..._lineItems, ...newItems]
+                          ? [...keptLines, ...newItems]
                           : newItems;
                       // افزودن bom_id به لیست
                       _bomIds.add(bomId);

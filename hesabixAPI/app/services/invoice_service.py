@@ -2722,6 +2722,64 @@ def _sync_payload_cost_price_to_item_lines(
         flag_modified(item_line, "extra_info")
 
 
+def _positive_decimal(value: Any) -> Optional[Decimal]:
+    if value is None or value == "":
+        return None
+    try:
+        number = Decimal(str(value))
+    except (InvalidOperation, TypeError, ValueError):
+        return None
+    if not number.is_finite() or number <= 0:
+        return None
+    return number
+
+
+def _positive_production_unit_cost(extra_info: Any) -> Optional[Decimal]:
+    """A zero production cost is treated as missing so the server can recompute it."""
+    return _positive_decimal(extra_info_dict(extra_info).get("cost_price"))
+
+
+def apply_production_output_unit_price_from_cost(
+    extra_info: Dict[str, Any],
+    quantity: Any,
+) -> Dict[str, Any]:
+    """Copy a computed finished-good cost onto a blank unit price and line total."""
+    info = dict(extra_info or {})
+    if str(info.get("movement") or "") != "in":
+        return info
+    cost = _positive_decimal(info.get("cost_price"))
+    unit = _positive_decimal(info.get("unit_price"))
+    if cost is None or unit is not None:
+        return info
+    info["unit_price"] = float(cost)
+    if _positive_decimal(info.get("line_total")) is None:
+        qty = Decimal(str(quantity or 0))
+        discount = Decimal(str(info.get("line_discount") or 0))
+        tax = Decimal(str(info.get("tax_amount") or 0))
+        info["line_total"] = float(qty * cost - discount + tax)
+    return info
+
+
+def _fill_blank_production_output_prices(
+    created_invoice_lines: List[tuple[InvoiceItemLine, Dict[str, Any]]],
+) -> None:
+    """Persist finished-good unit prices before warehouse receipts are built."""
+    for item_line, payload in created_invoice_lines:
+        persisted = extra_info_dict(item_line.extra_info)
+        payload_info = extra_info_dict(payload.get("extra_info") if isinstance(payload, dict) else None)
+        merged = dict(persisted)
+        if payload_info.get("cost_price") is not None:
+            merged["cost_price"] = payload_info.get("cost_price")
+        if not merged.get("movement") and payload_info.get("movement"):
+            merged["movement"] = payload_info.get("movement")
+        filled = apply_production_output_unit_price_from_cost(merged, item_line.quantity)
+        if filled != persisted:
+            item_line.extra_info = filled
+            flag_modified(item_line, "extra_info")
+        if isinstance(payload, dict):
+            payload["extra_info"] = filled
+
+
 _PRODUCTION_POSTING_DESCRIPTIONS = {
     "production_wip_materials": "انتقال مواد اولیه به WIP",
     "production_raw_issue": "خروج مواد اولیه از موجودی",
@@ -2799,6 +2857,7 @@ def _try_plugin_production_posting(
             extra["advanced_production_costing_method"] = plan["costing_method"]
             line["extra_info"] = extra
         _sync_payload_cost_price_to_item_lines(created_invoice_lines)
+        _fill_blank_production_output_prices(created_invoice_lines)
     return True
 
 
@@ -5987,6 +6046,164 @@ def _base_purchase_as_line_unit(
     return price_main_to_line(main, product, extra.get("unit"), strict=False)
 
 
+def _last_production_inbound_unit_cost_main(
+    db: Session,
+    business_id: int,
+    product: Product,
+    as_of_date: date,
+) -> Decimal:
+    """Latest posted production receipt cost for a finished good, in main unit and base currency."""
+    rows = (
+        db.query(InvoiceItemLine, Document)
+        .join(Document, Document.id == InvoiceItemLine.document_id)
+        .filter(
+            and_(
+                Document.business_id == business_id,
+                Document.document_type == INVOICE_PRODUCTION,
+                Document.document_date <= as_of_date,
+                Document.is_proforma == False,  # noqa: E712
+                InvoiceItemLine.product_id == product.id,
+            )
+        )
+        .order_by(Document.document_date.desc(), Document.id.desc(), InvoiceItemLine.id.desc())
+        .all()
+    )
+    rate_cache: Dict[int, Decimal] = {}
+    business = db.get(Business, int(business_id))
+    for line, doc in rows:
+        info = extra_info_dict(line.extra_info)
+        if str(info.get("movement") or "") != "in":
+            continue
+        rate = document_rate_to_base(db, doc, business=business, cache=rate_cache)
+        cost = inventory_line_unit_cost_main_base(
+            product,
+            info,
+            line.quantity,
+            document_type=str(doc.document_type or ""),
+            fx_rate=rate,
+            movement="in",
+        )
+        if cost is not None and cost > 0:
+            return cost
+    return Decimal(0)
+
+
+def _inventory_unit_cost_when_purchase_price_is_zero(
+    db: Session,
+    business_id: int,
+    product: Product,
+    item_line: Any,
+    document_date: date,
+    warehouse_id: Any,
+    *,
+    document_id: Optional[int] = None,
+    fifo_shortage_mode: str = "perpetual_mixed",
+) -> Decimal:
+    """When catalog purchase price is zero, use inventory or production cost if it exists."""
+    extra_info = extra_info_dict(getattr(item_line, "extra_info", None))
+    qty_main = inventory_quantity_to_main(
+        getattr(item_line, "quantity", 0),
+        product,
+        extra_info,
+        strict=False,
+    )
+    if qty_main <= 0:
+        qty_main = Decimal(1)
+    wh: Optional[int] = None
+    raw_wh = warehouse_id if warehouse_id not in (None, "") else extra_info.get("warehouse_id")
+    if raw_wh not in (None, ""):
+        try:
+            wh = int(raw_wh)
+        except (TypeError, ValueError):
+            wh = None
+    line_id = getattr(item_line, "id", None)
+    doc_id = document_id or getattr(item_line, "document_id", None)
+    unit_main = Decimal(0)
+    if doc_id is not None and line_id is not None:
+        try:
+            unit_main = _calculate_fifo_cost(
+                db,
+                business_id,
+                int(product.id),
+                qty_main,
+                document_date,
+                wh,
+                document_id=int(doc_id),
+                invoice_item_line_id=int(line_id),
+                fifo_shortage_mode=fifo_shortage_mode,
+            )
+        except Exception:
+            logger.warning(
+                "inventory cost fallback failed for product %s line %s",
+                getattr(product, "id", None),
+                line_id,
+                exc_info=True,
+            )
+            unit_main = Decimal(0)
+    if unit_main <= 0:
+        unit_main = _last_production_inbound_unit_cost_main(
+            db, business_id, product, document_date
+        )
+    if unit_main <= 0:
+        return Decimal(0)
+    return _main_cost_to_line_unit(unit_main, product, item_line)
+
+
+def _replace_zero_sales_purchase_snapshots_with_inventory_cost(
+    db: Session,
+    document: Document,
+) -> int:
+    """Store inventory cost on sales snapshots when the catalog purchase price is zero."""
+    if document.is_proforma or document.document_type != INVOICE_SALES:
+        return 0
+    business = db.get(Business, int(document.business_id))
+    if not business or str(business.invoice_profit_calculation_basis or "purchase_price") != "purchase_price":
+        return 0
+    lines = (
+        db.query(InvoiceItemLine)
+        .filter(InvoiceItemLine.document_id == int(document.id))
+        .order_by(InvoiceItemLine.id.asc())
+        .all()
+    )
+    product_ids = [int(line.product_id) for line in lines if line.product_id]
+    if not product_ids:
+        return 0
+    products = {
+        int(product.id): product
+        for product in db.query(Product).filter(
+            Product.business_id == int(document.business_id),
+            Product.id.in_(product_ids),
+        ).all()
+    }
+    replaced = 0
+    for line in lines:
+        snapshot = getattr(line, "purchase_price_snapshot_unit_cost_base", None)
+        if snapshot is not None and Decimal(str(snapshot)) > 0:
+            continue
+        product = products.get(int(line.product_id)) if line.product_id else None
+        if product is None:
+            continue
+        extra_info = extra_info_dict(line.extra_info)
+        cost = _inventory_unit_cost_when_purchase_price_is_zero(
+            db,
+            int(document.business_id),
+            product,
+            line,
+            document.document_date,
+            extra_info.get("warehouse_id"),
+            document_id=int(document.id),
+            fifo_shortage_mode=getattr(business, "invoice_profit_fifo_shortage_mode", None) or "perpetual_mixed",
+        )
+        if cost <= 0:
+            continue
+        line.purchase_price_snapshot_unit_cost_base = cost
+        line.purchase_price_snapshot_source = "inventory_cost_fallback"
+        replaced += 1
+    if replaced:
+        db.flush()
+    return replaced
+
+
 def _get_cost_per_unit_by_basis(
     db: Session,
     business_id: int,
@@ -6015,7 +6232,7 @@ def _get_cost_per_unit_by_basis(
 
         biz = db.get(Business, int(business_id))
         policy = getattr(biz, "invoice_profit_missing_purchase_price_policy", "zero_cost") if biz else "zero_cost"
-        return purchase_price_unit_cost_base_from_snapshot(
+        cost = purchase_price_unit_cost_base_from_snapshot(
             line,
             missing_policy=policy,
             allow_legacy_ledger=True,
@@ -6025,6 +6242,19 @@ def _get_cost_per_unit_by_basis(
                 else None
             ),
         )
+        if cost <= 0:
+            inventory_cost = _inventory_unit_cost_when_purchase_price_is_zero(
+                db,
+                business_id,
+                product,
+                line,
+                document_date,
+                warehouse_id,
+                fifo_shortage_mode=sm,
+            )
+            if inventory_cost > 0:
+                return inventory_cost
+        return cost
     
     elif normalized_basis == "cost_price":
         if extra_info.get("cost_price") is not None:
@@ -6198,7 +6428,7 @@ def _invoice_profit_line_sale_cost_per_unit(
         )
 
         if allow_current_purchase_price_preview:
-            return preview_purchase_price_unit_cost_base(
+            cost = preview_purchase_price_unit_cost_base(
                 product,
                 item_line,
                 missing_policy=missing_purchase_price_policy,
@@ -6206,12 +6436,27 @@ def _invoice_profit_line_sale_cost_per_unit(
                 business_id=business_id,
                 as_of=document_date,
             )
-        return purchase_price_unit_cost_base_from_snapshot(
-            item_line,
-            missing_policy=missing_purchase_price_policy,
-            allow_legacy_ledger=True,
-            expected_base_currency_id=expected_base_currency_id,
-        )
+        else:
+            cost = purchase_price_unit_cost_base_from_snapshot(
+                item_line,
+                missing_policy=missing_purchase_price_policy,
+                allow_legacy_ledger=True,
+                expected_base_currency_id=expected_base_currency_id,
+            )
+        if cost <= 0:
+            inventory_cost = _inventory_unit_cost_when_purchase_price_is_zero(
+                db,
+                business_id,
+                product,
+                item_line,
+                document_date,
+                warehouse_id,
+                document_id=document_id_hdr,
+                fifo_shortage_mode=fifo_sm,
+            )
+            if inventory_cost > 0:
+                return inventory_cost
+        return cost
 
     catalog_kwargs = dict(db=db, business_id=business_id, as_of_date=document_date)
     if normalized_basis == "cost_price":
@@ -6527,9 +6772,13 @@ def _calculate_invoice_profit(
             product = None
             if line.product_id:
                 product = db.query(Product).filter(Product.id == line.product_id).first()
-            if unit_price <= 0 and product is not None:
-                # base_sales_price در ارز پایه است؛ unit_price پاسخ باید در ارز سند بماند.
-                unit_price = Decimal(str(product.base_sales_price or 0)) / profit_fx_rate
+            if unit_price <= 0:
+                production_cost = _positive_decimal(line_extra.get("cost_price"))
+                if production_cost is not None:
+                    unit_price = production_cost
+                elif product is not None:
+                    # base_sales_price در ارز پایه است؛ unit_price پاسخ باید در ارز سند بماند.
+                    unit_price = Decimal(str(product.base_sales_price or 0)) / profit_fx_rate
             sales_amt_document = qty * unit_price
             sales_amt = sales_amt_document * profit_fx_rate
             pname = (product.name if product else None) or (line.description or "").strip() or "—"
@@ -7766,9 +8015,9 @@ def create_invoice(
                     if qty <= 0:
                         continue
                     
-                    if extra_info.get("cost_price") is not None:
+                    if _positive_production_unit_cost(extra_info) is not None:
                         # استفاده از cost_price دستی
-                        cost_line = qty * Decimal(str(extra_info.get("cost_price")))
+                        cost_line = qty * _positive_production_unit_cost(extra_info)
                         total_manual_cost += cost_line
                         total_finished_cost += cost_line
                     else:
@@ -7785,7 +8034,7 @@ def create_invoice(
                     for line in in_lines:
                         extra_info = dict(line.get("extra_info") or {})
                         qty = Decimal(str(line.get("quantity", 0) or 0))
-                        if qty > 0 and extra_info.get("cost_price") is None:
+                        if qty > 0 and _positive_production_unit_cost(extra_info) is None:
                             cost_line = qty * cost_per_unit
                             total_finished_cost += cost_line
                             extra_info["cost_price"] = float(cost_per_unit)
@@ -7884,6 +8133,7 @@ def create_invoice(
                         description="انتقال محصول نهایی از WIP",
                     ))
                 _sync_payload_cost_price_to_item_lines(created_invoice_lines)
+                _fill_blank_production_output_prices(created_invoice_lines)
 
         # --- پورسانت فروشنده/بازاریاب (تکمیلی پس از ثبت خطوط انواع فاکتور) ---
         if invoice_type in (INVOICE_SALES, INVOICE_SALES_RETURN):
@@ -7934,6 +8184,7 @@ def create_invoice(
         )
 
         stamp_document_purchase_price_snapshots(db, document, overwrite=False)
+        _replace_zero_sales_purchase_snapshots_with_inventory_cost(db, document)
 
     # همگام‌سازی قیمت پایه کالا (ارز پیش‌فرض کسب‌وکار) از فاکتور قطعی
     # Session با autoflush=False است؛ بدون flush، کوئری invoice_item_lines خالی می‌ماند.
@@ -9839,9 +10090,9 @@ def update_invoice(
                 if qty <= 0:
                     continue
                 
-                if extra_info.get("cost_price") is not None:
+                if _positive_production_unit_cost(extra_info) is not None:
                     # استفاده از cost_price دستی
-                    cost_line = qty * Decimal(str(extra_info.get("cost_price")))
+                    cost_line = qty * _positive_production_unit_cost(extra_info)
                     total_manual_cost += cost_line
                     total_finished_cost += cost_line
                 else:
@@ -9858,7 +10109,7 @@ def update_invoice(
                 for line in in_lines:
                     extra_info = dict(line.get("extra_info") or {})
                     qty = Decimal(str(line.get("quantity", 0) or 0))
-                    if qty > 0 and extra_info.get("cost_price") is None:
+                    if qty > 0 and _positive_production_unit_cost(extra_info) is None:
                         cost_line = qty * cost_per_unit
                         total_finished_cost += cost_line
                         extra_info["cost_price"] = float(cost_per_unit)
@@ -9957,6 +10208,7 @@ def update_invoice(
                     description="انتقال محصول نهایی از WIP",
                 ))
             _sync_payload_cost_price_to_item_lines(created_invoice_lines)
+            _fill_blank_production_output_prices(created_invoice_lines)
 
         # --- پورسانت فروشنده/بازاریاب (به‌صورت تکمیلی) ---
         if inv_type in (INVOICE_SALES, INVOICE_SALES_RETURN):
@@ -10095,6 +10347,7 @@ def update_invoice(
         )
 
         stamp_document_purchase_price_snapshots(db, document, overwrite=False)
+        _replace_zero_sales_purchase_snapshots_with_inventory_cost(db, document)
 
     if not document.is_proforma:
         db.flush()
@@ -10823,6 +11076,9 @@ def invoice_document_to_dict(
             "description": it.description,
             "extra_info": line_extra,
         }
+        if document.document_type == INVOICE_PRODUCTION:
+            line_extra = apply_production_output_unit_price_from_cost(line_extra, it.quantity)
+            row_dict["extra_info"] = line_extra
         for _key in ("unit_price", "line_total", "line_discount", "tax_amount"):
             if line_extra.get(_key) is not None:
                 try:

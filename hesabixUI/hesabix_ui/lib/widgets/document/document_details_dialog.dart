@@ -8,6 +8,7 @@ import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/widgets/invoice/invoice_fx_dual_totals_banner.dart';
 import 'package:hesabix_ui/utils/invoice_payable_total.dart';
+import 'package:hesabix_ui/utils/production_invoice_price.dart';
 import 'package:hesabix_ui/utils/number_formatters.dart'
     show formatWithThousands;
 import 'package:hesabix_ui/services/warehouse_service.dart';
@@ -3948,9 +3949,11 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                             line['extra_info'] as Map<String, dynamic>?;
                         final quantity =
                             (line['quantity'] as num?)?.toDouble() ?? 0.0;
-                        final unitPrice =
-                            (extraInfo?['unit_price'] as num?)?.toDouble() ??
-                            0.0;
+                        final unitPrice = _document?.documentType ==
+                                'invoice_production'
+                            ? productionDisplayUnitPrice(extraInfo).toDouble()
+                            : (extraInfo?['unit_price'] as num?)?.toDouble() ??
+                                0.0;
                         final discount =
                             (extraInfo?['line_discount'] as num?)?.toDouble() ??
                             0.0;
@@ -3980,9 +3983,15 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                         final tax =
                             (extraInfo?['tax_amount'] as num?)?.toDouble() ??
                             0.0;
-                        final lineTotal =
-                            (extraInfo?['line_total'] as num?)?.toDouble() ??
-                            0.0;
+                        final lineTotal = _document?.documentType ==
+                                'invoice_production'
+                            ? productionDisplayLineTotal(
+                                extraInfo: extraInfo,
+                                quantity: quantity,
+                                unitPrice: unitPrice,
+                              ).toDouble()
+                            : (extraInfo?['line_total'] as num?)?.toDouble() ??
+                                0.0;
                         final unit = extraInfo?['unit'] as String? ?? '-';
                         final lineDesc = (line['description'] as String? ?? '-')
                             .trim();
