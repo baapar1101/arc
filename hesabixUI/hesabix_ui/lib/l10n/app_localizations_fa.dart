@@ -56975,6 +56975,329 @@ class AppLocalizationsFa extends AppLocalizations {
   String studioRealResult(String invoiceCode, int revision) {
     return 'فاکتور واقعی $invoiceCode · نسخهٔ $revision طرح';
   }
+
+  @override
+  String get adminOpsClearSearch => 'پاک کردن جستجو';
+
+  @override
+  String get adminOpsHomeSubtitle =>
+      'وضعیت لحظه‌ای صف، ورود، ذخیره‌سازی و کارهای زمان‌بندی‌شده';
+
+  @override
+  String adminOpsAttentionOutbox(String count) {
+    return '$count اعلان آماده ارسال مجدد است';
+  }
+
+  @override
+  String get adminOpsAttentionOutboxBody =>
+      'صف ارسال مجدد را بررسی کنید تا پیام‌ها روی هم جمع نشوند.';
+
+  @override
+  String get adminOpsOpen => 'باز کردن';
+
+  @override
+  String adminOpsAttentionLogins(String count) {
+    return '$count ورود ناموفق در ۲۴ ساعت گذشته';
+  }
+
+  @override
+  String get adminOpsAttentionLoginsBody =>
+      'شکست‌های اخیر را برای سوءاستفاده یا اختلال ورود بررسی کنید.';
+
+  @override
+  String adminOpsAttentionQuiet(String count) {
+    return '$count کسب‌وکار ۹۰ روز کم‌فعال بوده‌اند';
+  }
+
+  @override
+  String get adminOpsAttentionQuietBody =>
+      'این کسب‌وکارها اخیراً به‌روز نشده‌اند.';
+
+  @override
+  String get adminOpsAllClear => 'الان مورد فوری نیست';
+
+  @override
+  String get adminOpsAllClearBody => 'صف، ورود و فعالیت در وضعیت پایدار هستند.';
+
+  @override
+  String get adminOpsLiveStatus => 'وضعیت لحظه‌ای';
+
+  @override
+  String get adminOpsLiveStatusHint =>
+      'برای رفتن به صفحه مربوط، روی کارت بزنید.';
+
+  @override
+  String get adminOpsKpiRetryHint => 'ردیف‌های ناموفقِ سررسیدشده';
+
+  @override
+  String get adminOpsKpiPendingHint => 'در انتظار در همه کانال‌ها';
+
+  @override
+  String get adminOpsKpiLoginsHint => 'شکست رمز، رمز یک‌بارمصرف و کپچا';
+
+  @override
+  String get adminOpsKpiStorageHint => 'فایل‌های فعال ذخیره‌شده';
+
+  @override
+  String adminOpsFilesCount(String count) {
+    return '$count فایل';
+  }
+
+  @override
+  String get adminOpsKpiRevenueHint => 'صورت‌حساب‌های پرداخت‌شده پشتیبانی';
+
+  @override
+  String get adminOpsKpiQuietHint => 'بدون به‌روزرسانی در ۹۰ روز';
+
+  @override
+  String get adminOpsKpiWorkflowHint => 'ورک‌فلوهای زمان‌بندی‌شده فعال';
+
+  @override
+  String get adminOpsOn => 'روشن';
+
+  @override
+  String get adminOpsOff => 'خاموش';
+
+  @override
+  String get adminOpsKpiAiEvalHint => 'بررسی کیفیت زمان‌بندی‌شده';
+
+  @override
+  String get adminOpsShortcuts => 'میانبرهای عملیاتی';
+
+  @override
+  String get adminOpsShortcutsHint =>
+      'ورود سریع به لاگ، کیف‌پول، لایسنس و صف اعلان.';
+
+  @override
+  String get adminOpsAuditSearchHint =>
+      'جستجو در انجام‌دهنده، کار، IP یا خلاصه';
+
+  @override
+  String get adminOpsAll => 'همه';
+
+  @override
+  String get adminOpsAuditTimeline => 'فعالیت مدیران';
+
+  @override
+  String adminOpsShowingCount(String shown, String total) {
+    return 'نمایش $shown از $total';
+  }
+
+  @override
+  String get adminOpsEmptyTitle => 'موردی برای نمایش نیست';
+
+  @override
+  String get adminOpsAuditEmptyBody => 'هیچ کار مدیری با فیلتر فعلی پیدا نشد.';
+
+  @override
+  String get adminOpsLoadingMore => 'در حال بارگذاری…';
+
+  @override
+  String get adminOpsLoadMore => 'موارد بیشتر';
+
+  @override
+  String get adminOpsSchedulesAiHint => 'ارزیابی خودکار پاسخ‌های هوش مصنوعی';
+
+  @override
+  String get adminOpsConfigure => 'تنظیم';
+
+  @override
+  String get adminOpsSchedulesSearchHint =>
+      'جستجو در ورک‌فلو، کسب‌وکار یا کرون';
+
+  @override
+  String get adminOpsSchedulesEmptyBody =>
+      'ورک‌فلوی زمان‌بندی‌شده‌ای با این جستجو پیدا نشد.';
+
+  @override
+  String get adminOpsUntitledWorkflow => 'ورک‌فلو بدون نام';
+
+  @override
+  String adminOpsBusinessId(String id) {
+    return 'کسب‌وکار $id';
+  }
+
+  @override
+  String adminOpsRefundTitle(String name) {
+    return 'استرداد $name';
+  }
+
+  @override
+  String get adminOpsRefundHint =>
+      'شناسه تراکنش کیف‌پول را وارد کنید و عبارت تأیید را بنویسید.';
+
+  @override
+  String get adminOpsAvailable => 'قابل برداشت';
+
+  @override
+  String get adminOpsPendingBalance => 'بلوکه';
+
+  @override
+  String get adminOpsWalletCountLabel => 'کیف‌پول‌ها';
+
+  @override
+  String get adminOpsWalletsSearchHint =>
+      'جستجو در نام، شناسه یا وضعیت کسب‌وکار';
+
+  @override
+  String get adminOpsWalletsEmptyBody => 'کیف‌پولی با این جستجو پیدا نشد.';
+
+  @override
+  String get adminOpsHscriptSearchHint =>
+      'جستجو در کسب‌وکار، گزارش، وضعیت یا خطا';
+
+  @override
+  String get adminOpsSucceeded => 'موفق';
+
+  @override
+  String get adminOpsFailed => 'ناموفق';
+
+  @override
+  String get adminOpsRunning => 'در حال اجرا';
+
+  @override
+  String get adminOpsHscriptEmptyBody => 'اجرای HScript با این فیلتر پیدا نشد.';
+
+  @override
+  String adminOpsHscriptRunTitle(String report, String business) {
+    return 'گزارش $report · کسب‌وکار $business';
+  }
+
+  @override
+  String get adminOpsPreview => 'پیش‌نمایش';
+
+  @override
+  String get adminOpsExpired => 'منقضی';
+
+  @override
+  String get adminOpsExpiringSoon => 'نزدیک به انقضا';
+
+  @override
+  String get adminOpsLicensesTotal => 'لایسنس‌های این فهرست';
+
+  @override
+  String get adminOpsLicensesSearchHint => 'جستجو در افزونه، کسب‌وکار یا وضعیت';
+
+  @override
+  String get adminOpsTrial => 'آزمایشی';
+
+  @override
+  String get adminOpsLicensesEmptyBody => 'لایسنسی با این فیلتر پیدا نشد.';
+
+  @override
+  String get adminOpsEndsAt => 'پایان';
+
+  @override
+  String get adminOpsReportSearchHint => 'جستجو در ردیف‌های این گزارش';
+
+  @override
+  String get adminOpsReportEmptyBody =>
+      'این گزارش برای جستجوی فعلی ردیفی ندارد.';
+
+  @override
+  String get adminOpsOutboxHealthy => 'صف در وضعیت سالم است';
+
+  @override
+  String get adminOpsOutboxHealthyBody => 'هشدار مانیتورینگ فعالی وجود ندارد.';
+
+  @override
+  String get adminOpsOutboxRetryFuture => 'ارسال مجدد زمان‌بندی‌شده';
+
+  @override
+  String get adminOpsOutboxPendingSms => 'پیامک در انتظار';
+
+  @override
+  String get adminOpsOutboxSms24h => 'پیامک ساخته‌شده در ۲۴ ساعت';
+
+  @override
+  String get adminOpsOutboxOldestDue => 'قدیمی‌ترین ارسال سررسیدشده';
+
+  @override
+  String get adminOpsOutboxTopFailed => 'رویدادهای پیامک ناموفق ۷ روز';
+
+  @override
+  String get adminOpsOutboxDangerTitle => 'رها کردن ردیف‌های مطابق';
+
+  @override
+  String get adminOpsOutboxDangerBody =>
+      'ارسال مجدد ردیف‌های ناموفق یا در انتظار مطابق فیلتر متوقف می‌شود. فقط مدیر کل.';
+
+  @override
+  String get adminOpsOutboxPhraseHint => 'عبارت تأیید را دقیقاً وارد کنید';
+
+  @override
+  String get adminOpsOutboxAbandon => 'رها کردن ردیف‌های مطابق';
+
+  @override
+  String adminOpsOutboxAbandonedCount(String count) {
+    return '$count ردیف رها شد';
+  }
+
+  @override
+  String get adminOpsAiReasoningMismatch => 'ناهماهنگی زبان تفکر';
+
+  @override
+  String get adminOpsAiToolErrors => 'خطای ابزار';
+
+  @override
+  String get adminOpsAuditFields => 'فیلدهای تغییرکرده';
+
+  @override
+  String get adminOpsRecord => 'ردیف';
+
+  @override
+  String get adminOpsBusiness => 'کسب‌وکار';
+
+  @override
+  String get adminOpsBusinessName => 'نام کسب‌وکار';
+
+  @override
+  String get adminOpsFiles => 'فایل‌ها';
+
+  @override
+  String get adminOpsBytesLabel => 'حجم';
+
+  @override
+  String get adminOpsOwner => 'مالک';
+
+  @override
+  String get adminOpsLastUpdate => 'آخرین به‌روزرسانی';
+
+  @override
+  String get adminOpsTime => 'زمان';
+
+  @override
+  String get adminOpsEventType => 'رویداد';
+
+  @override
+  String get adminOpsIp => 'IP';
+
+  @override
+  String get adminOpsPlan => 'پلن';
+
+  @override
+  String get adminOpsGateway => 'درگاه';
+
+  @override
+  String get adminOpsUser => 'کاربر';
+
+  @override
+  String get adminOpsStatus => 'وضعیت';
+
+  @override
+  String get adminOpsName => 'نام';
+
+  @override
+  String get adminOpsId => 'شناسه';
+
+  @override
+  String get adminOpsCount => 'تعداد';
+
+  @override
+  String get adminOpsExpiredInPeriod => 'منقضی در بازه';
+
+  @override
+  String get adminOpsInvoicesByStatus => 'صورت‌حساب به تفکیک وضعیت';
 }
 
 /// The translations for Persian, as used in Afghanistan (`fa_AF`).
@@ -113712,4 +114035,327 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String studioRealResult(String invoiceCode, int revision) {
     return 'فاکتور واقعی $invoiceCode · نسخهٔ $revision طرح';
   }
+
+  @override
+  String get adminOpsClearSearch => 'پاک کردن جستجو';
+
+  @override
+  String get adminOpsHomeSubtitle =>
+      'وضعیت لحظه‌ای صف، ورود، ذخیره‌سازی و کارهای زمان‌بندی‌شده';
+
+  @override
+  String adminOpsAttentionOutbox(String count) {
+    return '$count اعلان آماده ارسال مجدد است';
+  }
+
+  @override
+  String get adminOpsAttentionOutboxBody =>
+      'صف ارسال مجدد را بررسی کنید تا پیام‌ها روی هم جمع نشوند.';
+
+  @override
+  String get adminOpsOpen => 'باز کردن';
+
+  @override
+  String adminOpsAttentionLogins(String count) {
+    return '$count ورود ناموفق در ۲۴ ساعت گذشته';
+  }
+
+  @override
+  String get adminOpsAttentionLoginsBody =>
+      'شکست‌های اخیر را برای سوءاستفاده یا اختلال ورود بررسی کنید.';
+
+  @override
+  String adminOpsAttentionQuiet(String count) {
+    return '$count کسب‌وکار ۹۰ روز کم‌فعال بوده‌اند';
+  }
+
+  @override
+  String get adminOpsAttentionQuietBody =>
+      'این کسب‌وکارها اخیراً به‌روز نشده‌اند.';
+
+  @override
+  String get adminOpsAllClear => 'الان مورد فوری نیست';
+
+  @override
+  String get adminOpsAllClearBody => 'صف، ورود و فعالیت در وضعیت پایدار هستند.';
+
+  @override
+  String get adminOpsLiveStatus => 'وضعیت لحظه‌ای';
+
+  @override
+  String get adminOpsLiveStatusHint =>
+      'برای رفتن به صفحه مربوط، روی کارت بزنید.';
+
+  @override
+  String get adminOpsKpiRetryHint => 'ردیف‌های ناموفقِ سررسیدشده';
+
+  @override
+  String get adminOpsKpiPendingHint => 'در انتظار در همه کانال‌ها';
+
+  @override
+  String get adminOpsKpiLoginsHint => 'شکست رمز، رمز یک‌بارمصرف و کپچا';
+
+  @override
+  String get adminOpsKpiStorageHint => 'فایل‌های فعال ذخیره‌شده';
+
+  @override
+  String adminOpsFilesCount(String count) {
+    return '$count فایل';
+  }
+
+  @override
+  String get adminOpsKpiRevenueHint => 'صورت‌حساب‌های پرداخت‌شده پشتیبانی';
+
+  @override
+  String get adminOpsKpiQuietHint => 'بدون به‌روزرسانی در ۹۰ روز';
+
+  @override
+  String get adminOpsKpiWorkflowHint => 'ورک‌فلوهای زمان‌بندی‌شده فعال';
+
+  @override
+  String get adminOpsOn => 'روشن';
+
+  @override
+  String get adminOpsOff => 'خاموش';
+
+  @override
+  String get adminOpsKpiAiEvalHint => 'بررسی کیفیت زمان‌بندی‌شده';
+
+  @override
+  String get adminOpsShortcuts => 'میانبرهای عملیاتی';
+
+  @override
+  String get adminOpsShortcutsHint =>
+      'ورود سریع به لاگ، کیف‌پول، لایسنس و صف اعلان.';
+
+  @override
+  String get adminOpsAuditSearchHint =>
+      'جستجو در انجام‌دهنده، کار، IP یا خلاصه';
+
+  @override
+  String get adminOpsAll => 'همه';
+
+  @override
+  String get adminOpsAuditTimeline => 'فعالیت مدیران';
+
+  @override
+  String adminOpsShowingCount(String shown, String total) {
+    return 'نمایش $shown از $total';
+  }
+
+  @override
+  String get adminOpsEmptyTitle => 'موردی برای نمایش نیست';
+
+  @override
+  String get adminOpsAuditEmptyBody => 'هیچ کار مدیری با فیلتر فعلی پیدا نشد.';
+
+  @override
+  String get adminOpsLoadingMore => 'در حال بارگذاری…';
+
+  @override
+  String get adminOpsLoadMore => 'موارد بیشتر';
+
+  @override
+  String get adminOpsSchedulesAiHint => 'ارزیابی خودکار پاسخ‌های هوش مصنوعی';
+
+  @override
+  String get adminOpsConfigure => 'تنظیم';
+
+  @override
+  String get adminOpsSchedulesSearchHint =>
+      'جستجو در ورک‌فلو، کسب‌وکار یا کرون';
+
+  @override
+  String get adminOpsSchedulesEmptyBody =>
+      'ورک‌فلوی زمان‌بندی‌شده‌ای با این جستجو پیدا نشد.';
+
+  @override
+  String get adminOpsUntitledWorkflow => 'ورک‌فلو بدون نام';
+
+  @override
+  String adminOpsBusinessId(String id) {
+    return 'کسب‌وکار $id';
+  }
+
+  @override
+  String adminOpsRefundTitle(String name) {
+    return 'استرداد $name';
+  }
+
+  @override
+  String get adminOpsRefundHint =>
+      'شناسه تراکنش کیف‌پول را وارد کنید و عبارت تأیید را بنویسید.';
+
+  @override
+  String get adminOpsAvailable => 'قابل برداشت';
+
+  @override
+  String get adminOpsPendingBalance => 'بلوکه';
+
+  @override
+  String get adminOpsWalletCountLabel => 'کیف‌پول‌ها';
+
+  @override
+  String get adminOpsWalletsSearchHint =>
+      'جستجو در نام، شناسه یا وضعیت کسب‌وکار';
+
+  @override
+  String get adminOpsWalletsEmptyBody => 'کیف‌پولی با این جستجو پیدا نشد.';
+
+  @override
+  String get adminOpsHscriptSearchHint =>
+      'جستجو در کسب‌وکار، گزارش، وضعیت یا خطا';
+
+  @override
+  String get adminOpsSucceeded => 'موفق';
+
+  @override
+  String get adminOpsFailed => 'ناموفق';
+
+  @override
+  String get adminOpsRunning => 'در حال اجرا';
+
+  @override
+  String get adminOpsHscriptEmptyBody => 'اجرای HScript با این فیلتر پیدا نشد.';
+
+  @override
+  String adminOpsHscriptRunTitle(String report, String business) {
+    return 'گزارش $report · کسب‌وکار $business';
+  }
+
+  @override
+  String get adminOpsPreview => 'پیش‌نمایش';
+
+  @override
+  String get adminOpsExpired => 'منقضی';
+
+  @override
+  String get adminOpsExpiringSoon => 'نزدیک به انقضا';
+
+  @override
+  String get adminOpsLicensesTotal => 'لایسنس‌های این فهرست';
+
+  @override
+  String get adminOpsLicensesSearchHint => 'جستجو در افزونه، کسب‌وکار یا وضعیت';
+
+  @override
+  String get adminOpsTrial => 'آزمایشی';
+
+  @override
+  String get adminOpsLicensesEmptyBody => 'لایسنسی با این فیلتر پیدا نشد.';
+
+  @override
+  String get adminOpsEndsAt => 'پایان';
+
+  @override
+  String get adminOpsReportSearchHint => 'جستجو در ردیف‌های این گزارش';
+
+  @override
+  String get adminOpsReportEmptyBody =>
+      'این گزارش برای جستجوی فعلی ردیفی ندارد.';
+
+  @override
+  String get adminOpsOutboxHealthy => 'صف در وضعیت سالم است';
+
+  @override
+  String get adminOpsOutboxHealthyBody => 'هشدار مانیتورینگ فعالی وجود ندارد.';
+
+  @override
+  String get adminOpsOutboxRetryFuture => 'ارسال مجدد زمان‌بندی‌شده';
+
+  @override
+  String get adminOpsOutboxPendingSms => 'پیامک در انتظار';
+
+  @override
+  String get adminOpsOutboxSms24h => 'پیامک ساخته‌شده در ۲۴ ساعت';
+
+  @override
+  String get adminOpsOutboxOldestDue => 'قدیمی‌ترین ارسال سررسیدشده';
+
+  @override
+  String get adminOpsOutboxTopFailed => 'رویدادهای پیامک ناموفق ۷ روز';
+
+  @override
+  String get adminOpsOutboxDangerTitle => 'رها کردن ردیف‌های مطابق';
+
+  @override
+  String get adminOpsOutboxDangerBody =>
+      'ارسال مجدد ردیف‌های ناموفق یا در انتظار مطابق فیلتر متوقف می‌شود. فقط مدیر کل.';
+
+  @override
+  String get adminOpsOutboxPhraseHint => 'عبارت تأیید را دقیقاً وارد کنید';
+
+  @override
+  String get adminOpsOutboxAbandon => 'رها کردن ردیف‌های مطابق';
+
+  @override
+  String adminOpsOutboxAbandonedCount(String count) {
+    return '$count ردیف رها شد';
+  }
+
+  @override
+  String get adminOpsAiReasoningMismatch => 'ناهماهنگی زبان تفکر';
+
+  @override
+  String get adminOpsAiToolErrors => 'خطای ابزار';
+
+  @override
+  String get adminOpsAuditFields => 'فیلدهای تغییرکرده';
+
+  @override
+  String get adminOpsRecord => 'ردیف';
+
+  @override
+  String get adminOpsBusiness => 'کسب‌وکار';
+
+  @override
+  String get adminOpsBusinessName => 'نام کسب‌وکار';
+
+  @override
+  String get adminOpsFiles => 'فایل‌ها';
+
+  @override
+  String get adminOpsBytesLabel => 'حجم';
+
+  @override
+  String get adminOpsOwner => 'مالک';
+
+  @override
+  String get adminOpsLastUpdate => 'آخرین به‌روزرسانی';
+
+  @override
+  String get adminOpsTime => 'زمان';
+
+  @override
+  String get adminOpsEventType => 'رویداد';
+
+  @override
+  String get adminOpsIp => 'IP';
+
+  @override
+  String get adminOpsPlan => 'پلن';
+
+  @override
+  String get adminOpsGateway => 'درگاه';
+
+  @override
+  String get adminOpsUser => 'کاربر';
+
+  @override
+  String get adminOpsStatus => 'وضعیت';
+
+  @override
+  String get adminOpsName => 'نام';
+
+  @override
+  String get adminOpsId => 'شناسه';
+
+  @override
+  String get adminOpsCount => 'تعداد';
+
+  @override
+  String get adminOpsExpiredInPeriod => 'منقضی در بازه';
+
+  @override
+  String get adminOpsInvoicesByStatus => 'صورت‌حساب به تفکیک وضعیت';
 }

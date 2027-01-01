@@ -57324,4 +57324,327 @@ class AppLocalizationsEn extends AppLocalizations {
   String studioRealResult(String invoiceCode, int revision) {
     return 'Real invoice $invoiceCode · Design revision $revision';
   }
+
+  @override
+  String get adminOpsClearSearch => 'Clear search';
+
+  @override
+  String get adminOpsHomeSubtitle =>
+      'Live queue, sign-in, storage, and scheduled work';
+
+  @override
+  String adminOpsAttentionOutbox(String count) {
+    return '$count notifications are ready to retry';
+  }
+
+  @override
+  String get adminOpsAttentionOutboxBody =>
+      'The retry queue needs a look before messages pile up.';
+
+  @override
+  String get adminOpsOpen => 'Open';
+
+  @override
+  String adminOpsAttentionLogins(String count) {
+    return '$count failed sign-ins in the last 24 hours';
+  }
+
+  @override
+  String get adminOpsAttentionLoginsBody =>
+      'Review recent failures for abuse or a broken login path.';
+
+  @override
+  String adminOpsAttentionQuiet(String count) {
+    return '$count businesses have been quiet for 90 days';
+  }
+
+  @override
+  String get adminOpsAttentionQuietBody =>
+      'These businesses have not been updated recently.';
+
+  @override
+  String get adminOpsAllClear => 'No urgent issues right now';
+
+  @override
+  String get adminOpsAllClearBody =>
+      'Queue, sign-in, and activity look stable.';
+
+  @override
+  String get adminOpsLiveStatus => 'Live status';
+
+  @override
+  String get adminOpsLiveStatusHint =>
+      'Tap a card to open the matching operations page.';
+
+  @override
+  String get adminOpsKpiRetryHint => 'Failed rows due now';
+
+  @override
+  String get adminOpsKpiPendingHint => 'Waiting across all channels';
+
+  @override
+  String get adminOpsKpiLoginsHint => 'Password, OTP, and captcha failures';
+
+  @override
+  String get adminOpsKpiStorageHint => 'Active stored files';
+
+  @override
+  String adminOpsFilesCount(String count) {
+    return '$count files';
+  }
+
+  @override
+  String get adminOpsKpiRevenueHint => 'Paid support invoices';
+
+  @override
+  String get adminOpsKpiQuietHint => 'No update in 90 days';
+
+  @override
+  String get adminOpsKpiWorkflowHint => 'Active scheduled workflows';
+
+  @override
+  String get adminOpsOn => 'On';
+
+  @override
+  String get adminOpsOff => 'Off';
+
+  @override
+  String get adminOpsKpiAiEvalHint => 'Scheduled quality checks';
+
+  @override
+  String get adminOpsShortcuts => 'Operations shortcuts';
+
+  @override
+  String get adminOpsShortcutsHint =>
+      'Jump to audit, wallets, licenses, and queue tools.';
+
+  @override
+  String get adminOpsAuditSearchHint => 'Search actor, action, IP, or summary';
+
+  @override
+  String get adminOpsAll => 'All';
+
+  @override
+  String get adminOpsAuditTimeline => 'Admin activity';
+
+  @override
+  String adminOpsShowingCount(String shown, String total) {
+    return 'Showing $shown of $total';
+  }
+
+  @override
+  String get adminOpsEmptyTitle => 'Nothing to show';
+
+  @override
+  String get adminOpsAuditEmptyBody =>
+      'No admin actions match the current filter.';
+
+  @override
+  String get adminOpsLoadingMore => 'Loading…';
+
+  @override
+  String get adminOpsLoadMore => 'Load more';
+
+  @override
+  String get adminOpsSchedulesAiHint => 'Automatic evaluation of AI answers';
+
+  @override
+  String get adminOpsConfigure => 'Configure';
+
+  @override
+  String get adminOpsSchedulesSearchHint =>
+      'Search workflow, business, or cron';
+
+  @override
+  String get adminOpsSchedulesEmptyBody =>
+      'No scheduled workflows match this search.';
+
+  @override
+  String get adminOpsUntitledWorkflow => 'Untitled workflow';
+
+  @override
+  String adminOpsBusinessId(String id) {
+    return 'Business $id';
+  }
+
+  @override
+  String adminOpsRefundTitle(String name) {
+    return 'Refund $name';
+  }
+
+  @override
+  String get adminOpsRefundHint =>
+      'Enter the wallet transaction id and type the confirmation phrase.';
+
+  @override
+  String get adminOpsAvailable => 'Available';
+
+  @override
+  String get adminOpsPendingBalance => 'Pending';
+
+  @override
+  String get adminOpsWalletCountLabel => 'Wallets';
+
+  @override
+  String get adminOpsWalletsSearchHint => 'Search business name, id, or status';
+
+  @override
+  String get adminOpsWalletsEmptyBody => 'No wallets match this search.';
+
+  @override
+  String get adminOpsHscriptSearchHint =>
+      'Search business, report, status, or error';
+
+  @override
+  String get adminOpsSucceeded => 'Succeeded';
+
+  @override
+  String get adminOpsFailed => 'Failed';
+
+  @override
+  String get adminOpsRunning => 'Running';
+
+  @override
+  String get adminOpsHscriptEmptyBody => 'No HScript runs match this filter.';
+
+  @override
+  String adminOpsHscriptRunTitle(String report, String business) {
+    return 'Report $report · Business $business';
+  }
+
+  @override
+  String get adminOpsPreview => 'Preview';
+
+  @override
+  String get adminOpsExpired => 'Expired';
+
+  @override
+  String get adminOpsExpiringSoon => 'Expiring soon';
+
+  @override
+  String get adminOpsLicensesTotal => 'Licenses in view';
+
+  @override
+  String get adminOpsLicensesSearchHint => 'Search plugin, business, or status';
+
+  @override
+  String get adminOpsTrial => 'Trial';
+
+  @override
+  String get adminOpsLicensesEmptyBody => 'No licenses match this filter.';
+
+  @override
+  String get adminOpsEndsAt => 'Ends';
+
+  @override
+  String get adminOpsReportSearchHint => 'Search rows in this report';
+
+  @override
+  String get adminOpsReportEmptyBody =>
+      'This report has no rows for the current search.';
+
+  @override
+  String get adminOpsOutboxHealthy => 'Queue looks healthy';
+
+  @override
+  String get adminOpsOutboxHealthyBody => 'No monitoring warnings are active.';
+
+  @override
+  String get adminOpsOutboxRetryFuture => 'Retry scheduled later';
+
+  @override
+  String get adminOpsOutboxPendingSms => 'Pending SMS';
+
+  @override
+  String get adminOpsOutboxSms24h => 'SMS created in 24h';
+
+  @override
+  String get adminOpsOutboxOldestDue => 'Oldest due retry';
+
+  @override
+  String get adminOpsOutboxTopFailed => 'Top failed SMS events, 7 days';
+
+  @override
+  String get adminOpsOutboxDangerTitle => 'Abandon matching rows';
+
+  @override
+  String get adminOpsOutboxDangerBody =>
+      'This stops retries for matching failed or pending rows. Super admin only.';
+
+  @override
+  String get adminOpsOutboxPhraseHint => 'Type the confirmation phrase exactly';
+
+  @override
+  String get adminOpsOutboxAbandon => 'Abandon matching rows';
+
+  @override
+  String adminOpsOutboxAbandonedCount(String count) {
+    return 'Abandoned $count rows';
+  }
+
+  @override
+  String get adminOpsAiReasoningMismatch => 'Reasoning language mismatch';
+
+  @override
+  String get adminOpsAiToolErrors => 'Tool errors';
+
+  @override
+  String get adminOpsAuditFields => 'Changed fields';
+
+  @override
+  String get adminOpsRecord => 'Record';
+
+  @override
+  String get adminOpsBusiness => 'Business';
+
+  @override
+  String get adminOpsBusinessName => 'Business name';
+
+  @override
+  String get adminOpsFiles => 'Files';
+
+  @override
+  String get adminOpsBytesLabel => 'Size';
+
+  @override
+  String get adminOpsOwner => 'Owner';
+
+  @override
+  String get adminOpsLastUpdate => 'Last update';
+
+  @override
+  String get adminOpsTime => 'Time';
+
+  @override
+  String get adminOpsEventType => 'Event';
+
+  @override
+  String get adminOpsIp => 'IP';
+
+  @override
+  String get adminOpsPlan => 'Plan';
+
+  @override
+  String get adminOpsGateway => 'Gateway';
+
+  @override
+  String get adminOpsUser => 'User';
+
+  @override
+  String get adminOpsStatus => 'Status';
+
+  @override
+  String get adminOpsName => 'Name';
+
+  @override
+  String get adminOpsId => 'Id';
+
+  @override
+  String get adminOpsCount => 'Count';
+
+  @override
+  String get adminOpsExpiredInPeriod => 'Expired in period';
+
+  @override
+  String get adminOpsInvoicesByStatus => 'Invoices by status';
 }

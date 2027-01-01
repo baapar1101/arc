@@ -5,7 +5,10 @@ class AdminOperationsService {
 
   final ApiClient _api;
 
-  Future<Map<String, dynamic>> _dataOf(String path, {Map<String, dynamic>? query}) async {
+  Future<Map<String, dynamic>> _dataOf(
+    String path, {
+    Map<String, dynamic>? query,
+  }) async {
     final res = await _api.get<Map<String, dynamic>>(path, query: query);
     final body = res.data;
     final data = body?['data'];
@@ -14,11 +17,14 @@ class AdminOperationsService {
     return <String, dynamic>{};
   }
 
-  Future<Map<String, dynamic>> home() => _dataOf('/api/v1/admin/operations/home');
+  Future<Map<String, dynamic>> home() =>
+      _dataOf('/api/v1/admin/operations/home');
 
-  Future<Map<String, dynamic>> schedules() => _dataOf('/api/v1/admin/operations/schedules');
+  Future<Map<String, dynamic>> schedules() =>
+      _dataOf('/api/v1/admin/operations/schedules');
 
-  Future<Map<String, dynamic>> storageReport() => _dataOf('/api/v1/admin/operations/reports/storage');
+  Future<Map<String, dynamic>> storageReport() =>
+      _dataOf('/api/v1/admin/operations/reports/storage');
 
   Future<Map<String, dynamic>> inactiveBusinesses() =>
       _dataOf('/api/v1/admin/operations/reports/inactive-businesses');
@@ -29,16 +35,24 @@ class AdminOperationsService {
   Future<Map<String, dynamic>> expiringLicenses() =>
       _dataOf('/api/v1/admin/operations/licenses/expiring');
 
-  Future<Map<String, dynamic>> auditLogs({String? action}) => _dataOf(
-        '/api/v1/admin/audit-logs',
-        query: {
-          'take': 80,
-          if (action != null && action.isNotEmpty) 'action': action,
-        },
-      );
+  Future<Map<String, dynamic>> auditLogs({
+    String? action,
+    int skip = 0,
+    int take = 50,
+  }) => _dataOf(
+    '/api/v1/admin/audit-logs',
+    query: {
+      'skip': skip,
+      'take': take,
+      if (action != null && action.isNotEmpty) 'action': action,
+    },
+  );
 
   Future<List<Map<String, dynamic>>> wallets() async {
-    final res = await _api.get<Map<String, dynamic>>('/api/v1/admin/wallets', query: {'limit': 100});
+    final res = await _api.get<Map<String, dynamic>>(
+      '/api/v1/admin/wallets',
+      query: {'limit': 200},
+    );
     final data = res.data?['data'];
     if (data is List) {
       return data.map((e) => Map<String, dynamic>.from(e as Map)).toList();
@@ -62,12 +76,24 @@ class AdminOperationsService {
     );
   }
 
-  Future<Map<String, dynamic>> hscriptRuns() =>
-      _dataOf('/api/v1/admin/hscript/runs', query: {'take': 80});
+  Future<Map<String, dynamic>> hscriptRuns({
+    String? status,
+    int skip = 0,
+    int take = 80,
+  }) => _dataOf(
+    '/api/v1/admin/hscript/runs',
+    query: {
+      'skip': skip,
+      'take': take,
+      if (status != null && status.isNotEmpty) 'status': status,
+    },
+  );
 
-  Future<Map<String, dynamic>> aiOpsMetrics() => _dataOf('/api/v1/admin/ai/ops-metrics');
+  Future<Map<String, dynamic>> aiOpsMetrics() =>
+      _dataOf('/api/v1/admin/ai/ops-metrics');
 
-  Future<Map<String, dynamic>> supportStats() => _dataOf('/api/v1/admin/support-billing/stats');
+  Future<Map<String, dynamic>> supportStats() =>
+      _dataOf('/api/v1/admin/support-billing/stats');
 
   Future<Map<String, dynamic>> outboxSummary() =>
       _dataOf('/api/v1/admin/monitoring/notifications/outbox/summary');

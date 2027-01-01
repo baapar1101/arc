@@ -45,7 +45,10 @@ class AdminCompactScaffold extends StatelessWidget {
           children: [
             Text(
               title,
-              style: hub.pageTitleStyle(theme.textTheme, color: colorScheme.onSurface),
+              style: hub.pageTitleStyle(
+                theme.textTheme,
+                color: colorScheme.onSurface,
+              ),
             ),
             if (subtitle != null)
               Text(
@@ -93,7 +96,10 @@ PreferredSizeWidget aiHubAppBar({
     return AppBar(title: title, actions: actions);
   }
   if (actions.isEmpty) {
-    return const PreferredSize(preferredSize: Size.zero, child: SizedBox.shrink());
+    return const PreferredSize(
+      preferredSize: Size.zero,
+      child: SizedBox.shrink(),
+    );
   }
   return AppBar(
     primary: false,
@@ -109,6 +115,7 @@ class AdminLoadBody extends StatelessWidget {
   final String? error;
   final VoidCallback onRetry;
   final Widget child;
+  final bool keepContent;
 
   const AdminLoadBody({
     super.key,
@@ -116,27 +123,67 @@ class AdminLoadBody extends StatelessWidget {
     required this.error,
     required this.onRetry,
     required this.child,
+    this.keepContent = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final hub = context.settingsHub;
-    if (loading) {
+    if (loading && !keepContent) {
       return const Center(child: CircularProgressIndicator());
     }
-    if (error != null) {
+    if (error != null && !keepContent) {
       return Center(
         child: Padding(
           padding: hub.pagePadding,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(error!, textAlign: TextAlign.center),
-              const SizedBox(height: 8),
-              TextButton(onPressed: onRetry, child: Text(appL10n().loanFacilityRetry)),
-            ],
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.error_outline,
+                  size: 36,
+                  color: Theme.of(context).colorScheme.error,
+                ),
+                const SizedBox(height: 10),
+                Text(error!, textAlign: TextAlign.center),
+                const SizedBox(height: 12),
+                FilledButton.tonal(
+                  onPressed: onRetry,
+                  child: Text(appL10n().loanFacilityRetry),
+                ),
+              ],
+            ),
           ),
         ),
+      );
+    }
+    if (error != null && keepContent) {
+      return Column(
+        children: [
+          Material(
+            color: Theme.of(context).colorScheme.errorContainer,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.error_outline,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(error!)),
+                  TextButton(
+                    onPressed: onRetry,
+                    child: Text(appL10n().loanFacilityRetry),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Expanded(child: child),
+        ],
       );
     }
     return child;

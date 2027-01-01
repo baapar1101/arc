@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
@@ -7,20 +6,24 @@ import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart';
 
 import '../../services/admin_operations_service.dart';
-import '../../theme/tokens/extensions.dart';
 import 'admin_compact_scaffold.dart';
+import 'ops/admin_ops_widgets.dart';
 
 AdminOperationsService _ops() => AdminOperationsService(ApiClient());
+
+bool _isSuperAdmin() => ApiClient.getAuthStore()?.isSuperAdmin == true;
 
 class AdminOperationsHomePage extends StatefulWidget {
   const AdminOperationsHomePage({super.key});
 
   @override
-  State<AdminOperationsHomePage> createState() => _AdminOperationsHomePageState();
+  State<AdminOperationsHomePage> createState() =>
+      _AdminOperationsHomePageState();
 }
 
 class _AdminOperationsHomePageState extends State<AdminOperationsHomePage> {
   bool _loading = true;
+  bool _ready = false;
   String? _error;
   Map<String, dynamic> _data = {};
 
@@ -38,7 +41,10 @@ class _AdminOperationsHomePageState extends State<AdminOperationsHomePage> {
     try {
       final data = await _ops().home();
       if (!mounted) return;
-      setState(() => _data = data);
+      setState(() {
+        _data = data;
+        _ready = true;
+      });
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = ErrorExtractor.forContext(e, context));
@@ -47,110 +53,225 @@ class _AdminOperationsHomePageState extends State<AdminOperationsHomePage> {
     }
   }
 
+  void _open(String route) => context.push(route);
+
   @override
   Widget build(BuildContext context) {
-    final hub = context.settingsHub;
-    final outbox = _data['outbox'] as Map? ?? {};
-    final auth = _data['auth_24h'] as Map? ?? {};
-    final storage = _data['storage'] as Map? ?? {};
-    final businesses = _data['businesses'] as Map? ?? {};
-    final jobs = _data['scheduled_jobs'] as Map? ?? {};
-    final support = _data['support_billing'] as Map? ?? {};
-    final superAdmin = ApiClient.getAuthStore()?.isSuperAdmin == true;
-    final fileCount = storage['files'];
-    final cards = [
-      _Stat(
-        appL10n().aAdminOperationsPagesReadyToSend,
-        '${outbox['retry_due_now'] ?? '—'}',
-        route: superAdmin ? '/user/profile/system-settings/notification-outbox' : null,
-      ),
-      _Stat(
-        appL10n().aAdminOperationsPagesPendingNotifications,
-        '${outbox['pending'] ?? '—'}',
-        route: superAdmin ? '/user/profile/system-settings/notification-outbox' : null,
-      ),
-      _Stat(
-        appL10n().aAdminOperationsPagesFailedSignIns24h,
-        '${auth['failed_logins'] ?? '—'}',
-        route: '/user/profile/system-settings/reports-failed-logins',
-      ),
-      _Stat(
-        appL10n().aAdminOperationsPagesStoredFiles,
-        '${_bytes(storage['bytes'])}${fileCount == null ? '' : ' · $fileCount'}',
-        route: '/user/profile/system-settings/reports-storage',
-      ),
-      _Stat(
-        appL10n().aAdminOperationsPagesSupportRevenue30Days,
-        '${support['revenue'] ?? '—'}',
-        route: '/user/profile/system-settings/reports-support-revenue',
-      ),
-      _Stat(
-        appL10n().aAdminOperationsPagesQuietBusinesses90Days,
-        '${businesses['inactive_90d'] ?? '—'}',
-        route: '/user/profile/system-settings/reports-inactive-businesses',
-      ),
-      _Stat(
-        appL10n().aAdminOperationsPagesActiveWorkflowCronJobs,
-        '${jobs['workflow_cron'] ?? '—'}',
-        route: '/user/profile/system-settings/schedules',
-      ),
-      _Stat(
-        appL10n().aAdminOperationsPagesScheduledAiEvaluation,
-        jobs['ai_eval_enabled'] == true
-            ? appL10n().light
-            : appL10n().basalamReportsOverviewStateOff,
-        route: '/user/profile/system-settings/ai-eval',
-      ),
+    final t = appL10n();
+    final outbox = adminOpsMap(_data['outbox']);
+    final auth = adminOpsMap(_data['auth_24h']);
+    final storage = adminOpsMap(_data['storage']);
+    final businesses = adminOpsMap(_data['businesses']);
+    final jobs = adminOpsMap(_data['scheduled_jobs']);
+    final support = adminOpsMap(_data['support_billing']);
+    final superAdmin = _isSuperAdmin();
+    final retryDue = adminOpsInt(outbox['retry_due_now']) ?? 0;
+    final pending = adminOpsInt(outbox['pending']) ?? 0;
+    final failedLogins = adminOpsInt(auth['failed_logins']) ?? 0;
+    final quiet = adminOpsInt(businesses['inactive_90d']) ?? 0;
+    final fileCount = adminOpsInt(storage['files']);
+    final aiOn = jobs['ai_eval_enabled'] == true;
+
+    final alerts = <Widget>[
+      if (superAdmin && retryDue > 0)
+        AdminOpsAlertBanner(
+          icon: Icons.outgoing_mail,
+          title: t.adminOpsAttentionOutbox('$retryDue'),
+          body: t.adminOpsAttentionOutboxBody,
+          actionLabel: t.adminOpsOpen,
+          onAction: () =>
+              _open('/user/profile/system-settings/notification-outbox'),
+        ),
+      if (failedLogins > 0)
+        AdminOpsAlertBanner(
+          icon: Icons.lock_outline,
+          title: t.adminOpsAttentionLogins('$failedLogins'),
+          body: t.adminOpsAttentionLoginsBody,
+          tone: AdminOpsTone.danger,
+          actionLabel: t.adminOpsOpen,
+          onAction: () =>
+              _open('/user/profile/system-settings/reports-failed-logins'),
+        ),
     ];
+
     return AdminCompactScaffold(
-      title: appL10n().systemAdminOpsHomeTitle,
-      subtitle: appL10n().aAdminOperationsPagesQueueSignInStorageAndSchedules,
+      title: t.systemAdminOpsHomeTitle,
+      subtitle: t.adminOpsHomeSubtitle,
       actions: [
-        IconButton(onPressed: _load, icon: const Icon(Icons.refresh)),
+        IconButton(
+          tooltip: t.workflowRefresh,
+          onPressed: _load,
+          icon: const Icon(Icons.refresh),
+        ),
       ],
       body: AdminLoadBody(
         loading: _loading,
         error: _error,
         onRetry: _load,
-        child: ListView(
-          padding: hub.pagePadding,
+        keepContent: _ready,
+        child: AdminOpsPageBody(
+          onRefresh: _load,
           children: [
-            for (final card in cards) _statTile(context, card),
-            SizedBox(height: hub.listTitleGap),
-            Text(
-              appL10n().authContinue,
-              style: hub.listTitleStyle(Theme.of(context).textTheme, color: Theme.of(context).colorScheme.onSurface),
-            ),
-            _statTile(
-              context,
-              _Stat(
-                appL10n().systemAdminAuditTitle,
-                appL10n().aAdminOperationsPagesConfigurationBackupGiftsRefundsAndThe,
-                route: '/user/profile/system-settings/audit-log',
+            if (alerts.isEmpty)
+              AdminOpsAlertBanner(
+                icon: Icons.check_circle_outline,
+                title: t.adminOpsAllClear,
+                body: t.adminOpsAllClearBody,
+                tone: AdminOpsTone.success,
+              )
+            else
+              ...alerts,
+            AdminOpsSection(
+              title: t.adminOpsLiveStatus,
+              subtitle: t.adminOpsLiveStatusHint,
+              child: AdminOpsKpiGrid(
+                children: [
+                  AdminOpsKpiCard(
+                    icon: Icons.replay,
+                    label: t.aAdminOperationsPagesReadyToSend,
+                    value: adminOpsNumber(outbox['retry_due_now']),
+                    hint: t.adminOpsKpiRetryHint,
+                    tone: retryDue > 0
+                        ? AdminOpsTone.warning
+                        : AdminOpsTone.success,
+                    onTap: superAdmin
+                        ? () => _open(
+                            '/user/profile/system-settings/notification-outbox',
+                          )
+                        : null,
+                  ),
+                  AdminOpsKpiCard(
+                    icon: Icons.notifications_paused_outlined,
+                    label: t.aAdminOperationsPagesPendingNotifications,
+                    value: adminOpsNumber(outbox['pending']),
+                    hint: t.adminOpsKpiPendingHint,
+                    tone: pending > 0
+                        ? AdminOpsTone.info
+                        : AdminOpsTone.neutral,
+                    onTap: superAdmin
+                        ? () => _open(
+                            '/user/profile/system-settings/notification-outbox',
+                          )
+                        : null,
+                  ),
+                  AdminOpsKpiCard(
+                    icon: Icons.lock_outline,
+                    label: t.aAdminOperationsPagesFailedSignIns24h,
+                    value: adminOpsNumber(auth['failed_logins']),
+                    hint: t.adminOpsKpiLoginsHint,
+                    tone: failedLogins > 0
+                        ? AdminOpsTone.danger
+                        : AdminOpsTone.success,
+                    onTap: () => _open(
+                      '/user/profile/system-settings/reports-failed-logins',
+                    ),
+                  ),
+                  AdminOpsKpiCard(
+                    icon: Icons.folder_outlined,
+                    label: t.aAdminOperationsPagesStoredFiles,
+                    value: adminOpsBytes(storage['bytes']),
+                    hint: fileCount == null
+                        ? t.adminOpsKpiStorageHint
+                        : t.adminOpsFilesCount('$fileCount'),
+                    onTap: () =>
+                        _open('/user/profile/system-settings/reports-storage'),
+                  ),
+                  AdminOpsKpiCard(
+                    icon: Icons.payments_outlined,
+                    label: t.aAdminOperationsPagesSupportRevenue30Days,
+                    value: adminOpsNumber(support['revenue'], decimals: 0),
+                    hint: t.adminOpsKpiRevenueHint,
+                    tone: AdminOpsTone.success,
+                    onTap: () => _open(
+                      '/user/profile/system-settings/reports-support-revenue',
+                    ),
+                  ),
+                  AdminOpsKpiCard(
+                    icon: Icons.business_outlined,
+                    label: t.aAdminOperationsPagesQuietBusinesses90Days,
+                    value: adminOpsNumber(businesses['inactive_90d']),
+                    hint: t.adminOpsKpiQuietHint,
+                    tone: quiet > 0
+                        ? AdminOpsTone.warning
+                        : AdminOpsTone.success,
+                    onTap: () => _open(
+                      '/user/profile/system-settings/reports-inactive-businesses',
+                    ),
+                  ),
+                  AdminOpsKpiCard(
+                    icon: Icons.account_tree_outlined,
+                    label: t.aAdminOperationsPagesActiveWorkflowCronJobs,
+                    value: adminOpsNumber(jobs['workflow_cron']),
+                    hint: t.adminOpsKpiWorkflowHint,
+                    onTap: () =>
+                        _open('/user/profile/system-settings/schedules'),
+                  ),
+                  AdminOpsKpiCard(
+                    icon: Icons.science_outlined,
+                    label: t.aAdminOperationsPagesScheduledAiEvaluation,
+                    value: aiOn ? t.adminOpsOn : t.adminOpsOff,
+                    hint: t.adminOpsKpiAiEvalHint,
+                    tone: aiOn ? AdminOpsTone.success : AdminOpsTone.neutral,
+                    onTap: () => _open('/user/profile/system-settings/ai-eval'),
+                  ),
+                ],
               ),
             ),
-            _statTile(
-              context,
-              _Stat(
-                appL10n().aAdminOperationsPagesWallets,
-                appL10n().aAdminOperationsPagesBalancesAndRefunds,
-                route: '/user/profile/system-settings/wallets',
-              ),
-            ),
-            _statTile(
-              context,
-              _Stat(
-                appL10n().systemAdminHscriptTitle,
-                appL10n().aAdminOperationsPagesCustomReportAudit,
-                route: '/user/profile/system-settings/hscript-runs',
-              ),
-            ),
-            _statTile(
-              context,
-              _Stat(
-                appL10n().systemAdminLicensesTitle,
-                appL10n().aAdminOperationsPagesNext30DaysAndOverdueActive,
-                route: '/user/profile/system-settings/license-expiry',
+            AdminOpsSection(
+              title: t.adminOpsShortcuts,
+              subtitle: t.adminOpsShortcutsHint,
+              child: AdminOpsShortcutGrid(
+                children: [
+                  AdminOpsShortcutCard(
+                    icon: Icons.fact_check_outlined,
+                    title: t.systemAdminAuditTitle,
+                    subtitle: t.systemAdminAuditDescription,
+                    color: const Color(0xFF455A64),
+                    onTap: () =>
+                        _open('/user/profile/system-settings/audit-log'),
+                  ),
+                  AdminOpsShortcutCard(
+                    icon: Icons.schedule_outlined,
+                    title: t.systemAdminSchedulesTitle,
+                    subtitle: t.systemAdminSchedulesDescription,
+                    color: const Color(0xFF00838F),
+                    onTap: () =>
+                        _open('/user/profile/system-settings/schedules'),
+                  ),
+                  AdminOpsShortcutCard(
+                    icon: Icons.account_balance_outlined,
+                    title: t.systemAdminWalletsTitle,
+                    subtitle: t.systemAdminWalletsDescription,
+                    color: const Color(0xFF00695C),
+                    onTap: () => _open('/user/profile/system-settings/wallets'),
+                  ),
+                  AdminOpsShortcutCard(
+                    icon: Icons.code_outlined,
+                    title: t.systemAdminHscriptTitle,
+                    subtitle: t.systemAdminHscriptDescription,
+                    color: const Color(0xFF5E35B1),
+                    onTap: () =>
+                        _open('/user/profile/system-settings/hscript-runs'),
+                  ),
+                  AdminOpsShortcutCard(
+                    icon: Icons.event_busy_outlined,
+                    title: t.systemAdminLicensesTitle,
+                    subtitle: t.systemAdminLicensesDescription,
+                    color: const Color(0xFFEF6C00),
+                    onTap: () =>
+                        _open('/user/profile/system-settings/license-expiry'),
+                  ),
+                  if (superAdmin)
+                    AdminOpsShortcutCard(
+                      icon: Icons.sms_failed_outlined,
+                      title: t.systemAdminOutboxTitle,
+                      subtitle: t.systemAdminOutboxDescription,
+                      color: const Color(0xFFC62828),
+                      onTap: () => _open(
+                        '/user/profile/system-settings/notification-outbox',
+                      ),
+                    ),
+                ],
               ),
             ),
           ],
@@ -168,9 +289,29 @@ class AdminAuditLogPage extends StatefulWidget {
 }
 
 class _AdminAuditLogPageState extends State<AdminAuditLogPage> {
+  static const _pageSize = 50;
   bool _loading = true;
+  bool _ready = false;
+  bool _loadingMore = false;
   String? _error;
+  String _action = '';
+  String _query = '';
+  int _total = 0;
   List<Map<String, dynamic>> _items = [];
+  final _search = TextEditingController();
+
+  static const _actions = [
+    'system_configuration.update',
+    'database.backup',
+    'database.restore',
+    'wallet.gift',
+    'wallet.refund',
+    'admin_script.run',
+    'legacy_import.run',
+    'notifications.outbox_abandon',
+    'notifications.channels_update',
+    'ai.credential_update',
+  ];
 
   @override
   void initState() {
@@ -178,41 +319,136 @@ class _AdminAuditLogPageState extends State<AdminAuditLogPage> {
     _load();
   }
 
-  Future<void> _load() async {
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load({bool append = false}) async {
     setState(() {
-      _loading = true;
-      _error = null;
+      if (append) {
+        _loadingMore = true;
+      } else {
+        _loading = true;
+        _error = null;
+      }
     });
     try {
-      final data = await _ops().auditLogs();
-      final raw = data['items'];
+      final data = await _ops().auditLogs(
+        action: _action.isEmpty ? null : _action,
+        skip: append ? _items.length : 0,
+        take: _pageSize,
+      );
+      final raw = adminOpsMapList(data['items']);
       if (!mounted) return;
       setState(() {
-        _items = raw is List ? raw.map((e) => Map<String, dynamic>.from(e as Map)).toList() : [];
+        _total = adminOpsInt(data['total']) ?? raw.length;
+        _items = append ? [..._items, ...raw] : raw;
+        _ready = true;
       });
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = ErrorExtractor.forContext(e, context));
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _loadingMore = false;
+        });
+      }
     }
+  }
+
+  List<Map<String, dynamic>> get _visible {
+    final q = _query.trim().toLowerCase();
+    if (q.isEmpty) return _items;
+    return _items.where((item) {
+      final hay = [
+        item['action'],
+        item['summary'],
+        item['actor_name'],
+        item['actor_user_id'],
+        item['client_ip'],
+        item['target_type'],
+        item['target_id'],
+      ].map((e) => '$e'.toLowerCase()).join(' ');
+      return hay.contains(q);
+    }).toList();
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = appL10n();
+    final visible = _visible;
     return AdminCompactScaffold(
-      title: appL10n().systemAdminAuditTitle,
-      subtitle: appL10n().aAdminOperationsPagesConfigurationBackupGiftsRefundsScriptsAnd,
-      actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh))],
+      title: t.systemAdminAuditTitle,
+      subtitle: t.systemAdminAuditDescription,
+      backFallback: '/user/profile/system-settings/operations',
+      actions: [
+        IconButton(
+          tooltip: t.workflowRefresh,
+          onPressed: () => _load(),
+          icon: const Icon(Icons.refresh),
+        ),
+      ],
       body: AdminLoadBody(
         loading: _loading,
         error: _error,
-        onRetry: _load,
-        child: _recordList(
-          context,
-          _items,
-          titleOf: (item) => _auditActionLabel(context, '${item['action'] ?? ''}'),
-          subtitleOf: (item) => _auditSubtitle(context, item),
+        onRetry: () => _load(),
+        keepContent: _ready,
+        child: AdminOpsPageBody(
+          onRefresh: () => _load(),
+          children: [
+            AdminOpsSearchField(
+              controller: _search,
+              hint: t.adminOpsAuditSearchHint,
+              onChanged: (value) => setState(() => _query = value),
+            ),
+            const SizedBox(height: 10),
+            AdminOpsFilterChips(
+              selected: _action,
+              onSelected: (value) {
+                setState(() => _action = value);
+                _load();
+              },
+              options: [
+                (id: '', label: t.adminOpsAll),
+                for (final action in _actions)
+                  (id: action, label: _auditActionLabel(action)),
+              ],
+            ),
+            AdminOpsSection(
+              title: t.adminOpsAuditTimeline,
+              subtitle: t.adminOpsShowingCount('${visible.length}', '$_total'),
+              child: visible.isEmpty
+                  ? AdminOpsEmptyState(
+                      icon: Icons.fact_check_outlined,
+                      title: t.adminOpsEmptyTitle,
+                      body: t.adminOpsAuditEmptyBody,
+                    )
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final item in visible) _auditCard(context, item),
+                        if (_items.length < _total)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: OutlinedButton(
+                              onPressed: _loadingMore
+                                  ? null
+                                  : () => _load(append: true),
+                              child: Text(
+                                _loadingMore
+                                    ? t.adminOpsLoadingMore
+                                    : t.adminOpsLoadMore,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+            ),
+          ],
         ),
       ),
     );
@@ -228,13 +464,22 @@ class AdminSchedulesPage extends StatefulWidget {
 
 class _AdminSchedulesPageState extends State<AdminSchedulesPage> {
   bool _loading = true;
+  bool _ready = false;
   String? _error;
   Map<String, dynamic> _data = {};
+  String _query = '';
+  final _search = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -245,7 +490,10 @@ class _AdminSchedulesPageState extends State<AdminSchedulesPage> {
     try {
       final data = await _ops().schedules();
       if (!mounted) return;
-      setState(() => _data = data);
+      setState(() {
+        _data = data;
+        _ready = true;
+      });
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = ErrorExtractor.forContext(e, context));
@@ -256,44 +504,133 @@ class _AdminSchedulesPageState extends State<AdminSchedulesPage> {
 
   @override
   Widget build(BuildContext context) {
-    final ai = _data['ai_eval'] as Map? ?? {};
-    final workflows = (_data['workflows'] as List? ?? const [])
-        .map((e) => Map<String, dynamic>.from(e as Map))
-        .toList();
+    final t = appL10n();
+    final ai = adminOpsMap(_data['ai_eval']);
+    final workflows = adminOpsMapList(_data['workflows']);
+    final q = _query.trim().toLowerCase();
+    final visible = q.isEmpty
+        ? workflows
+        : workflows.where((item) {
+            final hay = [
+              item['name'],
+              item['business_id'],
+              item['cron'],
+              item['timezone'],
+            ].map((e) => '$e'.toLowerCase()).join(' ');
+            return hay.contains(q);
+          }).toList();
+    final aiOn = ai['enabled'] == true;
+
     return AdminCompactScaffold(
-      title: appL10n().systemAdminSchedulesTitle,
-      subtitle: appL10n().systemAdminSchedulesDescription,
-      actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh))],
+      title: t.systemAdminSchedulesTitle,
+      subtitle: t.systemAdminSchedulesDescription,
+      backFallback: '/user/profile/system-settings/operations',
+      actions: [
+        IconButton(
+          tooltip: t.workflowRefresh,
+          onPressed: _load,
+          icon: const Icon(Icons.refresh),
+        ),
+      ],
       body: AdminLoadBody(
         loading: _loading,
         error: _error,
         onRetry: _load,
-        child: ListView(
-          padding: context.settingsHub.pagePadding,
+        keepContent: _ready,
+        child: AdminOpsPageBody(
+          onRefresh: _load,
           children: [
-            _statTile(
-              context,
-              _Stat(
-                appL10n().aAdminOperationsPagesAiEvaluation,
-                ai['enabled'] == true
-                    ? '${ai['cron_expression'] ?? '—'} · ${ai['timezone'] ?? ''}'
-                    : appL10n().basalamReportsOverviewStateOff,
-                route: '/user/profile/system-settings/ai-eval',
+            AdminOpsRecordCard(
+              leading: Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primary
+                      .withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  Icons.science_outlined,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              ),
+              title: t.aAdminOperationsPagesAiEvaluation,
+              subtitle: t.adminOpsSchedulesAiHint,
+              chips: [
+                AdminOpsStatusChip(
+                  label: aiOn ? t.adminOpsOn : t.adminOpsOff,
+                  tone: aiOn ? AdminOpsTone.success : AdminOpsTone.neutral,
+                ),
+              ],
+              meta: [
+                AdminOpsMeta(
+                  icon: Icons.schedule,
+                  text: adminOpsText(ai['cron_expression']),
+                ),
+                AdminOpsMeta(
+                  icon: Icons.public,
+                  text: adminOpsText(ai['timezone'], fallback: 'Asia/Tehran'),
+                ),
+              ],
+              trailing: TextButton(
+                onPressed: () =>
+                    context.push('/user/profile/system-settings/ai-eval'),
+                child: Text(t.adminOpsConfigure),
               ),
             ),
-            Text(
-              appL10n().aAdminOperationsPagesScheduledWorkflows,
-              style: context.settingsHub.listTitleStyle(
-                Theme.of(context).textTheme,
-                color: Theme.of(context).colorScheme.onSurface,
+            AdminOpsSection(
+              title: t.aAdminOperationsPagesScheduledWorkflows,
+              subtitle: t.adminOpsShowingCount(
+                '${visible.length}',
+                '${workflows.length}',
               ),
-            ),
-            _recordList(
-              context,
-              workflows,
-              titleOf: (item) => appL10n().aAdminOperationsPagesP0BusinessP1('${item['name'] ?? 'ورک‌فلو'}', '${item['business_id']}'),
-              subtitleOf: (item) => '${item['cron'] ?? '—'} · ${item['timezone'] ?? ''}',
-              shrink: true,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AdminOpsSearchField(
+                    controller: _search,
+                    hint: t.adminOpsSchedulesSearchHint,
+                    onChanged: (value) => setState(() => _query = value),
+                  ),
+                  const SizedBox(height: 10),
+                  if (visible.isEmpty)
+                    AdminOpsEmptyState(
+                      icon: Icons.account_tree_outlined,
+                      title: t.adminOpsEmptyTitle,
+                      body: t.adminOpsSchedulesEmptyBody,
+                    )
+                  else
+                    for (final item in visible)
+                      AdminOpsRecordCard(
+                        title: adminOpsText(
+                          item['name'],
+                          fallback: t.adminOpsUntitledWorkflow,
+                        ),
+                        subtitle: t.adminOpsBusinessId(
+                          '${item['business_id'] ?? '—'}',
+                        ),
+                        chips: [
+                          AdminOpsStatusChip(
+                            label: t.adminOpsOn,
+                            tone: AdminOpsTone.success,
+                          ),
+                        ],
+                        meta: [
+                          AdminOpsMeta(
+                            icon: Icons.schedule,
+                            text: adminOpsText(item['cron']),
+                          ),
+                          AdminOpsMeta(
+                            icon: Icons.public,
+                            text: adminOpsText(
+                              item['timezone'],
+                              fallback: 'Asia/Tehran',
+                            ),
+                          ),
+                        ],
+                      ),
+                ],
+              ),
             ),
           ],
         ),
@@ -311,13 +648,22 @@ class AdminWalletsPage extends StatefulWidget {
 
 class _AdminWalletsPageState extends State<AdminWalletsPage> {
   bool _loading = true;
+  bool _ready = false;
   String? _error;
+  String _query = '';
   List<Map<String, dynamic>> _items = [];
+  final _search = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -328,7 +674,10 @@ class _AdminWalletsPageState extends State<AdminWalletsPage> {
     try {
       final items = await _ops().wallets();
       if (!mounted) return;
-      setState(() => _items = items);
+      setState(() {
+        _items = items;
+        _ready = true;
+      });
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = ErrorExtractor.forContext(e, context));
@@ -337,66 +686,114 @@ class _AdminWalletsPageState extends State<AdminWalletsPage> {
     }
   }
 
+  List<Map<String, dynamic>> get _visible {
+    final q = _query.trim().toLowerCase();
+    if (q.isEmpty) return _items;
+    return _items.where((item) {
+      final hay = [
+        item['business_name'],
+        item['business_id'],
+        item['status'],
+        item['id'],
+      ].map((e) => '$e'.toLowerCase()).join(' ');
+      return hay.contains(q);
+    }).toList();
+  }
+
   Future<void> _refund(Map<String, dynamic> wallet) async {
     final txController = TextEditingController();
     final confirmController = TextEditingController();
     final reasonController = TextEditingController();
     final businessId = int.tryParse('${wallet['business_id']}') ?? 0;
+    final name = adminOpsText(
+      wallet['business_name'],
+      fallback: '#$businessId',
+    );
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
         var phraseError = '';
         return StatefulBuilder(
           builder: (context, setLocal) {
+            final t = appL10n();
             return AlertDialog(
-              title: Text(appL10n().aAdminOperationsPagesRefundBusinessP0('${businessId}')),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextField(
-                    controller: txController,
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(
-                      labelText: appL10n().aAdminOperationsPagesTransactionId,
-                    ),
+              title: Text(t.adminOpsRefundTitle(name)),
+              content: SizedBox(
+                width: 420,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(t.adminOpsRefundHint),
+                      const SizedBox(height: 12),
+                      AdminOpsKeyValue(
+                        label: t.adminOpsAvailable,
+                        value: adminOpsNumber(
+                          wallet['available_balance'],
+                          decimals: 0,
+                        ),
+                      ),
+                      AdminOpsKeyValue(
+                        label: t.adminOpsPendingBalance,
+                        value: adminOpsNumber(
+                          wallet['pending_balance'],
+                          decimals: 0,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: txController,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          labelText: t.aAdminOperationsPagesTransactionId,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: reasonController,
+                        decoration: InputDecoration(
+                          labelText: t.reportsBasalamColumnReason,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: confirmController,
+                        decoration: InputDecoration(
+                          labelText: t.aAdminOperationsPagesTypeOrRefund,
+                          errorText: phraseError.isEmpty ? null : phraseError,
+                        ),
+                      ),
+                    ],
                   ),
-                  TextField(
-                    controller: reasonController,
-                    decoration: InputDecoration(labelText: appL10n().reportsBasalamColumnReason),
-                  ),
-                  TextField(
-                    controller: confirmController,
-                    decoration: InputDecoration(
-                      labelText: appL10n().aAdminOperationsPagesTypeOrRefund,
-                      errorText: phraseError.isEmpty ? null : phraseError,
-                    ),
-                  ),
-                ],
+                ),
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext, false),
-                  child: Text(appL10n().cancel),
+                  child: Text(t.cancel),
                 ),
                 FilledButton(
                   onPressed: () {
                     final phrase = confirmController.text.trim();
                     final txId = int.tryParse(txController.text.trim());
                     if (txId == null || txId <= 0) {
-                      setLocal(() {
-                        phraseError = appL10n().aAdminOperationsPagesInvalidTransactionId;
-                      });
+                      setLocal(
+                        () => phraseError =
+                            t.aAdminOperationsPagesInvalidTransactionId,
+                      );
                       return;
                     }
                     if (phrase != 'استرداد' && phrase != 'REFUND') {
-                      setLocal(() {
-                        phraseError = appL10n().aAdminOperationsPagesConfirmationMustBeOrRefund;
-                      });
+                      setLocal(
+                        () => phraseError =
+                            t.aAdminOperationsPagesConfirmationMustBeOrRefund,
+                      );
                       return;
                     }
                     Navigator.pop(dialogContext, true);
                   },
-                  child: Text(appL10n().submit),
+                  child: Text(t.walletTypeRefund),
                 ),
               ],
             );
@@ -425,7 +822,10 @@ class _AdminWalletsPageState extends State<AdminWalletsPage> {
       await _load();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
+      SnackBarHelper.showError(
+        context,
+        message: ErrorExtractor.forContext(e, context),
+      );
     } finally {
       txController.dispose();
       confirmController.dispose();
@@ -435,43 +835,118 @@ class _AdminWalletsPageState extends State<AdminWalletsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final t = appL10n();
+    final visible = _visible;
+    final available = _items.fold<double>(
+      0,
+      (sum, item) => sum + (adminOpsDouble(item['available_balance']) ?? 0),
+    );
+    final pending = _items.fold<double>(
+      0,
+      (sum, item) => sum + (adminOpsDouble(item['pending_balance']) ?? 0),
+    );
     return AdminCompactScaffold(
-      title: appL10n().aAdminOperationsPagesWallets,
-      subtitle: appL10n().systemAdminWalletsDescription,
-      actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh))],
+      title: t.systemAdminWalletsTitle,
+      subtitle: t.systemAdminWalletsDescription,
+      actions: [
+        IconButton(
+          tooltip: t.workflowRefresh,
+          onPressed: _load,
+          icon: const Icon(Icons.refresh),
+        ),
+      ],
       body: AdminLoadBody(
         loading: _loading,
         error: _error,
         onRetry: _load,
-        child: ListView.builder(
-          padding: context.settingsHub.pagePadding,
-          itemCount: _items.length,
-          itemBuilder: (context, index) {
-            final item = _items[index];
-            return ListTile(
-              dense: true,
-              title: Text(
-                '${item['business_name'] ?? appL10n().aAdminOperationsPagesBusiness} · ${item['business_id']}',
-                style: context.settingsHub.cardTitleStyle(
-                  Theme.of(context).textTheme,
-                  color: Theme.of(context).colorScheme.onSurface,
+        keepContent: _ready,
+        child: AdminOpsPageBody(
+          onRefresh: _load,
+          children: [
+            AdminOpsKpiGrid(
+              children: [
+                AdminOpsKpiCard(
+                  icon: Icons.account_balance_wallet_outlined,
+                  label: t.adminOpsWalletCountLabel,
+                  value: adminOpsNumber(_items.length),
                 ),
-              ),
-              subtitle: Text(
-                appL10n().aAdminOperationsPagesAvailableP0PendingP1P2('${item['available_balance']}', '${item['pending_balance']}', '${item['status']}'),
-                style: context.settingsHub.cardSubtitleStyle(
-                  Theme.of(context).textTheme,
-                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65),
+                AdminOpsKpiCard(
+                  icon: Icons.savings_outlined,
+                  label: t.adminOpsAvailable,
+                  value: adminOpsNumber(available, decimals: 0),
+                  tone: AdminOpsTone.success,
                 ),
+                AdminOpsKpiCard(
+                  icon: Icons.lock_clock_outlined,
+                  label: t.adminOpsPendingBalance,
+                  value: adminOpsNumber(pending, decimals: 0),
+                  tone: pending > 0
+                      ? AdminOpsTone.warning
+                      : AdminOpsTone.neutral,
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            AdminOpsSearchField(
+              controller: _search,
+              hint: t.adminOpsWalletsSearchHint,
+              onChanged: (value) => setState(() => _query = value),
+            ),
+            AdminOpsSection(
+              title: t.systemAdminWalletsTitle,
+              subtitle: t.adminOpsShowingCount(
+                '${visible.length}',
+                '${_items.length}',
               ),
-              trailing: ApiClient.getAuthStore()?.isSuperAdmin == true
-                  ? TextButton(
-                      onPressed: () => _refund(item),
-                      child: Text(appL10n().walletTypeRefund),
+              child: visible.isEmpty
+                  ? AdminOpsEmptyState(
+                      icon: Icons.account_balance_wallet_outlined,
+                      title: t.adminOpsEmptyTitle,
+                      body: t.adminOpsWalletsEmptyBody,
                     )
-                  : null,
-            );
-          },
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final item in visible)
+                          AdminOpsRecordCard(
+                            title: adminOpsText(
+                              item['business_name'],
+                              fallback: t.adminOpsBusinessId(
+                                '${item['business_id'] ?? '—'}',
+                              ),
+                            ),
+                            subtitle: t.adminOpsBusinessId(
+                              '${item['business_id'] ?? '—'}',
+                            ),
+                            chips: [
+                              AdminOpsStatusChip(
+                                label: adminOpsText(item['status']),
+                                tone: adminOpsStatusTone('${item['status']}'),
+                              ),
+                            ],
+                            meta: [
+                              AdminOpsMeta(
+                                icon: Icons.savings_outlined,
+                                text:
+                                    '${t.adminOpsAvailable}: ${adminOpsNumber(item['available_balance'], decimals: 0)}',
+                              ),
+                              AdminOpsMeta(
+                                icon: Icons.lock_clock_outlined,
+                                text:
+                                    '${t.adminOpsPendingBalance}: ${adminOpsNumber(item['pending_balance'], decimals: 0)}',
+                              ),
+                            ],
+                            trailing: _isSuperAdmin()
+                                ? TextButton(
+                                    onPressed: () => _refund(item),
+                                    child: Text(t.walletTypeRefund),
+                                  )
+                                : null,
+                          ),
+                      ],
+                    ),
+            ),
+          ],
         ),
       ),
     );
@@ -486,9 +961,16 @@ class AdminHscriptRunsPage extends StatefulWidget {
 }
 
 class _AdminHscriptRunsPageState extends State<AdminHscriptRunsPage> {
+  static const _pageSize = 80;
   bool _loading = true;
+  bool _ready = false;
+  bool _loadingMore = false;
   String? _error;
+  String _status = '';
+  String _query = '';
+  int _total = 0;
   List<Map<String, dynamic>> _items = [];
+  final _search = TextEditingController();
 
   @override
   void initState() {
@@ -496,42 +978,169 @@ class _AdminHscriptRunsPageState extends State<AdminHscriptRunsPage> {
     _load();
   }
 
-  Future<void> _load() async {
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load({bool append = false}) async {
     setState(() {
-      _loading = true;
-      _error = null;
+      if (append) {
+        _loadingMore = true;
+      } else {
+        _loading = true;
+        _error = null;
+      }
     });
     try {
-      final data = await _ops().hscriptRuns();
-      final raw = data['items'];
+      final data = await _ops().hscriptRuns(
+        status: _status.isEmpty ? null : _status,
+        skip: append ? _items.length : 0,
+        take: _pageSize,
+      );
       if (!mounted) return;
+      final raw = adminOpsMapList(data['items']);
       setState(() {
-        _items = raw is List ? raw.map((e) => Map<String, dynamic>.from(e as Map)).toList() : [];
+        _items = append ? [..._items, ...raw] : raw;
+        _total = adminOpsInt(data['total']) ?? _items.length;
+        _ready = true;
       });
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = ErrorExtractor.forContext(e, context));
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _loadingMore = false;
+        });
+      }
     }
+  }
+
+  List<Map<String, dynamic>> get _visible {
+    final q = _query.trim().toLowerCase();
+    if (q.isEmpty) return _items;
+    return _items.where((item) {
+      final hay = [
+        item['business_id'],
+        item['report_id'],
+        item['status'],
+        item['error_message'],
+        item['error_code'],
+      ].map((e) => '$e'.toLowerCase()).join(' ');
+      return hay.contains(q);
+    }).toList();
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = appL10n();
+    final visible = _visible;
     return AdminCompactScaffold(
-      title: appL10n().systemAdminHscriptTitle,
-      subtitle: appL10n().monAllBusinesses,
-      actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh))],
+      title: t.systemAdminHscriptTitle,
+      subtitle: t.systemAdminHscriptDescription,
+      actions: [
+        IconButton(
+          tooltip: t.workflowRefresh,
+          onPressed: () => _load(),
+          icon: const Icon(Icons.refresh),
+        ),
+      ],
       body: AdminLoadBody(
         loading: _loading,
         error: _error,
-        onRetry: _load,
-        child: _recordList(
-          context,
-          _items,
-          titleOf: (item) => appL10n().aAdminOperationsPagesBusinessP0ReportP1P2('${item['business_id']}', '${item['report_id']}', '${item['status']}'),
-          subtitleOf: (item) =>
-              '${item['created_at'] ?? ''} · ${item['duration_ms'] ?? '—'} ms · ${item['error_message'] ?? ''}',
+        onRetry: () => _load(),
+        keepContent: _ready,
+        child: AdminOpsPageBody(
+          onRefresh: () => _load(),
+          children: [
+            AdminOpsSearchField(
+              controller: _search,
+              hint: t.adminOpsHscriptSearchHint,
+              onChanged: (value) => setState(() => _query = value),
+            ),
+            const SizedBox(height: 10),
+            AdminOpsFilterChips(
+              selected: _status,
+              onSelected: (value) {
+                setState(() => _status = value);
+                _load();
+              },
+              options: [
+                (id: '', label: t.adminOpsAll),
+                (id: 'success', label: t.adminOpsSucceeded),
+                (id: 'error', label: t.adminOpsFailed),
+              ],
+            ),
+            AdminOpsSection(
+              title: t.systemAdminHscriptTitle,
+              subtitle: t.adminOpsShowingCount('${visible.length}', '$_total'),
+              child: visible.isEmpty
+                  ? AdminOpsEmptyState(
+                      icon: Icons.code_outlined,
+                      title: t.adminOpsEmptyTitle,
+                      body: t.adminOpsHscriptEmptyBody,
+                    )
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final item in visible)
+                          AdminOpsRecordCard(
+                            title: t.adminOpsHscriptRunTitle(
+                              '${item['report_id'] ?? '—'}',
+                              '${item['business_id'] ?? '—'}',
+                            ),
+                            subtitle: adminOpsText(
+                              item['error_message'],
+                              fallback: '',
+                            ),
+                            chips: [
+                              AdminOpsStatusChip(
+                                label: adminOpsText(item['status']),
+                                tone: adminOpsStatusTone('${item['status']}'),
+                              ),
+                              if (item['is_preview'] == true)
+                                AdminOpsStatusChip(
+                                  label: t.adminOpsPreview,
+                                  tone: AdminOpsTone.info,
+                                ),
+                            ],
+                            meta: [
+                              AdminOpsMeta(
+                                icon: Icons.timer_outlined,
+                                text: '${adminOpsText(item['duration_ms'])} ms',
+                              ),
+                              AdminOpsMeta(
+                                icon: Icons.schedule,
+                                text: adminOpsDateTime(item['created_at']),
+                              ),
+                              if (item['error_code'] != null)
+                                AdminOpsMeta(
+                                  icon: Icons.error_outline,
+                                  text: '${item['error_code']}',
+                                ),
+                            ],
+                          ),
+                        if (_items.length < _total)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: OutlinedButton(
+                              onPressed: _loadingMore
+                                  ? null
+                                  : () => _load(append: true),
+                              child: Text(
+                                _loadingMore
+                                    ? t.adminOpsLoadingMore
+                                    : t.adminOpsLoadMore,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+            ),
+          ],
         ),
       ),
     );
@@ -547,13 +1156,23 @@ class AdminLicenseExpiryPage extends StatefulWidget {
 
 class _AdminLicenseExpiryPageState extends State<AdminLicenseExpiryPage> {
   bool _loading = true;
+  bool _ready = false;
   String? _error;
+  String _filter = 'all';
+  String _query = '';
   List<Map<String, dynamic>> _items = [];
+  final _search = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -563,10 +1182,10 @@ class _AdminLicenseExpiryPageState extends State<AdminLicenseExpiryPage> {
     });
     try {
       final data = await _ops().expiringLicenses();
-      final raw = data['items'];
       if (!mounted) return;
       setState(() {
-        _items = raw is List ? raw.map((e) => Map<String, dynamic>.from(e as Map)).toList() : [];
+        _items = adminOpsMapList(data['items']);
+        _ready = true;
       });
     } catch (e) {
       if (!mounted) return;
@@ -576,23 +1195,148 @@ class _AdminLicenseExpiryPageState extends State<AdminLicenseExpiryPage> {
     }
   }
 
+  List<Map<String, dynamic>> get _visible {
+    final q = _query.trim().toLowerCase();
+    return _items.where((item) {
+      final expired = item['expired'] == true;
+      if (_filter == 'expired' && !expired) return false;
+      if (_filter == 'soon' && expired) return false;
+      if (_filter == 'trial' && item['is_trial'] != true) return false;
+      if (q.isEmpty) return true;
+      final hay = [
+        item['plugin_name'],
+        item['plugin_code'],
+        item['business_name'],
+        item['business_id'],
+        item['status'],
+      ].map((e) => '$e'.toLowerCase()).join(' ');
+      return hay.contains(q);
+    }).toList();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final t = appL10n();
+    final visible = _visible;
+    final expiredCount = _items.where((item) => item['expired'] == true).length;
+    final soonCount = _items.length - expiredCount;
     return AdminCompactScaffold(
-      title: appL10n().aAdminOperationsPagesPluginLicenseExpiry,
-      subtitle: appL10n().aAdminOperationsPagesNext30DaysRecentlyExpiredAnd,
-      actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh))],
+      title: t.systemAdminLicensesTitle,
+      subtitle: t.systemAdminLicensesDescription,
+      actions: [
+        IconButton(
+          tooltip: t.workflowRefresh,
+          onPressed: _load,
+          icon: const Icon(Icons.refresh),
+        ),
+      ],
       body: AdminLoadBody(
         loading: _loading,
         error: _error,
         onRetry: _load,
-        child: _recordList(
-          context,
-          _items,
-          titleOf: (item) => '${item['plugin_name'] ?? item['plugin_code']} · ${item['business_name']}',
-          subtitleOf: (item) =>
-              '${item['status']} · ${item['ends_at'] ?? '—'}' +
-              '${item['expired'] == true ? appL10n().aAdminOperationsPagesExpired : ''}',
+        keepContent: _ready,
+        child: AdminOpsPageBody(
+          onRefresh: _load,
+          children: [
+            AdminOpsKpiGrid(
+              children: [
+                AdminOpsKpiCard(
+                  icon: Icons.event_busy_outlined,
+                  label: t.adminOpsExpired,
+                  value: adminOpsNumber(expiredCount),
+                  tone: expiredCount > 0
+                      ? AdminOpsTone.danger
+                      : AdminOpsTone.success,
+                  onTap: () => setState(() => _filter = 'expired'),
+                ),
+                AdminOpsKpiCard(
+                  icon: Icons.event_outlined,
+                  label: t.adminOpsExpiringSoon,
+                  value: adminOpsNumber(soonCount),
+                  tone: soonCount > 0
+                      ? AdminOpsTone.warning
+                      : AdminOpsTone.success,
+                  onTap: () => setState(() => _filter = 'soon'),
+                ),
+                AdminOpsKpiCard(
+                  icon: Icons.workspace_premium_outlined,
+                  label: t.adminOpsLicensesTotal,
+                  value: adminOpsNumber(_items.length),
+                  onTap: () => setState(() => _filter = 'all'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            AdminOpsSearchField(
+              controller: _search,
+              hint: t.adminOpsLicensesSearchHint,
+              onChanged: (value) => setState(() => _query = value),
+            ),
+            const SizedBox(height: 10),
+            AdminOpsFilterChips(
+              selected: _filter,
+              onSelected: (value) => setState(() => _filter = value),
+              options: [
+                (id: 'all', label: t.adminOpsAll),
+                (id: 'expired', label: t.adminOpsExpired),
+                (id: 'soon', label: t.adminOpsExpiringSoon),
+                (id: 'trial', label: t.adminOpsTrial),
+              ],
+            ),
+            AdminOpsSection(
+              title: t.systemAdminLicensesTitle,
+              subtitle: t.adminOpsShowingCount(
+                '${visible.length}',
+                '${_items.length}',
+              ),
+              child: visible.isEmpty
+                  ? AdminOpsEmptyState(
+                      icon: Icons.verified_outlined,
+                      title: t.adminOpsEmptyTitle,
+                      body: t.adminOpsLicensesEmptyBody,
+                    )
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final item in visible)
+                          AdminOpsRecordCard(
+                            title: adminOpsText(
+                              item['plugin_name'] ?? item['plugin_code'],
+                            ),
+                            subtitle: adminOpsText(item['business_name']),
+                            chips: [
+                              AdminOpsStatusChip(
+                                label: item['expired'] == true
+                                    ? t.adminOpsExpired
+                                    : adminOpsText(item['status']),
+                                tone: item['expired'] == true
+                                    ? AdminOpsTone.danger
+                                    : AdminOpsTone.warning,
+                              ),
+                              if (item['is_trial'] == true)
+                                AdminOpsStatusChip(
+                                  label: t.adminOpsTrial,
+                                  tone: AdminOpsTone.info,
+                                ),
+                            ],
+                            meta: [
+                              AdminOpsMeta(
+                                icon: Icons.business_outlined,
+                                text: t.adminOpsBusinessId(
+                                  '${item['business_id'] ?? '—'}',
+                                ),
+                              ),
+                              AdminOpsMeta(
+                                icon: Icons.event,
+                                text:
+                                    '${t.adminOpsEndsAt}: ${adminOpsDateTime(item['ends_at'])}',
+                              ),
+                            ],
+                          ),
+                      ],
+                    ),
+            ),
+          ],
         ),
       ),
     );
@@ -617,13 +1361,22 @@ class AdminSystemReportPage extends StatefulWidget {
 
 class _AdminSystemReportPageState extends State<AdminSystemReportPage> {
   bool _loading = true;
+  bool _ready = false;
   String? _error;
   Map<String, dynamic> _data = {};
+  String _query = '';
+  final _search = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -634,7 +1387,10 @@ class _AdminSystemReportPageState extends State<AdminSystemReportPage> {
     try {
       final data = await widget.load(_ops());
       if (!mounted) return;
-      setState(() => _data = data);
+      setState(() {
+        _data = data;
+        _ready = true;
+      });
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = ErrorExtractor.forContext(e, context));
@@ -645,76 +1401,129 @@ class _AdminSystemReportPageState extends State<AdminSystemReportPage> {
 
   @override
   Widget build(BuildContext context) {
-    final scalars = <_Stat>[];
-    final lists = <({String key, List<Map<String, dynamic>> rows, int total})>[];
+    final t = appL10n();
+    final scalars = <({String key, String label, String value})>[];
+    final maps = <({String key, Map<String, dynamic> value})>[];
+    final lists = <({String key, List<Map<String, dynamic>> rows})>[];
+
     _data.forEach((key, value) {
       if (value is List) {
-        final rows = value.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
-        if (rows.isNotEmpty) {
-          lists.add((
-            key: key,
-            rows: rows.length > 20 ? rows.sublist(0, 20) : rows,
-            total: rows.length,
-          ));
-        }
+        final rows = adminOpsMapList(value);
+        if (rows.isNotEmpty) lists.add((key: key, rows: rows));
         return;
       }
       if (value is Map) {
-        final flat = value.entries.every((e) => e.value is! Map && e.value is! List);
+        final map = adminOpsMap(value);
+        final flat = map.values.every((v) => v is! Map && v is! List);
         if (flat) {
-          for (final entry in value.entries) {
-            scalars.add(_Stat('$key.${entry.key}', _formatStatValue('$key.${entry.key}', entry.value)));
-          }
+          maps.add((key: key, value: map));
+        } else {
+          map.forEach((innerKey, innerValue) {
+            if (innerValue is List) {
+              final rows = adminOpsMapList(innerValue);
+              if (rows.isNotEmpty) {
+                lists.add((key: '$key.$innerKey', rows: rows));
+              }
+            } else if (innerValue is! Map) {
+              scalars.add((
+                key: '$key.$innerKey',
+                label: _reportLabel('$key.$innerKey'),
+                value: _formatReportValue('$key.$innerKey', innerValue),
+              ));
+            }
+          });
         }
         return;
       }
       if (value == null) return;
-      scalars.add(_Stat(key, _formatStatValue(key, value)));
+      scalars.add((
+        key: key,
+        label: _reportLabel(key),
+        value: _formatReportValue(key, value),
+      ));
     });
+
+    final q = _query.trim().toLowerCase();
+
     return AdminCompactScaffold(
       title: widget.title,
       subtitle: widget.subtitle,
       backFallback: '/user/profile/system-settings/reports',
-      actions: [IconButton(onPressed: _load, tooltip: appL10n().workflowRefresh, icon: const Icon(Icons.refresh, size: 20))],
+      actions: [
+        IconButton(
+          tooltip: t.workflowRefresh,
+          onPressed: _load,
+          icon: const Icon(Icons.refresh),
+        ),
+      ],
       body: AdminLoadBody(
         loading: _loading,
         error: _error,
         onRetry: _load,
-        child: ListView(
-          padding: context.settingsHub.pagePadding,
+        keepContent: _ready,
+        child: AdminOpsPageBody(
+          onRefresh: _load,
           children: [
-            for (final stat in scalars)
-              _statTile(context, _Stat(_reportLabel(context, stat.label), stat.value)),
-            for (final group in lists) ...[
-              SizedBox(height: context.settingsHub.listTitleGap),
-              Text(
-                _reportLabel(context, group.key),
-                style: context.settingsHub.listTitleStyle(
-                  Theme.of(context).textTheme,
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
-              ),
-              _recordList(
-                context,
-                group.rows,
-                titleOf: (item) => item.values.take(2).map((v) => '$v').join(' · '),
-                subtitleOf: (item) => item.entries
-                    .map((e) => '${_reportLabel(context, e.key)}: ${_formatStatValue(e.key, e.value)}')
-                    .join(' · '),
-                shrink: true,
-              ),
-              if (group.total > group.rows.length)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4, bottom: 8),
-                  child: Text(
-                    appL10n().aAdminOperationsPagesP0OfP1('${group.rows.length}', '${group.total}'),
-                    style: context.settingsHub.cardSubtitleStyle(
-                      Theme.of(context).textTheme,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+            if (scalars.isNotEmpty)
+              AdminOpsKpiGrid(
+                children: [
+                  for (final stat in scalars)
+                    AdminOpsKpiCard(
+                      icon: Icons.insights_outlined,
+                      label: stat.label,
+                      value: stat.value,
                     ),
-                  ),
+                ],
+              ),
+            for (final group in maps)
+              AdminOpsSection(
+                title: _reportLabel(group.key),
+                child: AdminOpsKpiGrid(
+                  children: [
+                    for (final entry in group.value.entries)
+                      AdminOpsKpiCard(
+                        icon: Icons.stacked_bar_chart,
+                        label: _reportLabel(entry.key),
+                        value: _formatReportValue(entry.key, entry.value),
+                      ),
+                  ],
                 ),
+              ),
+            if (lists.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              AdminOpsSearchField(
+                controller: _search,
+                hint: t.adminOpsReportSearchHint,
+                onChanged: (value) => setState(() => _query = value),
+              ),
             ],
+            for (final group in lists)
+              AdminOpsSection(
+                title: _reportLabel(group.key),
+                subtitle: t.adminOpsShowingCount(
+                  '${_filterRows(group.rows, q).length}',
+                  '${group.rows.length}',
+                ),
+                child: _filterRows(group.rows, q).isEmpty
+                    ? AdminOpsEmptyState(
+                        icon: Icons.inbox_outlined,
+                        title: t.adminOpsEmptyTitle,
+                        body: t.adminOpsReportEmptyBody,
+                      )
+                    : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (final row in _filterRows(group.rows, q))
+                            _reportRowCard(row),
+                        ],
+                      ),
+              ),
+            if (scalars.isEmpty && maps.isEmpty && lists.isEmpty)
+              AdminOpsEmptyState(
+                icon: Icons.inbox_outlined,
+                title: t.adminOpsEmptyTitle,
+                body: t.adminOpsReportEmptyBody,
+              ),
           ],
         ),
       ),
@@ -726,11 +1535,14 @@ class NotificationOutboxAdminPage extends StatefulWidget {
   const NotificationOutboxAdminPage({super.key});
 
   @override
-  State<NotificationOutboxAdminPage> createState() => _NotificationOutboxAdminPageState();
+  State<NotificationOutboxAdminPage> createState() =>
+      _NotificationOutboxAdminPageState();
 }
 
-class _NotificationOutboxAdminPageState extends State<NotificationOutboxAdminPage> {
+class _NotificationOutboxAdminPageState
+    extends State<NotificationOutboxAdminPage> {
   bool _loading = true;
+  bool _ready = false;
   String? _error;
   Map<String, dynamic> _summary = {};
   final _phrase = TextEditingController();
@@ -760,7 +1572,10 @@ class _NotificationOutboxAdminPageState extends State<NotificationOutboxAdminPag
     try {
       final data = await _ops().outboxSummary();
       if (!mounted) return;
-      setState(() => _summary = data);
+      setState(() {
+        _summary = data;
+        _ready = true;
+      });
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = ErrorExtractor.forContext(e, context));
@@ -775,7 +1590,8 @@ class _NotificationOutboxAdminPageState extends State<NotificationOutboxAdminPag
     if (expected.isEmpty || typed != expected) {
       SnackBarHelper.showError(
         context,
-        message: appL10n().aAdminOperationsPagesTypeTheServerConfirmationPhraseExactly,
+        message: appL10n()
+            .aAdminOperationsPagesTypeTheServerConfirmationPhraseExactly,
       );
       return;
     }
@@ -787,12 +1603,20 @@ class _NotificationOutboxAdminPageState extends State<NotificationOutboxAdminPag
         adminNote: _note.text.trim(),
       );
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: '${appL10n().aAdminOperationsPagesAbandoned}: ${result['abandoned_count'] ?? result}');
+      SnackBarHelper.showSuccess(
+        context,
+        message: appL10n().adminOpsOutboxAbandonedCount(
+          '${result['abandoned_count'] ?? result}',
+        ),
+      );
       _phrase.clear();
       await _load();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
+      SnackBarHelper.showError(
+        context,
+        message: ErrorExtractor.forContext(e, context),
+      );
     } finally {
       if (mounted) setState(() => _running = false);
     }
@@ -800,64 +1624,173 @@ class _NotificationOutboxAdminPageState extends State<NotificationOutboxAdminPag
 
   @override
   Widget build(BuildContext context) {
+    final t = appL10n();
     final phrase = '${_summary['abandon_confirm_phrase'] ?? ''}';
-    final retry = _summary['retry_queue'] as Map? ?? {};
-    final pending = _summary['pending'] as Map? ?? {};
+    final retry = adminOpsMap(_summary['retry_queue']);
+    final pending = adminOpsMap(_summary['pending']);
+    final created = adminOpsMap(_summary['created_last_24h']);
+    final warnings = _summary['warnings'] is List
+        ? _summary['warnings'] as List
+        : const [];
+    final topFailed = adminOpsMapList(_summary['top_failed_sms_events_7d']);
+    final dueNow = adminOpsInt(retry['failed_due_now']) ?? 0;
+
     return AdminCompactScaffold(
-      title: appL10n().systemAdminOutboxTitle,
-      subtitle: appL10n().aAdminOperationsPagesSuperAdminOnlyAbandonRequiresThe,
-      actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh))],
+      title: t.systemAdminOutboxTitle,
+      subtitle: t.systemAdminOutboxDescription,
+      backFallback: '/user/profile/system-settings/operations',
+      actions: [
+        IconButton(
+          tooltip: t.workflowRefresh,
+          onPressed: _load,
+          icon: const Icon(Icons.refresh),
+        ),
+      ],
       body: AdminLoadBody(
         loading: _loading,
         error: _error,
         onRetry: _load,
-        child: ListView(
-          padding: context.settingsHub.pagePadding,
+        keepContent: _ready,
+        child: AdminOpsPageBody(
+          onRefresh: _load,
           children: [
-            _statTile(
-              context,
-              _Stat(appL10n().aAdminOperationsPagesReadyToRetry, '${retry['failed_due_now'] ?? '—'}'),
-            ),
-            _statTile(
-              context,
-              _Stat(appL10n().pending, '${pending['all_channels'] ?? '—'}'),
-            ),
-            Text(
-              appL10n().aAdminOperationsPagesServerConfirmationPhraseP0('${phrase}'),
-              style: context.settingsHub.cardSubtitleStyle(
-                Theme.of(context).textTheme,
-                color: Theme.of(context).colorScheme.error,
+            if (warnings.isNotEmpty)
+              for (final warning in warnings)
+                AdminOpsAlertBanner(
+                  icon: Icons.warning_amber_outlined,
+                  title: warning is Map
+                      ? adminOpsText(warning['message'] ?? warning['code'])
+                      : '$warning',
+                  tone: AdminOpsTone.warning,
+                )
+            else
+              AdminOpsAlertBanner(
+                icon: Icons.check_circle_outline,
+                title: t.adminOpsOutboxHealthy,
+                body: t.adminOpsOutboxHealthyBody,
+                tone: AdminOpsTone.success,
+              ),
+            AdminOpsSection(
+              title: t.adminOpsLiveStatus,
+              child: AdminOpsKpiGrid(
+                children: [
+                  AdminOpsKpiCard(
+                    icon: Icons.replay,
+                    label: t.aAdminOperationsPagesReadyToRetry,
+                    value: adminOpsNumber(retry['failed_due_now']),
+                    tone: dueNow > 0
+                        ? AdminOpsTone.warning
+                        : AdminOpsTone.success,
+                  ),
+                  AdminOpsKpiCard(
+                    icon: Icons.schedule,
+                    label: t.adminOpsOutboxRetryFuture,
+                    value: adminOpsNumber(retry['failed_scheduled_future']),
+                  ),
+                  AdminOpsKpiCard(
+                    icon: Icons.notifications_paused_outlined,
+                    label: t.pending,
+                    value: adminOpsNumber(pending['all_channels']),
+                    tone: AdminOpsTone.info,
+                  ),
+                  AdminOpsKpiCard(
+                    icon: Icons.sms_outlined,
+                    label: t.adminOpsOutboxPendingSms,
+                    value: adminOpsNumber(pending['sms']),
+                  ),
+                  AdminOpsKpiCard(
+                    icon: Icons.sms_failed_outlined,
+                    label: t.adminOpsOutboxSms24h,
+                    value: adminOpsNumber(created['sms_total']),
+                  ),
+                  AdminOpsKpiCard(
+                    icon: Icons.history,
+                    label: t.adminOpsOutboxOldestDue,
+                    value: adminOpsDateTime(retry['oldest_due_at_utc']),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _phrase,
-              decoration: InputDecoration(
-                labelText: appL10n().bizListConfirmationPhrase,
-                isDense: true,
+            if (topFailed.isNotEmpty)
+              AdminOpsSection(
+                title: t.adminOpsOutboxTopFailed,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final item in topFailed)
+                      AdminOpsRecordCard(
+                        title: adminOpsText(item['event_key']),
+                        trailing: AdminOpsStatusChip(
+                          label: adminOpsNumber(item['count']),
+                          tone: AdminOpsTone.danger,
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            ),
-            TextField(
-              controller: _eventKey,
-              decoration: InputDecoration(
-                labelText: appL10n().aAdminOperationsPagesEventKeyOptional,
-                isDense: true,
-              ),
-            ),
-            TextField(
-              controller: _note,
-              decoration: InputDecoration(
-                labelText: appL10n().loanFacilityFieldNotes,
-                isDense: true,
-              ),
-            ),
-            const SizedBox(height: 8),
-            FilledButton(
-              onPressed: _running ? null : _abandon,
-              child: Text(
-                _running
-                    ? appL10n().aiSubagentStatusRunning
-                    : appL10n().aAdminOperationsPagesAbandonMatchingRows,
+            AdminOpsSection(
+              title: t.adminOpsOutboxDangerTitle,
+              subtitle: t.adminOpsOutboxDangerBody,
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.error
+                      .withValues(alpha: 0.06),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: Theme.of(context).colorScheme.error
+                        .withValues(alpha: 0.25),
+                  ),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      t.aAdminOperationsPagesServerConfirmationPhraseP0(phrase),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.error,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: _phrase,
+                      decoration: InputDecoration(
+                        labelText: t.bizListConfirmationPhrase,
+                        hintText: t.adminOpsOutboxPhraseHint,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: _eventKey,
+                      decoration: InputDecoration(
+                        labelText: t.aAdminOperationsPagesEventKeyOptional,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: _note,
+                      decoration: InputDecoration(
+                        labelText: t.loanFacilityFieldNotes,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Theme.of(context).colorScheme.error,
+                        foregroundColor: Theme.of(context).colorScheme.onError,
+                      ),
+                      onPressed: _running ? null : _abandon,
+                      icon: const Icon(Icons.block),
+                      label: Text(
+                        _running
+                            ? t.aiSubagentStatusRunning
+                            : t.adminOpsOutboxAbandon,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -875,7 +1808,9 @@ class AiOpsMetricsBanner extends StatefulWidget {
 }
 
 class _AiOpsMetricsBannerState extends State<AiOpsMetricsBanner> {
-  String _text = '';
+  String? _error;
+  Map<String, dynamic> _data = {};
+  bool _loading = true;
 
   @override
   void initState() {
@@ -888,114 +1823,218 @@ class _AiOpsMetricsBannerState extends State<AiOpsMetricsBanner> {
       final data = await _ops().aiOpsMetrics();
       if (!mounted) return;
       setState(() {
-        _text = appL10n().aAdminOperationsPagesReasoningLanguageMismatchP0ToolErrors('${data['reasoning_language_mismatch'] ?? 0}', '${data['tool_error'] ?? 0}');
+        _data = data;
+        _error = null;
+        _loading = false;
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() => _text = ErrorExtractor.forContext(e, context));
+      setState(() {
+        _error = ErrorExtractor.forContext(e, context);
+        _loading = false;
+      });
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final value = _text.isEmpty
-        ? appL10n().aAdminOperationsPagesLoading
-        : _text;
-    return _statTile(context, _Stat(appL10n().aAdminOperationsPagesThisProcess, value));
-  }
-}
-
-class _Stat {
-  final String label;
-  final String value;
-  final String? route;
-  const _Stat(this.label, this.value, {this.route});
-}
-
-Widget _statTile(BuildContext context, _Stat stat) {
-  final theme = Theme.of(context);
-  final hub = context.settingsHub;
-  final rtl = Directionality.of(context) == TextDirection.rtl;
-  return ListTile(
-    dense: true,
-    contentPadding: EdgeInsets.zero,
-    onTap: stat.route == null ? null : () => context.push(stat.route!),
-    title: Text(stat.label, style: hub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface)),
-    subtitle: Text(stat.value, style: hub.cardSubtitleStyle(theme.textTheme, color: theme.colorScheme.onSurface.withValues(alpha: 0.7))),
-    trailing: stat.route == null
-        ? null
-        : Icon(rtl ? Icons.chevron_left : Icons.chevron_right, size: 18),
-  );
-}
-
-Widget _recordList(
-  BuildContext context,
-  List<Map<String, dynamic>> items, {
-  required String Function(Map<String, dynamic>) titleOf,
-  required String Function(Map<String, dynamic>) subtitleOf,
-  bool shrink = false,
-}) {
-  if (items.isEmpty) {
-    return Padding(
-      padding: const EdgeInsets.all(12),
-      child: Text(appL10n().aAdminOperationsPagesNothingToShow),
+    final t = appL10n();
+    if (_loading) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 8),
+        child: LinearProgressIndicator(minHeight: 2),
+      );
+    }
+    if (_error != null) {
+      return AdminOpsAlertBanner(
+        icon: Icons.error_outline,
+        title: _error!,
+        tone: AdminOpsTone.danger,
+      );
+    }
+    return AdminOpsKpiGrid(
+      children: [
+        AdminOpsKpiCard(
+          icon: Icons.translate,
+          label: t.adminOpsAiReasoningMismatch,
+          value: adminOpsNumber(_data['reasoning_language_mismatch']),
+          tone: AdminOpsTone.warning,
+        ),
+        AdminOpsKpiCard(
+          icon: Icons.build_circle_outlined,
+          label: t.adminOpsAiToolErrors,
+          value: adminOpsNumber(_data['tool_error']),
+          tone: AdminOpsTone.danger,
+        ),
+      ],
     );
   }
-  final list = ListView.separated(
-    shrinkWrap: shrink,
-    physics: shrink ? const NeverScrollableScrollPhysics() : null,
-    itemCount: items.length,
-    separatorBuilder: (_, __) => const Divider(height: 1),
-    itemBuilder: (context, index) {
-      final item = items[index];
-      final hub = context.settingsHub;
-      final theme = Theme.of(context);
-      return ListTile(
-        dense: true,
-        title: Text(
-          titleOf(item),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: hub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
-        ),
-        subtitle: Text(
-          subtitleOf(item),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: hub.cardSubtitleStyle(theme.textTheme, color: theme.colorScheme.onSurface.withValues(alpha: 0.65)),
-        ),
-      );
-    },
-  );
-  if (shrink) return list;
-  return list;
 }
 
-String _formatStatValue(String key, Object? value) {
-  if (key == 'bytes' || key.endsWith('.bytes') || key == 'total_bytes') {
-    return _bytes(value);
-  }
-  return '${value ?? '—'}';
-}
-
-String _auditSubtitle(BuildContext context, Map<String, dynamic> item) {
-  final who = item['actor_name'] ?? item['actor_user_id'] ?? '—';
-  final base = '${item['created_at'] ?? ''} · $who · ${item['summary'] ?? ''}';
-  final meta = item['metadata'];
-  if (meta is! Map) return base;
+Widget _auditCard(BuildContext context, Map<String, dynamic> item) {
+  final t = appL10n();
+  final meta = adminOpsMap(item['metadata']);
   final fields = meta['fields'];
-  final names = fields is List
+  final fieldNames = fields is List
       ? fields.map((e) => '$e').where((e) => e.isNotEmpty).join(', ')
       : '';
-  final keyChanged = meta['api_key_changed'] == true
-      ? appL10n().aAdminOperationsPagesKeyChanged
-      : '';
-  final extra = [names, keyChanged].where((part) => part.isNotEmpty).join(' · ');
-  if (extra.isEmpty) return base;
-  return '$base · $extra';
+  return AdminOpsRecordCard(
+    title: _auditActionLabel('${item['action'] ?? ''}'),
+    subtitle: adminOpsText(item['summary'], fallback: ''),
+    chips: [
+      AdminOpsStatusChip(
+        label: adminOpsText(item['action']),
+        tone: AdminOpsTone.info,
+      ),
+      if (meta['api_key_changed'] == true)
+        AdminOpsStatusChip(
+          label: t.aAdminOperationsPagesKeyChanged,
+          tone: AdminOpsTone.warning,
+        ),
+    ],
+    meta: [
+      AdminOpsMeta(
+        icon: Icons.person_outline,
+        text: adminOpsText(item['actor_name'] ?? item['actor_user_id']),
+      ),
+      AdminOpsMeta(
+        icon: Icons.schedule,
+        text: adminOpsDateTime(item['created_at']),
+      ),
+      if (item['client_ip'] != null)
+        AdminOpsMeta(icon: Icons.lan_outlined, text: '${item['client_ip']}'),
+      if (item['target_type'] != null || item['target_id'] != null)
+        AdminOpsMeta(
+          icon: Icons.flag_outlined,
+          text:
+              '${adminOpsText(item['target_type'])} ${adminOpsText(item['target_id'], fallback: '')}'
+                  .trim(),
+        ),
+    ],
+    footer: fieldNames.isEmpty
+        ? null
+        : Text(
+            '${t.adminOpsAuditFields}: $fieldNames',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+  );
 }
 
-String _auditActionLabel(BuildContext context, String action) {
+List<Map<String, dynamic>> _filterRows(
+  List<Map<String, dynamic>> rows,
+  String query,
+) {
+  if (query.isEmpty) return rows;
+  return rows.where((row) {
+    return row.values.any((value) => '$value'.toLowerCase().contains(query));
+  }).toList();
+}
+
+Widget _reportRowCard(Map<String, dynamic> row) {
+  final title = _reportRowTitle(row);
+  final subtitle = _reportRowSubtitle(row);
+  final chips = <Widget>[];
+  if (row['status'] != null) {
+    chips.add(
+      AdminOpsStatusChip(
+        label: '${row['status']}',
+        tone: adminOpsStatusTone('${row['status']}'),
+      ),
+    );
+  }
+  if (row['expired'] == true) {
+    chips.add(
+      AdminOpsStatusChip(
+        label: appL10n().adminOpsExpired,
+        tone: AdminOpsTone.danger,
+      ),
+    );
+  }
+  final meta = <Widget>[];
+  row.forEach((key, value) {
+    if (value is Map || value is List) return;
+    if (_reportTitleKeys.contains(key) || key == 'status') return;
+    meta.add(
+      AdminOpsMeta(
+        icon: _reportFieldIcon(key),
+        text: '${_reportLabel(key)}: ${_formatReportValue(key, value)}',
+      ),
+    );
+  });
+  return AdminOpsRecordCard(
+    title: title,
+    subtitle: subtitle,
+    chips: chips,
+    meta: meta,
+  );
+}
+
+const _reportTitleKeys = {
+  'business_name',
+  'name',
+  'plan_name',
+  'event_type',
+  'gateway',
+  'plugin_name',
+};
+
+String _reportRowTitle(Map<String, dynamic> row) {
+  for (final key in _reportTitleKeys) {
+    final value = row[key];
+    if (value != null && '$value'.trim().isNotEmpty) return '$value';
+  }
+  if (row['business_id'] != null) {
+    return appL10n().adminOpsBusinessId('${row['business_id']}');
+  }
+  if (row['id'] != null) return '#${row['id']}';
+  return appL10n().adminOpsRecord;
+}
+
+String? _reportRowSubtitle(Map<String, dynamic> row) {
+  if (row['business_name'] != null &&
+      row['name'] != null &&
+      row['business_name'] != row['name']) {
+    return '${row['business_name']}';
+  }
+  if (row['created_at'] != null) return adminOpsDateTime(row['created_at']);
+  if (row['updated_at'] != null) return adminOpsDateTime(row['updated_at']);
+  if (row['ends_at'] != null) return adminOpsDateTime(row['ends_at']);
+  return null;
+}
+
+IconData _reportFieldIcon(String key) {
+  if (key.contains('byte') || key == 'files') return Icons.folder_outlined;
+  if (key.contains('revenue') || key.contains('amount')) {
+    return Icons.payments_outlined;
+  }
+  if (key.contains('ip')) return Icons.lan_outlined;
+  if (key.contains('date') || key.contains('_at') || key == 'days') {
+    return Icons.schedule;
+  }
+  if (key.contains('user') || key.contains('owner')) {
+    return Icons.person_outline;
+  }
+  return Icons.label_outline;
+}
+
+String _formatReportValue(String key, Object? value) {
+  if (value == null) return '—';
+  if (value is bool) {
+    return value ? appL10n().adminOpsOn : appL10n().adminOpsOff;
+  }
+  if (key.contains('byte') || key == 'bytes' || key == 'total_bytes') {
+    return adminOpsBytes(value);
+  }
+  if (key.endsWith('_at') || key.contains('date')) {
+    return adminOpsDateTime(value);
+  }
+  if (value is num) {
+    return adminOpsNumber(value, decimals: value is int ? 0 : 2);
+  }
+  return '$value';
+}
+
+String _auditActionLabel(String action) {
   final t = appL10n();
   return switch (action) {
     'system_configuration.update' => t.adminAuditSystemConfigurationUpdate,
@@ -1012,45 +2051,58 @@ String _auditActionLabel(BuildContext context, String action) {
   };
 }
 
-String _reportLabel(BuildContext context, String key) {
+String _reportLabel(String key) {
   final t = appL10n();
   String one(String part) => switch (part) {
-        'revenue' => t.adminRptRevenue,
-        'paid_count' => t.adminRptPaidCount,
-        'failed_count' => t.adminRptFailedCount,
-        'awaiting_payment_count' => t.adminRptAwaitingPaymentCount,
-        'success_rate_pct' => t.adminRptSuccessRatePct,
-        'active_subscriptions' => t.adminRptActiveSubscriptions,
-        'active_only' => t.adminRptActiveOnly,
-        'grace_subscriptions' => t.adminRptGraceSubscriptions,
-        'expiring_in_7_days' => t.adminRptExpiringIn7Days,
-        'approximate_mrr' => t.adminRptApproximateMrr,
-        'total_bytes' => t.adminRptTotalBytes,
-        'period_hours' => t.adminRptPeriodHours,
-        'days' => t.adminRptDays,
-        'date_from' => t.adminRptDateFrom,
-        'date_to' => t.adminRptDateTo,
-        'items' => t.adminRptItems,
-        'recent' => t.adminRptRecent,
-        'revenue_by_plan' => t.adminRptRevenueByPlan,
-        'revenue_by_gateway' => t.adminRptRevenueByGateway,
-        'subscriptions_by_plan' => t.adminRptSubscriptionsByPlan,
-        'timeseries' => t.adminRptTimeseries,
-        'by_type' => t.adminRptByType,
-        _ => part,
-      };
+    'revenue' => t.adminRptRevenue,
+    'paid_count' => t.adminRptPaidCount,
+    'failed_count' => t.adminRptFailedCount,
+    'awaiting_payment_count' => t.adminRptAwaitingPaymentCount,
+    'success_rate_pct' => t.adminRptSuccessRatePct,
+    'active_subscriptions' => t.adminRptActiveSubscriptions,
+    'active_only' => t.adminRptActiveOnly,
+    'grace_subscriptions' => t.adminRptGraceSubscriptions,
+    'expiring_in_7_days' => t.adminRptExpiringIn7Days,
+    'approximate_mrr' => t.adminRptApproximateMrr,
+    'total_bytes' => t.adminRptTotalBytes,
+    'period_hours' => t.adminRptPeriodHours,
+    'days' => t.adminRptDays,
+    'date_from' => t.adminRptDateFrom,
+    'date_to' => t.adminRptDateTo,
+    'items' => t.adminRptItems,
+    'recent' => t.adminRptRecent,
+    'revenue_by_plan' => t.adminRptRevenueByPlan,
+    'revenue_by_gateway' => t.adminRptRevenueByGateway,
+    'subscriptions_by_plan' => t.adminRptSubscriptionsByPlan,
+    'timeseries' => t.adminRptTimeseries,
+    'by_type' => t.adminRptByType,
+    'business_id' => t.adminOpsBusiness,
+    'business_name' => t.adminOpsBusinessName,
+    'files' => t.adminOpsFiles,
+    'bytes' => t.adminOpsBytesLabel,
+    'owner_id' => t.adminOpsOwner,
+    'updated_at' => t.adminOpsLastUpdate,
+    'created_at' => t.adminOpsTime,
+    'event_type' => t.adminOpsEventType,
+    'client_ip' => t.adminOpsIp,
+    'plan_name' => t.adminOpsPlan,
+    'plan_id' => t.adminOpsPlan,
+    'gateway' => t.adminOpsGateway,
+    'user_id' => t.adminOpsUser,
+    'ends_at' => t.adminOpsEndsAt,
+    'status' => t.adminOpsStatus,
+    'name' => t.adminOpsName,
+    'id' => t.adminOpsId,
+    'count' => t.adminOpsCount,
+    'expiring_soon' => t.adminRptExpiringIn7Days,
+    'expired_in_period' => t.adminOpsExpiredInPeriod,
+    'invoices_by_status' => t.adminOpsInvoicesByStatus,
+    'period_months' => t.adminRptDays,
+    'detail' => t.adminOpsRecord,
+    _ => part,
+  };
   if (key.contains('.')) {
     return key.split('.').map(one).join(' · ');
   }
   return one(key);
-}
-
-String _bytes(Object? value) {
-  if (value == null) return '—';
-  final n = value is num ? value.toDouble() : double.tryParse('$value');
-  if (n == null) return '—';
-  if (n >= 1024 * 1024 * 1024) return '${(n / (1024 * 1024 * 1024)).toStringAsFixed(1)} GB';
-  if (n >= 1024 * 1024) return '${(n / (1024 * 1024)).toStringAsFixed(1)} MB';
-  if (n >= 1024) return '${(n / 1024).toStringAsFixed(1)} KB';
-  return '${n.toStringAsFixed(0)} B';
 }

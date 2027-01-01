@@ -101333,6 +101333,588 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Real invoice {invoiceCode} · Design revision {revision}'**
   String studioRealResult(String invoiceCode, int revision);
+
+  /// No description provided for @adminOpsClearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get adminOpsClearSearch;
+
+  /// No description provided for @adminOpsHomeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live queue, sign-in, storage, and scheduled work'**
+  String get adminOpsHomeSubtitle;
+
+  /// No description provided for @adminOpsAttentionOutbox.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} notifications are ready to retry'**
+  String adminOpsAttentionOutbox(String count);
+
+  /// No description provided for @adminOpsAttentionOutboxBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The retry queue needs a look before messages pile up.'**
+  String get adminOpsAttentionOutboxBody;
+
+  /// No description provided for @adminOpsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get adminOpsOpen;
+
+  /// No description provided for @adminOpsAttentionLogins.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} failed sign-ins in the last 24 hours'**
+  String adminOpsAttentionLogins(String count);
+
+  /// No description provided for @adminOpsAttentionLoginsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Review recent failures for abuse or a broken login path.'**
+  String get adminOpsAttentionLoginsBody;
+
+  /// No description provided for @adminOpsAttentionQuiet.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} businesses have been quiet for 90 days'**
+  String adminOpsAttentionQuiet(String count);
+
+  /// No description provided for @adminOpsAttentionQuietBody.
+  ///
+  /// In en, this message translates to:
+  /// **'These businesses have not been updated recently.'**
+  String get adminOpsAttentionQuietBody;
+
+  /// No description provided for @adminOpsAllClear.
+  ///
+  /// In en, this message translates to:
+  /// **'No urgent issues right now'**
+  String get adminOpsAllClear;
+
+  /// No description provided for @adminOpsAllClearBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue, sign-in, and activity look stable.'**
+  String get adminOpsAllClearBody;
+
+  /// No description provided for @adminOpsLiveStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Live status'**
+  String get adminOpsLiveStatus;
+
+  /// No description provided for @adminOpsLiveStatusHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a card to open the matching operations page.'**
+  String get adminOpsLiveStatusHint;
+
+  /// No description provided for @adminOpsKpiRetryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed rows due now'**
+  String get adminOpsKpiRetryHint;
+
+  /// No description provided for @adminOpsKpiPendingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting across all channels'**
+  String get adminOpsKpiPendingHint;
+
+  /// No description provided for @adminOpsKpiLoginsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Password, OTP, and captcha failures'**
+  String get adminOpsKpiLoginsHint;
+
+  /// No description provided for @adminOpsKpiStorageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Active stored files'**
+  String get adminOpsKpiStorageHint;
+
+  /// No description provided for @adminOpsFilesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} files'**
+  String adminOpsFilesCount(String count);
+
+  /// No description provided for @adminOpsKpiRevenueHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid support invoices'**
+  String get adminOpsKpiRevenueHint;
+
+  /// No description provided for @adminOpsKpiQuietHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No update in 90 days'**
+  String get adminOpsKpiQuietHint;
+
+  /// No description provided for @adminOpsKpiWorkflowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Active scheduled workflows'**
+  String get adminOpsKpiWorkflowHint;
+
+  /// No description provided for @adminOpsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get adminOpsOn;
+
+  /// No description provided for @adminOpsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get adminOpsOff;
+
+  /// No description provided for @adminOpsKpiAiEvalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled quality checks'**
+  String get adminOpsKpiAiEvalHint;
+
+  /// No description provided for @adminOpsShortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Operations shortcuts'**
+  String get adminOpsShortcuts;
+
+  /// No description provided for @adminOpsShortcutsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to audit, wallets, licenses, and queue tools.'**
+  String get adminOpsShortcutsHint;
+
+  /// No description provided for @adminOpsAuditSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search actor, action, IP, or summary'**
+  String get adminOpsAuditSearchHint;
+
+  /// No description provided for @adminOpsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get adminOpsAll;
+
+  /// No description provided for @adminOpsAuditTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin activity'**
+  String get adminOpsAuditTimeline;
+
+  /// No description provided for @adminOpsShowingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing {shown} of {total}'**
+  String adminOpsShowingCount(String shown, String total);
+
+  /// No description provided for @adminOpsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to show'**
+  String get adminOpsEmptyTitle;
+
+  /// No description provided for @adminOpsAuditEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No admin actions match the current filter.'**
+  String get adminOpsAuditEmptyBody;
+
+  /// No description provided for @adminOpsLoadingMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get adminOpsLoadingMore;
+
+  /// No description provided for @adminOpsLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get adminOpsLoadMore;
+
+  /// No description provided for @adminOpsSchedulesAiHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic evaluation of AI answers'**
+  String get adminOpsSchedulesAiHint;
+
+  /// No description provided for @adminOpsConfigure.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure'**
+  String get adminOpsConfigure;
+
+  /// No description provided for @adminOpsSchedulesSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search workflow, business, or cron'**
+  String get adminOpsSchedulesSearchHint;
+
+  /// No description provided for @adminOpsSchedulesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No scheduled workflows match this search.'**
+  String get adminOpsSchedulesEmptyBody;
+
+  /// No description provided for @adminOpsUntitledWorkflow.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled workflow'**
+  String get adminOpsUntitledWorkflow;
+
+  /// No description provided for @adminOpsBusinessId.
+  ///
+  /// In en, this message translates to:
+  /// **'Business {id}'**
+  String adminOpsBusinessId(String id);
+
+  /// No description provided for @adminOpsRefundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund {name}'**
+  String adminOpsRefundTitle(String name);
+
+  /// No description provided for @adminOpsRefundHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the wallet transaction id and type the confirmation phrase.'**
+  String get adminOpsRefundHint;
+
+  /// No description provided for @adminOpsAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get adminOpsAvailable;
+
+  /// No description provided for @adminOpsPendingBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get adminOpsPendingBalance;
+
+  /// No description provided for @adminOpsWalletCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallets'**
+  String get adminOpsWalletCountLabel;
+
+  /// No description provided for @adminOpsWalletsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search business name, id, or status'**
+  String get adminOpsWalletsSearchHint;
+
+  /// No description provided for @adminOpsWalletsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No wallets match this search.'**
+  String get adminOpsWalletsEmptyBody;
+
+  /// No description provided for @adminOpsHscriptSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search business, report, status, or error'**
+  String get adminOpsHscriptSearchHint;
+
+  /// No description provided for @adminOpsSucceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Succeeded'**
+  String get adminOpsSucceeded;
+
+  /// No description provided for @adminOpsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get adminOpsFailed;
+
+  /// No description provided for @adminOpsRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get adminOpsRunning;
+
+  /// No description provided for @adminOpsHscriptEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No HScript runs match this filter.'**
+  String get adminOpsHscriptEmptyBody;
+
+  /// No description provided for @adminOpsHscriptRunTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report {report} · Business {business}'**
+  String adminOpsHscriptRunTitle(String report, String business);
+
+  /// No description provided for @adminOpsPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get adminOpsPreview;
+
+  /// No description provided for @adminOpsExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get adminOpsExpired;
+
+  /// No description provided for @adminOpsExpiringSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiring soon'**
+  String get adminOpsExpiringSoon;
+
+  /// No description provided for @adminOpsLicensesTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Licenses in view'**
+  String get adminOpsLicensesTotal;
+
+  /// No description provided for @adminOpsLicensesSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search plugin, business, or status'**
+  String get adminOpsLicensesSearchHint;
+
+  /// No description provided for @adminOpsTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial'**
+  String get adminOpsTrial;
+
+  /// No description provided for @adminOpsLicensesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No licenses match this filter.'**
+  String get adminOpsLicensesEmptyBody;
+
+  /// No description provided for @adminOpsEndsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get adminOpsEndsAt;
+
+  /// No description provided for @adminOpsReportSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search rows in this report'**
+  String get adminOpsReportSearchHint;
+
+  /// No description provided for @adminOpsReportEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This report has no rows for the current search.'**
+  String get adminOpsReportEmptyBody;
+
+  /// No description provided for @adminOpsOutboxHealthy.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue looks healthy'**
+  String get adminOpsOutboxHealthy;
+
+  /// No description provided for @adminOpsOutboxHealthyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No monitoring warnings are active.'**
+  String get adminOpsOutboxHealthyBody;
+
+  /// No description provided for @adminOpsOutboxRetryFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry scheduled later'**
+  String get adminOpsOutboxRetryFuture;
+
+  /// No description provided for @adminOpsOutboxPendingSms.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending SMS'**
+  String get adminOpsOutboxPendingSms;
+
+  /// No description provided for @adminOpsOutboxSms24h.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS created in 24h'**
+  String get adminOpsOutboxSms24h;
+
+  /// No description provided for @adminOpsOutboxOldestDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest due retry'**
+  String get adminOpsOutboxOldestDue;
+
+  /// No description provided for @adminOpsOutboxTopFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Top failed SMS events, 7 days'**
+  String get adminOpsOutboxTopFailed;
+
+  /// No description provided for @adminOpsOutboxDangerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Abandon matching rows'**
+  String get adminOpsOutboxDangerTitle;
+
+  /// No description provided for @adminOpsOutboxDangerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This stops retries for matching failed or pending rows. Super admin only.'**
+  String get adminOpsOutboxDangerBody;
+
+  /// No description provided for @adminOpsOutboxPhraseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the confirmation phrase exactly'**
+  String get adminOpsOutboxPhraseHint;
+
+  /// No description provided for @adminOpsOutboxAbandon.
+  ///
+  /// In en, this message translates to:
+  /// **'Abandon matching rows'**
+  String get adminOpsOutboxAbandon;
+
+  /// No description provided for @adminOpsOutboxAbandonedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Abandoned {count} rows'**
+  String adminOpsOutboxAbandonedCount(String count);
+
+  /// No description provided for @adminOpsAiReasoningMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Reasoning language mismatch'**
+  String get adminOpsAiReasoningMismatch;
+
+  /// No description provided for @adminOpsAiToolErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool errors'**
+  String get adminOpsAiToolErrors;
+
+  /// No description provided for @adminOpsAuditFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed fields'**
+  String get adminOpsAuditFields;
+
+  /// No description provided for @adminOpsRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get adminOpsRecord;
+
+  /// No description provided for @adminOpsBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get adminOpsBusiness;
+
+  /// No description provided for @adminOpsBusinessName.
+  ///
+  /// In en, this message translates to:
+  /// **'Business name'**
+  String get adminOpsBusinessName;
+
+  /// No description provided for @adminOpsFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get adminOpsFiles;
+
+  /// No description provided for @adminOpsBytesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get adminOpsBytesLabel;
+
+  /// No description provided for @adminOpsOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get adminOpsOwner;
+
+  /// No description provided for @adminOpsLastUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Last update'**
+  String get adminOpsLastUpdate;
+
+  /// No description provided for @adminOpsTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get adminOpsTime;
+
+  /// No description provided for @adminOpsEventType.
+  ///
+  /// In en, this message translates to:
+  /// **'Event'**
+  String get adminOpsEventType;
+
+  /// No description provided for @adminOpsIp.
+  ///
+  /// In en, this message translates to:
+  /// **'IP'**
+  String get adminOpsIp;
+
+  /// No description provided for @adminOpsPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get adminOpsPlan;
+
+  /// No description provided for @adminOpsGateway.
+  ///
+  /// In en, this message translates to:
+  /// **'Gateway'**
+  String get adminOpsGateway;
+
+  /// No description provided for @adminOpsUser.
+  ///
+  /// In en, this message translates to:
+  /// **'User'**
+  String get adminOpsUser;
+
+  /// No description provided for @adminOpsStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get adminOpsStatus;
+
+  /// No description provided for @adminOpsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get adminOpsName;
+
+  /// No description provided for @adminOpsId.
+  ///
+  /// In en, this message translates to:
+  /// **'Id'**
+  String get adminOpsId;
+
+  /// No description provided for @adminOpsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Count'**
+  String get adminOpsCount;
+
+  /// No description provided for @adminOpsExpiredInPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired in period'**
+  String get adminOpsExpiredInPeriod;
+
+  /// No description provided for @adminOpsInvoicesByStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoices by status'**
+  String get adminOpsInvoicesByStatus;
 }
 
 class _AppLocalizationsDelegate

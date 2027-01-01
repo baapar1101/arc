@@ -533,7 +533,7 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(t.aDatabaseBackupPageStatus, style: context.settingsHub.cardTitleStyle(theme.textTheme)),
+          Text(t.aDatabaseBackupPageStatus, style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface)),
           const SizedBox(height: 8),
           Text('${t.aDatabaseBackupPageLastSuccess}: ${lastSuccess == null ? t.aDatabaseBackupPageNoBackupYet : '${lastSuccess['filename']} · ${_formatSize(lastSuccess['size_bytes'] as num?)}'}'),
           const SizedBox(height: 4),
@@ -585,7 +585,7 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(appL10n().aDatabaseBackupPageBackupNow, style: context.settingsHub.cardTitleStyle(theme.textTheme)),
+          Text(appL10n().aDatabaseBackupPageBackupNow, style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface)),
           const SizedBox(height: 6),
           Text(appL10n().aDatabaseBackupPageBackupNowHint, style: theme.textTheme.bodySmall),
           const SizedBox(height: 6),
@@ -616,7 +616,7 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(appL10n().aDatabaseBackupPageSchedule, style: context.settingsHub.cardTitleStyle(theme.textTheme)),
+          Text(appL10n().aDatabaseBackupPageSchedule, style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface)),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             value: _scheduleEnabled,
@@ -695,7 +695,7 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(appL10n().aDatabaseBackupPageHistory, style: context.settingsHub.cardTitleStyle(theme.textTheme)),
+          Text(appL10n().aDatabaseBackupPageHistory, style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface)),
           const SizedBox(height: 8),
           if (_history.isEmpty)
             Text(appL10n().aDatabaseBackupPageHistoryEmpty)
