@@ -39,7 +39,7 @@ Usage:
   hesabix -branding {show|set|default|apply} [options]
   hesabix -cli reload
 
-  -update           Run update (pull, migrate, restart, rebuild frontend, reload nginx)
+  -update           Run update (pull, migrate, restart, upgrade Flutter SDK if needed, rebuild frontend, reload nginx)
                     First shows Python/Flutter mirrors and lets you pick (Enter keeps current)
                     Custom UI branding from .deploy_env is applied automatically during web build.
                     Android APK uses the same pack when built with ./build_android.sh.

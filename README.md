@@ -205,7 +205,7 @@ After a standard installation, a small CLI is available at `/usr/local/bin/hesab
 sudo hesabix -update
 ```
 
-This runs `update.sh` in the deployed app directory. It typically: pulls the latest code from the saved remote and branch, refreshes the read-only support source checkout at `/opt/hesabix/support-src` (used by Grok Build ticket replies), applies database migrations, restarts Hesabix systemd units (API, RQ worker, notification moderation—and Softphone Media Edge / pgAdmin4 if installed), rebuilds the Flutter web frontend, and reloads Nginx. Progress and errors are also written to `/opt/hesabix/update.log`.
+This runs `update.sh` in the deployed app directory. It typically: pulls the latest code from the saved remote and branch, refreshes the read-only support source checkout at `/opt/hesabix/support-src` (used by Grok Build ticket replies), applies database migrations, restarts Hesabix systemd units (API, RQ worker, notification moderation—and Softphone Media Edge / pgAdmin4 if installed), upgrades the Flutter SDK to the version pinned by the repo when needed, rebuilds the Flutter web frontend, reloads Nginx, and refreshes `/usr/local/bin/hesabix`. Progress and errors are also written to `/opt/hesabix/update.log`.
 
 Optional overrides (useful for forks or testing a branch):
 

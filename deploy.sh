@@ -96,6 +96,11 @@ CROSS_MARK=$'\xE2\x9D\x8C'
 WARNING_MARK=$'\xE2\x9A\xA0'
 
 DEPLOY_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [[ -r "${DEPLOY_SCRIPT_DIR}/scripts/flutter_sdk_pin.sh" ]]; then
+  # shellcheck source=scripts/flutter_sdk_pin.sh
+  source "${DEPLOY_SCRIPT_DIR}/scripts/flutter_sdk_pin.sh"
+  FLUTTER_SDK_TARBALL_URL_INTERNAL="${HESABIX_FLUTTER_SDK_TARBALL_URL}"
+fi
 
 # When deploy.sh is curl'd to /tmp/installer.sh, DEPLOY_SCRIPT_DIR is /tmp and has no scripts/.
 # After the repo is cloned (or already present), rebind to the app tree so scripts/ resolve.

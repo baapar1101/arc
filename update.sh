@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Hesabix update script: pull from repo, migrate backend, restart services, rebuild frontend, reload nginx.
+# Hesabix update script: pull from repo, migrate backend, restart services, upgrade Flutter SDK if needed, rebuild frontend, reload nginx.
 # pip / Flutter mirrors: scripts/mirror_config.sh (saved in ${APP_ROOT}/.deploy_env from deploy).
 # Run via: hesabix -update [-source URL] [-branch NAME]
 # PostgreSQL pgvector: scripts/ensure_pgvector.sh (idempotent, non-fatal) before Alembic migrations.
@@ -295,6 +295,14 @@ else
   log_info "scripts/sync_support_src.sh not found; skipped."
 fi
 
+# Re-exec the freshly pulled update.sh once so later steps use the new script.
+if [[ "${HESABIX_UPDATE_REEXEC:-0}" != "1" && -f "${APP_ROOT}/app/update.sh" ]]; then
+  log_info "Restarting update with the newly pulled update.sh..."
+  export HESABIX_UPDATE_REEXEC=1
+  export HESABIX_SKIP_MIRROR_PROMPT=1
+  exec bash "${APP_ROOT}/app/update.sh"
+fi
+
 # --- 2. Backend: pip, migrations, restart services ---
 log_info "Step 2: Backend – install deps, migrations, restart services..."
 configure_pip_hesabix_mirror
@@ -454,9 +462,9 @@ if [[ -f "${ensure_flutter_sdk}" ]]; then
     export PUB_HOSTED_URL="${PUB_HOSTED_URL:-https://f.mirror.hesabix.ir/pub}"
     export FLUTTER_STORAGE_BASE_URL="${FLUTTER_STORAGE_BASE_URL:-https://f.mirror.hesabix.ir/gcs}"
   fi
-  log_info "Ensuring Flutter/Dart SDK (mirror fallbacks; git upgrade only if HESABIX_UPDATE_FLUTTER_SDK=1)..."
+  log_info "Ensuring Flutter/Dart SDK (upgrade to the repo pin when needed)..."
   if ! bash "${ensure_flutter_sdk}"; then
-    log_err "Flutter/Dart SDK not ready. Set HESABIX_UPDATE_FLUTTER_SDK=0 or fix mirror access, then retry."
+    log_err "Flutter/Dart SDK not ready. Fix mirror/disk access, then retry hesabix -update."
     exit 1
   fi
 else
@@ -785,6 +793,15 @@ if command -v curl >/dev/null 2>&1; then
 fi
 
 echo "==========================================" | tee -a "${LOG_FILE}"
+cli_src="${APP_ROOT}/app/scripts/hesabix"
+if [[ -f "${cli_src}" ]]; then
+  if cp -f "${cli_src}" /usr/local/bin/hesabix && chmod 755 /usr/local/bin/hesabix; then
+    log_ok "hesabix CLI refreshed at /usr/local/bin/hesabix."
+  else
+    log_info "hesabix CLI refresh failed (non-fatal). Run: hesabix -cli reload"
+  fi
+fi
+
 log_ok "Hesabix update completed."
 echo "==========================================" | tee -a "${LOG_FILE}"
 
